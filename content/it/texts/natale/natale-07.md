@@ -13,16 +13,16 @@ speakers: Andrea m, Francesca f
 > Andrea: Ho scritto dieci buoni propositi per l'anno nuovo. || I've written ten good resolutions for the new year.
 > Francesca: Dieci? Penso che siano troppi. || Ten? I think that's too many.
 @fn give-opinion
-@accept (Dieci?) {Penso|Credo|Mi sembra} che siano {troppi|tanti}.
+@accept (Dieci?) {Penso|Credo|Mi sembra} che siano troppi.
 > Andrea: Il primo è andare in palestra tre volte alla settimana. || The first is to go to the gym three times a week.
-> Francesca: L'hai detto anche l'anno scorso, e ci sei andato due volte in tutto. || You said that last year too, and you went twice in total.
+> Francesca: L'hai detto anche l'anno scorso, e ci{ci:adv} sei{essere:v} andato due volte in tutto. || You said that last year too, and you went twice in total.
 @fn express-doubt
 > Andrea: È vero, ma spero che questa volta sia diverso. || It's true, but I hope this time it's different.
-> Andrea: Il secondo è imparare a cucinare. || The second is to learn to cook.
+> Andrea: Il secondo{secondo:adj=second} è imparare a cucinare. || The second is to learn to cook.
 > Francesca: Questo mi piace! || I like that one!
-> Francesca: È importante che tu sappia preparare almeno un piatto di pasta. || It's important that you know how to make at least a plate of pasta.
+> Francesca: È importante che tu sappia preparare almeno un piatto{=dish} di pasta. || It's important that you know how to make at least a pasta dish.
 @unit sappia | grammar=congiuntivo-presente | gloss=know how to | note=*È importante che* takes the subjunctive. *Sappia* is the irregular form of *sapere*.
-> Andrea: Il terzo è usare meno il telefono. || The third is to use my phone less.
+> Andrea: Il terzo è usare meno{meno:adv=less} il telefono. || The third is to use my phone less.
 > Francesca: Ma lo stai guardando anche adesso! || But you're looking at it right now!
 > Andrea: Sto leggendo la mia lista! || I'm reading my list!
 > Andrea: E tu non hai nessun proposito? || And don't you have any resolutions?

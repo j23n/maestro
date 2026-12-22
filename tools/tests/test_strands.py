@@ -109,6 +109,25 @@ def test_sense_choice_offers_the_meaning_here(db, tmp_path):
     assert s["text"][start:start + length] == choice["cue"]
 
 
+class SenseLexicon:
+    """A word whose senses share a meaning: dear, and dear or expensive."""
+
+    def senses(self, lemma_id):
+        return [("s1", "dear"), ("s2", "dear, expensive"), ("s3", "costly"), ("s4", "sweetheart")] if lemma_id == "x" else []
+
+    def gloss(self, lemma_id, sense_id):
+        return dict(self.senses(lemma_id)).get(sense_id)
+
+
+def test_sense_choice_never_offers_a_second_right_meaning():
+    assert strands.gloss_parts("to celebrate, to party (at home); to feast") == {"to celebrate", "to party", "to feast"}
+    word = {"word": "caro", "lemmaID": "x", "senseID": "s1", "gloss": "dear", "surface": "Caro", "pos": "adj", "sentence": "s1", "r": [0, 4]}
+    text = {"id": "t", "blocks": [{"sentences": [{"id": "s1", "text": "Caro nonno", "tokens": [
+        {"t": "Caro", "r": [0, 4], "pos": "ADJ", "lemmaID": "x", "senseID": "s1"}]}]}]}
+    choice = next(c.drill for c in strands.words_strand(text, [word], SenseLexicon()) if c.recipe == "sense-choice")
+    assert set(choice["options"]) == {"dear", "costly", "sweetheart"}
+
+
 def test_verbs_strand_rows_and_switches(db, tmp_path):
     text = built(db, tmp_path, PROSE)
     verbs = strand(text, "verbs")
@@ -140,6 +159,15 @@ def test_find_drill_marks_every_compound(db, tmp_path):
              for t in find["targets"]}
     assert {"siamo", "andati", "ha", "mangiato"} <= words
     assert len(find["sentences"]) > len({t["s"] for t in find["targets"]}), "a line without targets is shown too"
+
+
+def test_find_drill_leaves_out_a_line_with_an_uncounted_form(db, tmp_path):
+    line = "Il nonno ha mangiato con noi. || Grandpa ate with us.\n"
+    find = next(d for d in built(db, tmp_path, PROSE.replace(
+        line, line + "@unit ha mangiato con | gloss=ate with\n"))["drills"] if d["kind"] == "find")
+    text = json.loads((tmp_path / "packs" / "test-pack" / "texts" / "test-01.json").read_text(encoding="utf-8"))
+    shown = [s["text"] for b in text["blocks"] for s in b["sentences"] if s["id"] in find["sentences"]]
+    assert "Il nonno ha mangiato con noi." not in shown and shown
 
 
 def test_say_it_from_function_tags(db, tmp_path):

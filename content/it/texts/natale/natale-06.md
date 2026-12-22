@@ -11,8 +11,11 @@ window: 12-27..01-02
 Quell'anno Teresa aveva invitato tutti i vicini per la notte di San Silvestro. || That year Teresa had invited all the neighbors for New Year's Eve.
 @unit San Silvestro | gloss=New Year's Eve | note=31 December is the feast of St Sylvester, *San Silvestro*.
 Abitava da sola all'ultimo piano di un vecchio palazzo di Roma e non le piaceva festeggiare in silenzio. || She lived alone on the top floor of an old building in Rome, and she didn't like celebrating in silence.
+@unit da sola | gloss=alone, on her own
+@gloss palazzo = apartment building
 Alle nove arrivò il signor{=mister} Bruno con due bottiglie di spumante. || At nine Mr. Bruno arrived with two bottles of sparkling wine.
-Poco dopo arrivarono i due studenti del primo piano, uno con una torta e l'altro con la chitarra. || Shortly afterwards the two students from the first floor arrived, one with a cake and the other with his guitar.
+Poco dopo arrivarono i due studenti del primo piano, uno con una torta e l'altro con la chitarra. || Shortly afterwards the two students from the second floor arrived, one with a cake and the other with his guitar.
+@unit primo piano | gloss=second floor (US) | note=Italians count from the ground floor, *il piano terra*, so *il primo piano* is one flight up.
 Teresa mise in tavola una pentola enorme di lenticchie. || Teresa put a huge pot of lentils on the table.
 «Ogni lenticchia è una moneta» disse. || "Every lentil is a coin," she said.
 Gli studenti, che non avevano mai soldi, ne mangiarono tre piatti. || The students, who never had any money, ate three plates of them.
