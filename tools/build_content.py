@@ -17,7 +17,7 @@ sample  always the sample.
 --released builds only the texts a pack.yaml releases, and --reviewed also refuses released drafts (for the
 App Store). --save-ids writes new dictionary IDs to content/<lang>/ids, which a full build otherwise fails
 for. --refresh does that with kaikki.org's newest dump and pins it. --export DIR only writes our copies of the
-pinned dumps, for the content-sources release (.github/workflows/content-sources.yml).
+pinned dumps, for their releases (.github/workflows/content-sources.yml).
 
 Skips the build when its inputs haven't changed since the last one (.build/content-<lang>.stamp).
 """
@@ -62,8 +62,8 @@ def pin(lang: str) -> str:
 
 
 def copy_name(lang: str) -> str:
-    """The file name of our own copy of the pinned dump."""
-    return f"{CACHE_NAMES[lang]}-{pin(lang)[:12]}.jsonl.gz"
+    """The name of our own copy of the pinned dump: its release's tag, and its file without the extension."""
+    return f"{CACHE_NAMES[lang]}-{pin(lang)[:12]}"
 
 
 def sha256(path: str) -> str:
@@ -158,7 +158,7 @@ def export(cache: str, out: str) -> None:
     for lang in LANGUAGES:
         dump = fetch(cache, lang)
         with (gzip.open if dump.endswith(".gz") else open)(dump, "rb") as src, \
-                gzip.GzipFile(os.path.join(out, copy_name(lang)), "wb", mtime=0) as dest:
+                gzip.GzipFile(os.path.join(out, copy_name(lang) + ".jsonl.gz"), "wb", mtime=0) as dest:
             shutil.copyfileobj(src, dest, length=1 << 20)
 
 
