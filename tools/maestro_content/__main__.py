@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "coverage":
             c.add_argument("--out", default=os.path.join(ROOT, ".build", "coverage.md"))
         elif name == "check":
-            c.add_argument("paths", nargs="*", help="text sources; default: every text")
+            c.add_argument("paths", nargs="*", help="text IDs or source files, separated by commas or spaces; default: every text")
         elif name == "draft":
             c.add_argument("text", help="the text source whose front matter is the brief")
         elif name == "proof":
@@ -204,6 +204,12 @@ def curriculum_command(args: argparse.Namespace) -> int:
     if sample:
         print("warning: the content database was built from the sample dictionary; most words won't link "
               "(make content CONTENT=full)", file=sys.stderr)
+    if args.cmd == "check":
+        try:
+            args.paths = curriculum.source_paths(args.texts, args.paths)
+        except FileNotFoundError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
     extra = list(getattr(args, "paths", []) or [])
     lib = curriculum.load_library(conn, args.texts, args.curriculum, args.grammar, args.frequency, extra=extra,
                                   language=args.language)

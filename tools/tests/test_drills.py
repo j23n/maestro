@@ -256,3 +256,28 @@ def test_no_word_order_drill_when_a_part_could_move():
         assert drills.order_candidate(sentence("Così", left, "disse", right, "è", "bello", "."), "t") is None
     assert drills_de.order_candidate(sentence("Er", "kam", ",", "weil", "sie", "ging", "."), "t") is not None
     assert drills_de.order_candidate(sentence("Er", "kam", ";", "dann", "sie", "ging", "."), "t") is None
+
+
+def test_an_answer_may_be_any_of_todays_forms_but_no_old_one(tmp_path):
+    first, third = "first-person indicative present singular", "third-person indicative plural present"
+    entries, form_of = kaikki.read([
+        {"word": "dovere", "lang_code": "it", "pos": "verb", "senses": [{"glosses": ["must"]}],
+         "forms": [{"form": f, "tags": t.split()} for f, t in (
+             ("devo", first), ("debbo", first), ("dovuto", "participle past"),  # the head line
+             ("devo", first), ("debbo", first), ("devono", third), ("debbono", third),
+             ("devo", first), ("deggio", "archaic " + first), ("devono", third), ("deggiono", "archaic " + third))]},
+        {"word": "devon", "lang_code": "it", "pos": "verb", "senses": [
+            {"glosses": ["form of dovere"], "tags": ["form-of", *third.split()], "form_of": [{"word": "dovere"}]}]}])
+    conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, form_of, Registry())
+    forms = drills.Forms(conn)
+    accepted = {f for f, t in forms.standard("it:dovere:v") if t.startswith("ind.")}
+    assert accepted == {"devo", "debbo", "devono", "debbono"}
+    assert {"deggio", "deggiono", "devon"} <= {f for f, _ in forms.of("it:dovere:v")}
+
+
+def test_the_word_order_prompt_names_the_first_word():
+    sentence = {"id": "s1", "text": "Morgen will Karin wählen.", "translation": "", "tokens": [
+        {"t": w, "pos": p} for w, p in (("Morgen", "ADV"), ("will", "AUX"), ("Karin", "PROPN"), ("wählen", "VERB"), (".", "PUNCT"))]}
+    prompt = drills_de.order_candidate(sentence, "de:verbstellung").drill["prompt"]
+    assert prompt == "Put the words in order, starting with “morgen”."

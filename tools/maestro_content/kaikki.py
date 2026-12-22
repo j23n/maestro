@@ -183,7 +183,7 @@ def parse(raw: dict, language: str = "it") -> tuple[Entry | None, list[FormOf]]:
     if pos == "v":
         entry.auxiliary = _auxiliary(raw)
     seen: set[tuple[str, str]] = set()
-    for f in raw.get("forms", []):
+    for f in _standard_first(raw):
         form = _clean_form(_spelled(f))
         if not form:
             continue
@@ -206,6 +206,15 @@ def parse(raw: dict, language: str = "it") -> tuple[Entry | None, list[FormOf]]:
             seen.add((form, tag))
             entry.forms.append((form, tag))
     return entry, form_of
+
+
+_MARKED = {"archaic", "obsolete", "dated", "dialectal", "regional", "colloquial", "nonstandard", "proscribed", "rare"}
+
+
+def _standard_first(raw: dict) -> list[dict]:
+    """An entry's forms, the old and colloquial ones (frägst) last: drills accept only the first group of each
+    tag (drills.Forms.standard)."""
+    return sorted(raw.get("forms", []), key=lambda f: bool(_MARKED & set(f.get("tags", []))))
 
 
 # --- German ------------------------------------------------------------------------------
@@ -330,7 +339,7 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
     if pos == "v":
         entry.auxiliary = _auxiliary_de(raw)
     seen: set[tuple[str, str]] = set()
-    for f in raw.get("forms", []):
+    for f in _standard_first(raw):
         form = _join_particle(f.get("form", ""), word) if pos == "v" else f.get("form", "")
         form = _clean_form(form)
         if not form:
