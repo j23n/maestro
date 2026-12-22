@@ -140,7 +140,12 @@ public struct TalkConversation: Sendable, Hashable {
     /// The conversation so far and what to do next. `avoiding` are words of a reply that was turned down.
     public func prompt(avoiding words: [String] = []) -> String {
         var task: String
-        if isLastTurn {
+        if isRequestingHelp {
+            task = """
+                They pressed a button that asks for help, so needsHelp is true: say your last question again in \
+                easier words, with an example answer. Bring up nothing new, and leave point empty.
+                """
+        } else if isLastTurn {
             task = """
                 This is the end. Unless they need help, react to what they said, say goodbye in character and \
                 ask no question. Leave point empty.

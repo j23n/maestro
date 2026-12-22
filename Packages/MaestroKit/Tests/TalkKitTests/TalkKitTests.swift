@@ -55,6 +55,7 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         var talk = TalkConversation(topic: tombola)
         for _ in 0..<10 {
             talk.askForHelp(in: .it)
+            #expect(!talk.prompt().contains("POINTS LEFT") && !talk.prompt().contains("This is the end"))
             #expect(talk.fallback(for: answer("A"))?.reply == talk.lines.last { $0.speaker == .partner }?.text)
             talk.receive(answer("A"))
         }
