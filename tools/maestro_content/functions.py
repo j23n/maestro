@@ -8,11 +8,14 @@ without a YAML library like the grammar base. Each function has
     name     what the learner does, in English, as the drills show it ("Inviting someone")
     goal     the same as a role-play goal ("Invite Sara", without the name: "Invite")
     label    the function's name in the language (invitare)
+    situation  the heading the Reference tab lists it under, one of SITUATIONS
     source   where the inventory takes it from (the Profilo della lingua italiana, Profile deutsch)
     phrases  a small bank of ways to say it, separated by " | "
+    english  the phrases in English, in the same order, separated by " | "
 
 Sentences in a text carry functions with `@fn invite` after the sentence. The bank gives role-plays
-their wrong replies (a phrase of another function) and "You could also say".
+their wrong replies (a phrase of another function) and "You could also say". The content database carries the inventory too (build_db.add_functions), for the
+Reference tab's useful phrases.
 """
 
 from __future__ import annotations
@@ -23,6 +26,9 @@ from dataclasses import dataclass, field
 from .grammar import id_prefix
 
 LEVELS = ("A1", "A2", "B1", "B2")
+# The Reference tab's headings for the useful phrases, in its order.
+SITUATIONS = ("Greetings and thanks", "Meeting people", "Finding your way", "In a café or shop", "Making plans",
+              "Help, reasons and opinions")
 
 
 @dataclass
@@ -32,8 +38,10 @@ class Function:
     name: str
     goal: str
     label: str
+    situation: str
     source: str = ""
     phrases: list[str] = field(default_factory=list)
+    english: list[str] = field(default_factory=list)
 
 
 def load(path: str, language: str = "it") -> dict[str, Function]:
@@ -64,7 +72,7 @@ def load(path: str, language: str = "it") -> dict[str, Function]:
     prefix = id_prefix(language)
     out: dict[str, Function] = {}
     for e in entries:
-        missing = [k for k in ("id", "level", "name", "goal", "label") if k not in e]
+        missing = [k for k in ("id", "level", "name", "goal", "label", "situation") if k not in e]
         if missing:
             raise ValueError(f"{path}: function {e.get('id', '?')} is missing {', '.join(missing)}")
         fid = prefix + e["id"]
@@ -72,9 +80,18 @@ def load(path: str, language: str = "it") -> dict[str, Function]:
             raise ValueError(f"{path}: duplicate function {fid}")
         if e["level"] not in LEVELS:
             raise ValueError(f"{path}: function {fid} has level {e['level']!r}")
-        phrases = [p.strip() for p in e.get("phrases", "").split("|") if p.strip()]
-        out[fid] = Function(fid, e["level"], e["name"], e["goal"], e["label"], e.get("source", ""), phrases)
+        if e["situation"] not in SITUATIONS:
+            raise ValueError(f"{path}: function {fid} has situation {e['situation']!r}")
+        phrases, english = (_bank(e.get(key, "")) for key in ("phrases", "english"))
+        if len(phrases) != len(english):
+            raise ValueError(f"{path}: function {fid} has {len(phrases)} phrases and {len(english)} in English")
+        out[fid] = Function(fid, e["level"], e["name"], e["goal"], e["label"], e["situation"], e.get("source", ""),
+                            phrases, english)
     return out
+
+
+def _bank(value: str) -> list[str]:
+    return [p.strip() for p in value.split("|") if p.strip()]
 
 
 def default_path(content_dir: str, language: str) -> str:

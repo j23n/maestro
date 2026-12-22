@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from maestro_content import build_db, grammar, kaikki, packs
+from maestro_content import build_db, functions, grammar, kaikki, packs
 from maestro_content.normalize import utf16_slice
 from maestro_content.registry import Registry
 
@@ -41,6 +41,40 @@ def test_grammar_topics_parse():
     ids = {t.id for t in topics}
     assert {"future-in-the-past", "passato-prossimo", "preposition-contractions"} <= ids
     assert all(t.summary and t.body for t in topics)
+
+
+def test_grammar_topics_carry_the_forms_they_teach(db):
+    build_db.add_grammar(db, grammar.load_all(os.path.join(ROOT, "content", "it", "grammar")))
+    forms = dict(db.execute("SELECT id, forms FROM grammar_topic"))
+    assert forms["imperfetto"] == "ind.impf" and forms["articles"] == ""
+    assert forms["imperativo"].split() == ["imp.pres", "imp.neg"]
+
+
+@pytest.mark.parametrize("language", ["it", "de"])
+def test_functions_and_phrases(db, language):
+    inventory = functions.load(os.path.join(ROOT, "content", language, "functions.yaml"), language)
+    build_db.add_functions(db, inventory)
+    rows = db.execute("SELECT id, situation FROM phrase_function ORDER BY ord").fetchall()
+    assert {r[0] for r in rows} == set(inventory)
+    # One run of rows for each situation, in the headings' order.
+    headings = list(dict.fromkeys(r[1] for r in rows))
+    assert headings == [s for s in functions.SITUATIONS if s in headings]
+    assert [r[1] for r in rows] == sorted((r[1] for r in rows), key=functions.SITUATIONS.index)
+    order = ("de:" if language == "de" else "") + "order"
+    phrases = db.execute("SELECT text, english FROM phrase WHERE function_id = ? ORDER BY ord", (order,)).fetchall()
+    assert phrases[0] == {"it": ("Un caffè, per favore.", "A coffee, please."),
+                          "de": ("Einen Kaffee, bitte.", "A coffee, please.")}[language]
+
+
+def test_a_function_needs_english_for_every_phrase(tmp_path):
+    path = tmp_path / "functions.yaml"
+    entry = ("functions:\n- id: greet\n  level: A1\n  name: Greeting someone\n  goal: Say hello\n  label: salutare\n"
+             "  situation: Greetings and thanks\n  phrases: Ciao! | Salve!\n  english: ")
+    path.write_text(entry + "Hi! | Hello!\n", encoding="utf-8")
+    assert functions.load(str(path))["greet"].english == ["Hi!", "Hello!"]
+    path.write_text(entry + "Hi!\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="2 phrases and 1 in English"):
+        functions.load(str(path))
 
 
 SOURCE = """# Test

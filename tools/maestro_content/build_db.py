@@ -9,7 +9,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Iterable
 
-from . import grammar, kaikki, morphit
+from . import drills, drills_de, functions, grammar, kaikki, morphit
 from .normalize import fold
 from .registry import Registry, headword_key, sense_fingerprint
 
@@ -173,10 +173,25 @@ def build(
 
 
 def add_grammar(conn: sqlite3.Connection, topics: list[grammar.Topic]) -> None:
+    """The grammar pages, each with the verb forms it teaches: the drills' FORM_TOPIC, the other way round."""
+    forms: dict[str, list[str]] = defaultdict(list)
+    for form, topic_id in [*drills.FORM_TOPIC.items(), *drills_de.FORM_TOPIC.items()]:
+        forms[topic_id].append(form)
     conn.executemany(
-        "INSERT INTO grammar_topic (id, title, level, summary, body, ord) VALUES (?,?,?,?,?,?)",
-        [(t.id, t.title, t.level, t.summary, t.body, t.order) for t in topics],
+        "INSERT INTO grammar_topic (id, title, level, summary, body, ord, forms) VALUES (?,?,?,?,?,?,?)",
+        [(t.id, t.title, t.level, t.summary, t.body, t.order, " ".join(forms[t.id])) for t in topics],
     )
+    conn.commit()
+
+
+def add_functions(conn: sqlite3.Connection, inventory: dict[str, functions.Function]) -> None:
+    """The communicative functions and their phrases, by situation, then in the inventory's order."""
+    ordered = sorted(inventory.values(), key=lambda f: functions.SITUATIONS.index(f.situation))
+    for n, f in enumerate(ordered):
+        conn.execute("INSERT INTO phrase_function (id, level, name, label, situation, ord) VALUES (?,?,?,?,?,?)",
+                     (f.id, f.level, f.name, f.label, f.situation, n))
+        conn.executemany("INSERT INTO phrase (function_id, ord, text, english) VALUES (?,?,?,?)",
+                         [(f.id, i, text, english) for i, (text, english) in enumerate(zip(f.phrases, f.english))])
     conn.commit()
 
 
