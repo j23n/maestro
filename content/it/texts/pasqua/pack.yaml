@@ -1,0 +1,10 @@
+title: Pasqua
+releases:
+  - version: 1
+    date: 2026-12-22
+    note: Easter in Italy in eight texts, from the chocolate egg to the picnic on Easter Monday
+    adds: [pasqua-01, pasqua-02, pasqua-03, pasqua-04, pasqua-05, pasqua-06, pasqua-07, pasqua-08]
+features:
+  - title: Pasqua
+    line: From the chocolate egg to the picnic on Easter Monday
+    texts: [pasqua-01, pasqua-02, pasqua-03, pasqua-04, pasqua-05, pasqua-06, pasqua-07, pasqua-08]
