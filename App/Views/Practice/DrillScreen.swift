@@ -85,7 +85,7 @@ struct DrillScreen: View {
     private var detail: String? {
         switch drill.strandKind {
         case .grammar: (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
-        case .say: drill.label
+        case .say: drill.label ?? text.functions?.first { $0.id == drill.function }?.name
         case .words, .verbs: nil
         }
     }
