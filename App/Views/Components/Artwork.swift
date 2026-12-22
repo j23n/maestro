@@ -25,14 +25,21 @@ struct CollectionArt: Hashable {
         case "de:weihnachten": CollectionArt("weihnachten", 0xC5E4FB)
         case "de:erste-schritte": CollectionArt("erste-schritte", 0xDFD5FA)
         case "de:alltag": CollectionArt("alltag", 0xCFF0DF)
+        case "pasqua": CollectionArt("pasqua", 0xFFF0BF)
+        case "de:karneval": CollectionArt("karneval", 0xFFD6CC)
+        case "de:ostern": CollectionArt("ostern", 0xCFF0DF)
         // An open book, also for a collection this app doesn't know.
         default: CollectionArt("racconti-brevi", 0xFFD6CC)
         }
     }
 
-    /// Carnevale is part of the winter's texts and has a picture of its own.
+    /// Two moments that are part of another collection have a picture of their own.
     static func of(_ card: TodayCard) -> CollectionArt {
-        card.title == "Carnevale" ? CollectionArt("carnevale", 0xDFD5FA) : of(card.pack.id)
+        switch card.title {
+        case "Carnevale": CollectionArt("carnevale", 0xDFD5FA)
+        case "Buoni propositi": CollectionArt("buoni-propositi", 0xC5E4FB)
+        default: of(card.pack.id)
+        }
     }
 }
 
