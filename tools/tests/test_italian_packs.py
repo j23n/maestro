@@ -219,3 +219,11 @@ def test_a_name_the_translation_keeps_is_the_name(look_alikes):
 def test_te_is_the_pronoun(look_alikes):
     tokens, _ = link(look_alikes, "Te la do.", "I'll give it to you.")
     assert tokens["Te"]["lemmaID"] == "it:te:pron"
+
+
+def test_an_unknown_word_with_a_gloss_is_no_warning(look_alikes):
+    def warnings(**glosses):
+        return packs.link_sentence(look_alikes, packs.SourceSentence("Aspetto la Ada.", "I'm waiting for Ada.", glosses=glosses))[2]
+
+    assert any("'Ada'" in w for w in warnings())
+    assert not any("'Ada'" in w for w in warnings(Ada="a woman's name"))

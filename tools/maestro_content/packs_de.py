@@ -996,7 +996,7 @@ def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], in
             words = clause_of[i].words if i in clause_of else []
             impersonal = any(tokens[k]["t"].lower() == "es" for k in words)
             dative = any(infos[k].pos == "pron" and tokens[k].get("case") == "dat" for k in words)
-            if infos[i].headword in MODALS and any(tokens[k].get("form") == "inf.pres" for k in words):
+            if infos[i].headword in MODALS - {"wollen", "mögen"} and any(tokens[k].get("form") == "inf.pres" for k in words):
                 auxiliary = True  # Musst du arbeiten? isn't "to need to go to the bathroom"
         return _best_sense(lex, lemma_id, translation, reflexive, impersonal, dative, auxiliary)[0]
 

@@ -568,7 +568,8 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 rows = rows + [r for r in lex.candidates(lower) if r not in rows]  # Cosa is also cosa here
             choice = packs_it.choose(ctx, rows, idx, meta, sentence_start)
             if choice is None:
-                warnings.append(f"{NO_MATCH} {surface!r}")
+                if surface not in sentence.glosses:  # a word with a gloss has its help
+                    warnings.append(f"{NO_MATCH} {surface!r}")
                 tok["pos"] = "PROPN" if surface[:1].isupper() and not sentence_start else "X"
             else:
                 lemma_id, tag, pos, headword = choice
