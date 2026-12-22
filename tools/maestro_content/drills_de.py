@@ -15,7 +15,7 @@ Hints and rules are in English and name German forms in German, like the grammar
 from __future__ import annotations
 
 from .drills import (BUILD_WORDS, Candidate, Forms, TopicInfo, _gap, _neutral, _seed, form_key, form_person,
-                     headword, match_case)
+                     headword, match_case, movable)
 from .normalize import german_key
 from .packs_de import CLAUSE_BREAK, PARTICLES, VERB_LAST_TOPIC_WORDS
 
@@ -222,7 +222,7 @@ def form_candidates(sentence: dict, covered: set[int], forms: Forms) -> list[Can
             continue
         surface = tok["t"]
         g = _gap(sentence, *tok["r"])
-        cue = f"{infinitive}, {PERSON_LABEL.get(person, person)}"
+        cue = f"{infinitive}, {TENSE_LABEL[key]}, {PERSON_LABEL.get(person, person)}"
         lemma_forms = forms.of(tok["lemmaID"])
         right = {german_key(f) for f, t in lemma_forms if form_key(t) == key and form_person(t) == person} \
             | {german_key(surface)}
@@ -358,6 +358,8 @@ def particle_candidates(sentence: dict) -> list[Candidate]:
 def order_candidate(sentence: dict, topic: str) -> Candidate | None:
     words = [t for t in sentence["tokens"] if t.get("pos") != "PUNCT"]
     if not (BUILD_WORDS[0] <= len(words) <= BUILD_WORDS[1]) or any(t.get("pos") == "NUM" for t in words):
+        return None
+    if movable(sentence, "«»\"“”„:"):  # a comma's clause stays: its word order is what German drills
         return None
     tiles = []
     for n, tok in enumerate(words):

@@ -539,7 +539,8 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                     sid = packs_it.sense(ctx, lemma_id)
                     if sid:
                         tok["senseID"] = sid
-                if pos == "pron" and lower in packs_it.PRONOUN_GLOSS:
+                about_it = lower == "ci" and "it" in ctx.forms and "us" not in ctx.forms  # ci credo: I believe it
+                if pos == "pron" and lower in packs_it.PRONOUN_GLOSS and not about_it:
                     tok["gloss"] = packs_it.PRONOUN_GLOSS[lower]
             if "gn" in extra:
                 tok["gn"] = extra["gn"]
@@ -551,7 +552,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             if kind == "el":  # quest'anno, dov'è
                 for ending in "oae":
                     rows = rows or lex.candidates(surface[:-1] + ending)
-            if sentence_start and surface != lower and not any(r[2] == "propn" for r in rows):
+            if surface != lower and (sentence_start or any(r[2] == "propn" for r in rows)) and surface not in ctx.names:
                 rows = rows + [r for r in lex.candidates(lower) if r not in rows]  # Cosa is also cosa here
             choice = packs_it.choose(ctx, rows, idx, meta, sentence_start)
             if choice is None:
@@ -574,6 +575,12 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                     tok["senseID"] = sid
                 _apply_tag(tok, tag, pos)
                 info = {"pos": pos, "tag": tag, "lemma": lemma_id, "headword": headword}
+        plain = packs_it.PLAIN_GLOSS.get((info.get("headword"), info["pos"]))
+        if plain:
+            tok["gloss"] = plain
+        for part in tok.get("parts", []):
+            if plain := packs_it.PLAIN_GLOSS.get((part["t"].lower(), "prep")):
+                part["gloss"] = plain
         gloss = sentence.glosses.get(surface)
         if gloss:
             tok["gloss"] = gloss

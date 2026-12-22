@@ -268,9 +268,35 @@ struct RememberItem: Hashable, Identifiable {
         try? context.save()
     }
 
+    /// The IDs of the text's questions that have an answer.
+    func answeredQuestions(textID: String) -> Set<String> {
+        Set(MergeRules.decodeAnswers(progress(for: textID)?.answersJSON ?? "").keys)
+    }
+
+    // MARK: Steps
+
+    /// Stores a finished step of a text, or a skipped part of Practise (HANDOFF.md 3.11).
+    func logStep(textID: String, _ step: TextStep, skipped: Bool = false, at date: Date = .now) {
+        context.insert(StepLog(textID: textID, step: step.rawValue, skipped: skipped, at: date, deviceID: prefs.deviceID))
+        try? context.save()
+    }
+
+    /// The learner reached the end of the text.
+    func finishReading(textID: String) {
+        updateProgress(textID: textID, position: 1)
+        logStep(textID: textID, .read)
+    }
+
+    /// What the learner has done with a text.
+    func steps(of text: ReadingText, introduces: [String]) -> TextSteps {
+        let id = text.id
+        let logs = (try? context.fetch(FetchDescriptor<StepLog>(predicate: #Predicate { $0.textID == id }))) ?? []
+        return TextSteps(text: text, introduces: introduces, progress: progress(for: id), logs: logs)
+    }
+
     // MARK: Drill outcomes
 
-    /// Stores how a session's drill ended, for Review (HANDOFF.md 3.9).
+    /// Stores how a drill ended, for Review and To revisit (HANDOFF.md 3.9).
     func recordDrill(textID: String, drill: Drill, outcome: Outcome, at date: Date = .now) {
         context.insert(DrillLog(textID: textID, drillKey: drill.stableKey, strand: drill.strandKind.rawValue,
                                 outcome: outcome.rawValue, at: date, deviceID: prefs.deviceID))
@@ -291,7 +317,7 @@ struct RememberItem: Hashable, Identifiable {
 
     // MARK: To revisit
 
-    /// What the language's sessions showed the learner still needs, newest first (HANDOFF.md 3.3).
+    /// What the language's drills showed the learner still needs, newest first (HANDOFF.md 3.3).
     func revisitItems(language: Language, text: (String) -> ReadingText?) -> [RevisitItem] {
         let dismissals = (try? context.fetch(FetchDescriptor<RevisitDismissal>())) ?? []
         let dismissed = Dictionary(dismissals.map { ($0.pageKey, $0.at) }, uniquingKeysWith: { Swift.max($0, $1) })
@@ -368,5 +394,20 @@ struct RememberItem: Hashable, Identifiable {
             for entry in group where trim.contains(entry.id) { context.delete(entry) }
         }
         try? context.save()
+    }
+}
+
+extension TextSteps {
+    /// From the learner's records of the text.
+    @MainActor init(text: ReadingText, introduces: [String], progress: TextProgress?, logs: [StepLog]) {
+        let records = logs.compactMap { log in
+            TextStep(rawValue: log.step).map { StepRecord(textID: log.textID, step: $0, skipped: log.skipped, at: log.at) }
+        }
+        let answers = MergeRules.decodeAnswers(progress?.answersJSON ?? "")
+        let dates = text.questions.compactMap { answers[$0.id]?.at }
+        self.init(textID: text.id, records: records,
+                  parts: PracticeBuilder.sections(for: text, introduces: introduces).map(\.part),
+                  finishedAt: progress?.finishedAt, hasBegun: (progress?.position ?? 0) > TextProgress.begun,
+                  answeredAt: dates.count == text.questions.count ? dates.max() : nil)
     }
 }

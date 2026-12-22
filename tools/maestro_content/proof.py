@@ -96,7 +96,7 @@ def sentence_words(sentence: dict, meanings: Meanings) -> dict[int, list[dict]]:
     out: dict[int, list[dict]] = {}
     units = {i: u for u in sentence.get("units", []) for i in u["tokens"]}
     for i, tok in enumerate(sentence["tokens"]):
-        if tok.get("pos") in ("PUNCT", "NUM"):
+        if tok.get("pos") == "PUNCT" or tok.get("pos") == "NUM" and not tok.get("lemmaID"):  # 42, not sette
             continue
         found = [meanings.of(units[i], units[i]["surface"])] if i in units else []
         if found and not tok.get("lemmaID") and not tok.get("parts"):

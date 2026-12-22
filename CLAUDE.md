@@ -52,7 +52,7 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - `Packages/PackKit`: pack sources, the library's rules, what's new
 - `Packages/SpeechKit`: TTS, sentence and word highlighting
 - `Packages/SyncStore`: SwiftData models, merge pass
-- `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles, what to revisit
+- `Packages/MaestroKit/Sources/PracticeKit`: Practise's parts, a text's steps, drill grading, stepped feedback, role-play, seeded shuffles, what to revisit
 - `App/`: SwiftUI screens per platform
 - `tools/`: content database, pack and landing page build scripts
 - `site/`: the landing page on GitHub Pages (`site/README.md`); `make site` builds it and `pages.yml` deploys it from `main`

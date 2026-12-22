@@ -25,6 +25,10 @@ def form_of(word, pos, lemma, tags):
 
 IND = "indicative present "
 ENTRIES = [
+    entry("Certo", "name", "a surname"), entry("certo", "adj", "certain, sure"), entry("certo", "adv", "certainly, of course"),
+    entry("Pasqua", "name", "a surname"), entry("Pasqua", "noun", "Easter"),
+    entry("allora", "adv", "then (at that time)"), entry("allora", "conj", "then, in that case"),
+    entry("uno", "num", "one"), entry("uno", "article", "an; a"),
     entry("avere", "verb", "to have", forms=[
         ("hò", IND + "first-person singular", "ho#Italian"), ("hà", IND + "third-person singular", "ha#Italian"),
         ("hànno", IND + "third-person plural", "hanno#Italian"), ("avrò", "indicative future first-person singular", None)]),
@@ -101,6 +105,28 @@ def test_a_word_gets_the_entry_and_form_it_has_in_its_sentence(lex, text, transl
     tokens, _ = link(lex, text, translation)
     assert tokens[word]["lemmaID"] == lemma
     assert tokens[word].get("form") == form
+
+
+@pytest.mark.parametrize("text, translation, word, lemma", [
+    ("Certo, nonna.", "Of course, Grandma.", "Certo", "it:certo:adv"),
+    ("A Pasqua andiamo.", "At Easter we go.", "Pasqua", "it:pasqua:n"),
+    ("Certo guarda la nonna.", "Certo looks at Grandma.", "Certo", "it:Certo:propn"),
+    ("Allora guarda la camera.", "Then look at the room.", "Allora", "it:allora:conj"),
+    ("Da allora guarda la camera.", "Since then she has looked at the room.", "allora", "it:allora:adv"),
+    ("La nonna guarda uno di loro.", "Grandma looks at one of them.", "uno", "it:uno:num"),
+    ("La nonna guarda una camera.", "Grandma looks at a room.", "una", "it:uno:art"),
+])
+def test_a_capital_or_a_look_alike_does_not_mislead(lex, text, translation, word, lemma):
+    # The dictionary has many a word as a surname too: Certo, Pasqua, Perfetto.
+    tokens, _ = link(lex, text, translation)
+    assert tokens[word]["lemmaID"] == lemma
+
+
+def test_common_words_get_a_plain_meaning(lex):
+    tokens, _ = link(lex, "La nonna è a casa di Anna.", "Grandma is at Anna's.")
+    assert tokens["è"]["gloss"] == "to be"
+    assert tokens["a"]["gloss"] == "to; at, in"
+    assert tokens["di"]["gloss"] == "of; from"
 
 
 def test_the_translation_picks_the_sense(lex):

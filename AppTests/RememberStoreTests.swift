@@ -131,6 +131,38 @@ import SRSKit
         #expect(items().count == 1)
     }
 
+    @Test func stepsFollowReadingAnswersAndPractise() throws {
+        let json = """
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
+         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}],
+         "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "word-recall", "topic": "words", "sentence": "s1",
+                     "prompt": "", "strand": "words"}]}
+        """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        func next() -> TextSteps.Next { store.steps(of: text, introduces: []).next }
+
+        #expect(next() == .startReading)
+        store.updateProgress(textID: "t", position: 0.4)
+        #expect(next() == .continueReading)
+        store.finishReading(textID: "t")
+        #expect(next() == .practise(.questions))
+        store.recordAnswer(textID: "t", questionID: "q1", choice: 0)
+        #expect(store.answeredQuestions(textID: "t") == ["q1"])
+        #expect(next() == .practise(.words))
+        store.logStep(textID: "t", .words, skipped: true)
+        #expect(next() == .practiseAgain)
+        #expect(store.steps(of: text, introduces: []).skipped == [.words])
+    }
+
+    @Test func closingPractiseLeavesTheReaderItCameFromToo() {
+        let page = Route.page("t"), reader = Route.text("t"), practise = Route.practice("t")
+        #expect([page, reader, practise].closingPractice("t") == [page])
+        #expect([page, practise].closingPractice("t") == [page])
+        // Out of the reader opened from a question, all the way back to the page.
+        #expect([page, practise, reader, practise].closingPractice("t") == [page])
+        #expect([page, reader].closingPractice("t") == [page, reader])
+    }
+
     @Test func answersAreRecorded() throws {
         store.recordAnswer(textID: "t", questionID: "q1", choice: 2)
         let progress = try #require(store.progress(for: "t"))

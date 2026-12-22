@@ -7,7 +7,7 @@ import PackKit
 import PracticeKit
 
 /// The Reference tab's one page (HANDOFF.md 3.3): a search over verbs, grammar and useful phrases, what
-/// sessions showed the learner should revisit, and a way into each kind of page.
+/// practice showed the learner should revisit, and a way into each kind of page.
 struct ReferenceHomeView: View {
     /// Beside the open page (iPad and Mac), where the page has no navigation bar of its own.
     let inColumn: Bool
@@ -19,7 +19,7 @@ struct ReferenceHomeView: View {
     @Environment(\.openRoute) private var openRoute
     @Query(sort: \LookupEntry.lookedUpAt, order: .reverse) private var history: [LookupEntry]
     @Query private var progress: [TextProgress]
-    /// Watched so To revisit follows sessions and "Got it".
+    /// Watched so To revisit follows practice and "Got it".
     @Query private var drillLogs: [DrillLog]
     @Query private var dismissals: [RevisitDismissal]
     @State private var query = ""
@@ -117,7 +117,7 @@ struct ReferenceHomeView: View {
         let items = revisitItems
         LabeledSection("To revisit") {
             if items.isEmpty {
-                Text("Nothing right now. When you need a hint in a session, the sentence shows up here with the page that explains it.")
+                Text("Nothing right now. When you need a hint in Practise, the sentence shows up here with the page that explains it.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 6)
@@ -311,8 +311,7 @@ struct ReferenceHomeView: View {
     private func more(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline)
-                .foregroundStyle(Theme.accent)
+                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }

@@ -10,6 +10,7 @@ window: 12-01..01-06
 speakers: Elisa f, Giorgio m
 
 > Elisa: Giorgio, quale dolce compriamo per Natale? || Giorgio, which cake shall we buy for Christmas?
+@gloss dolce = cake, dessert
 @fn ask-choice
 > Giorgio: Il panettone, naturalmente! || The panettone, of course!
 @fn state-preference
@@ -20,8 +21,10 @@ speakers: Elisa f, Giorgio m
 > Giorgio: Perché? || Why?
 @fn ask-why
 @accept {Perché|Come mai}?
-> Giorgio: Nel panettone c'è l'uvetta! || There are raisins in panettone!
+> Elisa: Nel panettone c'è l'uvetta! || There are raisins in panettone!
+@gloss uvetta = raisins
 > Elisa: L'uvetta non mi piace. || I don't like raisins.
+@gloss uvetta = raisins
 @fn explain
 > Elisa: Il pandoro è semplice, con lo zucchero sopra. || Pandoro is simple, with sugar on top.
 > Giorgio: Il panettone è un dolce di Milano, e io sono di Milano. || Panettone is a cake from Milan, and I'm from Milan.
@@ -29,7 +32,7 @@ speakers: Elisa f, Giorgio m
 > Giorgio: Va bene, allora compriamo un panettone e un pandoro. || All right, then we'll buy a panettone and a pandoro.
 @fn agree
 > Elisa: E chi mangia tutto{tutto:pron}? || And who's going to eat it all?
-> Giorgio: Gli amici, i bambini, la nonna e io! || Our friends, the children, grandma and me!
+> Giorgio: Gli amici, i bambini, la nonna e io! || Our friends, the children, Grandma and me!
 
 ?? Perché Elisa non vuole il panettone? || Why doesn't Elisa want the panettone? @s6
 * Non le piace l'uvetta. || She doesn't like raisins.
