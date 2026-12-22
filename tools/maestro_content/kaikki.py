@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Iterable, Iterator
 
 from . import tags as tagmap
-from .normalize import nfc
+from .normalize import fold, nfc
 
 POS = {
     "verb": "v", "noun": "n", "adj": "adj", "adv": "adv", "prep": "prep", "article": "art",
@@ -123,6 +123,18 @@ def _clean_form(form: str) -> str | None:
     return form
 
 
+def _spelled(form: dict) -> str:
+    """An Italian form as it is written. Wiktionary marks where the stress falls (hànno, andàvo) and links
+    each form to the page with its real spelling (hanno, andavo). A form without a link is spelled as
+    shown (andrò)."""
+    shown = form.get("form", "")
+    for _, target in form.get("links", []):
+        page = target.split("#", 1)[0]
+        if fold(page) == fold(shown):
+            return page
+    return shown
+
+
 def parse(raw: dict, language: str = "it") -> tuple[Entry | None, list[FormOf]]:
     if language == "de":
         return parse_de(raw)
@@ -172,7 +184,7 @@ def parse(raw: dict, language: str = "it") -> tuple[Entry | None, list[FormOf]]:
         entry.auxiliary = _auxiliary(raw)
     seen: set[tuple[str, str]] = set()
     for f in raw.get("forms", []):
-        form = _clean_form(f.get("form", ""))
+        form = _clean_form(_spelled(f))
         if not form:
             continue
         ftags = f.get("tags", [])
