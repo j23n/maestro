@@ -45,9 +45,9 @@ Am Abend hat Jonas kalte Füße, volle Taschen und einen neuen Schirm. || In the
 * Bonbons || Candy
 - Kostüme || Costumes
 ?? Was macht das Mädchen mit dem Schirm? || What does the girl do with the umbrella? @s16,s17
-* Sie fängt Bonbons. || She catches candy.
-- Sie schützt sich vor dem Regen. || She protects herself from the rain.
-- Sie schenkt ihn Lena. || She gives it to Lena.
+* Es fängt Bonbons. || She catches candy.
+- Es schützt sich vor dem Regen. || She protects herself from the rain.
+- Es schenkt ihn Lena. || She gives it to Lena.
 ?? Regnet es am Rosenmontag? || Is it raining on Carnival Monday? @s13 = no
 ?? Was hat Jonas am Abend? || What does Jonas have in the evening? @s18
 - Einen vollen Wagen || A full float
