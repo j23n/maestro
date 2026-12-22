@@ -11,6 +11,14 @@ public struct TextExample: Sendable, Hashable, Identifiable {
 
     public var id: String { "\(textID)#\(sentence.id)" }
 
+    /// The marked words alone, for a list: "sono andata". An Italian word that opens the sentence loses its
+    /// capital; a German one keeps it, since it may be a noun's.
+    public var snippet: String {
+        let words = ranges.compactMap(sentence.text.substring).joined(separator: " ")
+        guard ranges.first?.start == 0, Language.of(id: textID) != .de else { return words }
+        return words.prefix(1).lowercased() + words.dropFirst()
+    }
+
     public init(textID: String, textTitle: String, sentence: Sentence, ranges: [UTF16Range]) {
         self.textID = textID
         self.textTitle = textTitle

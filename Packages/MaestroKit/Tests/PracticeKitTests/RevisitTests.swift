@@ -101,6 +101,7 @@ import PackKit
         #expect(hint.reason(now: now(0.1), calendar: calendar) == "needed a hint today")
         #expect(hint.reason(now: now(0.5), calendar: calendar) == "needed a hint yesterday")
         #expect(hint.reason(now: now(3), calendar: calendar) == "needed a hint on Monday")
+        #expect(hint.reason(here: true, now: now(3), calendar: calendar) == "needed a hint here on Monday")
         #expect(items([record("gap", .shown)])[0].reason(now: now(8), calendar: calendar) == "saw the answer last week")
         #expect(RelativeDay.phrase(for: t0, now: now(15), calendar: calendar) == "2 weeks ago")
         #expect(RelativeDay.phrase(for: t0, now: now(70), calendar: calendar) == "2 months ago")

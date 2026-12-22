@@ -36,9 +36,9 @@ public struct RevisitItem: Sendable, Hashable, Identifiable {
 
     public var id: String { page.key }
 
-    /// "needed a hint on Tuesday", "saw the answer last week".
-    public func reason(now: Date = .now, calendar: Calendar = .current) -> String {
-        let day = RelativeDay.phrase(for: at, now: now, calendar: calendar)
+    /// "needed a hint on Tuesday", "saw the answer last week"; on the page itself, "needed a hint here …".
+    public func reason(here: Bool = false, now: Date = .now, calendar: Calendar = .current) -> String {
+        let day = (here ? "here " : "") + RelativeDay.phrase(for: at, now: now, calendar: calendar)
         return outcome == .shown ? "saw the answer \(day)" : "needed a hint \(day)"
     }
 }

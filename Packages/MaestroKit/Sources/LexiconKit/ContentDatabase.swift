@@ -66,6 +66,11 @@ public final class ContentDatabase: Sendable {
         return rows?.first.flatMap(summary)
     }
 
+    /// The lemma's place in the frequency list, 1 for the most frequent; nil when it isn't in it.
+    public func frequencyRank(_ id: String) -> Int? {
+        (try? db.query("SELECT freq_rank FROM lemma WHERE id = ?", [.text(resolve(id))]))?.first?.int("freq_rank")
+    }
+
     public func lemmas(headword: String) -> [LemmaSummary] {
         let rows = (try? db.query(
             "SELECT \(Self.summaryColumns) FROM lemma l WHERE l.headword = ? AND l.retired = 0 ORDER BY length(l.id), l.id",

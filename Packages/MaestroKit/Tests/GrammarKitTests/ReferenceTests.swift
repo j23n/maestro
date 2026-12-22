@@ -41,6 +41,25 @@ import LexiconKit
     }
 }
 
+@Suite struct ReadingsInTextTests {
+    @Test func theMostFrequentLemmaComesFirst() throws {
+        let db = try SQLiteDatabase.inMemory()
+        try db.execute("""
+            CREATE TABLE meta (key TEXT, value TEXT);
+            CREATE TABLE id_redirect (old_id TEXT, new_id TEXT);
+            CREATE TABLE lemma (id TEXT, headword TEXT, pos TEXT, gender TEXT, freq_rank INTEGER, retired INTEGER);
+            INSERT INTO lemma VALUES ('it:era:n', 'era', 'n', 'f', 900, 0), ('it:essere:v', 'essere', 'v', NULL, 2, 0),
+              ('it:erare:v', 'erare', 'v', NULL, NULL, 0);
+            CREATE TABLE sense (id TEXT, lemma_id TEXT, ord INTEGER, gloss TEXT, retired INTEGER);
+            CREATE TABLE form (form TEXT, lemma_id TEXT, tag TEXT);
+            INSERT INTO form VALUES ('era', 'it:era:n', ''), ('era', 'it:essere:v', 'ind.impf.3s'), ('era', 'it:erare:v', 'ind.pres.3s');
+            """)
+        let lookup = Lookup(content: ContentDatabase(database: db))
+        #expect(lookup.readingsInText(of: "Era").map(\.lemma.id) == ["it:essere:v", "it:era:n", "it:erare:v"])
+        #expect(lookup.readingsInText(of: "xyz").isEmpty)
+    }
+}
+
 @Suite struct ReferenceSearchTests {
     let content: ContentDatabase
 

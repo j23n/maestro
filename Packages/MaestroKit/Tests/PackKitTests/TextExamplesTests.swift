@@ -38,6 +38,7 @@ import LanguageCore
         #expect(text.examples(ofTopic: "presente-indicativo", forms: ["ind.pres"]).map(\.sentence.id) == ["s1"])
         let compound = text.examples(ofTopic: "passato-prossimo", forms: ["ind.pp"])
         #expect(compound.map(\.sentence.id) == ["s4"] && compound.first?.ranges.count == 2)
+        #expect(compound.first?.snippet == "siamo andati")
     }
 
     @Test func taggedWordsCount() {
