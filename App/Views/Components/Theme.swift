@@ -1,26 +1,26 @@
 import SwiftUI
 import LanguageCore
-import PracticeKit
 
-/// Colours and type from design/tokens.json. The mocks are light only; dark values are first guesses.
+/// Colours and type from design/tokens.json. Controls are ink; colour says which collection a text belongs to.
 enum Theme {
     static let accent = Color.accentColor
-    static let ink = dynamic(0x17181A, 0xF2F2F4)
+    static let ink = dynamic(0x17181A, 0xF2F2F0)
     static let secondary = Color.secondary
-    static let background = dynamic(0xFFFFFF, 0x000000)
-    static let hairline = dynamic(0xE4E5E8, 0x3A3B3F)
+    static let background = dynamic(0xFFFFFF, 0x111214)
+    static let hairline = dynamic(0xE4E5E8, 0x2E3136)
     static let borderControl = dynamic(0x8E9299, 0x6A6E75)
     static let borderInput = dynamic(0xC3C6CC, 0x4A4E55)
     static let addedBorder = dynamic(0x8CC3A0, 0x2F6B45)
     static let surface = dynamic(0xF4F4F5, 0x1F2023)
     static let chip = dynamic(0xF1F2F4, 0x2A2B2F)
-    static let selectionFill = dynamic(0xDCE5FF, 0x23376E)
-    static let info = Pair(dynamic(0xEEF2FF, 0x1B2440), dynamic(0x1E3F99, 0xA9BEFF))
+    /// A button that isn't the screen's main one.
+    static let controlSecondary = dynamic(0xF3F3F4, 0x1E2024)
+    static let selectionFill = dynamic(0xE3E5E9, 0x3A3D44)
+    static let toggleOn = dynamic(0x2F8F57, 0x2F8F57)
+    static let info = Pair(surface, ink)
     static let added = Pair(dynamic(0xE7F3EC, 0x163222), dynamic(0x1D5A35, 0x9CD8B1))
     static let error = Pair(dynamic(0xFDECEA, 0x3A1715), dynamic(0x8E1B1B, 0xFFB4AB))
     static let warning = Pair(dynamic(0xFFF4E5, 0x3A2A10), dynamic(0x6B3A00, 0xFFCF8A))
-    /// A session's Read stage (tokens.json `color.stage.read`).
-    static let read = Pair(dynamic(0xF4EFE6, 0x2E2818), dynamic(0x5A4A2E, 0xE3D3B0))
     static let irregularForm = dynamic(0x9A4300, 0xFFA05C)
     static let irregularBadge = Pair(dynamic(0xFFF0E3, 0x3A2412), dynamic(0x8A3D00, 0xFFB57A))
 
@@ -38,28 +38,6 @@ enum Theme {
         case .word: Pair(dynamic(0xF1F2F4, 0x2A2B2F), dynamic(0x2B2E33, 0xE2E3E6))
         case .verbForm: Pair(dynamic(0xDDF1EB, 0x15302A), dynamic(0x1F5F52, 0x8FD6C3))
         case .grammar: Pair(dynamic(0xE3EAFF, 0x1B2440), dynamic(0x1E3F99, 0xA9BEFF))
-        }
-    }
-
-    /// A session stage's colours (tokens.json `color.stage`): Words, Grammar and Verbs share their
-    /// Remember kind's, Review uses warning's.
-    static func stage(_ stage: StageKind) -> Pair {
-        switch stage {
-        case .words: kind(.word)
-        case .grammar: kind(.grammar)
-        case .verbs: kind(.verbForm)
-        case .say: Pair(dynamic(0xF3E6FA, 0x33203F), dynamic(0x5B2378, 0xE2B8F5))
-        case .review: warning
-        case .questions: Pair(chip, dynamic(0x3B3F45, 0xC9CCD2))
-        }
-    }
-
-    static func level(_ level: String) -> Pair {
-        switch level {
-        case "A1": Pair(dynamic(0xE4F2D8, 0x1E2E12), dynamic(0x2F5A12, 0xB4DE8F))
-        case "A2": Pair(dynamic(0xCDEBE3, 0x15302A), dynamic(0x1F5F52, 0x8FD6C3))
-        case "B1": Pair(dynamic(0xDCE5FF, 0x1B2440), dynamic(0x1E3F99, 0xA9BEFF))
-        default: Pair(dynamic(0xE2D6FF, 0x2A1E48), dynamic(0x4B2A9B, 0xCDB8FF))
         }
     }
 
@@ -129,9 +107,10 @@ struct Tag: View {
     }
 }
 
+/// A text's or a topic's level, as plain text.
 struct LevelTag: View {
     let level: String
-    var body: some View { Tag(text: level, colors: Theme.level(level)) }
+    var body: some View { Text(level).font(.footnote).foregroundStyle(.secondary) }
 }
 
 struct KindTag: View {
@@ -202,7 +181,7 @@ struct LabeledSection<Content: View>: View {
     }
 }
 
-/// The primary action: a full-width ink button (Review, Show answer, Start reading).
+/// The screen's main action: a full-width ink button (Review, Show answer, Start reading).
 struct PrimaryButtonStyle: ButtonStyle {
     let fullWidth: Bool
     @Environment(\.isEnabled) private var isEnabled
@@ -212,23 +191,28 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .padding(.horizontal, fullWidth ? 0 : 20)
+            .padding(.horizontal, 20)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 50 : 44)
             .foregroundStyle(Theme.background)
-            .background(Theme.ink.opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.3),
-                        in: RoundedRectangle(cornerRadius: 12))
+            .background(Theme.ink.opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.3), in: Capsule())
+            .contentShape(Capsule())
     }
 }
 
-/// A secondary action: an outlined button.
+/// A secondary action: a light gray button.
 struct SecondaryButtonStyle: ButtonStyle {
+    var fullWidth = true
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
             .foregroundStyle(Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 12).stroke(Theme.borderControl))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .background(Theme.controlSecondary, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
     }
 }
 

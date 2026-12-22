@@ -40,11 +40,11 @@ struct SettingsView: View {
                     Text("Larger").tag(1.3)
                     Text("Largest").tag(1.5)
                 }
-                Toggle("Sentence translation in help", isOn: $prefs.translationInHelp)
+                Toggle("Sentence translation in help", isOn: $prefs.translationInHelp).tint(Theme.toggleOn)
             }
             Section {
                 Stepper("New items per day: \(prefs.newItemsPerDay)", value: $prefs.newItemsPerDay, in: 0...50)
-                Toggle("Daily reminder", isOn: $prefs.reminderEnabled)
+                Toggle("Daily reminder", isOn: $prefs.reminderEnabled).tint(Theme.toggleOn)
                 if prefs.reminderEnabled {
                     DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
                 }
