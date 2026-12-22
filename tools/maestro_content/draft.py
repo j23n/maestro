@@ -129,8 +129,12 @@ def describe_brief(lib: curriculum.Library, path: str) -> str:
     if meta.get("persons"):
         parts.append(f"Include verbs in these persons: {meta['persons']}.")
     if meta.get("window"):
-        parts.append(f"The library features the text in the window {meta['window']} (month-day, or days "
-                     "from Easter); write about that time of year, in a way that stays true every year.")
+        if packs.DATED_WINDOW_RE.fullmatch(meta["window"]):
+            parts.append(f"The library features the text once, in the window {meta['window']}; name the dates of what "
+                         "happened, so that it stays true when it is read later.")
+        else:
+            parts.append(f"The library features the text in the window {meta['window']} (month-day, or days "
+                         "from Easter); write about that time of year, in a way that stays true every year.")
     if meta.get("notes"):
         parts.append(meta["notes"])
     parts.append("Add 3 or 4 comprehension questions: multiple choice or yes/no/not stated, each pointing "

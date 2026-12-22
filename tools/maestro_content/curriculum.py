@@ -14,7 +14,7 @@ A text's front matter can carry a brief for the checker (all optional):
     avoid: passato-remoto                  grammar points it must not use
     words: 90-130                          length in words
     register: tu | Lei | tu, Lei        (German: du | Sie)
-    window: 12-01..01-06 | easter-60..easter-47   when the library features it
+    window: 12-01..01-06 | easter-60..easter-47 | 2027-03-01..2027-04-15   when the library features it
 """
 
 from __future__ import annotations
@@ -497,7 +497,7 @@ def check_text(lib: Library, text: TextFacts) -> list[Finding]:
             add("register", f"register must be {' or '.join(registers)}, not {r!r}")
     window = meta.get("window")
     if window and not packs.window_valid(window):
-        add("window", f"window {window!r} must look like 12-01..01-06 or easter-60..easter-47")
+        add("window", f"window {window!r} must look like {packs.WINDOW_FORMS}")
 
     # Near duplicates.
     mine = _shingles(text)

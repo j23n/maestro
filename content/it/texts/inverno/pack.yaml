@@ -4,3 +4,13 @@ releases:
     date: 2026-10-31
     note: Eight stories for the winter, from the Christmas market to Carnival
     adds: [inverno-01, inverno-02, inverno-03, inverno-04, inverno-05, inverno-06, inverno-07, inverno-08]
+features:
+  - title: L'inverno in festa
+    line: From the Christmas market to the Befana
+    texts: [inverno-01, inverno-02, inverno-03, inverno-04, inverno-05]
+  - title: Carnevale
+    line: Venice and the battle of the oranges
+    texts: [inverno-06, inverno-07]
+  - title: Sanremo
+    line: A week when all of Italy talks about songs
+    texts: [inverno-08]
