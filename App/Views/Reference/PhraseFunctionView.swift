@@ -10,6 +10,7 @@ struct PhraseFunctionView: View {
     let functionID: String
     @Environment(AppModel.self) private var model
     @Query private var progress: [TextProgress]
+    @State private var following: [PhraseFunction] = []
 
     init(functionID: String) { self.functionID = functionID }
 
@@ -29,6 +30,7 @@ struct PhraseFunctionView: View {
             }
             .background(Theme.background)
             .wordHelp()
+            .task(id: functionID) { following = await model.functions(after: functionID) }
             .navigationTitle(function.name)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -66,7 +68,7 @@ struct PhraseFunctionView: View {
                         Image(systemName: "speaker.wave.2.fill").frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel("Play \(phrase.text)")
+                    .accessibilityLabel(Text("Play \(Text(target: phrase.text))"))
                 }
                 .padding(.vertical, 12)
                 .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
@@ -87,11 +89,10 @@ struct PhraseFunctionView: View {
     }
 
     @ViewBuilder private var next: some View {
-        let functions = model.functions(after: functionID)
-        if !functions.isEmpty {
+        if !following.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel("What comes next")
-                ForEach(functions) { function in
+                ForEach(following) { function in
                     NavigationLink(value: Route.phrase(function.id)) {
                         HStack {
                             PhraseRow(function: function)

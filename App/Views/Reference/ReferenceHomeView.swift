@@ -299,7 +299,7 @@ struct ReferenceHomeView: View {
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 36)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -311,7 +311,7 @@ struct ReferenceHomeView: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(Theme.accent)
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

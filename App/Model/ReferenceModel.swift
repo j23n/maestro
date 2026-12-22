@@ -69,10 +69,13 @@ extension AppModel {
         return Array(out.prefix(Self.examplesOnAPage))
     }
 
-    /// What people say next in the texts' conversations, the most common first.
-    func functions(after id: String) -> [PhraseFunction] {
+    /// What people say next in the texts' conversations, the most common first. It goes through every text,
+    /// so it lets the screen draw between them.
+    func functions(after id: String) async -> [PhraseFunction] {
         var counts: [String: Int] = [:]
         for entry in entries {
+            await Task.yield()
+            if Task.isCancelled { return [] }
             for next in references(in: entry.id)?.following[id] ?? [] where next != id { counts[next, default: 0] += 1 }
         }
         return phraseFunctions.filter { counts[$0.id] != nil }
@@ -133,18 +136,18 @@ extension [TextProgress] {
 
 extension RevisitItem {
     /// "Imperfetto", "andare, presente", "Ordering food or drink".
-    @MainActor func title(in model: AppModel) -> String {
+    @MainActor func title(in model: AppModel) -> AttributedString {
         switch page {
         case .grammar(let id):
-            return model.grammarTitle(id)
+            return AttributedString(model.grammarTitle(id))
         case .verb(let lemmaID, _):
             let headword = LemmaID.headword(of: lemmaID)
-            guard let tag = formTag.flatMap(FormTag.init) else { return headword }
+            guard let tag = formTag.flatMap(FormTag.init) else { return AttributedString(target: headword) }
             let language = Language.of(id: lemmaID) ?? .it
             let tense = tag.mood == .ind ? tag.tense.name(in: tag.mood, language: language) : tag.shortTenseLabel(in: language)
-            return "\(headword), \(tense)"
+            return AttributedString(target: "\(headword), \(tense)")
         case .function(let id):
-            return model.phraseFunction(id)?.name ?? id
+            return AttributedString(model.phraseFunction(id)?.name ?? id)
         }
     }
 
