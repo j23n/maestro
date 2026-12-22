@@ -3,19 +3,18 @@ import LanguageCore
 import PackKit
 import PracticeKit
 
-/// One drill of a session: the sentence, the answer controls for its format, and the feedback panel
+/// One drill of Practise: the sentence, the answer controls for its format, and the feedback panel
 /// (HANDOFF.md 3.9). A role-play runs in `RoleplayView` inside it.
 struct DrillScreen: View {
     let text: ReadingText
     let drill: Drill
-    let stage: StageKind
-    let number: Int
-    let total: Int
+    let part: PracticePart
     let seed: String
     let onFinish: (Outcome) -> Void
     let onContinue: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.collectionColors) private var colors
     @State private var feedback = StepFeedback()
     @State private var panel: Panel?
     @State private var typed = ""
@@ -43,28 +42,21 @@ struct DrillScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ProgressView(value: Double(number - (isDone ? 0 : 1)), total: Double(max(total, 1)))
-                .tint(Theme.ink)
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .accessibilityLabel("Drill \(number) of \(total)")
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    tags
-                    Text(drill.prompt)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    content
-                    if let panel { panelView(panel) }
-                }
-                .padding(20)
-                .frame(maxWidth: 640, alignment: .leading)
-                .frame(maxWidth: .infinity)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                heading
+                Text(drill.prompt)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                content
+                if let panel { panelView(panel) }
             }
-            .scrollDismissesKeyboard(.interactively)
-            .accessibilityIdentifier("practice.drill")
+            .padding(20)
+            .frame(maxWidth: 640, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .accessibilityIdentifier("practice.drill")
         .safeAreaInset(edge: .bottom) { actions }
         .onAppear {
             if isFormat(.gap, .listen, .say) { fieldFocused = true }
@@ -80,29 +72,21 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    private var tags: some View {
-        HStack(spacing: 6) {
-            Tag(text: stage.title, colors: Theme.stage(stage))
-            if let detail = tagDetail {
-                Text(detail).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+    /// The part, and the grammar topic or function the drill is about.
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(part.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            if let detail {
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
             }
-            Spacer()
-            Text("\(number) of \(total)").font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
         }
     }
 
-    /// The topic, verb or function the drill is about, beside the stage tag.
-    private var tagDetail: String? {
+    private var detail: String? {
         switch drill.strandKind {
-        case .grammar:
-            return (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
-        case .verbs:
-            return drill.lemma.map { LemmaID.headword(of: $0) }
-        case .words:
-            return nil
-        case .say:
-            if let label = drill.label { return label }
-            return text.functions?.first(where: { $0.id == drill.function })?.name
+        case .grammar: (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
+        case .say: drill.label
+        case .words, .verbs: nil
         }
     }
 
@@ -134,9 +118,10 @@ struct DrillScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             Group {
                 if hasGap {
-                    Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? ""))
+                    Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? "",
+                                             color: colors.text))
                 } else {
-                    Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+                    Text(PracticeText.highlighted(sentenceText, range: drill.focus, color: colors.text))
                 }
             }
             .font(.system(.title2, design: .serif))
@@ -247,8 +232,7 @@ struct DrillScreen: View {
                 .accessibilityLabel("Play the word")
                 .accessibilityIdentifier("practice.play")
                 Button("Slower") { model.speech.say(drill.speak ?? drill.answer, slow: true) }
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
+                    .buttonStyle(SecondaryButtonStyle(fullWidth: false))
                 Spacer()
             }
             .padding(12)
@@ -300,9 +284,6 @@ struct DrillScreen: View {
             if let cue = drill.cue {
                 Text(cue).font(.system(.title2, design: .serif)).italic()
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            if let label = drill.label {
-                Text(label).font(.footnote).foregroundStyle(.secondary)
             }
             answerField
         }
@@ -441,7 +422,7 @@ struct DrillScreen: View {
 
     private var row: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+            Text(PracticeText.highlighted(sentenceText, range: drill.focus, color: colors.text))
                 .font(.system(.title3, design: .serif))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 0) {
@@ -514,7 +495,7 @@ struct DrillScreen: View {
     private var actions: some View {
         VStack(spacing: 4) {
             if isDone {
-                Button(number == total ? "See how it went" : "Continue", action: onContinue)
+                Button("Continue", action: onContinue)
                     .buttonStyle(PrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("practice.continue")

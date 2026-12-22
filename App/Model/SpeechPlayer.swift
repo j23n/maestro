@@ -27,6 +27,8 @@ struct SpeechSegment: Hashable {
     private(set) var segments: [SpeechSegment] = []
     private(set) var index: Int = 0
     private(set) var isPlaying = false
+    /// Goes up each time the loaded text was played to its end.
+    private(set) var timesFinished = 0
     /// UTF-16 range of the word being spoken, within the current segment's text.
     private(set) var wordRange: NSRange?
     var rate: Double = 0.9          // 0.6x to 1x of the normal speaking rate
@@ -116,6 +118,12 @@ struct SpeechSegment: Hashable {
         wordRange = nil
     }
 
+    /// Speaks the current segment again from its start.
+    func replay() {
+        pause()
+        play()
+    }
+
     func toggle() {
         isPlaying ? pause() : play()
     }
@@ -196,6 +204,7 @@ struct SpeechSegment: Hashable {
             play()
         } else {
             isPlaying = false
+            timesFinished += 1
         }
     }
 

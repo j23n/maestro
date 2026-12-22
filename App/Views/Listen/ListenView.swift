@@ -7,37 +7,19 @@ import PackKit
 struct ListenView: View {
     @Environment(AppModel.self) private var model
     @Query(sort: \TextProgress.updatedAt, order: .reverse) private var progress: [TextProgress]
-    @State private var showVoiceGuide = false
 
     var body: some View {
         let read = Set(progress.filter { $0.maxFractionRead > 0.5 || $0.finishedAt != nil }.map(\.textID))
         let entries = model.entries
         List {
             if !SpeechPlayer.hasEnhancedVoice(for: model.language) {
-                Section {
-                    Button {
-                        showVoiceGuide = true
-                    } label: {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "waveform.badge.exclamationmark").foregroundStyle(Theme.warning.foreground)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Only the standard \(model.language.name) voice is installed").font(.subheadline.weight(.semibold))
-                                Text("An Enhanced or Premium voice sounds much more natural. Tap for how to get one.")
-                                    .font(.footnote)
-                            }
-                        }
-                        .foregroundStyle(Theme.warning.foreground)
-                    }
-                    .buttonStyle(.plain)
+                Section { VoiceBanner(language: model.language) }
                     .listRowBackground(Theme.warning.background)
-                }
             }
             if let current = model.speech.currentSegment, let textID = current.id.split(separator: "#").first.map(String.init),
                let entry = entries.first(where: { $0.id == textID }) {
                 LabeledSection("Continue") {
-                    NavigationLink {
-                        PlayerView(textID: entry.id)
-                    } label: {
+                    NavigationLink(value: Route.listen(entry.id)) {
                         ListenRow(entry: entry, systemImage: model.speech.isPlaying ? "speaker.wave.2.fill" : "play.fill")
                     }
                 }
@@ -46,7 +28,7 @@ struct ListenView: View {
             if !fresh.isEmpty {
                 Section {
                     ForEach(fresh) { entry in
-                        NavigationLink { PlayerView(textID: entry.id, listenFirst: true) } label: {
+                        NavigationLink(value: Route.listen(entry.id)) {
                             ListenRow(entry: entry, systemImage: "ear")
                         }
                     }
@@ -60,7 +42,7 @@ struct ListenView: View {
             if !again.isEmpty {
                 LabeledSection("Listen again") {
                     ForEach(again) { entry in
-                        NavigationLink { PlayerView(textID: entry.id) } label: {
+                        NavigationLink(value: Route.listen(entry.id)) {
                             ListenRow(entry: entry, systemImage: "arrow.counterclockwise")
                         }
                     }
@@ -69,7 +51,33 @@ struct ListenView: View {
         }
         .plainPage()
         .navigationTitle("Listen")
-        .sheet(isPresented: $showVoiceGuide) { VoiceGuideView(language: model.language) }
+    }
+}
+
+/// Says that only the standard voice is installed, and opens the guide to a better one.
+struct VoiceBanner: View {
+    let language: Language
+    @State private var showGuide = false
+
+    var body: some View {
+        Button {
+            showGuide = true
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "waveform.badge.exclamationmark")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Only the standard \(language.name) voice is installed").font(.subheadline.weight(.semibold))
+                    Text("An Enhanced or Premium voice sounds much more natural. Tap for how to get one.")
+                        .font(.footnote)
+                }
+                .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(Theme.warning.foreground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showGuide) { VoiceGuideView(language: language) }
     }
 }
 
