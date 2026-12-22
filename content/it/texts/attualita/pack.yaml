@@ -1,6 +1,10 @@
 title: Attualità
 kind: news
 releases:
+  - version: 3
+    date: 2026-12-22
+    note: The justice referendum: a new story at four levels, from A1 to B2
+    adds: [attualita-05, attualita-06, attualita-07, attualita-08]
   - version: 2
     date: 2026-12-22
     note: The electoral law at three more levels, A1 to B1

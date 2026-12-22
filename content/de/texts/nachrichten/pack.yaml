@@ -1,6 +1,11 @@
 title: Nachrichten
 kind: news
 releases:
+  - version: 3
+    date: 2026-12-22
+    note: Germany's pension reform, told anew at four levels, from A1 to B2
+    adds: [nachrichten-05, nachrichten-06, nachrichten-07, nachrichten-08]
+    drops: [nachrichten-01, nachrichten-02, nachrichten-03, nachrichten-04]
   - version: 2
     date: 2026-12-22
     note: The pension reform at three more levels: A1, A2 and B2
