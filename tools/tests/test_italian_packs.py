@@ -113,6 +113,9 @@ def test_a_word_gets_the_entry_and_form_it_has_in_its_sentence(lex, text, transl
     ("Certo guarda la nonna.", "Certo looks at Grandma.", "Certo", "it:Certo:propn"),
     ("Allora guarda la camera.", "Then look at the room.", "Allora", "it:allora:conj"),
     ("Da allora guarda la camera.", "Since then she has looked at the room.", "allora", "it:allora:adv"),
+    ("Allora, a che ora andiamo?", "So, what time do we go?", "Allora", "it:allora:conj"),
+    ("Allora la nonna era a casa.", "At that time Grandma was at home.", "Allora", "it:allora:adv"),
+    ("La nonna è certa. Il nonno è certo.", "Grandma is sure. Grandpa is sure.", "certo", "it:certo:adj"),
     ("La nonna guarda uno di loro.", "Grandma looks at one of them.", "uno", "it:uno:num"),
     ("La nonna guarda una camera.", "Grandma looks at a room.", "una", "it:uno:art"),
 ])
