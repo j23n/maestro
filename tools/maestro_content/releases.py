@@ -12,6 +12,14 @@ content/<lang>/texts/<collection>/pack.yaml names the pack and lists its release
         drops: [inverno-02]
       - version: 1
         ...
+    features:
+      - title: Carnevale
+        line: Venice and the battle of the oranges
+        texts: [inverno-06, inverno-07]
+
+`kind: news`, under the title, marks a pack of stories from the news. Features name what Today's card
+advertises (HANDOFF.md 3.10): a moment of the year or one news story, with an English line. Their dates are
+the texts' own `window:`s. A text belongs to one feature at most; those in none go by the pack's title.
 
 A text ships when a release adds it and no later one drops it. `make release PACK=inverno` writes the next
 entry: it adds the collection's unreleased texts, lists the released ones whose source changed, and saves both
@@ -33,6 +41,8 @@ from .grammar import id_prefix
 FILE = "pack.yaml"
 HASHES = "texts.tsv"
 LISTS = ("adds", "changes", "drops")
+KINDS = ("news",)
+ENTRY_KEYS = {"releases": ("version", "date", "note", *LISTS), "features": ("title", "line", "texts")}
 
 
 class ReleaseError(ValueError):
@@ -50,10 +60,19 @@ class Release:
 
 
 @dataclass
+class Feature:
+    title: str
+    line: str
+    texts: list[str]
+
+
+@dataclass
 class Pack:
     collection: str
     title: str
     releases: list[Release] = field(default_factory=list)  # oldest first
+    kind: str = ""  # one of KINDS, or empty
+    features: list[Feature] = field(default_factory=list)
 
     @property
     def version(self) -> int:
@@ -79,30 +98,55 @@ def load(collection_dir: str, language: str = "it") -> Pack:
     if not os.path.exists(path):
         return pack
     prefix = id_prefix(language)
-    entries: list[dict[str, str]] = []
+    sections: dict[str, list[dict[str, str]]] = {"releases": [], "features": []}
+    section = ""
     with open(path, encoding="utf-8") as fh:
         for n, raw in enumerate(fh, start=1):
             line = raw.rstrip()
-            if not line or line.lstrip().startswith("#") or line == "releases:":
+            if not line or line.lstrip().startswith("#"):
                 continue
+            if line.removesuffix(":") in sections and line.endswith(":"):
+                section = line[:-1]
+                continue
+            entries = sections.get(section, [])
             m = re.fullmatch(r"(  - |    )?(\w+):\s*(.*)", line)
-            if not m or (m.group(1) == "    " and not entries):
+            if not m or (m.group(1) and not section) or (m.group(1) == "    " and not entries):
                 raise ReleaseError(f"{path}:{n}: expected 'key: value'")
             indent, key, value = m.groups()
             if indent is None:
-                if key != "title" or not value:
-                    raise ReleaseError(f"{path}:{n}: expected a title or releases")
-                pack.title = value
+                if key == "title" and value:
+                    pack.title = value
+                elif key == "kind" and value in KINDS:
+                    pack.kind = value
+                else:
+                    raise ReleaseError(f"{path}:{n}: expected a title, kind: {' or '.join(KINDS)}, releases or features")
                 continue
             if indent == "  - ":
                 entries.append({})
-            if key not in ("version", "date", "note", *LISTS) or key in entries[-1]:
+            if key not in ENTRY_KEYS[section] or key in entries[-1]:
                 raise ReleaseError(f"{path}:{n}: unexpected {key!r}")
             entries[-1][key] = value
-    for e in reversed(entries):
+    for e in reversed(sections["releases"]):
         pack.releases.append(_release(e, path, prefix))
+    pack.features = [_feature(e, path, prefix) for e in sections["features"]]
     _check(pack, path)
     return pack
+
+
+def _ids(value: str, where: str, prefix: str) -> list[str]:
+    if not (value.startswith("[") and value.endswith("]")):
+        raise ReleaseError(f"{where} must look like [inverno-09, inverno-10]")
+    return [prefix + t.strip() for t in value[1:-1].split(",") if t.strip()]
+
+
+def _feature(entry: dict[str, str], path: str, prefix: str) -> Feature:
+    where = f"{path}: feature {entry.get('title') or '?'}"
+    if missing := [k for k in ENTRY_KEYS["features"] if not entry.get(k)]:
+        raise ReleaseError(f"{where}: needs {', '.join(missing)}")
+    texts = _ids(entry["texts"], f"{where}: texts", prefix)
+    if not texts:
+        raise ReleaseError(f"{where}: needs texts")
+    return Feature(entry["title"], entry["line"], texts)
 
 
 def _release(entry: dict[str, str], path: str, prefix: str) -> Release:
@@ -113,12 +157,7 @@ def _release(entry: dict[str, str], path: str, prefix: str) -> Release:
         _dt.date.fromisoformat(entry.get("date", ""))
     except ValueError:
         raise ReleaseError(f"{where}: date must look like 2027-01-15") from None
-    lists = {}
-    for key in LISTS:
-        value = entry.get(key, "[]")
-        if not (value.startswith("[") and value.endswith("]")):
-            raise ReleaseError(f"{where}: {key} must look like [inverno-09, inverno-10]")
-        lists[key] = [prefix + t.strip() for t in value[1:-1].split(",") if t.strip()]
+    lists = {key: _ids(entry.get(key, "[]"), f"{where}: {key}", prefix) for key in LISTS}
     return Release(int(entry["version"]), entry["date"], entry.get("note", ""), **lists)
 
 
@@ -138,6 +177,12 @@ def _check(pack: Pack, path: str) -> None:
             if text_id not in out:
                 raise ReleaseError(f"{where}: names {text_id}, which isn't released")
         out -= set(r.drops)
+    featured: set[str] = set()
+    for f in pack.features:
+        for text_id in f.texts:
+            if text_id in featured:
+                raise ReleaseError(f"{path}: feature {f.title}: {text_id} is already in a feature")
+            featured.add(text_id)
 
 
 # --- hashes of released sources -------------------------------------------------------------
@@ -167,13 +212,18 @@ def save_hashes(ids_dir: str, hashes: dict[str, str]) -> None:
 
 def render(pack: Pack, language: str) -> str:
     prefix = id_prefix(language)
-    lines = [f"title: {pack.title}", "releases:"]
+    lines = [f"title: {pack.title}", *([f"kind: {pack.kind}"] if pack.kind else []), "releases:"]
     for r in reversed(pack.releases):
         lines += [f"  - version: {r.version}", f"    date: {r.date}", f"    note: {r.note}"]
         for key in LISTS:
             ids = [t.removeprefix(prefix) for t in getattr(r, key)]
             if ids:
                 lines.append(f"    {key}: [{', '.join(ids)}]")
+    if pack.features:
+        lines.append("features:")
+    for f in pack.features:
+        ids = [t.removeprefix(prefix) for t in f.texts]
+        lines += [f"  - title: {f.title}", f"    line: {f.line}", f"    texts: [{', '.join(ids)}]"]
     return "\n".join(lines) + "\n"
 
 

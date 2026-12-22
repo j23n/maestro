@@ -166,13 +166,51 @@ def test_pack_files_are_checked(tmp_path, body, message):
 
 
 def test_pack_files_leave_the_language_prefix_out(tmp_path):
-    pack = releases.Pack("alltag", "Alltag", [releases.Release(1, "2026-11-02", "Los: geht's", ["de:alltag-01"])])
+    pack = releases.Pack("alltag", "Alltag", [releases.Release(1, "2026-11-02", "Los: geht's", ["de:alltag-01"])],
+                         "news", [releases.Feature("Der Umzug", "Moving: what it takes", ["de:alltag-01"])])
     text = releases.render(pack, "de")
-    assert "adds: [alltag-01]" in text
+    assert "adds: [alltag-01]" in text and "texts: [alltag-01]" in text
     folder = tmp_path / "alltag"
     folder.mkdir()
     (folder / releases.FILE).write_text(text, encoding="utf-8")
     assert releases.load(str(folder), "de") == pack
+
+
+@pytest.mark.parametrize("body, message", [
+    ("kind: gossip\n", "expected a title, kind: news"),
+    ("features:\n  - title: B\n    texts: [a-01]\n", "feature B: needs line"),
+    ("features:\n  - title: B\n    line: b\n    texts: []\n", "feature B: needs texts"),
+    ("features:\n  - title: B\n    line: b\n    texts: a-01\n", "texts must look like"),
+    ("features:\n  - title: B\n    date: 2027-01-15\n", "unexpected 'date'"),
+    ("features:\n  - title: B\n    line: b\n    texts: [a-01]\n  - title: C\n    line: c\n    texts: [a-01]\n",
+     "feature C: a-01 is already in a feature"),
+])
+def test_features_are_checked(tmp_path, body, message):
+    (tmp_path / releases.FILE).write_text("title: A\n" + body, encoding="utf-8")
+    with pytest.raises(releases.ReleaseError, match=message):
+        releases.load(str(tmp_path))
+
+
+def test_features_ship_with_their_released_texts(world):
+    world.release(texts=["viaggi-01"])
+    path = world.folder / releases.FILE
+    path.write_text(path.read_text(encoding="utf-8").replace("releases:", "kind: news\nreleases:") + (
+        "features:\n  - title: A Bologna\n    line: A family trip\n    texts: [viaggi-01, viaggi-02]\n"
+        "  - title: Dopo\n    line: Later\n    texts: [viaggi-03]\n"), encoding="utf-8")
+    _, _, errors = world.build()
+    assert errors == ["viaggi: the feature 'Dopo' names viaggi-03, which isn't a text of the collection"]
+    other = world.folder.parent / "altro"
+    other.mkdir()
+    (other / "viaggi-03.md").write_text(TEXT.format(title="Altro", order=3, status="draft").replace(
+        "collection: viaggi", "collection: altro"), encoding="utf-8")
+    assert world.build()[2] == errors, "a text of another collection doesn't count"
+    manifest = world.build(released_only=True)[0]
+    assert manifest["kind"] == "news"
+    assert manifest["features"] == [{"title": "A Bologna", "line": "A family trip", "texts": ["viaggi-01"]}]
+    before = releases.load(str(world.folder))
+    world.release()
+    after = releases.load(str(world.folder))
+    assert (after.version, after.kind, after.features) == (2, before.kind, before.features), "a release keeps them"
 
 
 @pytest.mark.parametrize("language", ["it", "de"])
@@ -188,6 +226,7 @@ def test_the_repositorys_releases_match_its_texts(language):
             known = {s.id for s in saved[text_id]}
             refs = {ref for q in src.questions for ref in q["answerSentences"]}
             assert refs <= known | set(sentence_ids.assign(saved[text_id], src.sentence_texts()))
+        assert {t for f in pack.features for t in f.texts} <= set(pack.released())
 
 
 def test_the_pinned_dumps_have_one_copy_each():
@@ -196,6 +235,17 @@ def test_the_pinned_dumps_have_one_copy_each():
     for lang in build_content.LANGUAGES:
         assert len(build_content.pin(lang)) == 64
         assert build_content.pin(lang)[:12] in build_content.copy_name(lang)
+        ours = [url for name, url in build_content.sources() if name == build_content.SOURCE_NAMES[lang] and "{copy}" in url]
+        name = build_content.copy_name(lang)
+        assert [u.replace("{copy}", name).split("/download/")[1] for u in ours] == [f"{name}/{name}.jsonl.gz"]
+
+
+def test_exported_copies_are_named_as_the_downloads_expect(tmp_path, monkeypatch):
+    import build_content
+
+    monkeypatch.setattr(build_content, "fetch", lambda cache, lang: build_content.SAMPLES[lang])
+    build_content.export("", str(tmp_path))
+    assert sorted(os.listdir(tmp_path)) == sorted(f"{build_content.copy_name(lang)}.jsonl.gz" for lang in build_content.LANGUAGES)
 
 
 def test_a_dump_that_isnt_the_pinned_one_is_refused(tmp_path, monkeypatch):

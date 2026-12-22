@@ -63,6 +63,26 @@ import Testing
         #expect(try carnevale.end(from: date(2027, 2, 1), calendar: calendar) == calendar.startOfDay(for: date(2027, 2, 9)))
     }
 
+    @Test func aWindowWithYearsHappensOnce() throws {
+        let news = try #require(FeatureWindow("2026-12-22..2027-02-28"))
+        #expect(news.start == .dated(year: 2026, month: 12, day: 22))
+        #expect(news.description == "2026-12-22..2027-02-28")
+        for day in try [date(2026, 12, 22), date(2027, 1, 1), date(2027, 2, 28)] {
+            #expect(news.contains(day, calendar: calendar))
+            #expect(try news.end(from: day, calendar: calendar) == calendar.startOfDay(for: date(2027, 2, 28)))
+        }
+        for day in try [date(2026, 12, 21), date(2027, 3, 1), date(2027, 12, 25), date(2025, 12, 25)] {
+            #expect(!news.contains(day, calendar: calendar))
+            #expect(news.end(from: day, calendar: calendar) == nil)
+        }
+    }
+
+    @Test(arguments: ["2027-02-28..2026-12-22", "2027-02-01..2027-02-29", "2026-12-22..02-28", "12-22..2027-02-28",
+                      "27-02-01..27-02-28", "2027-02..2027-03", "2027-01-01..easter-47"])
+    func aWindowWithYearsNeedsTwoRealDaysInOrder(text: String) {
+        #expect(FeatureWindow(text) == nil)
+    }
+
     @Test func windowIsGregorianWhateverTheDeviceCalendar() throws {
         // A Buddhist-calendar device calls 2026 the year 2569; an Islamic one has another month 12.
         let winter = try #require(FeatureWindow("12-01..01-06"))
