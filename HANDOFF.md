@@ -189,7 +189,7 @@ The app opens here. The page has three parts and stays short on purpose.
   2. New texts without a window, under "New texts", the newest release first.
   3. A collection the learner hasn't opened, under "More to read", one with a text at their level first.
   - A text with a window is put forward only inside it, even when it is new, so a pack can ship long before its time. Opened texts leave the card.
-  - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out.
+  - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out. The count takes in the rest too: the next lesson and harder texts are part of the collection the card opens.
 - Settings opens from a button beside the title.
 - No streaks, scores or goals.
 

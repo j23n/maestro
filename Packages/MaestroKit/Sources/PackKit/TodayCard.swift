@@ -39,7 +39,8 @@ extension PackLibrary {
     /// 3. a collection the learner hasn't opened, one with a text at their level first.
     ///
     /// A text with a window is only put forward inside it, even when it is new. A card needs a text that is
-    /// at most one level above the learner's and isn't already Today's next lesson.
+    /// at most one level above the learner's and isn't already Today's next lesson. Its `texts` still
+    /// hold those, since they are part of what the card opens.
     ///
     /// - Parameters:
     ///   - opened: the texts the learner has opened.
