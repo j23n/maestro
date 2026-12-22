@@ -9,7 +9,7 @@ recycle: passato-prossimo
 window: 2026-12-22..2027-01-31
 
 Nel marzo 2026 gli italiani hanno votato in un referendum sulla riforma della giustizia del governo Meloni. || In March 2026 Italians voted in a referendum on the Meloni government's reform of the justice system.
-Ha vinto il No{no:n}, con poco{poco:adv} più del 53 per cento dei voti, e la Costituzione è rimasta com'era. || The No side won, with a little over 53 percent of the votes, and the Constitution stayed as it was.
+Ha vinto il No, con poco{poco:adv} più del 53 per cento dei voti, e la Costituzione è rimasta com'era. || The No side won, with a little over 53 percent of the votes, and the Constitution stayed as it was.
 @gloss No = No, a vote against
 @unit poco più | gloss=a little over
 @unit per cento | gloss=percent
@@ -35,11 +35,11 @@ Per chi era contrario, invece, la riforma avrebbe indebolito tutti i magistrati 
 
 Dopo il voto Meloni ha detto di rispettare la decisione degli italiani. || After the vote Meloni said she respected the Italians' decision.
 La discussione, però, non è finita. || The discussion isn't over, though.
-In autunno Forza Italia, uno dei partiti di governo, ha annunciato che vuole provare di nuovo a separare le carriere. || In the fall Forza Italia, one of the governing parties, announced that it wants to try again to separate the careers.
+In autunno Forza{forza:intj=come on} Italia, uno dei partiti di governo, ha annunciato che vuole provare di nuovo a separare le carriere. || In the fall Forza Italia, one of the governing parties, announced that it wants to try again to separate the careers.
 @unit Forza Italia | gloss=Forza Italia, a center-right party
 @gloss Forza = go, come on (here part of the party's name)
 @unit di nuovo | gloss=again
-Ci vorrà tempo: forse se{si:pron} ne occuperà il nuovo Parlamento, dopo le elezioni del 2027. || It will take time: perhaps the new Parliament will deal with it, after the 2027 elections.
+Ci vorrà tempo: forse se{si:pron} ne occuperà{occuparsi:v=see to} il nuovo Parlamento, dopo le elezioni del 2027. || It will take time: perhaps the new Parliament will deal with it, after the 2027 elections.
 @unit Ci vorrà | gloss=it will take
 @unit se ne occuperà | gloss=will deal with it
 @gloss se = itself (part of occuparsi)

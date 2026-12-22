@@ -19,7 +19,7 @@ Sai che studio{studiare:v} a Bologna, ma io sono di Palermo e dovevo votare lì.
 Il viaggio però è lungo e costa troppo. || But the trip is long and costs too much.
 @gloss troppo = too much
 
-Poi un'amica mi ha dato un'idea: fare la rappresentante di lista a Bologna. || Then a friend gave me an idea: sign up as a party or committee representative in Bologna.
+Poi un'amica mi ha dato un'idea: fare{=work as} la rappresentante di lista a Bologna. || Then a friend gave me an idea: sign up as a party or committee representative in Bologna.
 @unit rappresentante di lista | gloss=representative of a party or a committee at a polling station
 @gloss fare = be, work as
 I rappresentanti controllano il voto e votano nel seggio dove lavorano. || The representatives watch the voting, and vote at the polling station where they work.

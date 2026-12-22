@@ -18,20 +18,20 @@ In Kassel fragt eine Reporterin Leute auf der Straße{=street; road}, was sie ü
 > Reporterin: Guten Tag! Haben Sie kurz Zeit? || Hello! Do you have a moment?
 @fn greet
 > Herr Albrecht: Ja, klar. Ich bin Dachdecker und arbeite, seit ich 17 bin. || Yes, sure. I'm a roofer, and I've been working since I was 17.
-> Reporterin: Wer 45 Jahre Beiträge gezahlt hat, kann heute zwei Jahre früher{früher:adv} in Rente gehen{=to walk}. || Today, anyone who has paid contributions for 45 years can retire two years early.
+> Reporterin: Wer 45 Jahre Beiträge gezahlt hat, kann heute zwei Jahre früher{früh:adj} in Rente gehen{=to walk}. || Today, anyone who has paid contributions for 45 years can retire two years early.
 @unit in Rente gehen | gloss=retire | note=*Die Rente* is the pension; you "go into" it.
 @gloss früher = earlier
 @gloss in = into
 > Reporterin: In Zukunft soll{=intended} es nur noch ein Jahr sein. Wie finden Sie das{=this}? || In the future it is supposed to be only one year. What do you think of that?
 @unit nur noch | gloss=only (it was more before)
 > Herr Albrecht: Das finde ich falsch, weil mein Rücken schon jetzt wehtut. || I think that's wrong, because my back already hurts.
-> Herr Albrecht: Die Politiker sollten mal eine Woche mit mir auf dem Dach arbeiten! || The politicians should work on the roof with me for a week!
+> Herr Albrecht: Die Politiker sollten mal{=Softening} eine Woche mit mir auf dem Dach arbeiten! || The politicians should work on the roof with me for a week!
 @gloss mal = just, once (makes a wish or a request sound casual)
 
 > Reporterin: Und Sie? Sind Sie auch gegen die Reform? || And you? Are you against the reform too?
 > Lea: Nein, ich finde es richtig{richtig:adj=correct}, dass sich etwas{etwas:pron} ändert. || No, I think it's right that something is changing.
 > Lea: Die Menschen leben länger, und meine Generation muss dafür bezahlen. || People are living longer, and my generation has to pay for it.
-> Reporterin: Ab 2028 soll{=intended} ein kleiner Teil vom Lohn an die Börse. Ist das eine gute Idee? || From 2028 a small part of wages is supposed to go into the stock market. Is that a good idea?
+> Reporterin: Ab 2028 soll{=intended} ein kleiner Teil vom Lohn an{=to, for} die Börse. Ist das eine gute Idee? || From 2028 a small part of wages is supposed to go into the stock market. Is that a good idea?
 @gloss vom = of the
 @gloss an = to
 > Lea: Ja, wenn das Geld dort wirklich wächst. || Yes, if the money really grows there.
@@ -40,7 +40,7 @@ In Kassel fragt eine Reporterin Leute auf der Straße{=street; road}, was sie ü
 > Frau Vogel: Es tut mir leid, ich habe überhaupt keine Zeit! || I'm sorry, I have no time at all!
 @unit tut mir leid | gloss=I'm sorry (literally: it does me sorrow)
 > Reporterin: Müssen Sie zur Arbeit? || Do you have to go to work?
-> Frau Vogel: Nein, ich bin in Rente. Da hat man nie Zeit! || No, I'm retired. When you're retired, you never have time!
+> Frau Vogel: Nein, ich bin in Rente. Da{=at that moment} hat man nie Zeit! || No, I'm retired. When you're retired, you never have time!
 @unit in Rente | gloss=retired
 @gloss Da = then, in that situation
 

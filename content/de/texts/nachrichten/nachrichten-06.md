@@ -12,7 +12,7 @@ Heute arbeitet Karin zum letzten Mal in der Bäckerei. || Today Karin is working
 @unit zum letzten Mal | gloss=for the last time
 @gloss zum = for the
 Sie ist 64 Jahre alt und hat 45 Jahre gearbeitet. || She is 64 years old and has worked for 45 years.
-Deshalb kann sie zwei Jahre früher in Rente gehen{=to walk} als andere. || That's why she can retire two years earlier than others.
+Deshalb kann sie zwei Jahre früher{früh:adj} in Rente gehen{=to walk} als andere. || That's why she can retire two years earlier than others.
 @unit in Rente gehen | gloss=retire | note=*Die Rente* is the pension; you "go into" it.
 @gloss früher = earlier
 @gloss in = into
@@ -23,7 +23,7 @@ Ihr Kollege Ali ist viel jünger als{=than} sie. || Her colleague Ali is much yo
 Er muss vielleicht länger arbeiten als{=than} Karin. || He may have to work longer than Karin.
 Die Menschen leben heute länger, und die Renten kosten mehr{=more} Geld. || People live longer today, and pensions cost more money.
 Deshalb will die Regierung die Regeln für die Rente ändern. || That's why the government wants to change the rules for the pension.
-Aber das neue Gesetz{nom} kommt erst{=not until} 2027 oder noch später. || But the new law won't come until 2027 or even later.
+Aber das neue Gesetz{nom=legal norm} kommt erst{=not until} 2027 oder noch später. || But the new law won't come until 2027 or even later.
 @gloss Gesetz = law
 @unit noch später | gloss=even later
 

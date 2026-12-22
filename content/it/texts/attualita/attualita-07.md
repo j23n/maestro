@@ -11,7 +11,7 @@ window: 2026-12-22..2027-01-31
 speakers: Sergio m, Signora Conti f, Signor Ferri m
 
 È martedì 24 marzo 2026 e al bar di Sergio tutti parlano del referendum. || It's Tuesday, March 24, 2026, and at Sergio's café everyone is talking about the referendum.
-Il No{no:n} ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia non si fa. || The No side won with about 53 percent of the votes, and the justice reform isn't happening.
+Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia non si fa. || The No side won with about 53 percent of the votes, and the justice reform isn't happening.
 @gloss No = No, a vote against
 @unit per cento | gloss=percent
 @unit non si fa | gloss=isn't happening
@@ -19,7 +19,7 @@ Il No{no:n} ha vinto con circa il 53 per cento dei voti, e la riforma della gius
 > Signora Conti: Un cappuccino, Sergio: oggi sono contenta! || A cappuccino, Sergio: I'm happy today!
 @fn order
 @accept Un cappuccino, Sergio: {oggi sono {contenta|contento|felice}|sono {contenta|contento|felice} oggi}!
-> Sergio: Glielo porto subito, signora. || I'll bring it to you right away, ma'am.
+> Sergio: Glielo porto subito, signora{=address}. || I'll bring it to you right away, ma'am.
 @gloss signora = ma'am, madam
 @unit Glielo | grammar=combined-pronouns | gloss=it to you | note=*Gli* or *le* + *lo* becomes one word, *glielo*. With *Lei* it means "it to you".
 > Signor Ferri: Anche per me un cappuccino, e un cornetto: io ho votato Sì e sono triste. || A cappuccino for me too, and a croissant: I voted Yes and I'm sad.
@@ -49,7 +49,7 @@ Il No{no:n} ha vinto con circa il 53 per cento dei voti, e la riforma della gius
 @gloss Lei = you (polite)
 @unit Ce lo dica | grammar=combined-pronouns | gloss=tell us (it)
 @gloss lo = it
-> Sergio: Ve lo dico subito: due cappuccini e un cornetto… fanno cinque euro! || I'll tell you right away: two cappuccinos and a croissant… that's five euros!
+> Sergio: Ve lo dico subito: due cappuccini e un cornetto… fanno{=add up to} cinque euro! || I'll tell you right away: two cappuccinos and a croissant… that's five euros!
 @unit Ve lo dico | grammar=combined-pronouns | gloss=I'll tell you (it)
 @gloss lo = it
 @gloss fanno = make, come to

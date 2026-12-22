@@ -25,7 +25,7 @@ Opa ist 64. || Grandpa is 64.
 > Emma: Kann ich auch in Rente gehen{=to walk}? || Can I retire too?
 @unit in Rente gehen | gloss=retire
 @gloss in = into
-> Opa: Nein, du musst in die Schule gehen{=to walk}! || No, you have to go to school!
+> Opa: Nein, du musst in{=into} die Schule gehen{=to walk}! || No, you have to go to school!
 
 Dieser Text ist vom 22. Dezember 2026. || This text is from December 22, 2026.
 

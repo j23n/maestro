@@ -15,11 +15,11 @@ Doch am 22. Dezember gab Bundeskanzler Friedrich Merz in einem Podcast zu, dass 
 Der Entwurf für{=intended} das Gesetz{=legal norm} soll{=intended} nun im Frühjahr 2027 fertig sein. || The draft of the law is now supposed to be ready in spring 2027.
 @gloss Gesetz = law
 
-Dabei liegen die Vorschläge seit Juni auf dem Tisch. || Yet the proposals have been on the table since June.
+Dabei{=indeed} liegen die Vorschläge seit Juni auf dem Tisch. || Yet the proposals have been on the table since June.
 @gloss Dabei = yet, even though
 @unit auf dem Tisch | gloss=on the table
 @gloss Tisch = table
-Eine Kommission empfahl damals, das Rentenalter{=retirement age} an die Lebenserwartung zu binden. || At the time a commission recommended tying the retirement age to life expectancy.
+Eine Kommission empfahl damals, das Rentenalter{=retirement age} an{=to, for} die Lebenserwartung zu binden. || At the time a commission recommended tying the retirement age to life expectancy.
 @gloss zu = to (before an infinitive)
 @gloss an = to
 Wenn die Menschen immer älter werden, müssten sie auch etwas länger arbeiten. || If people live longer, they would also have to work a little longer.
@@ -34,7 +34,7 @@ Dieses Geld würde man am Kapitalmarkt anlegen. || This money would be invested 
 @gloss anlegen = invest
 
 Besonders umstritten{umstritten:adj} ist die{der:art} „Rente mit 63“. || "Retirement at 63" is especially controversial.
-Nach 45 Jahren mit Beiträgen kann man ohne Abzüge zwei Jahre früher aufhören{=to quit} als{=than} andere. || After 45 years of contributions you can stop two years earlier than others with no deductions.
+Nach 45 Jahren mit Beiträgen kann man ohne Abzüge zwei Jahre früher{früh:adj} aufhören{=to quit} als{=than} andere. || After 45 years of contributions you can stop two years earlier than others with no deductions.
 @gloss früher = earlier
 @gloss Abzüge = deductions
 Der Name täuscht aber{aber:conj}: Wer 1962 geboren ist, muss dafür inzwischen 64 Jahre und acht Monate alt sein. || But the name is misleading: anyone born in 1962 now has to be 64 years and eight months old for that.
@@ -43,7 +43,7 @@ Der Name täuscht aber{aber:conj}: Wer 1962 geboren ist, muss dafür inzwischen 
 Die Kommission hätte diese Regel am liebsten ganz{=wholly} abgeschafft, doch 69 Prozent der Deutschen sind laut einer Umfrage gegen eine Abschaffung. || The commission would have preferred to abolish this rule completely, but according to a poll 69 percent of Germans are against abolishing it.
 @unit am liebsten | gloss=preferably, most of all
 Anfang{Anfang:n} Dezember fanden CDU, CSU und SPD einen Kompromiss. || At the beginning of December the CDU, the CSU and the SPD found a compromise.
-Ab 2047 könnte man nur noch ein Jahr früher aufhören{=to quit}, nicht mehr zwei. || From 2047 you could stop only one year earlier, no longer two.
+Ab 2047 könnte man nur noch ein Jahr früher{früh:adj} aufhören{=to quit}, nicht mehr zwei. || From 2047 you could stop only one year earlier, no longer two.
 @gloss früher = earlier
 @unit nur noch | gloss=only (it was more before)
 @unit nicht mehr | gloss=no longer
