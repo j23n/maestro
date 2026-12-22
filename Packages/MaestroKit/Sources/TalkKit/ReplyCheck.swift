@@ -1,0 +1,83 @@
+import LanguageCore
+import LexiconKit
+
+/// Checks the partner's lines against the dictionary, so that every word the learner can tap has an entry
+/// and few are above the text's level (HANDOFF.md 3.12). The model never names entries: the app looks the
+/// words up itself, as it does for a tap.
+public struct ReplyCheck: Sendable {
+    public struct Result: Sendable, Hashable {
+        /// Words the dictionary doesn't have.
+        public let unknown: [String]
+        /// Words rarer than the level's core vocabulary that nobody has used yet.
+        public let hard: [String]
+
+        public init(unknown: [String], hard: [String]) {
+            self.unknown = unknown
+            self.hard = hard
+        }
+
+        /// One hard word is fine: a tap explains it.
+        public var isFine: Bool { unknown.isEmpty && hard.count <= 1 }
+    }
+
+    let lookup: Lookup
+    /// The last frequency rank of the level's core vocabulary (`coreRank` in content/<lang>/curriculum).
+    let coreRank: Int
+    /// The words of the text and the topic, names included. They were reviewed, so they always pass.
+    private let reviewed: Set<String>
+    private var familiar: Set<String>
+
+    public init(lookup: Lookup, coreRank: Int, text: TalkText, topic: TalkTopic) {
+        self.lookup = lookup
+        self.coreRank = coreRank
+        let lines = [text.title, text.body, topic.opening] + topic.points
+        let words = lines.flatMap(Self.words(of:))
+        reviewed = Set(words.map(Normalizer.query))
+        familiar = Set(words.flatMap { lookup.readingsInText(of: $0).map(\.lemma.id) })
+    }
+
+    /// The partner may use the learner's own words back.
+    public mutating func learnerSaid(_ line: String) {
+        familiar.formUnion(Self.words(of: line).flatMap { lookup.readingsInText(of: $0).map(\.lemma.id) })
+    }
+
+    public func check(_ line: String) -> Result {
+        var unknown: [String] = [], hard: [String] = []
+        for word in Self.words(of: line) where !reviewed.contains(Normalizer.query(word)) {
+            let lemmas = lookup.readingsInText(of: word).map(\.lemma)
+            if lemmas.isEmpty {
+                if !unknown.contains(word) { unknown.append(word) }
+            } else if !lemmas.contains(where: { familiar.contains($0.id) || isCore($0) }), !hard.contains(word) {
+                hard.append(word)
+            }
+        }
+        return Result(unknown: unknown, hard: hard)
+    }
+
+    private func isCore(_ lemma: LemmaSummary) -> Bool {
+        // Names of places and people have no rank worth checking.
+        lemma.pos == "propn" || lookup.content.frequencyRank(lemma.id).map { $0 <= coreRank } == true
+    }
+
+    static func words(of line: String) -> [String] { line.words.map { String(line[$0]) } }
+}
+
+extension TalkConversation {
+    public enum Verdict: Sendable, Hashable {
+        case show(TalkReply)
+        /// Ask the model once more, without these words.
+        case askAgain(avoiding: [String])
+        /// Nothing can be shown: the conversation ends here.
+        case end
+    }
+
+    /// What to do with a reply. A second reply is shown even when it is a little hard, but never with a word
+    /// the dictionary lacks: a line written for the topic takes its place. A reply to somebody in distress is
+    /// in English and is always shown.
+    public func verdict(on reply: TalkReply, _ check: ReplyCheck.Result, isSecond: Bool) -> Verdict {
+        if reply.concern || check.isFine { return .show(reply) }
+        if !isSecond { return .askAgain(avoiding: check.unknown + check.hard) }
+        if check.unknown.isEmpty { return .show(reply) }
+        return fallback(for: reply).map(Verdict.show) ?? .end
+    }
+}
