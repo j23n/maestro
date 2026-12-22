@@ -63,6 +63,13 @@ public enum TalkFailure: Error, Sendable, Hashable {
         await answer()
     }
 
+    /// Asks the partner to say their question again in easier words.
+    public func askForHelp() async {
+        guard !talk.isWaiting, !talk.isOver else { return }
+        talk.askForHelp(in: language)
+        await answer()
+    }
+
     /// Asks for an answer again after a failure.
     public func retry() async {
         guard failure != nil else { return }
@@ -70,11 +77,11 @@ public enum TalkFailure: Error, Sendable, Hashable {
         await answer()
     }
 
-    /// Takes the unanswered line out after a failure, for the learner to change.
+    /// Takes the unanswered line out after a failure, for the learner to change; nil when it isn't theirs.
     public func takeBack() -> String? {
-        guard failure != nil, let line = talk.takeBack() else { return nil }
+        guard failure != nil else { return nil }
         failure = nil
-        return line
+        return talk.takeBack()
     }
 
     /// The learner stops early.
@@ -121,9 +128,10 @@ public enum TalkFailure: Error, Sendable, Hashable {
     }
 
     /// The corrected line, when the model finds a mistake and agrees with its own correction. A tip that
-    /// can't be had is left out.
+    /// can't be had is left out, and the app's own request for help needs none.
     private nonisolated static func tip(on asked: TalkConversation, model: any TalkModel, language: Language) async -> String? {
-        guard let said = asked.lines.last?.text else { return nil }
+        guard let line = asked.lines.last, !line.isHelpRequest else { return nil }
+        let said = line.text
         do {
             let correction = try await model.correct(instructions: TalkTip.correctionInstructions(in: language),
                                                      prompt: TalkTip.prompt(asked))
