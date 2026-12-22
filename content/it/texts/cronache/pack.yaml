@@ -1,0 +1,6 @@
+title: Cronache
+releases:
+  - version: 1
+    date: 2026-10-31
+    note: The first news-inspired story
+    adds: [cronache-01]

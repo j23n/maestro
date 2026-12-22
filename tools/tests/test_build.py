@@ -67,7 +67,7 @@ def test_pack_build_links_and_validates(db, tmp_path):
     src_dir = tmp_path / "texts"
     src_dir.mkdir()
     (src_dir / "test-01.md").write_text(SOURCE, encoding="utf-8")
-    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), "2026.10")
+    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"))
     assert errors == []
     text = json.loads((tmp_path / "packs" / "test-pack" / "texts" / "test-01.json").read_text(encoding="utf-8"))
     b0 = text["blocks"][0]
@@ -92,14 +92,15 @@ def test_pack_build_links_and_validates(db, tmp_path):
     manifest = json.loads((tmp_path / "packs" / "test-pack" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["texts"][0]["words"] > 20 and "it:andare:v" in manifest["texts"][0]["lemmas"]
     assert manifest["language"] == "it"
-    assert db.execute("SELECT count FROM text_lemma WHERE text_id='test-01' AND lemma_id='it:andare:v'").fetchone()[0] >= 3
+    assert manifest["texts"][0]["lemmas"]["it:andare:v"] >= 3
+    assert manifest["version"] == 0 and "since" not in manifest["texts"][0], "nothing is released yet"
 
 
 def test_speakers_without_a_gender_warn(db, tmp_path):
     src_dir = tmp_path / "texts"
     src_dir.mkdir()
     (src_dir / "test-01.md").write_text(SOURCE.replace("speakers: Nonno m", "speakers: Nonna f"), encoding="utf-8")
-    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), "2026.10")
+    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"))
     assert errors == []
     assert any("speaker 'Nonno' has no gender" in w for w in warnings)
     assert any("names 'Nonna', who has no dialogue line" in w for w in warnings)
@@ -159,6 +160,6 @@ def test_manifest_carries_the_language(db, tmp_path):
     src_dir = tmp_path / "texts"
     src_dir.mkdir()
     (src_dir / "test-01.md").write_text(SOURCE, encoding="utf-8")
-    packs.build_all(db, str(src_dir), str(tmp_path / "packs"), "2026.10", language="de")
+    packs.build_all(db, str(src_dir), str(tmp_path / "packs"), language="de")
     manifest = json.loads((tmp_path / "packs" / "test-pack" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["language"] == "de"

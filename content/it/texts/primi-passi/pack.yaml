@@ -1,0 +1,6 @@
+title: Primi passi
+releases:
+  - version: 1
+    date: 2026-10-31
+    note: The first texts
+    adds: [primi-passi-01, primi-passi-02]

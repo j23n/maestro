@@ -39,7 +39,7 @@ def built(tmp_path_factory):
     folder = tmp / "texts" / "alltag"
     folder.mkdir(parents=True)
     (folder / "alltag-01.md").write_text(TEXT, encoding="utf-8")
-    warnings, errors = packs.build_all(conn, str(tmp / "texts"), str(tmp / "packs"), "1", topics=TOPICS,
+    warnings, errors = packs.build_all(conn, str(tmp / "texts"), str(tmp / "packs"), topics=TOPICS,
                                        language="de")
     assert errors == []
     text = json.loads((tmp / "packs" / "alltag" / "texts" / "alltag-01.json").read_text(encoding="utf-8"))

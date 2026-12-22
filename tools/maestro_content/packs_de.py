@@ -746,7 +746,7 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
     claimed = {i for u in units for i in u["tokens"] if u.get("lemmaID")}
     for i, info in enumerate(infos):
         if info.unresolved and i not in claimed and "gloss" not in tokens[i]:
-            warnings.append(f"no dictionary match for {tokens[i]['t']!r}")
+            warnings.append(f"{packs.NO_MATCH} {tokens[i]['t']!r}")
     _choose_senses(lex, tokens, units, infos, clauses, translation)
     _function_word_senses(lex, tokens, infos, english_forms(sentence.translation))
     packs.apply_sense_hints(lex, sentence, tokens, units, warnings)
