@@ -6,6 +6,7 @@ status: draft
 topics: news, politics
 introduces: condizionale-presente
 recycle: passato-prossimo, futuro-semplice
+window: 2026-12-22..2027-01-31
 
 Nel 2026 gli italiani hanno votato no in un referendum sulla giustizia. || In 2026 Italians voted no in a referendum on the justice system.
 Nel 2027 torneranno{=start (doing something again)} a votare, questa volta per il nuovo Parlamento. || In 2027 they will vote again, this time for the new Parliament.

@@ -6,6 +6,7 @@ status: draft
 topics: news, politics, work
 introduces: nebensaetze
 recycle: modalverben, perfekt
+window: 2026-12-22..2027-01-31
 
 Viele Menschen in Deutschland fragen sich: Wann kann ich in Rente gehen? || Many people in Germany are wondering: when can I retire?
 @unit in Rente gehen | gloss=retire | note=*Die Rente* is the pension; you "go into" it.

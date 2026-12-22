@@ -1,1 +1,6 @@
 title: Nachrichten
+kind: news
+features:
+  - title: Die Rentenreform
+    line: What may change about pensions in Germany
+    texts: [nachrichten-01]
