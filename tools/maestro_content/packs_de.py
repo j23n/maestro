@@ -655,7 +655,7 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
             a_id, _ = _lemma(lex, "der", "art")
             tok["parts"] = [{"t": prep if surface[0].islower() else prep.capitalize(), "pos": "ADP",
                              **({"lemmaID": p_id} if p_id else {})},
-                            {"t": art, "pos": "DET", **({"lemmaID": a_id} if a_id else {})}]
+                            {"t": art, "pos": "DET", **({"lemmaID": a_id} if a_id else {}), "gloss": "the"}]
             info.pos, info.det, info.prep = "contr", "der", set(PREP_CASES[prep])
             info.slots = frozenset(s for s in DEFINITE[art] if s[0] in PREP_CASES[prep])
             if prep in TWO_WAY:
@@ -734,8 +734,9 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
             prev_pos = info.pos
 
     clauses = _clauses(raw, infos)
-    _verb_forms(tokens, infos, clauses)
-    _pronouns(lex, tokens, infos, clauses, english_forms(sentence.translation))
+    english = english_forms(sentence.translation)
+    _verb_forms(tokens, infos, clauses, english)
+    _pronouns(lex, tokens, infos, clauses, english)
     _adjective_or_adverb(lex, tokens, infos, clauses)
     _noun_phrases(lex, tokens, infos, words, clauses)
     _lone_determiners(lex, tokens, infos, clauses)
@@ -749,7 +750,7 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
         if info.unresolved and i not in claimed and "gloss" not in tokens[i]:
             warnings.append(f"{packs.NO_MATCH} {tokens[i]['t']!r}")
     _choose_senses(lex, tokens, units, infos, clauses, translation)
-    _function_word_senses(lex, tokens, infos, english_forms(sentence.translation))
+    _function_word_senses(lex, tokens, infos, english)
     packs.apply_sense_hints(lex, sentence, tokens, units, warnings)
     return tokens, units, warnings
 
@@ -1087,6 +1088,8 @@ def _subject_persons(tokens: list[dict], infos: list[Info], clause: Clause, at: 
             persons = SUBJECT_PERSONS.get(surface.lower())
             if persons:
                 return persons
+    if pos_in > 1 and tokens[clause.words[pos_in - 2]]["t"].lower() == "wir" and infos[clause.words[pos_in - 1]].pos in ("n", "adj"):
+        return {"1p"}  # wir Jungen müssen
     return None
 
 
@@ -1095,13 +1098,14 @@ def _rank(tag: str) -> tuple:
     return (MOOD_RANK.get(parts[0], 9), 0 if parts[1:2] == ["pres"] else 1, PERSON_RANK.get(person(tag) or "", 9), tag)
 
 
-def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause]) -> None:
+def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], english: set[str]) -> None:
     """Pick each verb's form from its place in the clause.
 
     In a main clause the first verb is finite and the others are infinitives or participles; after a
     subordinator the last verb is finite. A verb right after zu is an infinitive (um Brot zu kaufen), so
     a clause of zu-infinitives has no finite verb. A verb right after und or oder takes the form of the
-    verb before it: finite in "ich esse und trinke", an infinitive in "ich möchte essen und trinken"."""
+    verb before it: finite in "ich esse und trinke", an infinitive in "ich möchte essen und trinken".
+    Sollte is the Konjunktiv II where the translation says should or ought."""
     for clause in clauses:
         verbs = [i for i in clause.words if infos[i].pos == "v" and infos[i].tags]
         if not verbs:
@@ -1144,6 +1148,8 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause]) ->
                     imperative = [t for t in finite if t.startswith("imp.")]
                     if imperative and pos_in == 0 and not clause.subordinate:
                         pool = imperative
+                if infos[i].headword == "sollen" and english & {"should", "ought"}:
+                    pool = [t for t in pool if t.startswith("k2.")] or pool
                 chosen = min(pool or finite, key=_rank)
                 if persons == {"1s"} and chosen == "imp.pres.2s":
                     chosen = "ind.pres.1s"  # Mach ich!: the first person without its e
