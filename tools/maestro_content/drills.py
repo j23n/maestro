@@ -446,7 +446,7 @@ def unit_candidates(sentence: dict, topics: dict[str, TopicInfo]) -> list[Candid
     return out
 
 
-def movable(sentence: dict, marks: str = ",;:«»\"“”„") -> bool:
+def movable(sentence: dict, marks: str = ",;:-—–()«»\"“”„") -> bool:
     """Whether the sentence has a part set off by punctuation, which could stand elsewhere: the tiles come
     without punctuation, so "disse: è bello" would be as right as "è bello, disse"."""
     return any(t.get("pos") == "PUNCT" and t["t"] in marks for t in sentence["tokens"])
