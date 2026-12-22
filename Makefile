@@ -22,7 +22,7 @@ ifneq ($(filter archive archive-% testflight testflight-%,$(MAKECMDGOALS)),)
 CONTENT ?= full
 RELEASED ?= 1
 endif
-ifneq ($(filter release,$(MAKECMDGOALS)),)
+ifneq ($(filter release proof,$(MAKECMDGOALS)),)
 CONTENT ?= full
 endif
 CONTENT ?= auto
@@ -33,7 +33,7 @@ TEST_APP_FLAGS := -skip-testing:MaestroUITests/ScreenshotTests
 
 include .apple-ci/apple.mk
 
-.PHONY: help bootstrap test test-tools content coverage check-texts brief draft release save-ids update-dictionary screenshots site ci-linux ci-macos clean
+.PHONY: help bootstrap test test-tools content coverage check-texts brief draft proof release save-ids update-dictionary screenshots site ci-linux ci-macos clean
 
 help:
 	@echo "make bootstrap    XcodeGen and the Xcode project"
@@ -46,6 +46,7 @@ help:
 	@echo "make check-texts [TEXTS=…]   check texts against their level plan and brief"
 	@echo "make brief LEVEL=A2 COLLECTION=… [TITLE=…] [WINDOW=…]   a new brief aimed at the level's gaps"
 	@echo "make draft TEXT=…  draft a brief's text with Claude, then check it"
+	@echo "make proof PACK=inverno [LANGUAGE=de] [TEXTS=…]   the pack's review page and word list, into .build/proof"
 	@echo "make release PACK=inverno [LANGUAGE=de] [TEXTS=…] [NOTE=…]   the pack's next release: its new and changed texts"
 	@echo "make save-ids | update-dictionary LANGUAGE=de   save new dictionary IDs, from the pinned or the newest dump"
 	@echo "make screenshots  the main screens on an iPhone and an iPad simulator, into .build/Screenshots"
@@ -95,7 +96,7 @@ update-dictionary:
 CONTENT_TOOL := PYTHONPATH=tools $(PYTHON) -m maestro_content
 
 # These read one language, so their content prerequisite builds only that one.
-coverage check-texts brief draft release: CONTENT_LANGUAGES = $(LANGUAGE)
+coverage check-texts brief draft proof release: CONTENT_LANGUAGES = $(LANGUAGE)
 
 coverage: content
 	$(CONTENT_TOOL) coverage --language $(LANGUAGE)
@@ -110,6 +111,12 @@ brief: content
 draft: content
 	@[ -n "$(TEXT)" ] || { echo "usage: make draft TEXT=content/it/texts/<collection>/<id>.md"; exit 2; }
 	$(CONTENT_TOOL) draft --language $(LANGUAGE) $(TEXT)
+
+# What a reviewer reads before a release (tools/maestro_content/proof.py): the pack's texts with their word help,
+# questions, checks, facts, words and drills. TEXTS limits it to some, separated by commas.
+proof: content
+	@[ -n "$(PACK)" ] || { echo "usage: make proof PACK=inverno [LANGUAGE=de] [TEXTS=inverno-09,inverno-10]"; exit 2; }
+	$(CONTENT_TOOL) proof --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)")
 
 # A pack's next release (tools/maestro_content/releases.py): adds its unreleased texts, lists the changed
 # ones, and saves their sentence IDs. TEXTS limits it to some, separated by commas. ALLOW_UNLINKED=1 lets

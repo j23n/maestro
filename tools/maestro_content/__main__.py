@@ -9,7 +9,7 @@ import argparse
 import os
 import sys
 
-from . import build_db, curriculum, frequency, functions, grammar, kaikki, morphit, packs, releases
+from . import build_db, curriculum, frequency, functions, grammar, kaikki, morphit, packs, proof, releases
 from .registry import Registry
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, text in (("coverage", "write the coverage report"), ("check", "check texts against their level and brief"),
                        ("brief", "propose a brief for the next text"),
                        ("draft", "draft a brief's text with Claude, then check it"),
+                       ("proof", "write a pack's proof, for its review"),
                        ("release", "write a pack's next release")):
         c = sub.add_parser(name, help=text)
         c.add_argument("--language", choices=LANGUAGES, default="it", help="target language; picks the defaults below")
@@ -66,6 +67,12 @@ def main(argv: list[str] | None = None) -> int:
             c.add_argument("paths", nargs="*", help="text sources; default: every text")
         elif name == "draft":
             c.add_argument("text", help="the text source whose front matter is the brief")
+        elif name == "proof":
+            c.add_argument("--pack", required=True, help="the collection, such as inverno")
+            c.add_argument("--texts-only", default="", help="only these text IDs, separated by commas")
+            c.add_argument("--packs", help="the built packs (default: next to the database)")
+            c.add_argument("--facts", help="default content/<lang>/facts")
+            c.add_argument("--out", default=os.path.join(ROOT, ".build", "proof"))
         elif name == "release":
             c.add_argument("--ids", help="where the texts' sentence IDs are saved (default content/<lang>/ids)")
             c.add_argument("--pack", required=True, help="the collection, such as inverno")
@@ -151,7 +158,8 @@ def fill_defaults(args: argparse.Namespace) -> None:
     lang = args.language
     defaults = {"ids": language_dir(lang, "ids"), "texts": language_dir(lang, "texts"),
                 "grammar": language_dir(lang, "grammar"), "curriculum": language_dir(lang, "curriculum"),
-                "frequency": frequency_list(lang), "db": default_db(lang)}
+                "frequency": frequency_list(lang), "db": default_db(lang), "facts": language_dir(lang, "facts"),
+                "packs": os.path.join(os.path.dirname(getattr(args, "db", None) or default_db(lang)), "packs")}
     for key, value in defaults.items():
         if hasattr(args, key) and getattr(args, key) is None:
             setattr(args, key, value)
@@ -206,6 +214,16 @@ def curriculum_command(args: argparse.Namespace) -> int:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"wrote {args.out}")
+        return 0
+
+    if args.cmd == "proof":
+        only = [t.strip() for t in args.texts_only.split(",") if t.strip()]
+        try:
+            for path in proof.run(conn, lib, args.packs, args.facts, args.pack, args.out, only):
+                print(f"wrote {path}")
+        except proof.ProofError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
         return 0
 
     if args.cmd == "brief":
