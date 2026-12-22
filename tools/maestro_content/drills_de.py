@@ -359,7 +359,7 @@ def order_candidate(sentence: dict, topic: str) -> Candidate | None:
     words = [t for t in sentence["tokens"] if t.get("pos") != "PUNCT"]
     if not (BUILD_WORDS[0] <= len(words) <= BUILD_WORDS[1]) or any(t.get("pos") == "NUM" for t in words):
         return None
-    if movable(sentence, "«»\"“”„:"):  # a comma's clause stays: its word order is what German drills
+    if movable(sentence, ";:-—–()«»\"“”„"):  # a comma's clause stays: its word order is what German drills
         return None
     tiles = []
     for n, tok in enumerate(words):
