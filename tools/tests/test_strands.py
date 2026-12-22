@@ -114,11 +114,18 @@ def test_a_short_gloss_has_no_notes():
     assert strands.short_gloss("dear (beloved), expensive; costly") == "dear, expensive"
 
 
-class SenseLexicon:
+class SenseLexicon(strands.Lexicon):
     """A word whose senses share a meaning: dear, and dear or expensive."""
 
+    def __init__(self, senses=None):
+        super().__init__(None)
+        self.own = senses or [("s1", "dear"), ("s2", "dear, expensive"), ("s3", "costly"), ("s4", "sweetheart")]
+
+    def other_meanings(self, lemma_id, sense_id):
+        return [g for sid, g in self.senses(lemma_id) if sid != sense_id]
+
     def senses(self, lemma_id):
-        return [("s1", "dear"), ("s2", "dear, expensive"), ("s3", "costly"), ("s4", "sweetheart")] if lemma_id == "x" else []
+        return self.own if lemma_id == "x" else []
 
     def gloss(self, lemma_id, sense_id):
         return dict(self.senses(lemma_id)).get(sense_id)
@@ -131,6 +138,33 @@ def test_sense_choice_never_offers_a_second_right_meaning():
         {"t": "Caro", "r": [0, 4], "pos": "ADJ", "lemmaID": "x", "senseID": "s1"}]}]}]}
     choice = next(c.drill for c in strands.words_strand(text, [word], SenseLexicon()) if c.recipe == "sense-choice")
     assert set(choice["options"]) == {"dear", "costly", "sweetheart"}
+
+
+@pytest.mark.parametrize("gloss, other, alike", [
+    ("cat", "female house cat", True), ("walnut", "walnut tree", True), ("a sun", "sunshine, sunlight", True),
+    ("studies", "study", True), ("journey, travel", "trip", True), ("train", "platoon", False), ("to wait", "to maintain", False),
+])
+def test_senses_too_close_to_tell_apart_are_no_options(gloss, other, alike):
+    assert strands._alike(gloss, other) is alike
+    word = {"word": "w", "lemmaID": "x", "senseID": "s1", "gloss": gloss, "surface": "W", "pos": "n", "sentence": "s1", "r": [0, 1]}
+    text = {"id": "t", "blocks": [{"sentences": [{"id": "s1", "text": "W", "tokens": []}]}]}
+    lex = SenseLexicon([("s1", gloss), ("s2", other), ("s3", "sweetheart")])
+    found = [c.drill for c in strands.words_strand(text, [word], lex) if c.recipe == "sense-choice"]
+    assert found == [] if alike else set(found[0]["options"]) == {gloss, other, "sweetheart"}
+    assert not [c for c in strands.words_strand(text, [word | {"hand": True}], lex) if c.recipe == "sense-choice"], \
+        "any of the dictionary's senses may fit a word glossed by hand"
+
+
+def test_a_long_gloss_is_cut_at_a_comma_or_a_whole_word():
+    assert strands.short_gloss("to wish, to want, to like, to desire, to long for") == "to wish, to want, to like, to desire"
+    assert strands.short_gloss("the presents or treats received by children on the night before") == "the presents or treats received"
+
+
+def test_meanings_that_a_gloss_lists_together_are_synonyms(db):
+    lex = strands.Lexicon(db)
+    gloss = next(g for (g,) in db.execute("SELECT gloss FROM sense WHERE gloss LIKE 'to %, to %'") if 1 < len(strands.gloss_parts(g)) < 9)
+    one, two = sorted(strands._plain(p) for p in strands.gloss_parts(gloss))[:2]
+    assert two in lex.synonyms(one)
 
 
 def test_verbs_strand_rows_and_switches(db, tmp_path):

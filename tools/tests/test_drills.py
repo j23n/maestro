@@ -263,9 +263,9 @@ def test_an_answer_may_be_any_of_todays_forms_but_no_old_one(tmp_path):
     entries, form_of = kaikki.read([
         {"word": "dovere", "lang_code": "it", "pos": "verb", "senses": [{"glosses": ["must"]}],
          "forms": [{"form": f, "tags": t.split()} for f, t in (
-             ("devo", first), ("debbo", first), ("dovuto", "participle past"),  # the head line
+             ("devo", first), ("debbo", first), ("deggio", "archaic " + first),  # the head line
              ("devo", first), ("debbo", first), ("devono", third), ("debbono", third),
-             ("devo", first), ("deggio", "archaic " + first), ("devono", third), ("deggiono", "archaic " + third))]},
+             ("dovuto", "participle past"), ("devono", third), ("deggiono", "archaic " + third))]},
         {"word": "devon", "lang_code": "it", "pos": "verb", "senses": [
             {"glosses": ["form of dovere"], "tags": ["form-of", *third.split()], "form_of": [{"word": "dovere"}]}]}])
     conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))

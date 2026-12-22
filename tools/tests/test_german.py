@@ -217,3 +217,12 @@ def test_a_row_naming_two_declensions_gives_both():
 ])
 def test_derived_glosses(gloss, word, base, expected):
     assert kaikki._derived_gloss(gloss, word, base) == expected
+
+
+@pytest.mark.parametrize("tags, first", [(["causative", "form-of", "transitive"], "to lay"), (["causative", "form-of"], "to lie down")])
+def test_a_causative_verb_keeps_its_meaning(tags, first):
+    entry, form_of = kaikki.parse_de({"word": "legen", "lang_code": "de", "pos": "verb", "senses": [
+        {"glosses": ["causative of liegen: to lay"], "tags": tags, "form_of": [{"word": "liegen: to lay"}]},
+        {"glosses": ["to lie down"], "tags": ["reflexive"]}]})
+    assert {s.gloss for s in entry.senses} == {"to lay", "to lie down"} and entry.senses[0].gloss == first
+    assert form_of == []
