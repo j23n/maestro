@@ -1,7 +1,7 @@
 # Eine Reform muss warten
 level: B2
 collection: nachrichten
-order: 8
+order: 4
 status: draft
 topics: news, politics, work
 introduces: konjunktiv-2

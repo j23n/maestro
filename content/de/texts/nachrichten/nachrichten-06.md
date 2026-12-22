@@ -1,7 +1,7 @@
 # Karins letzter Arbeitstag
 level: A2
 collection: nachrichten
-order: 6
+order: 2
 status: draft
 topics: news, work, food
 introduces: komparation

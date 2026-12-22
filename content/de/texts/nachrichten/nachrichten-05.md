@@ -1,7 +1,7 @@
 # Opa, musst du noch arbeiten?
 level: A1
 collection: nachrichten
-order: 5
+order: 1
 status: draft
 topics: news, work, family
 introduces: modalverben

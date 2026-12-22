@@ -1,7 +1,7 @@
 # Drei Stimmen zur Rente
 level: B1
 collection: nachrichten
-order: 7
+order: 3
 status: draft
 topics: news, politics, work
 introduces: nebensaetze
