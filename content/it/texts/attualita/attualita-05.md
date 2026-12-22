@@ -29,13 +29,13 @@ I nonni di Marta vanno a scuola: oggi votano lì. || Marta's grandparents are go
 @gloss bene = well, fine
 @gloss così = like this
 @gloss invece = though, on the other hand
-> Marta: Un sì e un no: fa{=add up to} zero! || One yes and one no: that makes zero!
+> Marta: Un sì e un no{no:n}: fa{=add up to} zero! || One yes and one no: that makes zero!
 @gloss no = no, a vote against
 > Nonna: No, Marta, fa{=add up to} due! || No, Marta, it makes two!
 @gloss Marta = Marta, a woman's name
 > Nonno: Io e la nonna andiamo a casa insieme! || Grandma and I are going home together!
 
-Alla fine, vince il no. || In the end, the "no" side wins.
+Alla fine, vince il no{no:n}. || In the end, the "no" side wins.
 @unit Alla fine | gloss=in the end
 @gloss no = no, a vote against
 

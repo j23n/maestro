@@ -26,7 +26,6 @@ In Kassel fragt eine Reporterin Leute auf der Straße{=street; road}, was sie ü
 @unit nur noch | gloss=only (it was more before)
 > Herr Albrecht: Das finde ich falsch, weil mein Rücken schon jetzt wehtut. || I think that's wrong, because my back already hurts.
 > Herr Albrecht: Die Politiker sollten mal eine Woche mit mir auf dem Dach arbeiten! || The politicians should work on the roof with me for a week!
-@unit sollten | form=k2.prat.3p | gloss=should
 @gloss mal = just, once (makes a wish or a request sound casual)
 
 > Reporterin: Und Sie? Sind Sie auch gegen die Reform? || And you? Are you against the reform too?

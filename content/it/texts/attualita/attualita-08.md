@@ -9,13 +9,13 @@ recycle: passato-prossimo
 window: 2026-12-22..2027-01-31
 
 Nel marzo 2026 gli italiani hanno votato in un referendum sulla riforma della giustizia del governo Meloni. || In March 2026 Italians voted in a referendum on the Meloni government's reform of the justice system.
-Ha vinto il No, con poco{poco:adv} più del 53 per cento dei voti, e la Costituzione è rimasta com'era. || The No side won, with a little over 53 percent of the votes, and the Constitution stayed as it was.
+Ha vinto il No{no:n}, con poco{poco:adv} più del 53 per cento dei voti, e la Costituzione è rimasta com'era. || The No side won, with a little over 53 percent of the votes, and the Constitution stayed as it was.
 @gloss No = No, a vote against
 @unit poco più | gloss=a little over
 @unit per cento | gloss=percent
 In Italia ha votato quasi il 59 per cento degli elettori, una sorpresa anche per chi fa i sondaggi{=poll}. || In Italy almost 59 percent of eligible voters turned out, a surprise even for the pollsters.
 @unit per cento | gloss=percent
-Per un referendum costituzionale non{=not} serve{=necessary} un quorum: il risultato sarebbe stato valido anche con pochi voti. || A constitutional referendum doesn't need a quorum: the result would have been valid even with few votes.
+Per un referendum costituzionale non serve{=necessary} un quorum: il risultato sarebbe stato valido anche con pochi voti. || A constitutional referendum doesn't need a quorum: the result would have been valid even with few votes.
 @unit sarebbe stato | grammar=condizionale-passato | gloss=would have been | note=The past conditional says what would have happened: *essere* or *avere* in the conditional plus the participle.
 
 Che cosa sarebbe cambiato con il Sì? || What would have changed with a Yes?
@@ -26,7 +26,7 @@ Oggi un solo Consiglio superiore della magistratura decide sulle loro carriere. 
 Con la riforma l'Italia ne{=of these} avrebbe avuti due, con membri scelti a sorte. || With the reform Italy would have had two of them, with members chosen by lot.
 @unit avrebbe avuti | gloss=would have had | note=With *ne* before *avere*, the participle agrees: *due Consigli: ne avrebbe avuti due*.
 @unit a sorte | gloss=by lot
-Una nuova{nuovo:adj} Alta corte avrebbe giudicato i magistrati che{=who} non{=not} rispettano i loro doveri. || A new High Court would have ruled on judges and prosecutors who fail in their duties.
+Una nuova{nuovo:adj} Alta corte avrebbe giudicato i magistrati che{=who} non rispettano i loro doveri. || A new High Court would have ruled on judges and prosecutors who fail in their duties.
 @gloss magistrati = judges and prosecutors
 Per chi era a favore, i giudici sarebbero diventati più indipendenti da chi accusa. || For those in favor, judges would have become more independent from those who accuse.
 @unit a favore | gloss=in favor
@@ -34,7 +34,7 @@ Per chi era contrario, invece, la riforma avrebbe indebolito tutti i magistrati 
 @gloss magistrati = judges and prosecutors
 
 Dopo il voto Meloni ha detto di rispettare la decisione degli italiani. || After the vote Meloni said she respected the Italians' decision.
-La discussione, però, non{=not} è finita. || The discussion isn't over, though.
+La discussione, però, non è finita. || The discussion isn't over, though.
 In autunno Forza Italia, uno dei partiti di governo, ha annunciato che vuole provare di nuovo a separare le carriere. || In the fall Forza Italia, one of the governing parties, announced that it wants to try again to separate the careers.
 @unit Forza Italia | gloss=Forza Italia, a center-right party
 @gloss Forza = go, come on (here part of the party's name)

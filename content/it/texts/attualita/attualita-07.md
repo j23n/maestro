@@ -11,11 +11,10 @@ window: 2026-12-22..2027-01-31
 speakers: Sergio m, Signora Conti f, Signor Ferri m
 
 È martedì 24 marzo 2026 e al bar di Sergio tutti parlano del referendum. || It's Tuesday, March 24, 2026, and at Sergio's café everyone is talking about the referendum.
-Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia non si fa. || The No side won with about 53 percent of the votes, and the justice reform isn't happening.
+Il No{no:n} ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia non si fa. || The No side won with about 53 percent of the votes, and the justice reform isn't happening.
 @gloss No = No, a vote against
 @unit per cento | gloss=percent
 @unit non si fa | gloss=isn't happening
-@gloss non = not
 
 > Signora Conti: Un cappuccino, Sergio: oggi sono contenta! || A cappuccino, Sergio: I'm happy today!
 @fn order
@@ -33,14 +32,14 @@ Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia 
 > Signora Conti: Glielo spiego volentieri. || I'll gladly explain it to you.
 > Signora Conti: Credo che una riforma così sia un rischio: i giudici diventano più{=more} deboli e il governo più{=more} forte. || I think a reform like that is a risk: judges become weaker and the government stronger.
 @fn give-opinion
-> Signor Ferri: Io non{=not} sono d'accordo: in un processo c'è chi accusa e c'è chi giudica. || I don't agree: in a trial there's the one who accuses and the one who judges.
+> Signor Ferri: Io non sono d'accordo: in un processo c'è chi accusa e c'è chi giudica. || I don't agree: in a trial there's the one who accuses and the one who judges.
 @unit d'accordo | gloss=in agreement (essere d'accordo: to agree)
 @unit c'è | gloss=there is
 > Signor Ferri: Penso che debbano avere due carriere diverse. || I think they should have two different careers.
 > Signora Conti: Le carriere sono già quasi separate: me lo dice mia figlia, che{=who} è giudice. || The careers are already almost separate: my daughter tells me so, and she's a judge.
 @unit me lo dice | grammar=combined-pronouns | gloss=tells me so
 @gloss lo = it
-> Signor Ferri: E mio figlio, che{=who} è avvocato, me lo ripete sempre: non{=not} basta! || And my son, who is a lawyer, always tells me: it isn't enough!
+> Signor Ferri: E mio figlio, che{=who} è avvocato, me lo ripete sempre: non basta! || And my son, who is a lawyer, always tells me: it isn't enough!
 @unit me lo ripete | grammar=combined-pronouns | gloss=repeats it to me
 @gloss basta = is enough
 > Signora Conti: Almeno su una cosa siamo d'accordo: i processi in Italia sono troppo{troppo:adv} lunghi. || At least we agree on one thing: trials in Italy are too long.
