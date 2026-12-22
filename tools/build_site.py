@@ -50,10 +50,10 @@ def levels(texts: dict[str, packs.SourceText]) -> list[str]:
 
 
 def level_range(names: list[str]) -> str:
-    """A1, A1 and A2, or A1 to B2."""
+    """at A1, at A1 and A2, or from A1 to B2."""
     if len(names) < 3:
-        return " and ".join(names)
-    return f"{names[0]} to {names[-1]}"
+        return "at " + " and ".join(names)
+    return f"from {names[0]} to {names[-1]}"
 
 
 def titles(texts: dict[str, packs.SourceText], language: str) -> str:
@@ -114,8 +114,11 @@ def fields(passages: dict[str, list[dict]], links: dict[str, str]) -> dict[str, 
             if text is None:
                 raise SiteError(f"passages.json: {source['text']} isn't a released text")
             chosen.append((source, text))
-        if [t.level for _, t in chosen].count(FIRST_LEVEL) != 1:
-            raise SiteError(f"passages.json: {language} needs one {FIRST_LEVEL} text, which the page opens with")
+        shown = [t.level for _, t in chosen]
+        if FIRST_LEVEL not in shown:
+            raise SiteError(f"passages.json: {language} needs an {FIRST_LEVEL} text, which the page opens with")
+        if len(set(shown)) < len(shown):
+            raise SiteError(f"passages.json: {language} has two texts at one level, but a level has one button")
         out.update({
             f"{language}.count": str(len(texts)),
             f"{language}.levels": level_range(levels(texts)),

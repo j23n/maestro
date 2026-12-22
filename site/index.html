@@ -36,8 +36,8 @@
     <span aria-hidden="true">by reading</span>
   </div>
   <div class="intro">
-    <p data-for="it">Maestro is an app with short Italian texts, graded from {{it.levels}}. It runs on iPhone, iPad and Mac.</p>
-    <p data-for="de">Maestro is an app with short German texts at {{de.levels}}. It runs on iPhone, iPad and Mac.</p>
+    <p data-for="it">Maestro is an app with short, graded Italian texts {{it.levels}}. It runs on iPhone, iPad and Mac.</p>
+    <p data-for="de">Maestro is an app with short, graded German texts {{de.levels}}. It runs on iPhone, iPad and Mac.</p>
     <a class="button" href="#join">Join the beta on TestFlight</a>
   </div>
 </section>
@@ -76,11 +76,11 @@
       <p>Play the text with the words hidden. Dialogues use different voices for the speakers.</p>
     </div>
     <div>
-      <div data-for="it">
+      <div data-for="it" data-text="natale-04">
         <p class="speaker target" lang="it" data-color="green">Giulia</p>
         <p class="caption">is speaking. Sentence 4 of 18.</p>
       </div>
-      <div data-for="de">
+      <div data-for="de" data-text="alltag-02">
         <p class="speaker target" lang="de" data-color="petrol">Jonas</p>
         <p class="caption">is speaking. Sentence 4 of 13.</p>
       </div>
@@ -158,12 +158,12 @@
 <section class="texts wrap">
   <div data-for="it">
     <h2>{{it.count}} Italian texts so far</h2>
-    <p>Stories, dialogues and letters. The app also has {{de.count}} German texts at {{de.levels}}.</p>
+    <p>Stories, dialogues and letters. The app also has {{de.count}} German texts {{de.levels}}.</p>
     {{it.titles}}
   </div>
   <div data-for="de">
     <h2>{{de.count}} German texts so far</h2>
-    <p>Stories and dialogues. The app also has {{it.count}} Italian texts from {{it.levels}}.</p>
+    <p>Stories and dialogues. The app also has {{it.count}} Italian texts {{it.levels}}.</p>
     {{de.titles}}
   </div>
 </section>
