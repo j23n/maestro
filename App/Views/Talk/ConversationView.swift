@@ -186,7 +186,7 @@ struct ConversationView: View {
                     .buttonStyle(PrimaryButtonStyle())
             }
             if failure != .limitReached {
-                Button("Change my answer") {
+                Button(session.talk.isRequestingHelp ? "Answer myself" : "Change my answer") {
                     draft = session.takeBack() ?? draft
                     isTyping = true
                 }
@@ -198,10 +198,10 @@ struct ConversationView: View {
 
     private func message(_ failure: TalkFailure) -> String {
         switch failure {
-        case .offline: "There's no connection. Your answer is still here."
+        case .offline: session.talk.isRequestingHelp ? "There's no connection." : "There's no connection. Your answer is still here."
         case .limitReached: "You've reached Apple's limit for today. You can talk again tomorrow. Practise has a role-play that always works."
         case .refused: "The AI can't answer that. Try saying something else. If you're having a hard time, please talk to someone you trust."
-        case .other: "No answer came back. Your answer is still here."
+        case .other: session.talk.isRequestingHelp ? "No answer came back." : "No answer came back. Your answer is still here."
         }
     }
 
