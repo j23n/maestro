@@ -46,7 +46,7 @@ public struct TextSteps: Sendable, Hashable {
     public let parts: [PracticePart]
     /// The parts finished at least once.
     public let finished: Set<PracticePart>
-    /// The parts skipped and never finished.
+    /// The parts skipped and never finished. Empty when every part was: then nothing was practised.
     public let skipped: Set<PracticePart>
     /// When the text was read to the end, oldest first. A text read on another device has one date, `finishedAt`.
     public let reads: [Date]
@@ -69,7 +69,8 @@ public struct TextSteps: Sendable, Hashable {
         if answeredAt != nil { finished.insert(.questions) }
         self.parts = parts
         self.finished = finished.intersection(parts)
-        skipped = Set(practice.filter(\.skipped).compactMap(\.step.part)).intersection(parts).subtracting(finished)
+        let skipped = Set(practice.filter(\.skipped).compactMap(\.step.part)).intersection(parts).subtracting(finished)
+        self.skipped = skipped.count == parts.count ? [] : skipped
         let logged = own.filter { $0.step == .read }.map(\.at).sorted()
         reads = logged.isEmpty ? finishedAt.map { [$0] } ?? [] : logged
         lastHeard = own.filter { $0.step == .listen }.map(\.at).max()

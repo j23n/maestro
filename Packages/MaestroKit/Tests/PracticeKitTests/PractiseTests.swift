@@ -152,6 +152,12 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         #expect(done.finished == [.questions, .grammar] && done.skipped == [.words])
     }
 
+    @Test func skippingEveryPartIsNotPractising() {
+        let skipped = steps([record(.read)] + [.questions, .words, .grammar].map { record($0, skipped: true) })
+        #expect(!skipped.isPractised && skipped.skipped.isEmpty && skipped.practiseLine() == nil)
+        #expect(skipped.next == .practise(.questions))
+    }
+
     @Test func aTextWithNothingToPractiseIsReadAgain() {
         let steps = steps([record(.read)], parts: [])
         #expect(steps.next == .readAgain && !steps.isPractised)
