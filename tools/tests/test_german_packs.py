@@ -360,6 +360,15 @@ def meaning(lex, token):
     ("Die Eltern lieben ihre Kinder.", "The parents love their children.", "ihre", "de:ihr:det:2", "their"),
     ("Lenas Zimmer ist klein.", "Lena's room is small.", "Lenas", "de:Lena:propn", "Lena's"),
     ("Alle spielen gern.", "Everyone likes playing.", "Alle", "de:all:det", "all"),
+    # A name or a noun, not a homograph the translation doesn't have.
+    ("Wir gehen nach Polen.", "We're going to Poland.", "Polen", "de:Polen:propn", "Poland"),
+    ("Rosa und Lena spielen.", "Rosa and Lena are playing.", "Rosa", "de:Rosa:propn", "a female given name"),
+    ("Frau Lena ist schön.", "Ms Lena is beautiful.", "Frau", "de:Frau:n", ""),
+    ("Zeit haben wir nicht.", "We don't have time.", "Zeit", "de:Zeit:n", "time"),
+    ("Die Leute spielen.", "The people are playing.", "Leute", "de:Leute:n", "people"),
+    ("Die beiden Kinder spielen.", "The two children are playing.", "Die", "de:der:art", "the"),
+    ("Ich wollte schön sein.", "I wanted to be beautiful.", "sein", "de:sein:v", "to be"),
+    ("Wer kommt?", "Who's coming?", "Wer", "de:wer:pron", "who"),
     # An adverb, not the adjective or the conjunction spelled the same.
     ("Der Bus kommt gleich.", "The bus is coming soon.", "gleich", "de:gleich:adv", ""),
     ("Die Eltern spielen doch gern.", "The parents like playing, after all.", "doch", "de:doch:adv:2", "after all"),

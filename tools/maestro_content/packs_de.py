@@ -96,6 +96,8 @@ DER_STEMS = {"dies": "dieser", "jed": "jeder", "welch": "welcher", "jen": "jener
 AMBIGUOUS_DETERMINERS = {"sein", "ihr"}
 # Words that take ein as their article although they aren't nouns (nur ein bisschen).
 AFTER_EIN = {"bisschen", "wenig", "paar"}
+# Quantities between an article and its noun (die vielen Kinder).
+QUANTITY_WORDS = {"viel", "viele", "wenig", "wenige", "meist", "meiste", "beide", "beides", "ander", "andere", "anderer"}
 
 # Personal pronouns: surface -> (headword, case when the form has only one)
 PRONOUNS: dict[str, tuple[str, str | None]] = {
@@ -262,17 +264,22 @@ def _rows(lex: packs.Lexicon, form: str) -> list[tuple[str, str, str, str]]:
 
 
 def _readings(lex: packs.Lexicon, surface: str, sentence_start: bool,
-              following: tuple[str, int, int, str] | None) -> list[tuple[str, str, str, str]]:
+              following: tuple[str, int, int, str] | None,
+              translation: dict[str, float]) -> list[tuple[str, str, str, str]]:
     """The dictionary's readings of a word. German capitalises nouns, so a capitalised word inside a
     sentence is a noun or a name, and a name yields to a common noun spelled the same (der Kuchen, not
-    the town). The sentence's first word is also read in lowercase: Heute, Ja, Gute and Abends are the
+    the town) unless only the name is in the translation. The sentence's first word is also read in lowercase: Heute, Ja, Gute and Abends are the
     adverb, interjection or adjective; a verb (Haben Sie, Warte, Schneid die Zwiebel) unless a finite
     verb follows, which makes the word the subject (Essen ist fertig)."""
-    exact = _common_over_names(_rows(lex, surface))
+    exact = _common_over_names(lex, _rows(lex, surface), translation)
     lower = _rows(lex, surface.lower()) if sentence_start and surface != surface.lower() else []
     lower = [r for r in lower if r[2] != "propn"]
     if not lower:
         return exact
+    if exact and _translated(lex, exact, translation) and not _translated(lex, lower, translation):
+        return exact  # Frau Müller, Rosa: not frau ("one") or rosa ("pink")
+    if lower and all(r[2] == "prep" for r in lower) and _translated(lex, exact, translation):
+        return exact  # Zeit habe ich nicht: not the preposition zeit
     if not exact or any(r[2] not in ("v", "n") for r in lower):
         return lower
     if any(r[2] == "v" for r in lower) and not (following and _is_finite_verb(lex, following[0])):
@@ -280,10 +287,21 @@ def _readings(lex: packs.Lexicon, surface: str, sentence_start: bool,
     return exact
 
 
-def _common_over_names(rows: list[tuple[str, str, str, str]]) -> list[tuple[str, str, str, str]]:
-    if any(r[2] == "n" for r in rows):
-        return [r for r in rows if r[2] != "propn"]
-    return rows
+def _common_over_names(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]],
+                       translation: dict[str, float]) -> list[tuple[str, str, str, str]]:
+    common = [r for r in rows if r[2] != "propn"]
+    names = [r for r in rows if r[2] == "propn"]
+    if not any(r[2] == "n" for r in common):
+        return rows
+    if _translated(lex, names, translation) and not _translated(lex, common, translation):
+        return names  # nach Polen ("to Poland"), not the plural of Pole
+    return common
+
+
+def _translated(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], translation: dict[str, float]) -> bool:
+    """Whether the translation has a meaning of one of these readings, or a name itself."""
+    return any(r[2] == "propn" and r[3].lower() in translation or _best_sense(lex, r[0], translation)[1] > 0
+               for r in rows)
 
 
 def _is_finite_verb(lex: packs.Lexicon, word: str) -> bool:
@@ -319,9 +337,9 @@ def _agreeing(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], surface
     if k < 0 or not before[k].slots:
         return rows
     nouns = {r[0]: r[3] for r in rows if r[2] == "n"}
-    fits = {lid for lid, headword in nouns.items()
-            if _noun_slots(lex, Info(pos="n", lemma=lid, headword=headword, tags=_tags(rows, lid)), surface)
-            & before[k].slots}
+    slots = {lid: _noun_slots(lex, Info(pos="n", lemma=lid, headword=headword, tags=_tags(rows, lid)), surface)
+             for lid, headword in nouns.items()}
+    fits = {lid for lid, own in slots.items() if not own or own & before[k].slots}  # Leute lists no slots
     return [r for r in rows if r[2] != "n" or r[0] in fits] if fits else rows
 
 
@@ -336,6 +354,8 @@ def _choose(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], surface: 
     spelled like the word, and then by part of speech."""
     if not rows:
         return None
+    # sein as an old genitive of du
+    rows = [r for r in rows if r[2] != "pron" or r[3] not in PERSONAL] or rows
     counts = headword_counts()
     lemmas = {r[0]: r for r in rows}
     weight = {lid: counts.get(r[3].lower(), 0) for lid, r in lemmas.items()}
@@ -685,7 +705,7 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
             if lower in VERB_LAST_TOPIC_WORDS:
                 tok["grammar"] = [VERB_LAST_TOPIC]
         else:
-            rows = _readings(lex, surface, sentence_start, following)
+            rows = _readings(lex, surface, sentence_start, following, translation)
             choice = _choose(lex, _agreeing(lex, rows, surface, infos), surface, prev_pos, _clause_initial(raw, idx),
                              following, translation)
             if choice is None and lower in ADVERBS:
@@ -875,7 +895,8 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
         if not lemma_id:
             continue
         ahead = [t for t in tokens[i + 1:i + 4] if t.get("pos") != "PUNCT"]
-        case = parts[1].get("case") if parts else next((t["case"] for t in ahead if t.get("case")), None)
+        by_form = {c for c, _ in info.slots or ()} if parts else set()  # im is dative, ins accusative
+        case = next(iter(by_form)) if len(by_form) == 1 else parts[1].get("case") if parts else next((t["case"] for t in ahead if t.get("case")), None)
         # um sechs, um acht Uhr; not in drei Häusern, im 2. Stock
         number = bool(ahead) and ahead[0].get("pos") == "NUM" and not (len(ahead) > 1 and ahead[1].get("pos") == "NOUN")
         time = number or any(t["t"] in TIME_WORDS for t in ahead)
@@ -1271,7 +1292,7 @@ def _before_noun(infos: list[Info], i: int) -> bool:
     k = i + 1
     if k < len(infos) and infos[k].headword in AFTER_EIN:
         return True
-    while k < len(infos) and infos[k].pos in ("adj", "adv", "num"):
+    while k < len(infos) and (infos[k].pos in ("adj", "adv", "num") or infos[k].headword in QUANTITY_WORDS):
         k += 1
     return k < len(infos) and (infos[k].pos in ("n", "propn") or infos[k].unresolved)
 
@@ -1285,7 +1306,7 @@ def _single_cases(tokens: list[dict], infos: list[Info]) -> None:
         cases = {s[0] for s in slots}
         if len(cases) == 1:
             tok["case"] = next(iter(cases))
-            gns = {s[1] for s in slots}
+            gns = {s[1] for s in slots if len(s) > 1}  # wen is only "acc"
             if len(gns) == 1:
                 tok["gn"] = next(iter(gns))
 
@@ -1316,7 +1337,7 @@ def _topic_tags(tokens: list[dict], infos: list[Info], clauses: list[Clause]) ->
         low = tok["t"].lower()
         if low == "nicht":
             _tag(tok, NEGATION_TOPIC)
-        if info.pos == "adj" and _is_comparison(tok, info):
+        if info.pos in ("adj", "adv") and _is_comparison(tok, info):
             _tag(tok, COMPARISON_TOPIC)
         if tok.get("decl"):
             _tag(tok, ADJECTIVE_TOPIC)

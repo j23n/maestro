@@ -11,7 +11,7 @@ speakers: Jonas m, Lena f
 Lena ist neu in Leipzig. || Lena is new in Leipzig.
 Die Wohnung ist klein, aber hell. || The flat is small but bright.
 Das Zimmer hat ein Fenster. || The room has a window.
-Der Tisch steht am Fenster. || The table is by the window.
+Der Tisch steht{=to be, to stand} am Fenster. || The table is by the window.
 Die Lampe ist neu. || The lamp is new.
 Das Bett ist alt, aber gut. || The bed is old but good.
 
