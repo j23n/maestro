@@ -3,7 +3,7 @@ import XCTest
 /// A text's page (HANDOFF.md 3.11) leads through the text and every part of Practise (3.9), and says what's
 /// done.
 final class PracticeTests: XCTestCase {
-    private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "read"]
+    private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "texts"]
 
     @MainActor
     func testAPageLeadsThroughTheTextAndPractise() {

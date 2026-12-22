@@ -7,12 +7,12 @@ import PracticeKit
 /// Launch arguments the screenshot UI test (`make screenshots`) uses to open a screen directly,
 /// instead of tapping its way there. Debug builds only.
 ///
-/// - `-uiTab dictionary`: the tab to show (read, dictionary, reference, remember, listen).
+/// - `-uiTab texts`: the tab to show (today, texts, remember, lookUp).
 /// - `-uiRoute entry:it:andare:v`: a screen to push on it (see `route(_:)`).
-/// - `-uiQuery canti`: a search to type into the tab's search field.
+/// - `-uiQuery canti`: a search to type into Look up's field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
 /// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
-///   drills of the texts, so Reference has something to revisit.
+///   drills of texts read a week ago, so Today has something to review and Look up something to revisit.
 /// - `-uiReview`: open the Remember review.
 enum UITestLaunch {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -24,11 +24,10 @@ enum UITestLaunch {
 
     static var tab: AppTab? {
         switch value("uiTab") {
-        case "read": .read
-        case "dictionary": .dictionary
-        case "reference": .reference
+        case "today": .today
+        case "texts": .texts
         case "remember": .remember
-        case "listen": .listen
+        case "lookUp": .lookUp
         default: nil
         }
     }
@@ -39,7 +38,8 @@ enum UITestLaunch {
     static var review: Bool { arguments.contains("-uiReview") }
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
-    /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "settings" or "whatsNew".
+    /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "cards:<kind>",
+    /// "reviewQuestions:<id>", "reviewGrammar", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -57,6 +57,9 @@ enum UITestLaunch {
         case "grammarIndex": return .grammarIndex
         case "phrase": return .phrase(arg)
         case "phraseIndex": return .phraseIndex
+        case "cards": return ItemKind(rawValue: arg).map(Route.cards)
+        case "reviewQuestions": return .reviewQuestions(arg)
+        case "reviewGrammar": return .reviewGrammar
         case "settings": return .settings
         case "whatsNew": return .whatsNew
         default: return nil
@@ -81,14 +84,15 @@ enum UITestLaunch {
         return nil
     }
 
-    /// Reads the texts and needs help with one drill each on grammar, a verb and a phrase, days apart.
+    /// Has read the texts a week ago, and needs help with one drill each on grammar, a verb and a phrase, days apart.
     @MainActor static func seedRevisit(_ store: RememberStore, model: AppModel) {
         var wanted: [(strand: Strand, outcome: Outcome, daysAgo: Double)] = [
             (.grammar, .afterHint, 2), (.verbs, .shown, 8), (.say, .afterHint, 1),
         ]
-        for entry in model.entries {
+        for entry in model.library.entries {
             guard let text = model.text(entry.id) else { continue }
             store.updateProgress(textID: text.id, position: 1)
+            store.progress(for: text.id)?.finishedAt = .now.addingTimeInterval(-7 * 24 * 60 * 60)
             for drill in text.practice {
                 guard let sentence = text.sentence(drill.sentence), RevisitList.page(for: drill, sentence: sentence) != nil,
                       let i = wanted.firstIndex(where: { $0.strand == drill.strandKind }) else { continue }
@@ -104,7 +108,7 @@ enum UITestLaunch {
     @MainActor static func seedRemember(_ store: RememberStore, model: AppModel) {
         var picked: [ItemKind: Int] = [:]
         var keys: Set<String> = []
-        for entry in model.entries {
+        for entry in model.library.entries {
             guard let text = model.text(entry.id) else { continue }
             for sentence in text.sentences {
                 for k in sentence.tokens.indices {

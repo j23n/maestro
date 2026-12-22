@@ -3,7 +3,7 @@ import SwiftUI
 import PackKit
 import PracticeKit
 
-/// On a Reference page, the learner's own sentences that led to it (HANDOFF.md 3.3), each with "Got it".
+/// On a reference page, the learner's own sentences that led to it (HANDOFF.md 3.3), each with "Got it".
 struct RevisitPanels: View {
     /// Whether a page is this one.
     let isHere: @MainActor (ReferencePage) -> Bool

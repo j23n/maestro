@@ -15,7 +15,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Tap-for-help on a Reference page's examples, in the reader's sheet or inspector (HANDOFF.md 3.3).
+    /// Tap-for-help on a reference page's examples, in the reader's sheet or inspector (HANDOFF.md 3.3).
     func wordHelp() -> some View { modifier(WordHelp()) }
 }
 
@@ -55,7 +55,7 @@ extension TextExample {
     }
 }
 
-/// A text's sentence on a Reference page: every word opens the help the reader has for it.
+/// A text's sentence on a reference page: every word opens the help the reader has for it.
 struct ExampleText: View {
     let example: TextExample
     @Environment(AppModel.self) private var model
@@ -90,7 +90,7 @@ struct ExampleText: View {
     }
 }
 
-/// Inline Markdown of a Reference page, whose words in the target language open help. The pages write those
+/// Inline Markdown of a reference page, whose words in the target language open help. The pages write those
 /// in italics; in an example of its own (`english` given) every word is one.
 struct ReferenceText: View {
     let markdown: String
@@ -166,7 +166,7 @@ private enum WordLink {
     }
 }
 
-/// A sentence from the learner's texts on a Reference page: its translation, and a way to open its text.
+/// A sentence from the learner's texts on a reference page: its translation, and a way to open its text.
 struct TextExampleRow: View {
     let example: TextExample
     var speaker: String? = nil

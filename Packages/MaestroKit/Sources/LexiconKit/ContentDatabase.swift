@@ -213,7 +213,7 @@ public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
 }
 
 /// Something people do with language, such as asking the price, and a few ways to say it: one page of
-/// the Reference tab's useful phrases (content/<lang>/functions.yaml).
+/// Look up's useful phrases (content/<lang>/functions.yaml).
 public struct PhraseFunction: Sendable, Hashable, Identifiable {
     public struct Phrase: Sendable, Hashable {
         public let text: String
