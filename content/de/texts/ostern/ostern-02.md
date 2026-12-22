@@ -1,0 +1,43 @@
+# Kein Ei im Garten
+level: A1
+collection: ostern
+order: 2
+status: draft
+topics: holidays, family, home
+introduces: negation
+register: du
+window: easter-14..easter+1
+speakers: Ben m, Mia f, Oma f
+
+Es ist Ostern, und die Sonne scheint. || It's Easter, and the sun is shining.
+@gloss Sonne = sun
+Mia und ihr Bruder Ben suchen Eier im Garten. || Mia and her brother Ben are looking for eggs in the garden.
+
+> Mia: Hier ist kein Ei. || There's no egg here.
+> Ben: Ich finde auch nichts. || I'm not finding anything either.
+> Mia: Oma, sind die Eier im Baum? || Grandma, are the eggs in the tree?
+@fn ask-where
+> Oma: Nein, sie sind nicht im Baum. || No, they aren't in the tree.
+> Ben: Ich sehe keine Eier! || I don't see any eggs!
+> Ben: Ist der Osterhase nicht hier? || Isn't the Easter bunny here?
+> Oma: Doch{doch:adv=on the contrary}, aber er versteckt die Eier gut. || Yes, he is, but he hides the eggs well.
+@fn confirm
+
+Ben sucht hinter dem Haus. || Ben looks behind the house.
+Dort sind keine Eier, aber dort ist der Hund. || There are no eggs there, but the dog is there.
+Seine Nase ist rot und blau. || His nose is red and blue.
+
+> Ben: Oma, das{das:pron=this, that} ist nicht der Osterhase! || Grandma, that isn't the Easter bunny!
+
+Oma lacht. || Grandma laughs.
+Sie hat noch mehr Eier im Haus. || She has more eggs in the house.
+
+?? Wo suchen Mia und Ben? || Where are Mia and Ben looking? @s2
+- In der Küche || In the kitchen
+* Im Garten || In the garden
+- Im Auto || In the car
+?? Sind die Eier im Baum? || Are the eggs in the tree? @s6 = no
+?? Wer findet die Eier? || Who finds the eggs? @s11,s12
+- Ben || Ben
+- Oma || Grandma
+* Der Hund || The dog
