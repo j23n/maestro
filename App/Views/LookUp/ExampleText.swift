@@ -156,7 +156,7 @@ struct ReferenceText: View {
 }
 
 /// The links that make a text's words tappable: `maestro-word://w/<n>`.
-private enum WordLink {
+enum WordLink {
     static func url(_ n: Int) -> URL? { URL(string: "maestro-word://w/\(n)") }
 
     static func index(_ url: URL) -> Int? {

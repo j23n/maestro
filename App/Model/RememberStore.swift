@@ -399,7 +399,7 @@ struct RememberItem: Hashable, Identifiable {
 
 extension TextSteps {
     /// From the learner's records of the text.
-    @MainActor init(text: ReadingText, introduces: [String], progress: TextProgress?, logs: [StepLog]) {
+    @MainActor init(text: ReadingText, introduces: [String], progress: TextProgress?, logs: [StepLog], canTalk: Bool = false) {
         let records = logs.compactMap { log in
             TextStep(rawValue: log.step).map { StepRecord(textID: log.textID, step: $0, skipped: log.skipped, at: log.at) }
         }
@@ -408,6 +408,7 @@ extension TextSteps {
         self.init(textID: text.id, records: records,
                   parts: PracticeBuilder.sections(for: text, introduces: introduces).map(\.part),
                   finishedAt: progress?.finishedAt, hasBegun: (progress?.position ?? 0) > TextProgress.begun,
-                  answeredAt: dates.count == text.questions.count ? dates.max() : nil)
+                  answeredAt: dates.count == text.questions.count ? dates.max() : nil,
+                  canTalk: canTalk && text.talk != nil)
     }
 }
