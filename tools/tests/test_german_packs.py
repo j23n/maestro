@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from maestro_content import build_db, drills, kaikki, packs, packs_de
+from maestro_content import build_db, drills, kaikki, packs, packs_de, strands
 from maestro_content.registry import Registry
 
 HERE = os.path.dirname(__file__)
@@ -563,3 +563,10 @@ def test_es_gibt_is_not_asked_for_another_person(everyday):
                                   ("Oma gibt es ihm.", "Grandma gives it to him.", False)):
         tokens = packs_de.link_sentence(everyday, packs.SourceSentence(text, english))[0]
         assert packs.is_es_gibt(tokens, token(tokens, "gibt")) is there_is
+
+
+def test_es_gibt_as_a_new_word_shows_its_plain_meaning(everyday):
+    tokens = packs_de.link_sentence(everyday, packs.SourceSentence("Heute gibt es Feuer.", "There's a fire."))[0]
+    text = {"id": "de:t", "blocks": [{"sentences": [{"id": "s1", "text": "Heute gibt es Feuer.", "tokens": tokens}]}]}
+    word = next(w for w in strands.new_words(text, strands.Lexicon(everyday.conn), None) if w["surface"] == "gibt")
+    assert (word["gloss"], word["hand"]) == ("there is, there are", False)
