@@ -229,8 +229,7 @@ def run(conn, texts_dir: str, ids_dir: str, collection: str, language: str = "it
         hashes.pop(text_id, None)
 
     if not note:
-        titles = [sources[t][1].title for t in adds]
-        note = "New: " + ", ".join(titles) if titles else "Corrections"
+        note = f"{len(adds)} new text{'s' if len(adds) > 1 else ''}" if adds else "Corrections"
     release = Release(pack.version + 1, date or _dt.date.today().isoformat(), " ".join(note.split()), adds, changes, drops)
     pack.releases.append(release)
     with open(os.path.join(folder, FILE), "w", encoding="utf-8") as fh:

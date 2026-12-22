@@ -81,10 +81,14 @@ def test_the_next_release_finds_new_changed_and_dropped_texts(world):
     assert world.release(texts=["viaggi-01"]) is None
     world.edit("viaggi-01.md", "My father ate.", "My father has eaten.")
     assert any("viaggi-01: changed since its last release" in w for w in world.build()[1])
+    assert any("viaggi-01: changed since its last release" in e for e in world.build(released_only=True)[2]), \
+        "its new sentence IDs aren't saved, so it can't ship"
     second = world.release()
-    assert (second.version, second.adds, second.changes, second.note) == (2, ["viaggi-02"], ["viaggi-01"], "New: Viaggio 2")
+    assert (second.version, second.adds, second.changes, second.note) == (2, ["viaggi-02"], ["viaggi-01"], "1 new text")
     os.remove(world.folder / "viaggi-02.md")
-    assert any("releases viaggi-02, which has no text" in e for e in world.build()[2])
+    _, warnings, errors = world.build()
+    assert errors == [] and any("releases viaggi-02, which has no text" in w for w in warnings)
+    assert any("releases viaggi-02, which has no text" in e for e in world.build(released_only=True)[2])
     assert world.release().drops == ["viaggi-02"]
     manifest, warnings, errors = world.build(released_only=True)
     assert errors == [] and not any("changed since" in w for w in warnings)
@@ -122,6 +126,18 @@ def test_sentences_keep_their_id_when_moved_or_reworded():
     assert sentence_ids.assign([], ["a", "b"]) == ["s1", "s2"]
     assert sentence_ids.assign(saved, ["Poi torna a casa.", "Marta va al mercato.", "Compra tre mele rosse."]) \
         == ["s3", "s1", "s2"]
+
+
+def test_a_repeated_sentence_keeps_its_own_id():
+    saved = [Saved("s1", "S\u00ec."), Saved("s2", "Ciao Marta."), Saved("s3", "S\u00ec.")]
+    assert sentence_ids.assign(saved, ["Ciao Marta.", "S\u00ec."]) == ["s2", "s3"]
+    assert sentence_ids.assign(saved, ["S\u00ec.", "S\u00ec.", "Ciao Marta.", "S\u00ec."]).count("s4") == 1
+
+
+def test_a_broken_pack_file_is_one_error(world):
+    (world.folder / releases.FILE).write_text("releases:\n  - version: one\n", encoding="utf-8")
+    errors = world.build()[2]
+    assert len(errors) == 1 and "whole number" in errors[0]
 
 
 def test_a_removed_sentences_number_is_never_used_again(tmp_path):

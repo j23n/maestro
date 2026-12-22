@@ -26,7 +26,7 @@ ifneq ($(filter release,$(MAKECMDGOALS)),)
 CONTENT ?= full
 endif
 CONTENT ?= auto
-CONTENT_FLAGS = $(if $(RELEASED)$(APPSTORE),--released) $(if $(APPSTORE),--reviewed)
+CONTENT_FLAGS = $(if $(filter 1,$(RELEASED) $(APPSTORE)),--released) $(if $(filter 1,$(APPSTORE)),--reviewed)
 APP_PREREQUISITES := content
 # The screenshot walk-through is slow and only for `make screenshots`; the reader's UI tests run.
 TEST_APP_FLAGS := -skip-testing:MaestroUITests/ScreenshotTests
@@ -115,7 +115,7 @@ draft: content
 # through words the dictionary doesn't know.
 release: content
 	@[ -n "$(PACK)" ] || { echo "usage: make release PACK=inverno [LANGUAGE=de] [TEXTS=inverno-09,inverno-10] [NOTE=…]"; exit 2; }
-	$(CONTENT_TOOL) release --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)") $(if $(NOTE),--note "$(NOTE)") $(if $(ALLOW_UNLINKED),--allow-unlinked)
+	$(CONTENT_TOOL) release --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)") $(if $(NOTE),--note "$(NOTE)") $(if $(filter 1,$(ALLOW_UNLINKED)),--allow-unlinked)
 
 # The main screens on an iPhone and an iPad simulator, as PNGs in .build/Screenshots, for checking
 # the UI against the mocks. The reader's UI tests run there too, so they also run on an iPad.

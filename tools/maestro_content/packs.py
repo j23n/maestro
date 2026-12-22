@@ -861,7 +861,9 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
     source_dir) and Say it follows the functions (`inventory`, by default functions.yaml next to it).
 
     Each collection's pack.yaml says which texts are released (releases.py). The others are built too,
-    marked unreleased, unless `released_only`. `reviewed_only` makes a released draft an error, for the
+    marked unreleased, unless `released_only`. That also makes it an error when a released text changed or
+    went missing since its last release: its new sentences would ship with IDs nobody saved. Otherwise
+    it's a warning, so that `make release` can record the change. `reviewed_only` makes a released draft an error, for the
     App Store. Sentence IDs come from `ids_dir`, by default the ids folder next to source_dir."""
     from . import curriculum, functions
 
@@ -881,11 +883,11 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
     warnings: list[str] = []
     errors: list[str] = []
     for name in sorted(os.listdir(source_dir)):
-        if os.path.exists(os.path.join(source_dir, name, releases.FILE)):
-            try:
-                release_lists[name] = releases.load(os.path.join(source_dir, name), language)
-            except releases.ReleaseError as e:
-                errors.append(str(e))
+        try:
+            release_lists[name] = releases.load(os.path.join(source_dir, name), language)
+        except releases.ReleaseError as e:
+            errors.append(str(e))
+    stale = errors if released_only else warnings
     missing = {t: name for name, pack in release_lists.items() for t in pack.released()}
     collections: dict[str, list[tuple[SourceText, dict]]] = {}
     for root, _, files in os.walk(source_dir):
@@ -906,7 +908,7 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
             if is_released and reviewed_only and src.status != "reviewed":
                 errors.append(f"{src.id}: is released, but no native speaker has reviewed it")
             if is_released and hashes.get(src.id) != releases.source_hash(os.path.join(root, f)):
-                warnings.append(f"{src.id}: changed since its last release (make release PACK={src.collection})")
+                stale.append(f"{src.id}: changed since its last release (make release PACK={src.collection})")
             text, w = build_text(lex, src, saved_ids.get(src.id))
             warnings.extend(w)
             errors.extend(validate_text(text, lex))
@@ -922,11 +924,12 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
                 errors.extend(drillgen.validate(text, text["drills"]))
             collections.setdefault(src.collection, []).append((src, text))
 
-    errors.extend(f"{name}: releases {text_id}, which has no text" for text_id, name in missing.items())
+    stale.extend(f"{name}: releases {text_id}, which has no text (make release PACK={name} drops it)"
+                 for text_id, name in missing.items())
 
     prefix = grammar.id_prefix(language)
     for collection, items in sorted(collections.items()):
-        pack = release_lists.get(collection) or releases.load(os.path.join(source_dir, collection))
+        pack = release_lists.get(collection) or releases.Pack(collection, collection)
         released = pack.released()
         items.sort(key=lambda x: x[0].order)
         pack_dir = os.path.join(out_dir, collection)
