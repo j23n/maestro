@@ -206,3 +206,14 @@ def test_head_line_forms_without_a_case_or_number():
 def test_a_row_naming_two_declensions_gives_both():
     assert tags.kaikki_case_tags_de(["strong", "mixed", "nominative", "neuter", "singular"], None, "adj") == \
         ["str.nom.ns", "mix.nom.ns"]
+
+
+@pytest.mark.parametrize("gloss, word, base, expected", [
+    ("agent noun of lehren: one who teaches, teacher", "Lehrer", "lehren", "one who teaches, teacher"),
+    ("agent noun of bilden", "Bilder", "bilden", None),
+    ("female equivalent of Lehrer (“teacher”)", "Lehrerin", "Lehrer", "female equivalent of Lehrer (“teacher”)"),
+    ("female equivalent of Kleiner", "Kleine", "Kleiner", None),
+    ("plural of Haus", "Häuser", "Haus", None),
+])
+def test_derived_glosses(gloss, word, base, expected):
+    assert kaikki._derived_gloss(gloss, word, base) == expected

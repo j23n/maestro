@@ -8,14 +8,16 @@ introduces: konjunktiv-2
 register: du
 speakers: Jonas m, Lena f
 
-> Jonas: Was würdest du machen, wenn du ein Jahr frei hättest? || What would you do if you had a year off?
-> Lena: Ich würde eine lange Reise machen. || I'd go on a long trip.
-> Lena: Am liebsten würde ich nach Südamerika fliegen. || Most of all I'd like to fly to South America.
+> Jonas: Was würdest du machen{=to do, perform}, wenn du ein Jahr frei hättest? || What would you do if you had a year off?
+@gloss frei = off, free (from work)
+> Lena: Ich würde eine lange Reise{=journey} machen{=to do (a noun)}. || I'd go on a long trip.
+> Lena: Am liebsten{gern:adv} würde ich nach Südamerika fliegen. || Most of all I'd like to fly to South America.
+@gloss liebsten = most of all
 > Jonas: Das wäre toll! || That would be great!
 > Lena: Und du? || And you?
-> Jonas: Ich hätte gern einen Hund. || I'd like to have a dog.
-> Jonas: Dann könnte ich jeden Tag im Park spazieren gehen. || Then I could go for a walk in the park every day.
-> Lena: Das könntest du auch jetzt machen! || You could do that now too!
+> Jonas: Ich hätte{=to have; to own} gern einen Hund. || I'd like to have a dog.
+> Jonas: Dann{=then, in that case} könnte ich jeden Tag im Park spazieren gehen. || Then I could go for a walk in the park every day.
+> Lena: Das könntest du auch jetzt machen{=to do, perform}! || You could do that now too!
 > Jonas: Leider ist meine Wohnung zu klein. || Unfortunately my flat is too small.
 > Jonas: Ich müsste umziehen. || I'd have to move.
 > Lena: Wie wäre es mit einer Katze? || How about a cat?
