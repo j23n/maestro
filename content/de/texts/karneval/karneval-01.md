@@ -21,6 +21,7 @@ Bald ist Karneval, aber Jonas kennt das Fest nicht. || It's carnival soon, but J
 @fn offer-help
 > Lena: Dann bist du ein Clown! || Then you're a clown!
 > Jonas: Nein, ich will kein Clown sein. || No, I don't want to be a clown.
+@unit will kein Clown sein | grammar=modalverben | gloss=don't want to be a clown | note=After a modal verb such as *wollen*, the second verb is an infinitive at the end: *ich will … sein*.
 @fn decline
 > Jonas: Kann ich eine Katze sein? || Can I be a cat?
 > Lena: Natürlich! || Of course!
@@ -39,3 +40,4 @@ Bald ist Karneval, aber Jonas kennt das Fest nicht. || It's carnival soon, but J
 - Einen Hut || A hat
 - Ein Bier || A beer
 * Ohren || Ears
+?? Hat Lena schon ein Kostüm? || Does Lena have a costume already? @s13 = notStated

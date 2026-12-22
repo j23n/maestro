@@ -9,11 +9,11 @@ register: du
 window: easter-14..easter+1
 speakers: Ben m, Mia f, Oma f
 
-Es ist Ostern, und die Sonne scheint. || It's Easter, and the sun is shining.
-@gloss Sonne = sun
+Es ist Ostern, und das Wetter ist schön. || It's Easter, and the weather is nice.
 Mia und ihr Bruder Ben suchen Eier im Garten. || Mia and her brother Ben are looking for eggs in the garden.
 
 > Mia: Hier ist kein Ei. || There's no egg here.
+@unit kein Ei | grammar=negation | gloss=no egg | note=*Kein* says "no" before a noun: *ein Ei*, *kein Ei*. Anything else takes *nicht*: *sie sind nicht im Baum*.
 > Ben: Ich finde auch nichts. || I'm not finding anything either.
 > Mia: Oma, sind die Eier im Baum? || Grandma, are the eggs in the tree?
 @fn ask-where
@@ -41,3 +41,4 @@ Sie hat noch mehr Eier im Haus. || She has more eggs in the house.
 - Im Baum || In the tree
 * Hinter dem Haus || Behind the house
 - In der Küche || In the kitchen
+?? Findet Mia am Ende ein Ei? || Does Mia find an egg in the end? @s15 = notStated

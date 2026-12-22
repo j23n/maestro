@@ -1,51 +1,50 @@
-# La pastiera di nonna Carmela
-level: B1
+# Il picnic di Pasquetta
+level: A2
 collection: pasqua
 order: 3
 status: draft
-topics: holidays, family, food
-introduces: combined-pronouns
-recycle: imperfetto, passato-prossimo
+topics: holidays, friends, food
+introduces: direct-object-pronouns
+recycle: passato-prossimo
 register: tu
-window: easter-28..easter+1
+window: easter-21..easter+1
+speakers: Sara f, Davide m
 
-Ogni anno, a Pasqua, nonna Carmela preparava la pastiera, un dolce di Napoli con la ricotta e il grano. || Every year, at Easter, Grandma Carmela used to make pastiera, a cake from Naples with ricotta and wheat.
-@gloss pastiera = Neapolitan Easter tart
-La ricetta era un segreto. || The recipe was a secret.
-Quando gliela chiedevo, mi rispondeva: «Te{te:pron} la darò quando sarai grande{grande:adj}». || When I asked her for it, she would answer: "I'll give it to you when you're grown up."
-@gloss grande = grown-up
-@unit Te la darò | grammar=combined-pronouns | gloss=I'll give it to you | note=*Ti* becomes *te* before *la*. *La* stands for *la ricetta*.
-@unit gliela | grammar=combined-pronouns | gloss=(asked) her for it | note=*Gli* and *le* both become *glie-* before *la*: *gliela* = *a lei* + *la ricetta*.
-Avevo trentacinque anni. || I was thirty-five.
-L'anno scorso la nonna si è rotta un braccio e il giovedì prima di Pasqua mi ha telefonato. || Last year Grandma broke her arm, and on the Thursday before Easter she called me.
-«Irene, vieni subito: quest'anno la pastiera la{la:pron=her, it} fai tu.» || "Irene, come right away: this year you're making the pastiera."
-In cucina ho aperto un quaderno, ma lei me l'ha tolto dalle mani. || In the kitchen I opened a notebook, but she took it out of my hands.
-@unit me l'ha tolto | grammar=combined-pronouns | gloss=she took it away from me | note=*Mi* becomes *me* before *lo*, and *lo* becomes *l'* before *ha*.
-«Le ricette non si scrivono» ha detto. «Te{te:pron} le insegno io.» || "You don't write recipes down," she said. "I'll teach them to you myself."
-@unit Te le insegno | grammar=combined-pronouns | gloss=I'll teach them to you | note=*Le* stands for *le ricette*.
-Ho mescolato la ricotta con lo zucchero, le uova e il grano. || I mixed the ricotta with the sugar, the eggs and the wheat.
-«Quanta acqua di fiori d'arancio ci{ci:adv} metto?» ho chiesto. || "How much orange blossom water do I put in?" I asked.
-«Te{te:pron} lo dice il naso» ha risposto. || "Your nose will tell you," she answered.
-@gloss lo = it, that
-@unit Te lo dice | grammar=combined-pronouns | gloss=will tell you (it)
-Il dolce è uscito dal forno e poi ha riposato per due giorni, perché la pastiera diventa più buona se aspetta. || The cake came out of the oven and then rested for two days, because pastiera gets better if it waits.
-La domenica la nonna l'{la:pron=her, it}ha assaggiata in silenzio, mentre tutti la guardavano. || On Sunday Grandma tasted it in silence, while everyone watched her.
-Mio cugino Ciro voleva sapere il segreto. || My cousin Ciro wanted to know the secret.
-«Chiedilo a Irene» ha detto lei. «Forse un giorno te{te:pron} lo dirà.» || "Ask Irene," she said. "Maybe one day she'll tell you."
-@gloss lo = it, that
-@gloss Chiedilo = ask (chiedi) it (lo)
-@unit te lo dirà | grammar=combined-pronouns | gloss=she'll tell you (it)
+> Sara: Davide, lunedì è Pasquetta! || Davide, Monday is Easter Monday!
+> Sara: Facciamo un picnic al lago? || Shall we have a picnic at the lake?
+@fn suggest
+> Davide: Volentieri! E chi porta il pane? || I'd love to! And who's bringing the bread?
+@fn accept
+> Sara: Lo porto io. || I'll bring it.
+@unit Lo porto | grammar=direct-object-pronouns | gloss=I'll bring it | note=*Lo* stands for *il pane*. The pronoun goes before the verb.
+@fn offer-help
+> Davide: E le uova? || And the eggs?
+> Sara: Le prepara mia madre, come ogni anno. || My mother is making them, like every year.
+@unit Le prepara | grammar=direct-object-pronouns | gloss=makes them | note=*Le* stands for *le uova*: *l'uovo* is masculine, but its plural is feminine.
+> Davide: Allora io compro la carne e la cuciniamo lì. || Then I'll buy the meat and we'll cook it there.
+@gloss Allora = then, in that case
+@unit la cuciniamo | grammar=direct-object-pronouns | gloss=we'll cook it | note=*La* stands for *la carne*.
+@fn offer-help
+> Sara: E i tuoi{tuo:det} amici{amico:n} di Torino? || And your friends from Turin?
+> Davide: Li chiamo stasera. || I'll call them tonight.
+@unit Li chiamo | grammar=direct-object-pronouns | gloss=I'll call them | note=*Li* stands for *i tuoi amici*.
+> Sara: Hai guardato il meteo? A Pasquetta piove sempre! || Have you checked the forecast? It always rains on Easter Monday!
+> Davide: Sì, l'ho guardato stamattina: c'è il sole! || Yes, I checked it this morning: it's going to be sunny!
+@unit l'ho guardato | grammar=direct-object-pronouns | gloss=I checked it | note=Before *ho*, *lo* and *la* become *l'*.
+@fn reassure
 
-?? Che cos'è la pastiera? || What is pastiera? @s1
-- Un primo piatto || A first course
-* Un dolce || A cake
-- Un tipo di pane || A kind of bread
-?? Perché l'anno scorso la nonna non ha fatto la pastiera? || Why didn't Grandma make the pastiera last year? @s5
-* Si era rotta un braccio. || She had broken her arm.
-- Aveva perso la ricetta. || She had lost the recipe.
-- Era a Roma. || She was in Rome.
-?? Irene ha scritto la ricetta nel quaderno? || Did Irene write the recipe in the notebook? @s7,s8 = no
-?? Chi conosce adesso il segreto? || Who knows the secret now? @s15
-- Ciro || Ciro
-- Tutta la famiglia || The whole family
-* Irene || Irene
+Lunedì mattina{mattina:n} il cielo è grigio e a mezzogiorno piove forte. || On Monday morning the sky is gray, and at noon it's raining hard.
+@gloss forte = hard, heavily (of rain)
+Ma gli amici non tornano a casa. || But the friends don't go home.
+Mettono la coperta sul pavimento, nel soggiorno di Davide, e fanno il picnic lì. || They put the blanket on the floor, in Davide's living room, and have the picnic there.
+
+?? Chi porta il pane? || Who is bringing the bread? @s4
+* Sara || Sara
+- Davide || Davide
+- La madre di Sara || Sara's mother
+?? Gli amici di Torino portano qualcosa? || Do the friends from Turin bring anything? @s9 = notStated
+?? C'è il sole a Pasquetta? || Is it sunny on Easter Monday? @s12 = no
+?? Dove fanno il picnic? || Where do they have the picnic? @s14
+- Al lago || At the lake
+- A Torino || In Turin
+* A casa di Davide || At Davide's home

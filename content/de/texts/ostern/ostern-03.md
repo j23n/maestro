@@ -1,50 +1,43 @@
-# Das Osterfeuer
-level: A2
+# Das Lamm hat noch ein Ohr
+level: A1
 collection: ostern
 order: 3
 status: draft
-topics: holidays, village, traditions
-introduces: komparation
-register: du
-window: easter-14..easter+1
-speakers: Max m, Lena f
+topics: holidays, shopping, food
+introduces: praepositionen-zeit
+register: Sie
+window: easter-21..easter+1
+speakers: Verkäuferin f, Herr Yilmaz m, Lea f
 
-Am Samstag vor{=in time} Ostern gibt{=on offer} es in Lenas Dorf ein großes Feuer. || On the Saturday before Easter there's a big fire in Lena's village.
-Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood for weeks.
+> Herr Yilmaz: Hallo! Haben Sie ein Osterlamm? || Hello! Do you have an Easter lamb?
+@gloss Osterlamm = a cake in the shape of a lamb
+@fn greet
+> Verkäuferin: Ein Lamm aus Kuchen? Ja, am Samstag. || A lamb made of cake? Yes, on Saturday.
+> Herr Yilmaz: Um wie viel Uhr? || At what time?
+> Verkäuferin: Wir öffnen um sieben Uhr. || We open at seven o'clock.
+> Herr Yilmaz: Gut, ich komme am Samstag um sieben! || Good, I'll come on Saturday at seven!
+@unit am Samstag um sieben | grammar=praepositionen-zeit | gloss=on Saturday at seven | note=*Am* goes with days, *um* with clock times.
+@fn confirm
 
-> Max: Dieses Jahr ist der Berg höher als unser Haus! || This year the pile is higher than our house!
-@gloss Berg = pile (usually: mountain)
-> Lena: Nein, er ist nur so hoch{hoch:adj} wie{wie:conj=as} ein Bus. || No, it's only as high as a bus.
-@gloss so = as (so hoch wie: as high as)
-@fn object
-> Max: Aber er ist{=to be} größer als der Berg im Nachbardorf! || But it's bigger than the pile in the next village!
-@gloss Berg = pile (usually: mountain)
-> Lena: Das ist natürlich{natürlich:adv=of course} am wichtigsten. || That's the most important thing, of course.
+Am Sonntag steht das Lamm auf dem Tisch. || On Sunday the lamb is on the table.
+Es hat zwei Augen aus Schokolade. || It has two chocolate eyes.
 
-Am Nachmittag sucht Max im Holz nach kleinen Tieren. || In the afternoon Max looks for small animals in the wood.
-Er findet einen Igel und bringt ihn in den Garten. || He finds a hedgehog and takes it to the garden.
-Dort ist es sicherer. || It's safer there.
-Am Abend zünden die Leute das Feuer an. || In the evening people light the fire.
-@gloss Feuer = fire
-Zuerst ist es klein, aber dann wird es heller und heißer. || At first it's small, but then it gets brighter and hotter.
-Die Kinder essen Würstchen, und die Eltern trinken lieber Bier. || The children eat sausages, and the parents prefer to drink beer.
-@gloss Würstchen = small sausages, frankfurters
-@gloss lieber = rather (trinken lieber: prefer to drink)
+> Herr Yilmaz: Lea, nimm das Messer! || Lea, take the knife!
+> Lea: Nein, Papa, das Lamm sieht mich! || No, Dad, the lamb can see me!
+@fn decline
 
-> Lena: Ich finde das Osterfeuer schöner als Silvester. || I think the Easter fire is nicer than New Year's Eve.
-@gloss Osterfeuer = Easter fire
-> Max: Warum? || Why?
-> Lena: Es ist ruhiger, und der Winter ist endlich vorbei. || It's quieter, and winter is over at last.
+Am Abend ist das Lamm noch da. || In the evening the lamb is still there.
+Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats an ear.
 
-?? Wie hoch ist der Berg aus Holz für Lena? || How high is the pile of wood, according to Lena? @s4
-- Höher als das Haus || Higher than the house
-* So hoch wie ein Bus || As high as a bus
-- So klein wie ein Igel || As small as a hedgehog
-?? Was findet Max im Holz? || What does Max find in the wood? @s8
-* Einen Igel || A hedgehog
-- Ein Ei || An egg
-- Eine Katze || A cat
-?? Was gefällt Lena besser? || What does Lena like better? @s13
-- Silvester || New Year's Eve
-* Das Osterfeuer || The Easter fire
-- Der Winter || Winter
+> Herr Yilmaz: Ist das Lamm gut? || Is the lamb good?
+> Lea: Leise, Papa! Es hat noch ein Ohr! || Quiet, Dad! It still has one ear!
+
+?? Wann kauft Herr Yilmaz das Lamm? || When does Mr. Yilmaz buy the lamb? @s5
+* Am Samstag || On Saturday
+- Am Sonntag || On Sunday
+- Am Montag || On Monday
+?? Warum isst Lea am Sonntag kein Lamm? || Why doesn't Lea eat any lamb on Sunday? @s9
+- Sie hat kein Messer. || She doesn't have a knife.
+* Das Lamm sieht sie. || The lamb can see her.
+- Sie mag keinen Kuchen. || She doesn't like cake.
+?? Isst Herr Yilmaz auch ein Ohr? || Does Mr. Yilmaz eat an ear too? @s11 = notStated

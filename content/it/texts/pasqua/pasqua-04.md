@@ -1,47 +1,44 @@
-# Lo scoppio del carro
-level: B2
+# L'uovo di nonna Ada
+level: A2
 collection: pasqua
 order: 4
 status: draft
-topics: holidays, traditions, places
-introduces: condizionale-passato
-recycle: congiuntivo-passato, si-impersonale
-window: easter-21..easter+1
+topics: holidays, family, games
+introduces: reflexive-verbs
+recycle: passato-prossimo, direct-object-pronouns
+register: tu
+window: easter-28..easter+1
 
-La mattina di Pasqua, a Firenze, migliaia di persone si{si:pron=oneself} radunano davanti al Duomo per vedere esplodere un carro. || On Easter morning in Florence, thousands of people gather in front of the cathedral to watch a cart explode.
-È una torre di legno piena di fuochi d'artificio, che{=who, whom} quattro buoi bianchi trascinano lentamente per le vie del centro. || It's a wooden tower full of fireworks, which four white oxen pull slowly through the streets of the center.
-@gloss artificio = (fuochi d'artificio: fireworks)
-Durante{durante:prep} la messa un razzo a forma di colomba parte dall'altare, corre lungo un filo, esce dalla porta e accende{=to light, set alight} il carro. || During mass a rocket in the shape of a dove leaves the altar, runs along a wire, comes out of the door and sets the cart on fire.
-Un tempo i contadini venivano in città apposta{apposta:adv=specially} per guardarla: se la colomba volava bene, si diceva, il raccolto sarebbe stato buono. || Farmers used to come to the city just to watch it: if the dove flew well, people said, the harvest would be good.
-@unit si diceva | grammar=si-impersonale | gloss=people said
-@unit sarebbe stato | grammar=future-in-the-past | gloss=would be | note=After a verb in the past, Italian uses the *condizionale passato* for what was still to come, where English says "would be".
-Due anni fa anch'io ci sono andata con mio padre, che è nato a pochi chilometri da lì ma non l'aveva mai visto. || Two years ago I went there too, with my father, who was born a few kilometers away but had never seen it.
-«Avremmo dovuto alzarci prima» ha detto davanti a quella folla. || "We should have gotten up earlier," he said, facing that crowd.
-@unit Avremmo dovuto | grammar=condizionale-passato | gloss=we should have | note=*Dovere* in the *condizionale passato* expresses regret: "we should have".
-Avrei voluto vedere tutto dalle spalle di qualcuno, come i bambini. || I would have liked to see everything from someone's shoulders, like the children.
-@unit Avrei voluto | grammar=condizionale-passato | gloss=I would have liked
-Dal nostro{nostro:det} angolo non si vedevano né il filo né la porta. || From our corner you could see neither the wire nor the door.
-@unit si vedevano | grammar=si-impersonale | gloss=could be seen
-Poi, all'improvviso, un fischio, un colpo{=blow, knock} fortissimo e una nuvola di fumo colorato sopra la piazza. || Then, all of a sudden, a whistle, a tremendous bang and a cloud of colored smoke above the square.
-@gloss colpo = bang
-Mio padre, che di solito parla pochissimo, ha applaudito come un ragazzino. || My father, who usually says very little, clapped like a kid.
-«Tuo nonno mi ci{ci:adv} avrebbe portato volentieri, ma doveva badare agli animali» mi ha detto più tardi, davanti{davanti:adv} a un caffè. || "Your grandfather would have been happy to take me, but he had to look after the animals," he told me later, over a coffee.
-@gloss più = more (più tardi: later)
-@unit avrebbe portato | grammar=condizionale-passato | gloss=would have taken
-Non so se quell'anno il raccolto sia stato buono. || I don't know whether the harvest was good that year.
-So però che, se fossimo rimasti a casa, mi sarei persa la faccia di mio padre in quel momento. || But I do know that if we had stayed at home, I would have missed my father's face at that moment.
-@unit mi sarei persa | grammar=condizionale-passato | gloss=I would have missed | note=*Se* + *congiuntivo trapassato* (*fossimo rimasti*) with the *condizionale passato*: something that could have happened but didn't.
+Nella mia famiglia, a Pasqua, si gioca con le uova sode. || In my family, at Easter, we play with hard-boiled eggs.
+@gloss sode = hard-boiled
+Due persone si siedono al tavolo e battono un uovo contro l'altro. || Two people sit down at the table and knock one egg against the other.
+@unit si siedono | grammar=reflexive-verbs | gloss=sit down | note=*Sedersi* is reflexive: *mi siedo*, *ti siedi*, *si siede*, *si siedono*.
+Se il tuo uovo si rompe, hai perso. || If your egg breaks, you've lost.
+Nonna Ada vince sempre. || Grandma Ada always wins.
+@gloss Ada = a first name
+Ogni anno si mette gli occhiali e si prepara con calma. || Every year she puts on her glasses and gets ready calmly.
+L'anno scorso mi sono seduto davanti a lei. || Last year I sat down in front of her.
+«Sei{essere:v} pronto{pronto:adj}, Marco?» mi ha chiesto. || "Are you ready, Marco?" she asked me.
+Toc! Il mio uovo si è rotto, il suo no{no:adv}. || Tock! My egg broke, hers didn't.
+@gloss Toc = tock, the sound of a knock
+Poi ha battuto anche mia sorella, mio zio e il vicino. || Then she beat my sister, my uncle and the neighbor too.
+Dopo il caffè la nonna si è addormentata sul divano. || After coffee Grandma fell asleep on the sofa.
+Io mi sono avvicinato piano{piano:adv=carefully}, ho preso il suo uovo e l'ho guardato bene{bene:adv}. || I went up to her carefully, took her egg and had a good look at it.
+@unit l'ho guardato | grammar=direct-object-pronouns | gloss=looked at it
+Non era un uovo: era di legno! || It wasn't an egg: it was made of wood!
+In quel momento la nonna ha aperto un occhio. || At that moment Grandma opened one eye.
+«Bravo, hai trovato il segreto» ha detto. «L'anno prossimo vinci tu.» || "Well done, you've found the secret," she said. "Next year you'll win."
 
-?? Come si accende il carro? || How is the cart set on fire? @s3
-* Con un razzo a forma di colomba || With a rocket in the shape of a dove
-- Con una candela || With a candle
-- Con il fuoco dei contadini || With the farmers' fire
-?? Perché i contadini guardavano il volo della colomba? || Why did the farmers watch the dove's flight? @s4
-- Per sapere che tempo faceva || To know what the weather was like
-* Per sapere se il raccolto sarebbe stato buono || To know whether the harvest would be good
-- Per sapere quando finiva la messa || To know when mass was ending
-?? Il padre aveva già visto lo scoppio del carro? || Had the father already seen the explosion of the cart? @s5 = no
-?? Perché il nonno non aveva mai portato suo figlio a Firenze? || Why had the grandfather never taken his son to Florence? @s11
-- Abitava troppo lontano. || He lived too far away.
-- Non gli piaceva la folla. || He didn't like crowds.
-* Doveva badare agli animali. || He had to look after the animals.
+?? Chi perde il gioco? || Who loses the game? @s3
+* La persona con l'uovo rotto || The person with the broken egg
+- La persona più giovane || The youngest person
+- La persona senza occhiali || The person without glasses
+?? Che cosa fa la nonna dopo il caffè? || What does Grandma do after coffee? @s10
+- Gioca con il vicino || She plays with the neighbor
+- Cucina le uova || She cooks the eggs
+* Dorme sul divano || She sleeps on the sofa
+?? Di che cosa è fatto l'uovo della nonna? || What is Grandma's egg made of? @s12
+- Di cioccolato || Chocolate
+* Di legno || Wood
+- Di zucchero || Sugar
+?? Marco racconta il segreto alla sorella? || Does Marco tell his sister the secret? @s14 = notStated

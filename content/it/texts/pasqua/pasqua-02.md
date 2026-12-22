@@ -1,53 +1,40 @@
-# Il picnic di Pasquetta
-level: A2
+# La colomba senza testa
+level: A1
 collection: pasqua
 order: 2
 status: draft
-topics: holidays, friends, food
-introduces: direct-object-pronouns
-recycle: passato-prossimo
-register: tu
-window: easter-21..easter+1
-speakers: Sara f, Davide m
+topics: holidays, shopping, food
+introduces: articles
+register: Lei
+window: easter-35..easter+1
+speakers: Signor Conti m, Pasticciera f, Giulia f
 
-> Sara: Davide, lunedì è Pasquetta! || Davide, Monday is Easter Monday!
-> Sara: Facciamo un picnic al lago? || Shall we have a picnic at the lake?
-@fn suggest
-> Davide: Volentieri! E chi porta il pane? || I'd love to! And who's bringing the bread?
-@fn accept
-> Sara: Lo porto io. || I'll bring it.
-@unit Lo porto | grammar=direct-object-pronouns | gloss=I'll bring it | note=*Lo* stands for *il pane*. The pronoun goes before the verb.
-@fn offer-help
-> Davide: E le uova? || And the eggs?
-> Sara: Le prepara mia madre, come ogni anno. || My mother is making them, like every year.
-@unit Le prepara | grammar=direct-object-pronouns | gloss=makes them | note=*Le* stands for *le uova*: *l'uovo* is masculine, but its plural is feminine.
-> Davide: Allora io compro la carne e la cuciniamo lì. || Then I'll buy the meat and we'll cook it there.
-@gloss Allora = then, in that case
-@unit la cuciniamo | grammar=direct-object-pronouns | gloss=we'll cook it | note=*La* stands for *la carne*.
-@fn offer-help
-> Sara: E i tuoi{tuo:det} amici{amico:n} di Torino? || And your friends from Turin?
-> Davide: Li chiamo stasera. || I'll call them tonight.
-@unit Li chiamo | grammar=direct-object-pronouns | gloss=I'll call them | note=*Li* stands for *i tuoi amici*.
-> Sara: Hai guardato il meteo? A Pasquetta piove sempre! || Have you checked the forecast? It always rains on Easter Monday!
-> Davide: Sì, l'ho guardato stamattina: c'è il sole! || Yes, I checked it this morning: it's going to be sunny!
-@unit l'ho guardato | grammar=direct-object-pronouns | gloss=I checked it | note=Before *ho*, *lo* and *la* become *l'*.
-@fn reassure
+> Pasticciera: Buongiorno, signore! Desidera? || Good morning, sir! What would you like?
+@gloss signore = sir
+> Signor Conti: Buongiorno! Una colomba{colomba:n=Easter cake}, per favore. || Good morning! A colomba, please.
+@fn order
+> Pasticciera: Ecco la colomba{colomba:n=Easter cake}, con le mandorle e lo zucchero. || Here's the colomba, with the almonds and the sugar.
+@gloss Ecco = here is
+@unit lo zucchero | grammar=articles | gloss=the sugar | note=*Lo* replaces *il* before *z*, and before *s* + consonant: *lo zucchero*, *lo studente*.
+> Giulia: Papà, dov'è la testa? || Dad, where's the head?
+> Signor Conti: Quale testa? || What head?
+> Giulia: La colomba{=dove} ha una testa e gli occhi! || A dove has a head and eyes!
+> Pasticciera: È vero, ma ci sono le ali! || That's true, but there are the wings!
 
-Lunedì mattina{mattina:n} il cielo è grigio e a mezzogiorno piove forte. || On Monday morning the sky is gray, and at noon it's raining hard.
-@gloss forte = hard, heavily (of rain)
-Ma gli amici non tornano a casa. || But the friends don't go home.
-Mettono la coperta sul pavimento, nel soggiorno di Davide, e fanno il picnic lì. || They put the blanket on the floor, in Davide's living room, and have the picnic there.
+A casa Giulia mangia un'ala. || At home Giulia eats a wing.
 
-?? Chi porta il pane? || Who is bringing the bread? @s4
-* Sara || Sara
-- Davide || Davide
-- La madre di Sara || Sara's mother
-?? Quando telefona agli amici Davide? || When is Davide calling his friends? @s9
-- Lunedì || On Monday
-* Stasera || Tonight
-- Domani || Tomorrow
-?? C'è il sole a Pasquetta? || Is it sunny on Easter Monday? @s12 = no
-?? Dove fanno il picnic? || Where do they have the picnic? @s14
-- Al lago || At the lake
-- A Torino || In Turin
-* A casa di Davide || At Davide's home
+> Signor Conti: Allora, è buona la colomba{colomba:n=Easter cake}? || So, is the colomba good?
+@gloss Allora = so, well
+> Giulia: È buona, papà, ma non è una colomba{=dove}. || It's good, Dad, but it isn't a dove.
+> Giulia: È un panettone con le ali! || It's a panettone with wings!
+
+?? Che cosa compra il signor Conti? || What does Mr. Conti buy? @s2
+- Un uovo || An egg
+* Una colomba || A colomba
+- Un panettone || A panettone
+?? Che cosa non ha la colomba? || What doesn't the colomba have? @s4
+* La testa || The head
+- Le ali || The wings
+- Lo zucchero || The sugar
+?? La colomba è buona? || Is the colomba good? @s10 = yes
+?? La mamma di Giulia mangia la colomba? || Does Giulia's mom eat the colomba? @s8 = notStated

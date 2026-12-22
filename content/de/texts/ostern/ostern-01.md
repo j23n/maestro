@@ -13,9 +13,9 @@ Morgen ist Ostern. || Tomorrow is Easter.
 Mia und Papa färben Eier. || Mia and Dad are dyeing eggs.
 
 > Papa: Mia, hol bitte zehn Eier! || Mia, get ten eggs, please!
+@unit hol | grammar=imperativ | gloss=get | note=To tell a friend or a child to do something, drop the *-st* from the *du* form: *du holst*, *hol!*
 @fn ask-help
 > Mia: Hier sind sie! || Here they are!
-> Papa: Komm, nimm einen Löffel! || Come on, take a spoon!
 > Papa: Leg das Ei in die Farbe. || Put the egg in the dye.
 @gloss Leg = put, lay
 @gloss Farbe = dye (also: color)
@@ -27,7 +27,7 @@ Mia und Papa färben Eier. || Mia and Dad are dyeing eggs.
 > Papa: Gib mir bitte ein Ei. || Give me an egg, please.
 @fn ask-help
 
-Papa malt{=create a painting} Blumen, und Mia malt{=create a painting} einen Hasen. || Dad paints flowers, and Mia paints a bunny.
+Mia malt{=create a painting} einen Hasen auf das Ei. || Mia paints a bunny on the egg.
 @gloss Hasen = bunny, hare
 Dann zählt Papa die Eier. || Then Dad counts the eggs.
 
@@ -40,11 +40,12 @@ Dann zählt Papa die Eier. || Then Dad counts the eggs.
 - Fünf || Five
 - Neun || Nine
 * Zehn || Ten
-?? Was malt Mia? || What does Mia paint? @s12
-- Blumen || Flowers
+?? Was malt Mia? || What does Mia paint? @s11
+- Einen Hund || A dog
 * Einen Hasen || A bunny
-- Einen Löffel || A spoon
-?? Wo ist das zehnte Ei? || Where is the tenth egg? @s16
+- Eine Katze || A cat
+?? Wo ist das zehnte Ei? || Where is the tenth egg? @s15
 * In Mias Bauch || In Mia's tummy
 - In der Farbe || In the dye
 - Auf dem Tisch || On the table
+?? Ist Mama auch zu Hause? || Is Mom at home too? @s2 = notStated

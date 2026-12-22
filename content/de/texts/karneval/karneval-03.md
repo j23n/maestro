@@ -1,55 +1,46 @@
-# Kamelle!
-level: A2
+# Einer mit Senf
+level: A1
 collection: karneval
 order: 3
 status: draft
-topics: holidays, city, food
-introduces: adjektivdeklination
-recycle: imperativ
+topics: holidays, family, food
+introduces: akkusativ
 register: du
-window: easter-60..easter-47
-speakers: Lena f, Jonas m, Mädchen f
+window: easter-66..easter-47
+speakers: Tim m, Oma f, Mama f
 
-Am Rosenmontag stehen Lena und Jonas an einer großen Straße in Köln. || On Carnival Monday Lena and Jonas are standing by a big street in Cologne.
-@gloss Rosenmontag = Carnival Monday
-Jonas trägt graue Ohren und eine warme Jacke. || Jonas is wearing gray ears and a warm jacket.
-Sie warten schon zwei lange Stunden. || They've already been waiting for two long hours.
-Dann hören sie laute Musik, und der erste Wagen kommt. || Then they hear loud music, and the first float comes.
-@gloss Wagen = float (in a parade)
+Es ist Karneval, und Oma kommt zum Kaffee. || It's carnival, and Grandma is coming for coffee.
+Tim kauft sechs Berliner. || Tim buys six doughnuts.
+@gloss Berliner = doughnuts filled with jam, without a hole
+Fünf Berliner haben Marmelade, aber ein Berliner hat Senf! || Five doughnuts have jam, but one doughnut has mustard!
+@gloss Berliner = doughnuts filled with jam, without a hole
 
-> Lena: Du musst laut{laut:adj} rufen: „Kamelle!“ || You have to shout loudly: "Kamelle!"
-> Jonas: Was bedeutet das{das:pron=this, that}? || What does that mean?
-> Lena: Das ist ein kölsches Wort für Bonbons. || It's a Cologne word for candy.
-@gloss Bonbons = pieces of candy
+> Mama: Habt ihr Hunger? || Are you hungry?
+@fn offer-service
+> Oma: Ja, wir haben Hunger! || Yes, we're hungry!
+> Tim: Oma, hier ist dein Berliner. || Grandma, here's your doughnut.
+@gloss Berliner = doughnut filled with jam, without a hole
+> Oma: Danke, aber ich nehme den Berliner da. || Thanks, but I'll take that doughnut there.
+@gloss Berliner = doughnut filled with jam, without a hole
+@unit den Berliner da | grammar=akkusativ | gloss=that doughnut there | note=After *nehmen*, *der* becomes *den*: *der Berliner*, *ich nehme den Berliner*.
+@fn decline
 
-Auf dem Wagen stehen Leute in bunten Kostümen. || On the float are people in colorful costumes.
-@gloss Wagen = float (in a parade)
-@gloss Kostümen = costumes (das Kostüm)
-Sie werfen Schokolade und kleine Blumen. || They throw chocolate and little flowers.
-Jonas ruft laut, aber er fängt nichts. || Jonas shouts loudly, but he doesn't catch anything.
-Neben ihm steht ein kleines Mädchen mit einer vollen Tasche. || Next to him is a little girl with a full bag.
+Alle essen einen Berliner. || Everyone eats a doughnut.
+@gloss Berliner = doughnut filled with jam, without a hole
+Tim macht auch den Mund auf. || Tim opens his mouth too.
 
-> Mädchen: Hast du keinen Schirm? || Don't you have an umbrella?
-> Jonas: Aber es regnet doch nicht! || But it isn't raining!
-@fn object
-> Mädchen: Der Schirm ist nicht für den Regen. || The umbrella isn't for the rain.
-> Mädchen: Pass auf! || Watch this!
+> Tim: Hilfe, ich brauche Wasser{=H₂O}! || Help, I need water!
+@fn ask-help
+> Oma: Hast du den Senf, Tim? || Have you got the mustard, Tim?
+> Oma: Ich kenne den Trick schon sehr lange! || I've known that trick for a very long time!
 
-Das Mädchen öffnet einen roten Schirm und dreht ihn um. || The girl opens a red umbrella and turns it upside down.
-Sofort fallen zehn Bonbons hinein. || Ten pieces of candy fall into it at once.
-@gloss Bonbons = pieces of candy
-Am Abend hat Jonas kalte Füße, volle Taschen und einen neuen Schirm. || In the evening Jonas has cold feet, full pockets and a new umbrella.
-
-?? Was bedeutet „Kamelle“? || What does "Kamelle" mean? @s7
-- Blumen || Flowers
-* Bonbons || Candy
-- Kostüme || Costumes
-?? Was macht das Mädchen mit dem Schirm? || What does the girl do with the umbrella? @s16,s17
-* Es fängt Bonbons. || She catches candy.
-- Es schützt sich vor dem Regen. || She protects herself from the rain.
-- Es schenkt ihn Lena. || She gives it to Lena.
-?? Regnet es am Rosenmontag? || Is it raining on Carnival Monday? @s13 = no
-?? Was hat Jonas am Abend? || What does Jonas have in the evening? @s18
-- Einen vollen Wagen || A full float
-- Warme Füße || Warm feet
-* Volle Taschen || Full pockets
+?? Was ist in einem Berliner? || What is in one of the doughnuts? @s3
+- Käse || Cheese
+- Kaffee || Coffee
+* Senf || Mustard
+?? Wer isst den Senf? || Who eats the mustard? @s11
+- Oma || Grandma
+* Tim || Tim
+- Mama || Mom
+?? Kennt Oma den Trick? || Does Grandma know the trick? @s12 = yes
+?? Hat Tim heute Geburtstag? || Is it Tim's birthday today? @s1 = notStated

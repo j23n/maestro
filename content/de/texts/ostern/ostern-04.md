@@ -1,44 +1,52 @@
-# Ein stiller Freitag
+# Das Osterfeuer
 level: A2
 collection: ostern
 order: 4
 status: draft
-topics: holidays, shopping, friends
-introduces: nebensaetze
-recycle: modalverben
+topics: holidays, village, traditions
+introduces: komparation
 register: du
-window: easter-21..easter+1
-speakers: Sofia f, Felix m
+window: easter-14..easter+1
+speakers: Max m, Lena f
 
-Sofia wohnt seit Januar in München. || Sofia has lived in Munich since January.
-Am Freitag vor Ostern will sie einkaufen, aber der Supermarkt ist zu. || On the Friday before Easter she wants to go shopping, but the supermarket is closed.
-Sie ruft Felix an. || She calls Felix.
+Am Samstag vor{=in time} Ostern gibt{=on offer} es in Lenas Dorf ein großes Feuer. || On the Saturday before Easter there's a big fire in Lena's village.
+Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood for weeks.
 
-> Sofia: Weißt du, warum heute alles geschlossen ist? || Do you know why everything is closed today?
-> Felix: Ja, weil heute Karfreitag ist. || Yes, because today is Good Friday.
-> Sofia: Dann gehen wir heute Abend tanzen! || Then let's go dancing tonight!
-@fn suggest
-> Felix: Das geht{=to be possible} nicht, weil man heute in den Clubs nicht tanzen darf. || We can't, because dancing isn't allowed in the clubs today.
+> Max: Dieses Jahr ist der Berg höher als unser Haus! || This year the pile is higher than our house!
+@unit höher als | grammar=komparation | gloss=higher than | note=Comparisons add *-er* and use *als*: *schön*, *schöner als*. *Hoch* is irregular: *höher*.
+@gloss Berg = pile (usually: mountain)
+> Lena: Nein, er ist nur so hoch{hoch:adj} wie{wie:conj=as} ein Bus. || No, it's only as high as a bus.
+@gloss so = as (so hoch wie: as high as)
 @fn object
-> Sofia: Wirklich? || Really?
-> Felix: Ja, viele Leute finden, dass dieser Tag still{still:adj} sein soll. || Yes, many people think that this day should be quiet.
-> Sofia: Und was esse ich, wenn ich nichts kaufen kann{=to be able}? || And what am I going to eat if I can't buy anything?
-> Felix: Komm zu mir! || Come to my place!
-> Felix: Ich koche Fisch, weil meine Familie das immer so macht{=to do}. || I'm cooking fish, because my family always does it that way.
-> Sofia: Hast du denn genug zu Hause? || But do you have enough at home?
-> Felix: Ja, ich habe gestern für drei Tage eingekauft. || Yes, yesterday I bought enough for three days.
-> Felix: Letztes Jahr habe ich vergessen, dass alles zu{zu:adj} ist! || Last year I forgot that everything is closed!
+> Max: Aber er ist{=to be} größer als der Berg im Nachbardorf! || But it's bigger than the pile in the next village!
+@gloss Berg = pile (usually: mountain)
+> Lena: Das ist natürlich{natürlich:adv=of course} am wichtigsten. || That's the most important thing, of course.
 
-?? Warum ist der Supermarkt zu? || Why is the supermarket closed? @s5
-- Weil es schon spät ist || Because it's already late
-* Weil Karfreitag ist || Because it's Good Friday
-- Weil Sonntag ist || Because it's Sunday
-?? Was darf man heute in den Clubs nicht machen? || What aren't you allowed to do in the clubs today? @s7
-- Essen || Eat
-- Trinken || Drink
-* Tanzen || Dance
-?? Was isst Felix heute? || What is Felix eating today? @s12
-* Fisch || Fish
-- Eier || Eggs
-- Nichts || Nothing
-?? Hat Felix letztes Jahr an den Feiertag gedacht? || Did Felix remember the holiday last year? @s15 = no
+Am Nachmittag sucht Max im Holz nach kleinen Tieren. || In the afternoon Max looks for small animals in the wood.
+Er findet einen Igel und bringt ihn in den Garten. || He finds a hedgehog and takes it to the garden.
+Dort ist es sicherer. || It's safer there.
+Am Abend zünden die Leute das Feuer an. || In the evening people light the fire.
+@gloss Feuer = fire
+Zuerst ist es klein, aber dann wird es heller und heißer. || At first it's small, but then it gets brighter and hotter.
+Die Kinder essen Würstchen, und die Eltern trinken lieber Bier. || The children eat sausages, and the parents prefer to drink beer.
+@gloss Würstchen = small sausages, frankfurters
+@gloss lieber = rather (trinken lieber: prefer to drink)
+
+> Lena: Ich finde das Osterfeuer schöner als Silvester. || I think the Easter fire is nicer than New Year's Eve.
+@gloss Osterfeuer = Easter fire
+> Max: Warum? || Why?
+> Lena: Es ist ruhiger, und der Winter ist endlich vorbei. || It's quieter, and winter is over at last.
+
+?? Wie hoch ist der Berg aus Holz für Lena? || How high is the pile of wood, according to Lena? @s4
+- Höher als das Haus || Higher than the house
+* So hoch wie ein Bus || As high as a bus
+- So klein wie ein Igel || As small as a hedgehog
+?? Was findet Max im Holz? || What does Max find in the wood? @s8
+* Einen Igel || A hedgehog
+- Ein Ei || An egg
+- Eine Katze || A cat
+?? Was gefällt Lena besser? || What does Lena like better? @s13
+- Silvester || New Year's Eve
+* Das Osterfeuer || The Easter fire
+- Der Winter || Winter
+?? Kommen auch Leute aus dem Nachbardorf? || Do people from the next village come too? @s5 = notStated

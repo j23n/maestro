@@ -1,52 +1,53 @@
-# Die Maske aus Holz
+# Kamelle!
 level: A2
 collection: karneval
 order: 4
 status: draft
-topics: holidays, family, traditions
-introduces: reflexive-verben
-recycle: perfekt
+topics: holidays, city, food
+introduces: adjektivdeklination
+recycle: imperativ
 register: du
-window: easter-66..easter-47
-speakers: Paul m, Opa m
+window: easter-60..easter-47
+speakers: Lena f, Jonas m, Mädchen f
 
-In Rottweil im Süden von Deutschland heißt der Karneval Fastnacht. || In Rottweil in the south of Germany, carnival is called Fastnacht.
-@gloss Fastnacht = carnival in southwest Germany
-Paul freut sich das ganze Jahr auf die Fastnacht. || Paul looks forward to Fastnacht all year.
-@gloss Fastnacht = carnival in southwest Germany
-Früh am Morgen zieht er sich an. || Early in the morning he gets dressed.
-Dann geht er zu seinem Opa. || Then he goes to his grandpa's.
-Opas Kostüm{=masquerade} hat viele Glocken und ist sehr{=very} schwer. || Grandpa's costume has a lot of bells and is very heavy.
-Jetzt setzt Opa eine Maske aus Holz auf. || Now Grandpa puts on a wooden mask.
+Am Rosenmontag stehen Lena und Jonas an einer großen Straße in Köln. || On Carnival Monday Lena and Jonas are standing by a big street in Cologne.
+@gloss Rosenmontag = Carnival Monday
+Jonas trägt graue Ohren und eine warme Jacke. || Jonas is wearing gray ears and a warm jacket.
+@unit eine warme Jacke | grammar=adjektivdeklination | gloss=a warm jacket | note=An adjective before a noun takes an ending: *eine warme Jacke*, *ein roter Schirm*, *mit einer vollen Tasche*.
+Sie warten schon zwei lange Stunden. || They've already been waiting for two long hours.
+Dann hören sie laute Musik, und der erste Wagen kommt. || Then they hear loud music, and the first float comes.
+@gloss Wagen = float (in a parade)
 
-> Paul: Ich erkenne dich nicht mehr! || I don't recognize you anymore!
-> Opa: Gut, das ist richtig{richtig:adj} so! || Good, that's how it should be!
-> Paul: Wie alt ist die Maske? || How old is the mask?
-> Opa: Mein Großvater hat sie schon getragen{=to wear}. || My grandfather already wore it.
+> Lena: Du musst laut{laut:adj} rufen: „Kamelle!“ || You have to shout loudly: "Kamelle!"
+> Jonas: Was bedeutet das{das:pron=this, that}? || What does that mean?
+> Lena: Das ist ein kölsches Wort für Bonbons. || It's a Cologne word for candy.
+@gloss Bonbons = pieces of candy
 
-Kurz vor{=in time} acht Uhr treffen sie sich mit{=in the company} den{der:art} anderen vor dem alten Tor. || Shortly before eight o'clock they meet the others in front of the old gate.
-Sie springen durch die Straßen, und die Glocken klingen. || They leap through the streets, and the bells ring.
-Ein Kind fürchtet sich und versteckt sich hinter seiner Mutter. || One child is scared and hides behind their mother.
-Opa bleibt stehen und schenkt ihm ein Bonbon. || Grandpa stops and gives them a piece of candy.
-@gloss Bonbon = piece of candy
-Da freut sich das Kind und lacht. || Then the child is happy and laughs.
+Auf dem Wagen stehen Leute in bunten Kostümen. || On the float are people in colorful costumes.
+@gloss Wagen = float (in a parade)
+@gloss Kostümen = costumes (das Kostüm)
+Sie werfen Schokolade und kleine Blumen. || They throw chocolate and little flowers.
+Jonas ruft laut, aber er fängt nichts. || Jonas shouts loudly, but he doesn't catch anything.
+Neben ihm steht ein kleines Mädchen mit einer vollen Tasche. || Next to him is a little girl with a full bag.
 
-> Paul: Opa, fühlst du dich noch gut? || Grandpa, do you still feel all right?
-> Opa: Ja, ich ruhe mich erst am Mittwoch aus! || Yes, I won't rest until Wednesday!
+> Mädchen: Hast du keinen Schirm? || Don't you have an umbrella?
+> Jonas: Aber es regnet doch nicht! || But it isn't raining!
+@fn object
+> Mädchen: Der Schirm ist nicht für den Regen. || The umbrella isn't for the rain.
+> Mädchen: Pass auf! || Watch this!
 
-?? Wie heißt der Karneval in Rottweil? || What is carnival called in Rottweil? @s1
-* Fastnacht || Fastnacht
-- Rosenmontag || Rosenmontag
-- Silvester || Silvester
-?? Wem hat die Maske früher gehört? || Who did the mask belong to before? @s10
-- Pauls Vater || Paul's father
-* Opas Großvater || Grandpa's grandfather
-- Einem Kind || A child
-?? Warum versteckt sich das Kind? || Why does the child hide? @s13
-- Es ist müde. || They're tired.
-- Es spielt mit Paul. || They're playing with Paul.
-* Es hat Angst. || They're scared.
-?? Wann ruht sich Opa aus? || When does Grandpa rest? @s17
-- Heute || Today
-* Am Mittwoch || On Wednesday
-- Um acht Uhr || At eight o'clock
+Das Mädchen öffnet einen roten Schirm und dreht ihn um. || The girl opens a red umbrella and turns it upside down.
+Sofort fallen zehn Bonbons hinein. || Ten pieces of candy fall into it at once.
+@gloss Bonbons = pieces of candy
+Am Abend hat Jonas kalte Füße, volle Taschen und einen neuen Schirm. || In the evening Jonas has cold feet, full pockets and a new umbrella.
+
+?? Was bedeutet „Kamelle“? || What does "Kamelle" mean? @s7
+- Blumen || Flowers
+* Bonbons || Candy
+- Kostüme || Costumes
+?? Was macht das Mädchen mit dem Schirm? || What does the girl do with the umbrella? @s16,s17
+* Es fängt Bonbons. || She catches candy.
+- Es schützt sich vor dem Regen. || She protects herself from the rain.
+- Es schenkt ihn Lena. || She gives it to Lena.
+?? Regnet es am Rosenmontag? || Is it raining on Carnival Monday? @s13 = no
+?? Hat Lena auch Bonbons gefangen? || Did Lena catch candy too? @s18 = notStated

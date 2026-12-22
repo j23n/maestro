@@ -17,6 +17,7 @@ Herr Weber{Weber:propn} kommt aus Hamburg und ist neu im Büro. || Mr. Weber is 
 > Frau Kaya: Guten Morgen, Herr Weber{Weber:propn}! || Good morning, Mr. Weber!
 @fn greet
 > Frau Kaya: Ihre Krawatte ist sehr schön! || Your tie is very nice!
+@unit Ihre Krawatte | grammar=possessivartikel | gloss=your tie | note=*Ihr* with a capital letter is the formal "your". *Krawatte* is feminine, so it's *Ihre*.
 @fn praise
 > Herr Weber: Danke, meine Frau findet sie auch schön{schön:adj}. || Thank you, my wife thinks it's nice too.
 @fn thank
@@ -46,3 +47,4 @@ Dort hängen schon zehn Krawatten. || Ten ties are already hanging there.
 * Sie schneidet sie ab. || She cuts it off.
 - Sie trägt sie. || She wears it.
 ?? Ist Herr Weber böse? || Is Mr. Weber angry? @s14 = no
+?? Kommt Frau Kaya auch aus Hamburg? || Is Ms. Kaya from Hamburg too? @s3 = notStated
