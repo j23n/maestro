@@ -1,4 +1,4 @@
-# Facts: La colomba senza testa
+# Facts: La colomba di Giulia
 
 Checked 2026-12-22. The text is written from this list, not from an article.
 

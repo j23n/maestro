@@ -13,7 +13,7 @@ Das war nicht immer so. || It wasn't always like that.
 Vor etwa hundert Jahren stellten Forscher in ganz Deutschland eine einfache Frage: Wer bringt bei{=at} euch die Eier? || About a hundred years ago, researchers all over Germany asked a simple question: who brings the eggs where you live?
 @unit stellten … eine einfache Frage | gloss=asked a simple question | note=*Eine Frage stellen* means "to ask a question", literally "to put" one.
 In vielen Orten war es schon der Hase, aber nicht überall. || In many places it was already the hare, but not everywhere.
-In Teilen von Bayern brachte der Hahn die Eier. || In parts of Bavaria the rooster brought the eggs.
+In Teilen von Bayern brachte{bringen:v} der Hahn die Eier. || In parts of Bavaria the rooster brought the eggs.
 @unit brachte | grammar=praeteritum | gloss=brought | note=*Bringen* is irregular: *ich brachte*, *er brachte*, without a *-t* at the end.
 Im Thüringer Wald warteten manche Kinder auf den Storch, und im Teutoburger Wald kam der Fuchs. || In the Thuringian Forest some children waited for the stork, and in the Teutoburg Forest the fox came.
 @gloss manche = some

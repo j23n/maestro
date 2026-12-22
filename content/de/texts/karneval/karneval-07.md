@@ -15,9 +15,9 @@ Mein Onkel Thomas trug seit dreißig Jahren einen Schnurrbart. || My uncle Thoma
 Nicht einmal meine Tante Moni kannte sein Gesicht ohne ihn. || Not even my aunt Moni knew his face without it.
 @unit Nicht einmal | gloss=not even
 @gloss Moni = a first name, short for Monika
-Dann suchte der Karnevalsverein Leute für das neue Dreigestirn. || Then the carnival club was looking for people for the new Dreigestirn.
+Dann suchte der Karnevalsverein Leute für das neue Dreigestirn{=group of three}. || Then the carnival club was looking for people for the new Dreigestirn.
 @gloss Karnevalsverein = carnival club
-@gloss Dreigestirn = the three leaders of a carnival (prince, farmer and maiden)
+@unit neue Dreigestirn | gloss=new carnival trio | note=The *Dreigestirn* leads a town's carnival for one season.
 Das sind drei Personen: der Prinz, der Bauer und die Jungfrau. || That's three people: the prince, the farmer and the maiden.
 @gloss Jungfrau = maiden
 Einen Prinzen und einen Bauern gab es schon. || They already had a prince and a farmer.
@@ -33,6 +33,7 @@ Im Januar kam das halbe Dorf in den Saal. || In January half the village came to
 Wer fünf Euro spendete, durfte ein Stück vom Bart abschneiden. || Anyone who donated five euros could cut off a piece of the beard.
 Zuerst kamen die Nachbarn, dann kam Tante Moni, und zum Schluss nahm ich die Schere. || First came the neighbors, then Aunt Moni, and at the end I took the scissors.
 @unit zum Schluss | gloss=at the end
+@gloss Moni = a first name, short for Monika
 Das Geld bekam der Kindergarten. || The money went to the kindergarten.
 Als der Friseur fertig war, wurde es im Saal still. || When the barber was finished, the hall went quiet.
 @unit Als der Friseur fertig war | grammar=nebensaetze | gloss=when the barber was finished | note=*Als* is "when" for one moment in the past. The verb goes to the end of its clause.

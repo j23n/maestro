@@ -30,7 +30,7 @@ Es hat zwei Augen aus Schokolade. || It has two chocolate eyes.
 Am Abend ist das Lamm noch da. || In the evening the lamb is still there.
 Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats an ear.
 
-> Herr Yilmaz: Schmeckt das Lamm? || Does the lamb taste good?
+> Herr Yilmaz: Ist das Lamm lecker? || Is the lamb tasty?
 > Lea: Leise, Papa! Es hat noch ein Ohr! || Quiet, Dad! It still has one ear!
 
 ?? Wann kauft Herr Yilmaz das Lamm? || When does Mr. Yilmaz buy the lamb? @s5

@@ -3,7 +3,7 @@
 Checked 2026-12-22. The text is written from this list, not from an article.
 
 - A *Dreigestirn* is a prince (Prinz), a farmer (Bauer) and a maiden (Jungfrau). The maiden is traditionally played by a man. [1] [2]
-- The future maiden's beard is shaved off in public before the season's start or at the proclamation, and guests donate money to cut off a piece. [3] [4]
+- The future maiden's beard is shaved off in public, in November [3] or January [4], and guests donate money for a good cause to cut off a piece.
 - Carnival ends on Ash Wednesday. [2]
 
 Sources:

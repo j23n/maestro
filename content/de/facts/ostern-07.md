@@ -2,10 +2,10 @@
 
 Checked 2026-12-22. The text is written from this list, not from an article.
 
-- In the 1930s researchers asked all over Germany who brings the Easter eggs. In many places it was the hare, but not everywhere. [1]
-- In parts of Bavaria it was the rooster, in the Teutoburg Forest the fox, in the Thuringian Forest the stork, elsewhere the cuckoo. [1] [2]
-- A doctor described the egg-hiding hare in 1682. Sources disagree on his name, so the text doesn't give it. [1] [2] [3]
-- The hare became known everywhere only in the 20th century, through chocolate and cards. [1] [3]
+- In 1932 researchers asked all over Germany who brings the Easter eggs. In many places it was the hare, but not everywhere. [1]
+- In parts of Bavaria it was the rooster, in the Teutoburg Forest the fox, in the Thuringian Forest the stork. [1] Elsewhere it was the cuckoo. [1] [2]
+- A doctor described the egg-hiding hare in 1682. [1] [3] Sources disagree on his name, so the text doesn't give it. [1] [2]
+- The hare became known everywhere only in the 20th century, through chocolate, toys and cards. [1] [3]
 
 Sources:
 

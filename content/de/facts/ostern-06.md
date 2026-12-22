@@ -2,8 +2,8 @@
 
 Checked 2026-12-22. The text is written from this list, not from an article.
 
-- Children can write to Hanni Hase, the Easter bunny, in Ostereistedt. Deutsche Post runs the Easter post office there. [1] [2]
-- Every letter that arrives in time gets an answer. [1]
+- Children can write to Hanni Hase, the Easter bunny, in Ostereistedt in Lower Saxony. Deutsche Post runs the Easter post office there. More than 75,000 letters came last year. [1] [2]
+- Every letter that arrives a week before Good Friday gets an answer, and the answers start in March. [1] [2]
 
 Sources:
 

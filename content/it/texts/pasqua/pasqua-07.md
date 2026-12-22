@@ -8,8 +8,8 @@ introduces: condizionale-passato
 recycle: congiuntivo-passato, si-impersonale
 window: easter-21..easter+1
 
-La mattina di Pasqua, a Firenze, migliaia di persone si{si:pron=oneself} radunano davanti al Duomo per vedere esplodere un carro. || On Easter morning in Florence, thousands of people gather in front of the cathedral to watch a cart explode.
-Quattro buoi bianchi lo{=it, this} trascinano lentamente per le vie del centro: è alto tre piani e pieno di fuochi d'artificio. || Four white oxen pull it slowly through the streets of the center: it's three tiers high and full of fireworks.
+La mattina di Pasqua, a Firenze, migliaia di persone aspettano davanti al Duomo di vedere esplodere un carro. || On Easter morning in Florence, thousands of people wait in front of the cathedral to see a cart explode.
+Quattro buoi bianchi lo{=it, this} trascinano lentamente per le vie del centro: è alto tre piani{piano:n=floor} e pieno di fuochi d'artificio. || Four white oxen pull it slowly through the streets of the center: it's three tiers high and full of fireworks.
 @gloss artificio = artifice (fuochi d'artificio: fireworks)
 @unit fuochi d'artificio | gloss=fireworks
 Durante{durante:prep} la messa un razzo a forma di colomba parte dall'altare, corre lungo un filo, esce dalla porta e accende{=to light, set alight} il carro. || During mass a rocket in the shape of a dove leaves the altar, runs along a wire, comes out of the door and sets the cart on fire.

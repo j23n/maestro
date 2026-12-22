@@ -22,7 +22,7 @@ Dopo mesi di lavoro, però, ho bisogno di un po' di silenzio. || But after month
 Vi chiamerò domenica, quando avrete finito di mangiare. || I'll call you on Sunday, when you've finished eating.
 Un bacio, Marta.» || Love, Marta."
 
-La mattina di Pasqua, verso le undici, Marta stava preparando il caffè per le amiche quando qualcuno ha suonato alla porta{=door}. || On Easter morning, at around eleven, Marta was making coffee for her friends when someone rang the doorbell.
+La mattina di Pasqua, verso le undici, Marta stava preparando il caffè per le amiche{amico:n} quando qualcuno ha suonato alla porta{=door}. || On Easter morning, at around eleven, Marta was making coffee for her friends when someone rang the doorbell.
 Fuori c'erano sua madre con la colomba{colomba:n=Easter cake}, suo padre con sei sedie e la nonna con una teglia di lasagne ancora calde. || Outside were her mother with the colomba, her father with six chairs and her grandma with a pan of lasagna, still warm.
 Dietro di loro lo zio parlava già di politica con un vicino. || Behind them her uncle was already talking politics with a neighbor.
 «E voi come mi avete trovata?» ha chiesto Marta. || "And how did you find me?" asked Marta.

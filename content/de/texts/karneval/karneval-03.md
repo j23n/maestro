@@ -14,7 +14,7 @@ Tim kauft sechs Berliner. || Tim buys six doughnuts.
 @gloss Berliner = doughnuts filled with jam, without a hole
 Fünf sind mit Marmelade, aber einer ist mit Senf! || Five have jam in them, but one has mustard!
 
-> Mama: Wer möchte einen Berliner? || Who'd like a doughnut?
+> Mama: Wer will einen Berliner? || Who wants a doughnut?
 @gloss Berliner = doughnut filled with jam, without a hole
 @fn offer-service
 > Tim: Oma, hier ist dein Berliner. || Grandma, here's your doughnut.
