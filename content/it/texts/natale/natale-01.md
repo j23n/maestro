@@ -17,7 +17,7 @@ Il papà e la mamma fanno il presepe sul tavolo. || Dad and Mom set up the nativ
 Ci sono Maria, Giuseppe e tante pecore. || There are Mary, Joseph and lots of sheep.
 La nonna guarda il presepe e chiede: «Dov'è il bambino?» || Grandma looks at the nativity scene and asks: "Where's the baby?"
 «Arriva a Natale!» dice Matteo. || "He comes at Christmas!" says Matteo.
-La notte di Natale Matteo mette il bambino nel presepe. || On Christmas night Matteo puts the baby in the nativity scene.
+La notte di Natale Matteo mette il bambino nel presepe. || On the night of Christmas Eve Matteo puts the baby in the nativity scene.
 L'albero e il presepe sono in casa fino al sei gennaio. || The tree and the nativity scene stay in the house until the sixth of January.
 
 ?? Che giorno è? || What day is it? @s1
@@ -30,5 +30,5 @@ L'albero e il presepe sono in casa fino al sei gennaio. || The tree and the nati
 - La nonna || Grandma
 ?? Quando arriva il bambino nel presepe? || When does the baby arrive in the nativity scene? @s9,s10
 - L'otto dicembre || On the eighth of December
-* La notte di Natale || On Christmas night
+* La notte di Natale || On the night of Christmas Eve
 - Il sei gennaio || On the sixth of January

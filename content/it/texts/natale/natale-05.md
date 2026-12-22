@@ -15,9 +15,12 @@ speakers: Sara f, Davide m
 > Sara: Ma mia madre ci aspetta a Palermo! || But my mother is expecting us in Palermo!
 > Davide: Allora faremo così: a Natale saremo a Bologna. || Then this is what we'll do: at Christmas we'll be in Bologna.
 @fn suggest
-> Davide: Il giorno dopo, a Santo Stefano, prenderemo l'aereo per Palermo. || The day after, on Boxing Day, we'll take the plane to Palermo.
-@unit Santo Stefano | gloss=St Stephen's Day, 26 December | note=The day after Christmas is a public holiday in Italy.
+> Davide: Il giorno dopo{dopo:adj=next}, a Santo Stefano, prenderemo l'aereo per Palermo. || The day after, on St. Stephen's Day, we'll take the plane to Palermo.
+@gloss aereo = airplane, plane
+@unit Santo Stefano | gloss=St. Stephen's Day, 26 December | note=The day after Christmas is a public holiday in Italy.
 > Sara: Tua madre preparerà i tortellini in brodo? || Will your mother make tortellini in broth?
+@gloss preparerà = to make, to prepare
+@gloss tortellini = tortellini, small stuffed pasta
 > Davide: Certo, come ogni anno. || Of course, like every year.
 @fn confirm
 > Davide: E tua madre che cosa farà? || And what will your mother make?
