@@ -47,7 +47,7 @@ struct RememberView: View {
         }
         .accessibilityIdentifier("remember")
         .background(Theme.background)
-        .ownTitle("Remember")
+        .ownTitle(Text("Remember"))
         .onAppear { now = .now }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { now = .now }

@@ -14,7 +14,7 @@ struct PageTitle: View {
 extension View {
     /// For a tab's first page, which draws its own title: the bar would only repeat it. Pages pushed on it
     /// still name it on their Back button.
-    func ownTitle(_ title: String) -> some View {
+    func ownTitle(_ title: Text) -> some View {
         navigationTitle(title)
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)

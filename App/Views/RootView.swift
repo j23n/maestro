@@ -45,8 +45,10 @@ struct RootView: View {
             if showsCollections {
                 TabSection("Collections") {
                     ForEach(model.library.shelves(read: [])) { shelf in
-                        Tab(shelf.pack.title, systemImage: "books.vertical", value: AppTab.collection(shelf.id)) {
+                        Tab(value: AppTab.collection(shelf.id)) {
                             stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
+                        } label: {
+                            Label { Text(target: shelf.pack.title) } icon: { Image(systemName: "books.vertical") }
                         }
                     }
                 }
@@ -58,6 +60,10 @@ struct RootView: View {
         .onChange(of: showsCollections) { _, shown in
             // A window made narrow loses the sidebar's collections.
             if !shown, case .collection = model.selectedTab { model.selectedTab = .texts }
+        }
+        .onChange(of: model.language) {
+            // The other language has its own collections.
+            if case .collection = model.selectedTab { model.selectedTab = .texts }
         }
         .sheet(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }

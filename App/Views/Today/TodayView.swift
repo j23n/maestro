@@ -47,7 +47,7 @@ struct TodayView: View {
         }
         .accessibilityIdentifier("today")
         .background(Theme.background)
-        .ownTitle("Today")
+        .ownTitle(Text("Today"))
         .onAppear { update() }
         .onChange(of: records) { update() }
         .onChange(of: model.language) { update() }

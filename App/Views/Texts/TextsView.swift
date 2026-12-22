@@ -36,7 +36,7 @@ struct TextsView: View {
         }
         .accessibilityIdentifier("texts")
         .background(Theme.background)
-        .ownTitle("Texts")
+        .ownTitle(Text("Texts"))
     }
 
     private func needsNewerApp(_ texts: [PackText]) -> some View {
@@ -71,7 +71,7 @@ struct CollectionView: View {
                 .padding(.vertical, 16)
             }
             .background(Theme.background)
-            .ownTitle(shelf.pack.title)
+            .ownTitle(Text(target: shelf.pack.title))
         } else {
             EmptyState(title: "Collection not available", message: "It isn't in the packs on this device.",
                        systemImage: "books.vertical")
