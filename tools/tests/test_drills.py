@@ -249,6 +249,7 @@ def test_a_negative_command_is_named_in_the_cue():
 def test_no_word_order_drill_when_a_part_could_move():
     def sentence(*words):
         return {"id": "s1", "text": " ".join(words), "translation": "",
-                "tokens": [{"t": w, "pos": "PUNCT" if w in "«»,." else "X"} for w in words]}
+                "tokens": [{"t": w, "pos": "PUNCT" if w in "«»,.—" else "X"} for w in words]}
     assert drills.order_candidate(sentence("Così", "è", "più", "bello", "."), "t") is not None
     assert drills.order_candidate(sentence("«", "Così", "è", "più", "bello", "»", "disse", "."), "t") is None
+    assert drills.order_candidate(sentence("Così", "—", "disse", "—", "è", "bello", "."), "t") is None
