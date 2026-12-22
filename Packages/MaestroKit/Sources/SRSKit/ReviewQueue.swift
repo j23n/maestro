@@ -27,6 +27,18 @@ public enum ReviewQueue {
         return due + new
     }
 
+    /// When a card comes back, by day: "later today", "tomorrow", "in 9 days", "in 2 months".
+    public static func day(of due: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: due)).day ?? 0
+        switch days {
+        case ...0: return "later today"
+        case 1: return "tomorrow"
+        case 2...59: return "in \(days) days"
+        case 60...729: return "in \(days / 30) months"
+        default: return "in \(days / 365) years"
+        }
+    }
+
     /// A short human label for an interval: "1 min", "10 min", "3 days", "2 mo".
     public static func label(from now: Date, to due: Date) -> String {
         let seconds = max(0, due.timeIntervalSince(now))

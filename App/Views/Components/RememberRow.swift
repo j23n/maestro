@@ -27,15 +27,18 @@ struct RememberRow: View {
 struct RememberButton: View {
     let item: RememberItem
     let title: String
+    /// The screen's main action, such as "Remember this form": filled with ink until the item is kept.
+    let action: String?
 
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
     @Query private var matching: [Card]
 
-    init(item: RememberItem, title: String) {
+    init(item: RememberItem, title: String, action: String? = nil) {
         self.item = item
         self.title = title
+        self.action = action
         let key = item.key
         _matching = Query(filter: #Predicate<Card> { $0.itemKey == key })
     }
@@ -48,16 +51,16 @@ struct RememberButton: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: isAdded ? "checkmark" : "plus").font(.caption.weight(.bold))
-                Text(isAdded ? "Added" : "Remember")
+                Text(isAdded ? "Added" : action ?? "Remember")
             }
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, 12)
-            .frame(minHeight: 32)
-            .foregroundStyle(isAdded ? Theme.added.foreground : Theme.ink)
-            .background(Capsule().fill(isAdded ? Theme.added.background : Color.clear))
-            .overlay(Capsule().stroke(isAdded ? Theme.addedBorder : Theme.borderControl))
+            .padding(.horizontal, action == nil ? 12 : 18)
+            .frame(minHeight: action == nil ? 32 : 44)
+            .foregroundStyle(isAdded ? Theme.added.foreground : action == nil ? Theme.ink : Theme.background)
+            .background(Capsule().fill(isAdded ? Theme.added.background : action == nil ? Color.clear : Theme.ink))
+            .overlay(Capsule().stroke(isAdded ? Theme.addedBorder : action == nil ? Theme.borderControl : Color.clear))
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())

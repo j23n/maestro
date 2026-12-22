@@ -111,7 +111,7 @@ struct PractiseView: View {
         switch screen {
         case .question(let n):
             if questions.indices.contains(n) {
-                QuestionScreen(text: text, question: questions[n], label: "Question \(n + 1) of \(questions.count)") {
+                QuestionScreen(text: text, question: questions[n], label: Text("Question \(n + 1) of \(questions.count)")) {
                     if n + 1 < questions.count { screen = .question(n + 1) } else { finish(.questions) }
                 }
                 .id("\(round).\(questions[n].id)")

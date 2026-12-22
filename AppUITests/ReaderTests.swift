@@ -4,7 +4,7 @@ import XCTest
 /// An inspector holding a NavigationStack once froze the app as soon as the reader was pushed, so each
 /// test fails when the screen doesn't appear in time.
 final class ReaderTests: XCTestCase {
-    private let reader = ["-uiTesting", "-onboarded", "YES", "-uiTab", "read", "-uiRoute", "text:racconti-brevi-03"]
+    private let reader = ["-uiTesting", "-onboarded", "YES", "-uiTab", "texts", "-uiRoute", "text:racconti-brevi-03"]
 
     @MainActor
     func testReaderOpens() {

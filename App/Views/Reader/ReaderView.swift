@@ -16,7 +16,11 @@ struct ReaderView: View {
     @State private var selection: TokenSelection?
     @State private var help: HelpContent?
     @State private var showHelp = false
-    @State private var scrolled = ScrollReading(fraction: 0, fitsScreen: false)
+    /// Nil until the text is laid out.
+    @State private var scrolled: ScrollReading?
+    @State private var scrollPosition = ScrollPosition()
+    /// Where a text begun earlier goes on, 0 to 1, until the reader has scrolled there.
+    @State private var resumeAt: Double?
     @State private var scrolledToEnd = false
     /// Whether this visit's reading was already logged: leaving through Practise and coming back isn't a second one.
     @State private var isLogged = false
@@ -50,12 +54,17 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity)
         }
         .accessibilityIdentifier("reader")
+        .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: ScrollReading.self) { geo in
-            let scrollable = geo.contentSize.height - geo.containerSize.height
-            guard scrollable > 0 else { return ScrollReading(fraction: 1, fitsScreen: true) }
-            return ScrollReading(fraction: min(1, max(0, (geo.contentOffset.y + geo.contentInsets.top) / scrollable)),
-                                 fitsScreen: false)
+            let height = geo.contentSize.height - geo.containerSize.height
+            guard height > 0 else { return ScrollReading(fraction: 1, height: 0) }
+            return ScrollReading(fraction: min(1, max(0, (geo.contentOffset.y + geo.contentInsets.top) / height)), height: height)
         } action: { _, new in
+            if let start = resumeAt, !new.fitsScreen {
+                resumeAt = nil
+                scrollPosition.scrollTo(y: start * new.height)
+                return
+            }
             scrolled = new
             // While the text is laid out it can seem to fit the screen, so that only counts on leaving.
             if !new.fitsScreen && new.fraction >= 0.98 { scrolledToEnd = true }
@@ -87,6 +96,11 @@ struct ReaderView: View {
         .toolbar { toolbar(text) }
         .environment(\.collectionColors, model.colors(of: textID))
         .hidesTabBarOnPhone()
+        .onAppear {
+            guard scrolled == nil, let progress = RememberStore(context: context, prefs: prefs).progress(for: textID),
+                  progress.finishedAt == nil, progress.position > TextProgress.begun else { return }
+            resumeAt = progress.position
+        }
         .onDisappear { saveProgress() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { saveProgress() }
@@ -160,6 +174,7 @@ struct ReaderView: View {
 
     private func saveProgress() {
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
+        guard let scrolled else { return }
         if scrolledToEnd || scrolled.fitsScreen {
             guard !isLogged else { return }
             isLogged = true
@@ -228,10 +243,12 @@ struct ReaderView: View {
 private struct ScrollReading: Equatable {
     /// 0 at the top, 1 at the end.
     let fraction: Double
-    let fitsScreen: Bool
+    /// How far the text can scroll.
+    let height: Double
+    var fitsScreen: Bool { height <= 0 }
 }
 
-/// Where tapped-word help appears, in the reader and on the Reference pages: a sheet on the iPhone (and the iPad in compact width), an
+/// Where tapped-word help appears, in the reader and on the reference pages: a sheet on the iPhone (and the iPad in compact width), an
 /// inspector beside the text on the iPad and the Mac, so the learner can keep tapping words.
 ///
 /// The reader is a NavigationStack destination. An inspector there that held a NavigationStack of its

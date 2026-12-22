@@ -853,6 +853,11 @@ def window_valid(window: str) -> bool:
     return True
 
 
+def opening(text: dict) -> str:
+    """The text's first sentence, which its cover shows."""
+    return text["blocks"][0]["sentences"][0]["text"]
+
+
 FORMAT_VERSION = 2  # the manifest's
 TEXT_FORMAT = 1     # a text file's; raise it for a text that needs something older apps can't show
 
@@ -992,6 +997,7 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
                            for x in s["tokens"] + s.get("units", []) for g in x.get("grammar", [])})
             manifest["texts"].append({
                 "id": text["id"], "order": src.order, "title": text["title"], "level": text["level"], "file": path,
+                "opening": opening(text),
                 "format": TEXT_FORMAT, "words": word_count(text), "topics": src.topics,
                 "grammar": {"introduces": src.introduces, "uses": uses},
                 "lemmas": dict(sorted(counts.items())),

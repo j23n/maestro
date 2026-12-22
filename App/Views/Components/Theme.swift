@@ -41,15 +41,6 @@ enum Theme {
         }
     }
 
-    static func grade(_ rating: Int) -> Pair {
-        switch rating {
-        case 1: Pair(dynamic(0xFBE7E7, 0x3A1715), dynamic(0x8E1B1B, 0xFFB4AB))
-        case 2: Pair(dynamic(0xF6EEDC, 0x33290F), dynamic(0x6B4E00, 0xF0CF7A))
-        case 3: Pair(dynamic(0xE7F3EC, 0x163222), dynamic(0x1D5A35, 0x9CD8B1))
-        default: Pair(dynamic(0xE3EAFF, 0x1B2440), dynamic(0x1E3F99, 0xA9BEFF))
-        }
-    }
-
     /// Reading text size in points per platform (tokens: 19 iPhone, 22 iPad, 21 Mac), times the
     /// learner's text-size setting.
     static func readingSize(regular: Bool, scale: Double) -> CGFloat {
@@ -213,30 +204,6 @@ struct SecondaryButtonStyle: ButtonStyle {
             .background(Theme.controlSecondary, in: Capsule())
             .contentShape(Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-    }
-}
-
-/// A filter chip: outlined, or filled with ink when selected.
-struct ChipLabel: View {
-    let title: String
-    var count: Int?
-    let selected: Bool
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Text(title).fontWeight(.semibold)
-            if let count {
-                Text("\(count)").monospacedDigit().opacity(0.75)
-            }
-        }
-        .font(.subheadline)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 34)
-        .foregroundStyle(selected ? Theme.background : Theme.ink)
-        .background(Capsule().fill(selected ? Theme.ink : Color.clear))
-        .overlay(Capsule().stroke(selected ? Color.clear : Theme.borderInput))
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
     }
 }
 

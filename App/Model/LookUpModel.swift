@@ -4,7 +4,7 @@ import LexiconKit
 import PackKit
 import PracticeKit
 
-/// What one text has for the Reference pages, worked out once.
+/// What one text has for the reference pages, worked out once.
 struct TextReferences {
     /// Examples by grammar topic ID.
     let topics: [String: [TextExample]]
@@ -38,9 +38,12 @@ struct MetTopic: Identifiable {
     var id: String { topic.id }
 }
 
-/// What the Reference tab finds in the learner's texts (HANDOFF.md 3.3).
+/// What Look up finds in the learner's texts (HANDOFF.md 3.3).
 extension AppModel {
     static let examplesOnAPage = 8
+    static let examplesOfAWord = 4
+    /// How many of a common word's texts are looked through, since search does it at every letter.
+    private static let textsSearched = 12
 
     func phraseFunction(_ id: String) -> PhraseFunction? { phraseFunctions.first { $0.id == id } }
 
@@ -58,9 +61,24 @@ extension AppModel {
         examples(read: read) { $0.functions[id] }
     }
 
+    /// Sentences that use a word, in the form given when a text has it, from the texts the learner read first.
+    func examples(ofLemma id: String, form: String?, read: [String]) -> [TextExample] {
+        let using = library.texts(using: id)
+        let texts = (read.filter(using.contains) + using.filter { !read.contains($0) }).prefix(Self.textsSearched)
+        func found(_ form: String?) -> [TextExample] {
+            var out: [TextExample] = []
+            for textID in texts where out.count < Self.examplesOfAWord {
+                out += text(textID)?.examples(ofLemma: id, form: form) ?? []
+            }
+            return Array(out.prefix(Self.examplesOfAWord))
+        }
+        let exact = form.map { found($0) } ?? []
+        return exact.isEmpty ? found(nil) : exact
+    }
+
     private func examples(read: [String], _ found: (TextReferences) -> [TextExample]?) -> [TextExample] {
         var out: [TextExample] = []
-        let rest = entries.map(\.id).filter { !read.contains($0) }
+        let rest = library.entries.map(\.id).filter { !read.contains($0) }
         for id in read + rest {
             guard let references = references(in: id) else { continue }
             out += found(references) ?? []
@@ -73,7 +91,7 @@ extension AppModel {
     /// so it lets the screen draw between them.
     func functions(after id: String) async -> [PhraseFunction] {
         var counts: [String: Int] = [:]
-        for entry in entries {
+        for entry in library.entries {
             await Task.yield()
             if Task.isCancelled { return [] }
             for next in references(in: entry.id)?.following[id] ?? [] where next != id { counts[next, default: 0] += 1 }
@@ -131,6 +149,57 @@ extension [TextProgress] {
             .sorted { $0.updatedAt > $1.updatedAt }
             .map(\.textID)
             .filter { seen.insert($0).inserted }
+    }
+}
+
+extension [LookupEntry] {
+    /// The words looked up last in the active language, each once.
+    @MainActor func lemmas(in model: AppModel, pos: String? = nil, limit: Int) -> [LemmaSummary] {
+        var seen = Set<String>()
+        var out: [LemmaSummary] = []
+        for entry in self where entry.language == model.language.rawValue && seen.insert(entry.lemmaID).inserted {
+            if let lemma = model.content?.lemma(entry.lemmaID), pos == nil || lemma.pos == pos { out.append(lemma) }
+            if out.count == limit { break }
+        }
+        return out
+    }
+}
+
+extension Reading {
+    /// The verb's page for a verb, else the word's entry.
+    var route: Route {
+        lemma.pos == "v" ? .verb(lemmaID: lemma.id, formTag: formTag?.description) : .entry(lemma.id)
+    }
+
+    /// Whether the form itself is worth a card: any of a verb's but its infinitive.
+    var isVerbForm: Bool {
+        guard let formTag, lemma.pos == "v" else { return false }
+        return !(formTag.mood == .inf && formTag.tense == .pres)
+    }
+
+    /// The verb form for a conjugated verb, otherwise the word in its first sense.
+    @MainActor func rememberItem(in model: AppModel) -> RememberItem? {
+        if isVerbForm, let formTag {
+            return .verbForm(lemmaID: lemma.id, formTag: formTag.description, surface: surface)
+        }
+        guard let sense = model.content?.entry(lemma.id)?.senses.first(where: { !$0.retired }) else { return nil }
+        let word = RememberItem.word(lemmaID: lemma.id, senseID: sense.id, surface: lemma.headword)
+        guard let example = sense.examples.first else { return word }
+        return word.inSentence(textID: "", sentenceID: "", text: example.italian, translation: example.english ?? "", ranges: [])
+    }
+
+    /// "andare, indicativo imperfetto, noi", or a headword's part of speech.
+    var line: String {
+        formLine.map { "\(lemma.headword), \($0.replacing(" · ", with: ", "))" } ?? lemma.posLabel
+    }
+
+    /// How the typed word is put together: "dammelo = dai + mi + lo".
+    var composition: String? {
+        switch via {
+        case .clitics(let base, let clitics): "\(surface) = \(([base] + clitics).joined(separator: " + "))"
+        case .contraction(let parts), .compound(let parts): "\(surface) = \(parts.joined(separator: " + "))"
+        default: nil
+        }
     }
 }
 

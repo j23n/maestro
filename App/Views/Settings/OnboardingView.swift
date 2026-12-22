@@ -29,7 +29,7 @@ struct OnboardingView: View {
                     check(model.hasDictionary, "Dictionary and verb tables",
                           detail: model.hasDictionary ? "Built in" : "Missing in this build")
                     Divider()
-                    check(!model.entries.isEmpty, "Reading library", detail: "\(model.entries.count) starter texts included")
+                    check(!model.library.entries.isEmpty, "Reading library", detail: "\(model.library.entries.count) starter texts included")
                     Divider()
                     check(true, "Sentence translation", detail: "Apple's translation downloads \(model.language.name) the first time you use it")
                     Divider()

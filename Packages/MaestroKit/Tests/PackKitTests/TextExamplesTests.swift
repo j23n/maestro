@@ -22,7 +22,7 @@ import LanguageCore
                         {"t": "via", "r": [13, 3], "grammar": ["place"]}],
              "units": [{"tokens": [0, 1], "surface": "Siamo andati", "form": "ind.pp.1p+e", "grammar": ["passato-prossimo"]}]},
             {"id": "s5", "r": [18, 10], "text": "Era tardi.", "translation": "It was late.",
-             "tokens": [{"t": "Era", "r": [0, 3], "form": "ind.impf.3s"}, {"t": "tardi", "r": [4, 5]}]}]}
+             "tokens": [{"t": "Era", "r": [0, 3], "lemmaID": "it:essere:v", "form": "ind.impf.3s"}, {"t": "tardi", "r": [4, 5]}]}]}
         ]}
         """
         text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
@@ -32,6 +32,13 @@ import LanguageCore
         let found = text.examples(ofTopic: "imperfetto", forms: ["ind.impf"])
         #expect(found.map(\.sentence.id) == ["s5"])
         #expect(found.first?.ranges == [UTF16Range(start: 0, length: 3)] && found.first?.textTitle == "Al bar")
+    }
+
+    @Test func aWordIsFoundInAnyFormOrInOne() {
+        #expect(text.examples(ofLemma: "it:essere:v").map(\.sentence.id) == ["s5"])
+        #expect(text.examples(ofLemma: "it:essere:v", form: "ind.impf.3s").first?.ranges == [UTF16Range(start: 0, length: 3)])
+        #expect(text.examples(ofLemma: "it:essere:v", form: "ind.pres.3s").isEmpty)
+        #expect(text.examples(ofLemma: "it:casa:n").isEmpty)
     }
 
     @Test func anAuxiliaryIsNotAPresent() {

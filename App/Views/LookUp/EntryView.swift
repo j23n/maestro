@@ -1,6 +1,7 @@
 import SwiftUI
 import LanguageCore
 import LexiconKit
+import PackKit
 
 /// A dictionary entry (HANDOFF.md 3.2): headword with article, IPA, gender, plural, numbered
 /// senses with examples, "In your texts", source credit.
@@ -22,9 +23,9 @@ struct EntryView: View {
                 if !texts.isEmpty {
                     LabeledSection("In your texts") {
                         ForEach(texts) { t in
-                            NavigationLink(value: Route.text(t.id)) {
+                            NavigationLink(value: Route.page(t.id)) {
                                 HStack {
-                                    Text(target: t.title)
+                                    Text(target: t.text.title)
                                     Spacer()
                                     LevelTag(level: t.level)
                                 }
@@ -119,9 +120,7 @@ struct EntryView: View {
         return item
     }
 
-    private func inYourTexts(_ entry: Entry) -> [LibraryEntry] {
-        let ids = model.library.texts(using: entry.id)
-        let entries = model.entries
-        return ids.compactMap { id in entries.first { $0.id == id } }.prefix(8).map { $0 }
+    private func inYourTexts(_ entry: Entry) -> [PackText] {
+        model.library.texts(using: entry.id).prefix(8).compactMap { model.library.entry(for: $0) }
     }
 }

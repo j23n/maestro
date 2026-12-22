@@ -35,13 +35,21 @@ public struct TextExample: Sendable, Hashable, Identifiable {
     }
 }
 
-/// What the Reference pages find in the learner's texts (HANDOFF.md 3.3).
+/// What the reference pages find in the learner's texts (HANDOFF.md 3.3).
 extension ReadingText {
     /// The sentences that use a grammar topic: words and units tagged with it, and verbs in the forms it
     /// teaches (`ind.impf`), since the packs only tag what a reader's tap should explain.
     public func examples(ofTopic topic: String, forms: Set<String>) -> [TextExample] {
         sentences.compactMap { sentence in
             let ranges = sentence.ranges(ofTopic: topic, forms: forms)
+            return ranges.isEmpty ? nil : example(sentence, ranges)
+        }
+    }
+
+    /// The sentences that use a word, or with a form tag, the word in that form.
+    public func examples(ofLemma lemmaID: String, form: String? = nil) -> [TextExample] {
+        sentences.compactMap { sentence in
+            let ranges = sentence.ranges(ofLemma: lemmaID, form: form)
             return ranges.isEmpty ? nil : example(sentence, ranges)
         }
     }
@@ -90,6 +98,19 @@ extension Sentence {
             if token.grammar?.contains(topic) == true { found.insert(i) }
             // The auxiliary of a compound tense is that tense, not a present of its own.
             if let tag = token.form, !inVerbUnit.contains(i), Self.tense(of: tag, isIn: forms) { found.insert(i) }
+        }
+        return found.sorted().map { tokens[$0].r }
+    }
+
+    /// The words that are a lemma, in order: tokens, contractions with a part that is, and units.
+    func ranges(ofLemma lemmaID: String, form: String?) -> [UTF16Range] {
+        var found = Set<Int>()
+        for (i, token) in tokens.enumerated() {
+            let uses = [(token.lemmaID, token.form)] + (token.parts ?? []).map { ($0.lemmaID, $0.form) }
+            if uses.contains(where: { $0.0 == lemmaID && (form == nil || $0.1 == form) }) { found.insert(i) }
+        }
+        for unit in units ?? [] where unit.lemmaID == lemmaID && (form == nil || unit.form == form) {
+            found.formUnion(unit.tokens.filter(tokens.indices.contains))
         }
         return found.sorted().map { tokens[$0].r }
     }

@@ -203,6 +203,7 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         #expect(StepTime.reading(words: 20) == 1 && StepTime.listening(words: 400) == 3)
         let sections = [PracticeSection(part: .words, drills: (1...10).map { drill("w\($0)", .words) })]
         #expect(StepTime.practising(sections, questions: 4) == 6)
+        #expect(StepTime.reviewing(cards: 1) == 1 && StepTime.reviewing(cards: 6) == 2)
         #expect(StepTime.phrase(1) == "about a minute" && StepTime.phrase(6) == "about 6 minutes")
     }
 }
