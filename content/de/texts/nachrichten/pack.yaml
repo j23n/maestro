@@ -13,3 +13,6 @@ features:
   - title: Die Rentenreform
     line: What may change about pensions in Germany
     texts: [nachrichten-02, nachrichten-03, nachrichten-01, nachrichten-04]
+  - title: Warten auf die Rentenreform
+    line: Why Germany's pension law is late, and who wants it
+    texts: [nachrichten-05, nachrichten-06, nachrichten-07, nachrichten-08]
