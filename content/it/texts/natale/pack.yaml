@@ -7,4 +7,7 @@ releases:
 features:
   - title: Natale e Capodanno
     line: From panettone to New Year's Eve
-    texts: [natale-01, natale-02, natale-03, natale-04, natale-05, natale-06, natale-07, natale-08]
+    texts: [natale-01, natale-02, natale-03, natale-04, natale-05, natale-06, natale-08]
+  - title: Buoni propositi
+    line: Resolutions for the new year
+    texts: [natale-07]
