@@ -366,6 +366,20 @@ class Library:
         return self.lex.lemma(headword.strip(), (pos or "n").strip())
 
 
+def source_paths(texts_dir: str, names: list[str]) -> list[str]:
+    """The source files of texts named by file or by ID (inverno-09, de:ostern-01), split at commas too."""
+    by_id = {os.path.splitext(os.path.basename(p))[0]: p for p in source_files(texts_dir)}
+    out = []
+    for name in (n.strip() for arg in names for n in arg.split(",")):
+        if not name:
+            continue
+        path = name if os.path.exists(name) else by_id.get(name.split(":")[-1])
+        if not path:
+            raise FileNotFoundError(f"no text {name} in {texts_dir}")
+        out.append(path)
+    return out
+
+
 def load_library(conn: sqlite3.Connection, texts_dir: str, curriculum_dir: str, grammar_dir: str,
                  frequency_path: str, extra: list[str] | None = None, language: str = "it") -> Library:
     lex = packs.Lexicon(conn)
