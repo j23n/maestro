@@ -59,8 +59,7 @@ private struct RevisitPanel: View {
             HStack {
                 NavigationLink(value: Route.text(item.example.textID)) {
                     Text("Open \(Text(target: item.example.textTitle))")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.accent)
+                        .font(.subheadline.weight(.semibold))
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

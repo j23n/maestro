@@ -4,19 +4,22 @@ import LanguageCore
 import PackKit
 
 /// The reader (HANDOFF.md 3.1): clean serif text, nothing highlighted but the current selection.
-/// Tapping a word opens help. In a session it's the Read stage, and `onDone` moves the session on.
+/// Tapping a word opens help. Reaching the end marks the text read, and its last button opens Practise.
 struct ReaderView: View {
     let textID: String
-    var onDone: (() -> Void)? = nil
 
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selection: TokenSelection?
     @State private var help: HelpContent?
     @State private var showHelp = false
-    @State private var fraction: Double = 0
+    @State private var scrolled = ScrollReading(fraction: 0, fitsScreen: false)
+    @State private var scrolledToEnd = false
+    /// Whether this visit's reading was already logged: leaving through Practise and coming back isn't a second one.
+    @State private var isLogged = false
 
     var body: some View {
         if let text = model.text(textID) {
@@ -47,12 +50,15 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity)
         }
         .accessibilityIdentifier("reader")
-        .onScrollGeometryChange(for: Double.self) { geo in
+        .onScrollGeometryChange(for: ScrollReading.self) { geo in
             let scrollable = geo.contentSize.height - geo.containerSize.height
-            guard scrollable > 0 else { return 1 }
-            return min(1, max(0, (geo.contentOffset.y + geo.contentInsets.top) / scrollable))
+            guard scrollable > 0 else { return ScrollReading(fraction: 1, fitsScreen: true) }
+            return ScrollReading(fraction: min(1, max(0, (geo.contentOffset.y + geo.contentInsets.top) / scrollable)),
+                                 fitsScreen: false)
         } action: { _, new in
-            fraction = new
+            scrolled = new
+            // While the text is laid out it can seem to fit the screen, so that only counts on leaving.
+            if !new.fitsScreen && new.fraction >= 0.98 { scrolledToEnd = true }
         }
         .environment(\.openURL, OpenURLAction { url in
             open(url, in: text)
@@ -79,7 +85,12 @@ struct ReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { toolbar(text) }
+        .environment(\.collectionColors, model.colors(of: textID))
+        .hidesTabBarOnPhone()
         .onDisappear { saveProgress() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { saveProgress() }
+        }
     }
 
     // MARK: Pieces
@@ -98,28 +109,14 @@ struct ReaderView: View {
         .padding(.bottom, 4)
     }
 
-    /// One way on: the session's next stage, or from a text opened elsewhere (a dictionary example), the
-    /// session's plan. Reaching the end of the text in a session marks it read.
-    @ViewBuilder private func footer(_ text: ReadingText) -> some View {
+    private func footer(_ text: ReadingText) -> some View {
         VStack(spacing: 12) {
             Divider().padding(.vertical, 8)
-            if let onDone {
-                Button {
-                    RememberStore(context: context, prefs: prefs, content: model.content)
-                        .updateProgress(textID: textID, position: 1)
-                    onDone()
-                } label: {
-                    Text("Continue")
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityIdentifier("session.readDone")
-            } else {
-                NavigationLink(value: Route.practice(text.id)) {
-                    Text("Practise this text")
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityIdentifier("reader.practice")
+            NavigationLink(value: Route.practice(text.id)) {
+                Text("Practise this text")
             }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("reader.practice")
         }
     }
 
@@ -162,11 +159,13 @@ struct ReaderView: View {
     }
 
     private func saveProgress() {
-        guard fraction > 0.02 else { return }
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
-        let previous = store.progress(for: textID)?.position ?? 0
-        if previous < 1 || fraction > previous {
-            store.updateProgress(textID: textID, position: fraction)
+        if scrolledToEnd || scrolled.fitsScreen {
+            guard !isLogged else { return }
+            isLogged = true
+            store.finishReading(textID: textID)
+        } else if scrolled.fraction > TextProgress.begun, store.progress(for: textID)?.finishedAt == nil {
+            store.updateProgress(textID: textID, position: scrolled.fraction)
         }
     }
 
@@ -223,6 +222,13 @@ struct ReaderView: View {
         }
         return starts
     }
+}
+
+/// How far down the text the reader is.
+private struct ScrollReading: Equatable {
+    /// 0 at the top, 1 at the end.
+    let fraction: Double
+    let fitsScreen: Bool
 }
 
 /// Where tapped-word help appears, in the reader and on the Reference pages: a sheet on the iPhone (and the iPad in compact width), an
@@ -283,6 +289,7 @@ struct BlockView: View {
     let highlighted: Set<Int>
     let spokenSentence: Int?
     let size: CGFloat
+    @Environment(\.collectionColors) private var colors
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -314,7 +321,7 @@ struct BlockView: View {
                 guard let r = Range(ns, in: a) else { continue }
                 a[r].link = URL(string: "maestro-token://t/\(si)/\(k)")
                 if selection?.sentenceIndex == si && highlighted.contains(k) {
-                    a[r].backgroundColor = Theme.selectionFill
+                    a[r].backgroundColor = colors.tint
                 }
             }
         }

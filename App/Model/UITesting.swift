@@ -38,14 +38,15 @@ enum UITestLaunch {
     static var seed: Bool { arguments.contains("-uiSeed") }
     static var review: Bool { arguments.contains("-uiReview") }
 
-    /// "text:<id>", "questions:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
+    /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
     /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
         switch parts.first {
+        case "page": return .page(arg)
         case "text": return .text(arg)
-        case "questions": return .questions(arg)
+        case "listen": return .listen(arg)
         case "practice": return .practice(arg)
         case "entry": return .entry(arg)
         case "verb":

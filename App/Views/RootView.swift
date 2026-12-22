@@ -44,6 +44,7 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
         .sheet(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
                 .interactiveDismissDisabled()
@@ -58,6 +59,10 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { maintain() }
         }
+        .onChange(of: model.speech.timesFinished) {
+            guard let textID = model.speech.currentSegment?.id.split(separator: "#").first.map(String.init) else { return }
+            RememberStore(context: context, prefs: prefs, content: model.content).logStep(textID: textID, .listen)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
             prefs.reloadFromCloud()
         }
@@ -65,6 +70,14 @@ struct RootView: View {
 
     private func path(_ tab: AppTab) -> Binding<[Route]> {
         Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })
+    }
+
+    private func closePractice(_ textID: String) -> Bool {
+        let path = paths[model.selectedTab] ?? []
+        let closed = path.closingPractice(textID)
+        guard closed != path else { return false }
+        paths[model.selectedTab] = closed
+        return true
     }
 
     #if DEBUG
@@ -119,10 +132,10 @@ struct RouteView: View {
 
     var body: some View {
         switch route {
+        case .page(let id): TextPageView(textID: id)
         case .text(let id): ReaderView(textID: id)
-        // Nothing in the app pushes the questions on their own; the route opens them for -uiRoute (screenshots).
-        case .questions(let id): QuestionsView(textID: id)
-        case .practice(let id): SessionView(textID: id)
+        case .listen(let id): PlayerView(textID: id)
+        case .practice(let id): PractiseView(textID: id)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
         case .verbIndex: VerbIndexView()

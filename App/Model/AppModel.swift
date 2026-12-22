@@ -249,8 +249,11 @@ enum AppTab: Hashable {
 
 /// Places a NavigationStack can go.
 enum Route: Hashable {
+    /// A text's page, with its steps.
+    case page(String)
+    /// The reader.
     case text(String)
-    case questions(String)
+    case listen(String)
     case practice(String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)

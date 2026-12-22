@@ -163,7 +163,7 @@ struct LibraryView: View {
 
     private func row(_ entry: LibraryEntry, known: KnownWordsModel, progress: TextProgress?,
                      isNew: Bool = false) -> some View {
-        NavigationLink(value: Route.practice(entry.id)) {
+        NavigationLink(value: Route.page(entry.id)) {
             TextRow(entry: entry, knownPercent: known.percent(entry.id), progress: progress, isNew: isNew)
         }
     }
