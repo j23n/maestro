@@ -62,10 +62,11 @@ public struct TalkConversation: Sendable, Hashable {
         lines.append(Line(speaker: .learner, text: text))
     }
 
-    /// Adds the partner's line. The last turn ends the conversation even when it helped the learner.
+    /// Adds the partner's line. The last turn ends the conversation, unless the learner needed help: the
+    /// line then asks something, and they get to answer it.
     public mutating func receive(_ reply: TalkReply) {
         guard isWaiting else { return }
-        let last = isLastTurn || reply.concern
+        let last = (isLastTurn && !reply.needsHelp) || reply.concern
         lines.append(Line(speaker: .partner, text: reply.reply))
         if last {
             isOver = true

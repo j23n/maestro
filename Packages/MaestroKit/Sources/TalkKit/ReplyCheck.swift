@@ -23,8 +23,9 @@ public struct ReplyCheck: Sendable {
     let lookup: Lookup
     /// The last frequency rank of the level's core vocabulary (`coreRank` in content/<lang>/curriculum).
     let coreRank: Int
-    /// The words of the text and the topic, names included. They were reviewed, so they always pass.
-    private let reviewed: Set<String>
+    /// Words that always pass: those of the text and the topic, which were reviewed, and names the learner
+    /// gave.
+    private var passing: Set<String>
     private var familiar: Set<String>
 
     public init(lookup: Lookup, coreRank: Int, text: TalkText, topic: TalkTopic) {
@@ -32,23 +33,31 @@ public struct ReplyCheck: Sendable {
         self.coreRank = coreRank
         let lines = [text.title, text.body, topic.opening] + topic.points
         let words = lines.flatMap(Self.words(of:))
-        reviewed = Set(words.map(Normalizer.query))
+        passing = Set(words.map(Normalizer.query))
         familiar = Set(words.flatMap { lookup.readingsInText(of: $0).map(\.lemma.id) })
     }
 
-    /// The partner may use the learner's own words back.
+    /// The partner may use the learner's own words back. One the dictionary lacks passes only with a capital,
+    /// as a name (Kevin); otherwise it is a typing mistake, which the partner shouldn't repeat.
     public mutating func learnerSaid(_ line: String) {
-        familiar.formUnion(Self.words(of: line).flatMap { lookup.readingsInText(of: $0).map(\.lemma.id) })
+        for word in Self.words(of: line) {
+            let lemmas = lookup.readingsInText(of: word).map(\.lemma.id)
+            familiar.formUnion(lemmas)
+            if lemmas.isEmpty, word.first?.isUppercase == true { passing.insert(Normalizer.query(word)) }
+        }
     }
 
     public func check(_ line: String) -> Result {
         var unknown: [String] = [], hard: [String] = []
-        for word in Self.words(of: line) where !reviewed.contains(Normalizer.query(word)) {
+        // Two forms of one rare word (gazza, gazze) are one hard word.
+        var hardLemmas: Set<String> = []
+        for word in Self.words(of: line) where !passing.contains(Normalizer.query(word)) {
             let lemmas = lookup.readingsInText(of: word).map(\.lemma)
             if lemmas.isEmpty {
                 if !unknown.contains(word) { unknown.append(word) }
-            } else if !lemmas.contains(where: { familiar.contains($0.id) || isCore($0) }), !hard.contains(word) {
-                hard.append(word)
+            } else if !lemmas.contains(where: { familiar.contains($0.id) || isCore($0) }) {
+                if hardLemmas.isDisjoint(with: lemmas.map(\.id)) { hard.append(word) }
+                hardLemmas.formUnion(lemmas.map(\.id))
             }
         }
         return Result(unknown: unknown, hard: hard)

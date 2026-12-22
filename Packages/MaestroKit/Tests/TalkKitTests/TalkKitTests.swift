@@ -57,6 +57,11 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         }
         talk.say("Sì.")
         #expect(talk.prompt().contains("This is the end"))
+        // A question on the last turn gets its answer, and the learner another go.
+        talk.receive(answer("", help: true))
+        #expect(!talk.isOver)
+        talk.say("Ah, sì.")
+        #expect(talk.prompt().contains("This is the end"))
         talk.receive(answer("", "Ciao!"))
         #expect(talk.isOver)
         talk.say("Ciao!")
@@ -99,6 +104,7 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
                 """)
         }
         try db.execute("""
+            INSERT INTO form VALUES ('gazze', 'gazze', 'it:gazza:n', 'fp');
             INSERT INTO form VALUES ('vince', 'vince', 'it:vincere:v', 'ind.pres.3s');
             INSERT INTO form VALUES ('cioccolatini', 'cioccolatini', 'it:cioccolatino:n', 'mp');
             """)
@@ -119,9 +125,18 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         var check = try Self.check()
         #expect(check.check("La nonna vince la gazza.").hard == ["gazza"])
         #expect(check.check("La nonna vince la gazza.").isFine)
+        #expect(check.check("La gazza, la gazze.").hard == ["gazza"])
         #expect(!check.check("La gazza, lo zufolo.").isFine)
         check.learnerSaid("Uno zufolo!")
         #expect(check.check("La gazza, lo zufolo.").hard == ["gazza"])
+    }
+
+    @Test func aNameTheLearnerGaveMayComeBack() throws {
+        var check = try Self.check()
+        #expect(check.check("Vince Kevin!").unknown == ["Kevin"])
+        check.learnerSaid("Kevin vincuto.")
+        #expect(check.check("Vince Kevin!").isFine)
+        #expect(check.check("Kevin vincuto!").unknown == ["vincuto"])
     }
 
     @Test func aWordTheDictionaryLacksIsNeverShown() {
