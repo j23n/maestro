@@ -201,6 +201,14 @@ def test_the_pinned_dumps_have_one_copy_each():
         assert [u.replace("{copy}", name).split("/download/")[1] for u in ours] == [f"{name}/{name}.jsonl.gz"]
 
 
+def test_exported_copies_are_named_as_the_downloads_expect(tmp_path, monkeypatch):
+    import build_content
+
+    monkeypatch.setattr(build_content, "fetch", lambda cache, lang: build_content.SAMPLES[lang])
+    build_content.export("", str(tmp_path))
+    assert sorted(os.listdir(tmp_path)) == sorted(f"{build_content.copy_name(lang)}.jsonl.gz" for lang in build_content.LANGUAGES)
+
+
 def test_a_dump_that_isnt_the_pinned_one_is_refused(tmp_path, monkeypatch):
     import build_content
 
