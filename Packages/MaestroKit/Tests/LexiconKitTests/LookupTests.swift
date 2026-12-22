@@ -28,6 +28,32 @@ func fixtureDatabase() throws -> ContentDatabase {
         #expect(r.analysis == "andare · indicativo imperfetto · noi")
     }
 
+    @Test func namesAreFoundHoweverTheyAreTyped() throws {
+        let lookup = Lookup(content: try fixtureDatabase())
+        for typed in ["bologna", "Bologna"] {
+            guard case .readings(let readings) = lookup.lookup(typed) else {
+                Issue.record("expected readings for \(typed)"); continue
+            }
+            #expect(readings.map(\.lemma.id) == ["it:Bologna:propn"])
+        }
+    }
+
+    @Test func aNameComesAfterTheOtherReadings() throws {
+        let db = try SQLiteDatabase.inMemory()
+        try db.execute("""
+            CREATE TABLE meta (key TEXT, value TEXT);
+            CREATE TABLE lemma (id TEXT, headword TEXT, headword_fold TEXT, pos TEXT, gender TEXT, freq_rank INTEGER, retired INTEGER DEFAULT 0);
+            CREATE TABLE sense (id TEXT, lemma_id TEXT, ord INTEGER, gloss TEXT, retired INTEGER DEFAULT 0);
+            CREATE TABLE form (form TEXT, form_fold TEXT, lemma_id TEXT, tag TEXT);
+            INSERT INTO lemma VALUES ('it:Vince:propn', 'Vince', 'vince', 'propn', NULL, NULL, 0);
+            INSERT INTO form VALUES ('Vince', 'vince', 'it:Vince:propn', '');
+            INSERT INTO lemma VALUES ('it:vincere:v', 'vincere', 'vincere', 'v', NULL, 300, 0);
+            INSERT INTO form VALUES ('vince', 'vince', 'it:vincere:v', 'ind.pres.3s');
+            """)
+        let readings = Lookup(content: ContentDatabase(database: db)).readings(for: "vince")
+        #expect(readings.map(\.lemma.id) == ["it:vincere:v", "it:Vince:propn"])
+    }
+
     @Test func ambiguousFormListsEveryReading() throws {
         let lookup = Lookup(content: try fixtureDatabase())
         guard case .readings(let readings) = lookup.lookup("pesche") else {
