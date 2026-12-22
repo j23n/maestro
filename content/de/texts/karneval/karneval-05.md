@@ -48,7 +48,7 @@ Dann sagt sie leise: „Alaaf! Ich komme aus Köln.“ || Then she says quietly:
 - Alaaf || Alaaf
 * Helau || Helau
 - Kamelle || Kamelle
-?? Wo treffen sich die beiden? || Where do the two meet? @s2
+?? Wo treffen sich die beiden? || Where do the two meet? @s2,s3
 - In einem Café || In a café
 - Auf der Straße || In the street
 * Im Zug || On the train

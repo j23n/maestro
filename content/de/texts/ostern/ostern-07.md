@@ -10,7 +10,7 @@ window: easter-28..easter+1
 
 Heute weiß in Deutschland jedes Kind, wer die Ostereier bringt: der Osterhase. || Today every child in Germany knows who brings the Easter eggs: the Easter bunny.
 Das war nicht immer so. || It wasn't always like that.
-Vor etwa hundert Jahren stellten Forscher in ganz Deutschland eine einfache Frage: Wer bringt bei{=at} euch die Eier? || About a hundred years ago, researchers all over Germany asked a simple question: who brings the eggs where you live?
+Im Jahr 1932 stellten Forscher in ganz Deutschland eine einfache Frage: Wer bringt bei{=at} euch die Eier? || In 1932, researchers all over Germany asked a simple question: who brings the eggs where you live?
 @unit stellten … eine einfache Frage | gloss=asked a simple question | note=*Eine Frage stellen* means "to ask a question", literally "to put" one.
 In vielen Orten war es schon der Hase, aber nicht überall. || In many places it was already the hare, but not everywhere.
 In Teilen von Bayern brachte{bringen:v} der Hahn die Eier. || In parts of Bavaria the rooster brought the eggs.

@@ -13,7 +13,7 @@ speakers: Lena f, Jonas m, Mädchen f
 Am Rosenmontag stehen Lena und Jonas an einer großen Straße in Köln. || On Carnival Monday Lena and Jonas are standing on a big street in Cologne.
 @gloss Rosenmontag = Carnival Monday
 Jonas trägt sein Kostüm{=masquerade}: graue Ohren und eine warme Jacke. || Jonas is wearing his costume: gray ears and a warm jacket.
-@unit eine warme Jacke | grammar=adjektivdeklination | gloss=a warm jacket | note=An adjective before a noun takes an ending: *eine warme Jacke*, *ein roter Schirm*, *mit{=with (having} einer vollen Tasche*.
+@unit eine warme Jacke | grammar=adjektivdeklination | gloss=a warm jacket | note=An adjective before a noun takes an ending: *eine warme Jacke*, *ein roter Schirm*, *mit einer vollen Tasche*.
 Sie warten schon zwei lange Stunden. || They've already been waiting for two long hours.
 Dann hören sie laute Musik, und der erste Wagen kommt. || Then they hear loud music, and the first float comes.
 @gloss Wagen = float (in a parade)

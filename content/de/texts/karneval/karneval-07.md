@@ -55,7 +55,7 @@ Am Aschermittwoch schenkte ihm meine Tante einen Rasierapparat. || On Ash Wednes
 * Jeder, der Geld spendete || Anyone who donated money
 - Nur die Familie || Only the family
 ?? Hat der Prinz auch einen Bart? || Does the prince have a beard too? @s5 = notStated
-?? Warum schenkt Moni ihrem Mann einen Rasierapparat? || Why does Moni give her husband a razor? @s14,s17
+?? Warum schenkt Moni ihrem Mann einen Rasierapparat? || Why does Moni give her husband a razor? @s15,s17
 * Er gefällt ihr ohne Bart. || She likes him without a beard.
 - Er hat Geburtstag. || It's his birthday.
 - Er ist im nächsten Jahr der Prinz. || He'll be the prince next year.
