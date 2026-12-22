@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 
 import pytest
 
@@ -256,3 +257,21 @@ def test_no_word_order_drill_when_a_part_could_move():
         assert drills.order_candidate(sentence("Così", left, "disse", right, "è", "bello", "."), "t") is None
     assert drills_de.order_candidate(sentence("Er", "kam", ",", "weil", "sie", "ging", "."), "t") is not None
     assert drills_de.order_candidate(sentence("Er", "kam", ";", "dann", "sie", "ging", "."), "t") is None
+
+
+def test_an_answer_may_be_any_of_todays_forms_but_no_old_one():
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE form (form TEXT, lemma_id TEXT, tag TEXT)")
+    conn.executemany("INSERT INTO form VALUES (?, 'it:dovere:v', ?)", [
+        ("devo", "ind.pres.1s"), ("debbo", "ind.pres.1s"), ("devi", "ind.pres.2s"), ("deggio", "ind.pres.1s"),
+        ("do", "ind.pres.1s"), ("dei", "ind.pres.2s")])
+    forms = drills.Forms(conn)
+    assert forms.standard("it:dovere:v") == [("debbo", "ind.pres.1s"), ("devi", "ind.pres.2s"), ("devo", "ind.pres.1s")]
+    assert ("deggio", "ind.pres.1s") in forms.of("it:dovere:v")
+
+
+def test_the_word_order_prompt_names_the_first_word():
+    sentence = {"id": "s1", "text": "Morgen will Karin wählen.", "translation": "", "tokens": [
+        {"t": w, "pos": p} for w, p in (("Morgen", "ADV"), ("will", "AUX"), ("Karin", "PROPN"), ("wählen", "VERB"), (".", "PUNCT"))]}
+    prompt = drills_de.order_candidate(sentence, "de:verbstellung").drill["prompt"]
+    assert prompt == "Put the words in order, starting with “morgen”."

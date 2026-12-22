@@ -15,7 +15,7 @@ Hints and rules are in English and name German forms in German, like the grammar
 from __future__ import annotations
 
 from .drills import (BUILD_WORDS, Candidate, Forms, TopicInfo, _gap, _neutral, _seed, form_key, form_person,
-                     headword, match_case, movable)
+                     headword, match_case, movable, order_prompt)
 from .normalize import german_key
 from .packs_de import CLAUSE_BREAK, PARTICLES, VERB_LAST_TOPIC_WORDS
 
@@ -229,7 +229,7 @@ def form_candidates(sentence: dict, covered: set[int], forms: Forms) -> list[Can
         near: dict[str, str] = {}
         same_tense: list[str] = []
         other_tense: list[str] = []
-        for form, other in lemma_forms:
+        for form, other in forms.standard(tok["lemmaID"]):
             okey, operson = form_key(other), form_person(other)
             if german_key(form) in right or not operson:
                 continue
@@ -380,7 +380,7 @@ def order_candidate(sentence: dict, topic: str) -> Candidate | None:
                     distractors = [wrong]
             break
     return Candidate("order", topic, sentence["id"], {
-        "kind": "build", "prompt": "Put the words in order.", "translation": sentence["translation"],
+        "kind": "build", "prompt": order_prompt(tiles), "translation": sentence["translation"],
         "tiles": tiles, "distractors": distractors, "answers": [" ".join(tiles)], "rule": sentence["text"]})
 
 

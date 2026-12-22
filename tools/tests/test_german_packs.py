@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from maestro_content import build_db, kaikki, packs, packs_de
+from maestro_content import build_db, drills, kaikki, packs, packs_de
 from maestro_content.registry import Registry
 
 HERE = os.path.dirname(__file__)
@@ -440,3 +440,50 @@ def test_a_noun_listed_only_as_a_derived_form_is_an_entry(homographs):
     tokens, _, warnings = link(homographs, "Er ist Lehrer.", "He's a teacher.")
     assert tokens["Lehrer"]["lemmaID"] == "de:Lehrer:n" and warnings == []
     assert meaning(homographs, tokens["Lehrer"]).startswith("one who teaches")
+
+
+def verb(word, gloss, *forms):
+    return {"word": word, "lang_code": "de", "pos": "verb", "senses": [{"glosses": [gloss]}],
+            "forms": [{"form": f, "tags": t.split()} for f, t in forms]}
+
+
+PRES, PRET = "indicative present ", "indicative preterite "
+
+
+@pytest.fixture(scope="module")
+def modals(tmp_path_factory):
+    entries, form_of = kaikki.read([
+        verb("fragen", "to ask", ("frägst", "colloquial " + PRES + "second-person singular"),
+             ("fragst", PRES + "second-person singular"), ("fragt", PRES + "third-person singular")),
+        verb("sollen", "should", ("sollten", PRET + "first-person plural"), ("sollten", PRET + "third-person plural"),
+             ("sollten", "subjunctive-ii preterite first-person plural"), ("sollten", "subjunctive-ii preterite third-person plural")),
+        verb("müssen", "must", ("müssen", PRES + "first-person plural"), ("müssen", PRES + "third-person plural")),
+        {"word": "Junge", "lang_code": "de", "pos": "noun", "senses": [{"glosses": ["boy"]}],
+         "forms": [{"form": "Jungen", "tags": ["nominative", "plural"]}]},
+        {"word": "wir", "lang_code": "de", "pos": "pron", "senses": [{"glosses": ["we"]}]},
+    ], "de")
+    conn = build_db.create(str(tmp_path_factory.mktemp("modals") / "c.sqlite"),
+                           os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, form_of, Registry(language="de"))
+    return packs.Lexicon(conn)
+
+
+@pytest.mark.parametrize("text, translation, word, form", [
+    ("Wir sollten fragen.", "We should ask.", "sollten", "k2.prat.1p"),
+    ("Wir sollten fragen.", "We were supposed to ask.", "sollten", "ind.prat.1p"),
+    ("Wir Jungen müssen fragen.", "We young people have to ask.", "müssen", "ind.pres.1p"),
+])
+def test_a_modal_verbs_form_fits_its_sentence(modals, text, translation, word, form):
+    tokens, _, _ = link(modals, text, translation)
+    assert tokens[word]["form"] == form
+
+
+def test_a_colloquial_form_is_no_drill_answer(modals):
+    forms = drills.Forms(modals.conn)
+    assert ("fragst", "ind.pres.2s") in forms.standard("de:fragen:v")
+    assert ("frägst", "ind.pres.2s") not in forms.standard("de:fragen:v")
+
+
+def test_a_contractions_article_means_the(lex):
+    tokens, _, _ = link(lex, "Er fährt zum Haus.", "He drives to the house.")
+    assert tokens["zum"]["parts"][1]["gloss"] == "the"

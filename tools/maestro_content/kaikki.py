@@ -330,7 +330,9 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
     if pos == "v":
         entry.auxiliary = _auxiliary_de(raw)
     seen: set[tuple[str, str]] = set()
-    for f in raw.get("forms", []):
+    # Colloquial and old forms (frägst) go after the standard ones, as in the Italian tables: drills accept
+    # only the first group (drills.Forms.standard).
+    for f in sorted(raw.get("forms", []), key=lambda f: bool(_MARKED & set(f.get("tags", [])))):
         form = _join_particle(f.get("form", ""), word) if pos == "v" else f.get("form", "")
         form = _clean_form(form)
         if not form:
@@ -349,6 +351,7 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
 
 
 _CASES = {"nominative", "accusative", "dative", "genitive"}
+_MARKED = {"archaic", "obsolete", "dated", "dialectal", "regional", "colloquial", "nonstandard", "proscribed", "rare"}
 
 
 def read(lines: Iterable[dict], language: str = "it") -> tuple[list[Entry], list[FormOf]]:

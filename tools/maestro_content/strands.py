@@ -74,9 +74,12 @@ def _close(a: str, b: str) -> bool:
     return a == b or any(a in group and b in group for group in CLOSE)
 
 
+_NOTE = re.compile(r"\[[^\]]*\]|\([^()]*(?:\([^()]*\)[^()]*)*\)")
+
+
 def short_gloss(gloss: str) -> str:
     """A sense gloss as a short option: the first meaning, without notes in brackets."""
-    g = gloss.split(";")[0].split("(")[0].strip().rstrip(",.:")
+    g = " ".join(_NOTE.sub(" ", gloss).split(";")[0].split()).replace(" ,", ",").strip().rstrip(",.:")
     if len(g) > 40:
         g = g[:40].rsplit(" ", 1)[0]
     return g
@@ -84,7 +87,7 @@ def short_gloss(gloss: str) -> str:
 
 def gloss_parts(gloss: str) -> set[str]:
     """The meanings a gloss lists: "to celebrate, to party" -> {"to celebrate", "to party"}."""
-    plain = re.sub(r"\([^()]*\)", " ", gloss)
+    plain = _NOTE.sub(" ", gloss)
     return {fold(" ".join(p.split())) for p in re.split(r"[,;]", plain) if p.strip()}
 
 
@@ -363,7 +366,7 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
 def _paradigm(tok: dict, key: str, recipes, forms: Forms) -> dict[str, list[str]] | None:
     """Person -> the forms of a tense, when the database has every person."""
     cells: dict[str, list[str]] = {}
-    for f, t in forms.of(tok["lemmaID"]):
+    for f, t in forms.standard(tok["lemmaID"]):
         tag = t.split("+")[0]
         if form_key(tag) == key and form_person(tag) in recipes.PERSONS:
             cells.setdefault(form_person(tag), []).append(f)
@@ -404,7 +407,7 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     if key.startswith("imp.") and target == "1s":
         return None
     current = set(forms.current(tok["lemmaID"]))
-    answers = sorted({f for f, t in forms.of(tok["lemmaID"]) if t.split("+")[0] == f"{key}.{target}"},
+    answers = sorted({f for f, t in forms.standard(tok["lemmaID"]) if t.split("+")[0] == f"{key}.{target}"},
                      key=lambda f: ((f, f"{key}.{target}") not in current, len(f), f))
     if not answers:
         return None
@@ -456,7 +459,7 @@ def find_forms(text: dict, topic: str, title: str, recipes) -> Candidate | None:
     targets = [{"s": s["id"], "t": i} for s, hits in shown_lines for i in hits]
     forms = [s["tokens"][i]["t"] for s, hits in shown_lines for i in hits]
     return Candidate("find-forms", topic, shown_lines[0][0]["id"], {
-        "kind": "find", "prompt": f"Tap every word of the {title.lower()}.", "sentences": [s["id"] for s, _ in shown_lines],
+        "kind": "find", "prompt": f"Tap every word of the {title if topic.startswith('de:') else title.lower()}.", "sentences": [s["id"] for s, _ in shown_lines],
         "targets": targets, "hint": f"There are {len(targets)}.", "rule": ", ".join(forms) + "."})
 
 
