@@ -126,6 +126,8 @@ public struct Reading: Sendable, Hashable, Identifiable {
         case headword
         case form
         case clitics(base: String, clitics: [String])
+        /// A part of an Italian articulated preposition: nella = in + la.
+        case contraction(parts: [String])
         case tagger
         /// A German compound read through its last part: Haustür = Haus + Tür.
         case compound(parts: [String])
