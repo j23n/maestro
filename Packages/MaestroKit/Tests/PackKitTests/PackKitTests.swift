@@ -6,7 +6,7 @@ import LanguageCore
 @Suite struct PackKitTests {
     func library() throws -> PackLibrary {
         let dir = try #require(Bundle.module.url(forResource: "Fixtures", withExtension: nil))
-        return PackLibrary(directories: [dir])
+        return PackLibrary(sources: [FolderPackSource(directory: dir)])
     }
 
     @Test func loadsManifestAndText() throws {

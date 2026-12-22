@@ -120,7 +120,7 @@ struct EntryView: View {
     }
 
     private func inYourTexts(_ entry: Entry) -> [LibraryEntry] {
-        let ids = model.content?.texts(using: entry.id) ?? []
+        let ids = model.library.texts(using: entry.id)
         let entries = model.entries
         return ids.compactMap { id in entries.first { $0.id == id } }.prefix(8).map { $0 }
     }

@@ -26,6 +26,9 @@ struct SettingsView: View {
                 LabeledContent("Texts on this device", value: "\(model.entries.count)")
                 LabeledContent("\(model.language.name) voice", value: SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Enhanced" : "Standard only")
             }
+            Section {
+                NavigationLink("What's new in the library", value: Route.whatsNew)
+            }
             LabeledSection("Reading") {
                 Picker("Level", selection: $prefs.level) {
                     ForEach(["A1", "A2", "B1", "B2"], id: \.self) { Text($0).tag($0) }

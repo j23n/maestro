@@ -37,7 +37,7 @@ enum UITestLaunch {
     static var review: Bool { arguments.contains("-uiReview") }
 
     /// "text:<id>", "questions:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
-    /// "grammar:<id>", "grammarIndex" or "settings".
+    /// "grammar:<id>", "grammarIndex", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -52,6 +52,7 @@ enum UITestLaunch {
         case "grammar": return .grammar(arg)
         case "grammarIndex": return .grammarIndex
         case "settings": return .settings
+        case "whatsNew": return .whatsNew
         default: return nil
         }
     }

@@ -127,6 +127,7 @@ struct RouteView: View {
         case .grammar(let id): GrammarTopicView(topicID: id)
         case .grammarIndex: GrammarIndexView()
         case .settings: SettingsView()
+        case .whatsNew: WhatsNewView()
         }
     }
 }

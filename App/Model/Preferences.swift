@@ -103,6 +103,16 @@ import SRSKit
         language == .it ? "A2" : "A1"
     }
 
+    /// The pack versions a language started with on this device (PackNews); nil before it first opened.
+    /// Local, because each device can hold other pack versions.
+    func packBaseline(for language: Language) -> [String: Int]? {
+        local.dictionary(forKey: "packBaseline.\(language.rawValue)") as? [String: Int]
+    }
+
+    func setPackBaseline(_ versions: [String: Int], for language: Language) {
+        local.set(versions, forKey: "packBaseline.\(language.rawValue)")
+    }
+
     private func save(_ key: String, _ value: Any) {
         cloud.set(value, forKey: key)
         local.set(value, forKey: key)

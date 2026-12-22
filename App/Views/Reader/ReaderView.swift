@@ -196,7 +196,7 @@ struct ReaderView: View {
     }
 
     private func collectionTitle(_ text: ReadingText) -> String {
-        model.library.entry(for: text.id)?.pack.manifest.title ?? text.collection
+        model.library.entry(for: text.id)?.pack.title ?? text.collection
     }
 
     /// Speech segments for a text: one per sentence, IDs "<textID>#<global sentence index>".
