@@ -61,5 +61,6 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 
 - UI copy in English; target-language strings marked with their language (`it-IT`, `de-DE`) for VoiceOver, through `Text(target:)` and `AttributedString(target:)`.
 - Touch targets ≥ 44 pt on iOS. Every icon-only button has an accessibility label.
-- Colours and type come from `design/tokens.json`. Use New York for Italian reading text, SF Pro for UI.
+- Colors and type come from `design/tokens.json`, through `Theme` and `Font.reading`, `.display` and `.ui`. Use New York for text in the language the learner reads, Young Serif for titles and Figtree for the rest of the interface.
+- Text needs a contrast of at least 4.5 to 1 and a control's edge 3 to 1, in light and dark. Never tell something by color alone.
 - Write tests for the lookup cascade, conjugation generation, FSRS replay, the sync merge pass, drill generation, session building and drill grading.
