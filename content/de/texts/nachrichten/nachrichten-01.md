@@ -1,7 +1,7 @@
 # Wann gehen wir in Rente?
 level: B1
 collection: nachrichten
-order: 1
+order: 3
 status: draft
 topics: news, politics, work
 introduces: nebensaetze

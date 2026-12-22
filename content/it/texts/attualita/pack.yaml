@@ -1,5 +1,10 @@
 title: Attualità
 kind: news
+releases:
+  - version: 1
+    date: 2026-12-22
+    note: The first news story: Italy's new electoral law
+    adds: [attualita-01]
 features:
   - title: La nuova legge elettorale
     line: Why a judge sent Italy's new electoral law to the Constitutional Court

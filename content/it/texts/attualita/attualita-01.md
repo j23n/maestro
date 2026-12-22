@@ -1,7 +1,7 @@
 # Una legge per votare
 level: B2
 collection: attualita
-order: 1
+order: 4
 status: draft
 topics: news, politics
 introduces: condizionale-presente
