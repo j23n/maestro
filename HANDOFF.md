@@ -170,17 +170,17 @@ Decided 2026-11-02 as a grammar practice set; widened to sessions on 2026-11-05,
 The app opens here. The page has two parts and stays short on purpose.
 
 - **Next lesson.** One card: the text's first sentence, title, level and about how long it takes, with Start. The card opens the text's page (3.11). It picks the first of these that exists, so it is never empty:
-  1. A text begun but not finished; the button says Continue.
+  1. A text begun but not finished, the last one opened first; the button says Continue.
   2. An unread text at the learner's level that is a good fit (90 to 97% known words), one in season first.
-  3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the collection's own order.
+  3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the order of Texts (3.5): the collections' order, then the text's place in its collection.
   4. The same two picks one level up, then further up, then down.
-  5. With every text read, the one read longest ago, with "Read again".
+  5. With every text read, the one whose latest `read` in `StepLog` is oldest (or `finishedAt`, without one), with "Read again".
 - **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due.
 
 | Row | What it holds | When it shows |
 | --- | --- | --- |
 | Vocabulary | The Remember cards due, of all three kinds (3.4) | A card is due |
-| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | Five days after a text's questions were last answered (or after it was read, if they never were), and once more 30 days after that; the one left longest comes first |
+| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | Five days after a text was first read, and again 35 days after. Answering its questions on or after that day settles it, wherever they were answered (`TextProgress`); the text due longest comes first |
 | Conversation | Talk about one text read earlier (3.11) | A read text hasn't been talked about, on a device that has Talk |
 | Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`) |
 
@@ -366,7 +366,7 @@ What the learner did with a text (section 3.11) is a log in the local store too,
 }
 ```
 
-That a text was read, and its answers, still sync through `TextProgress`, so a text read on another device has its check here. The synced answers also decide whether Practise's Questions part is done; its `StepLog` entries only say whether it was skipped, and how often Today's Comprehension brought it back. How often a text was read, and its other steps, are per device for now.
+That a text was read, and its answers, still sync through `TextProgress`, so a text read on another device has its check here. The synced answers also decide whether Practise's Questions part is done; its `StepLog` entries only say whether it was skipped. How often a text was read, and its other steps, are per device for now.
 
 Preferences (level, text size, new items per day, reminder) and the FSRS parameters go in `NSUbiquitousKeyValueStore`. The new structure no longer reads `sessionShort` and `sessionOff`; their keys stay reserved.
 
