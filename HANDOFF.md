@@ -175,7 +175,7 @@ The app opens here. The page has two parts and stays short on purpose.
   3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the order of Texts (3.5): the collections' order, then the text's place in its collection.
   4. The same two picks one level up, then further up, then down.
   5. With every text read, the one whose latest `read` in `StepLog` is oldest (or `finishedAt`, without one), with "Read again".
-- **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due.
+- **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due. Until the learner has read a text, one line stands in its place: "What you read comes back here to review."
 
 | Row | What it holds | When it shows |
 | --- | --- | --- |
