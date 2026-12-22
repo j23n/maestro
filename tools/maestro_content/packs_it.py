@@ -45,6 +45,8 @@ AUXILIARIES = {"essere": "essere", "esserci": "essere", "avere": "avere", "averc
 GENERAL_VERBS = {"essere", "esserci", "avere", "averci", "fare"}
 _LEADING = {"please", "so", "then", "now", "and", "but", "or", "just"}
 
+_THEN = re.compile(r"\b(at that time|back then|back in the day|in those (days|times))\b")  # allora, the adverb
+
 
 class Context:
     """One sentence: its words, their readings so far and its translation."""
@@ -52,6 +54,7 @@ class Context:
     def __init__(self, lex: packs.Lexicon, raw: list[tuple[str, int, int, str]], translation: str):
         self.lex = lex
         self.raw = raw
+        self.translation = translation.lower()
         self.words = english_words(translation)
         self.forms = english_forms(translation)
         self.names = set(re.findall(r"[^\W\d_]+", translation))
@@ -148,11 +151,11 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
     elif lower == "più":  # the adverb is only non … più
         rows = only(lambda r: r[2] == ("adv" if ctx.forms & {"anymore", "longer"} else "adj"))
     elif lower == "allora":  # "at that time" only in da allora and where the translation says so
-        then = prev_word == "da" or ctx.forms & {"time", "days", "back"}
+        then = prev_word == "da" or _THEN.search(ctx.translation)
         rows = only(lambda r: r[2] == ("adv" if then else "conj"))
     elif lower == "babbo":  # nor the adjective "silly" before Natale
         rows = only(lambda r: r[2] == "n")
-    elif lower == "certo" and (alone or idx + 1 < len(raw) and raw[idx + 1][3] == "p" or next_word == "che"):
+    elif lower == "certo" and aux != "essere" and (alone or idx + 1 < len(raw) and raw[idx + 1][3] == "p" or next_word == "che"):
         rows = only(lambda r: r[2] == "adv")
     elif lower == "solo" and ctx.forms & {"only", "just"} and prev_word not in ("un", "uno"):
         rows = only(lambda r: r[2] == "adv")
