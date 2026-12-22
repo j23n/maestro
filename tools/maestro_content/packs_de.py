@@ -241,6 +241,7 @@ POS_ORDER = {"num": 0, "v": 1, "n": 2, "adj": 3, "adv": 4, "pron": 5, "det": 6, 
              "art": 10, "phr": 11, "contr": 12, "propn": 13}
 # Quantifiers the dictionary splits over several entries: surface -> (headword, part of speech). viel is one
 # only before a noun (viel Arbeit); elsewhere it's the adverb (viel reden).
+_NOUN_CONTEXT = {"art", "det", "contr", "adj"}
 QUANTIFIERS = {**{f: ("all", "det") for f in ("alle", "allen", "aller", "alles", "allem")},
                **{f: ("viel", "det") for f in ("viel", "viele", "vielen", "vieler", "vieles")}}
 # Conjunctions that inside a clause are adverbs, with words from the adverb's sense (Oma kocht doch gern).
@@ -382,7 +383,7 @@ def _choose(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], surface: 
     def score(r: tuple[str, str, str, str]) -> tuple:
         lemma_id, tag, pos, headword = r
         s = 0.0
-        if prev_pos in packs._NOUN_CONTEXT and pos in ("n", "adj"):
+        if prev_pos in _NOUN_CONTEXT and pos in ("n", "adj"):
             s -= 3
         if prev_pos == "pron" and pos == "v":
             s -= 3

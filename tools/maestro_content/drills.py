@@ -193,8 +193,11 @@ class Forms:
         if self.conn is None or not lemma_id:
             return []
         if lemma_id not in self.cache:
-            rows = self.conn.execute("SELECT form, tag FROM form WHERE lemma_id = ? AND tag != ''",
+            rows = self.conn.execute("SELECT form, tag FROM form WHERE lemma_id = ? AND tag != '' ORDER BY rowid",
                                      (lemma_id,)).fetchall()
+            if lemma_id.startswith("it:") and lemma_id.split(":")[2] == "v":
+                # An Italian verb's first form for a tag is today's; after it come old ones (facevano, faceveno).
+                rows = [(f, t) for t, f in reversed({t: f for f, t in reversed(rows)}.items())]
             self.cache[lemma_id] = sorted({(f, t) for f, t in rows})
         return self.cache[lemma_id]
 
