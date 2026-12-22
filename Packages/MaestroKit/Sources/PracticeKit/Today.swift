@@ -133,7 +133,7 @@ public enum ComprehensionReview {
 
 // MARK: Grammar
 
-/// Drills that needed help come back in Today's Grammar row.
+/// Drills that needed help come back in Today's Grammar row, from the next day on.
 public enum GrammarReview {
     public static let limit = 3
 
@@ -157,7 +157,9 @@ public enum GrammarReview {
     /// Up to three drills on the topic missed last: grammar and verb drills whose latest outcome wasn't a
     /// first try, the most recent first. A drill then right on the first try drops out.
     /// - Parameter drill: a record's drill; nil when its text or the drill is gone.
-    public static func due(_ records: [DrillRecord], drill: (DrillRecord) -> Drill?) -> Due? {
+    public static func due(_ records: [DrillRecord], now: Date = .now, calendar: Calendar = .current,
+                           drill: (DrillRecord) -> Drill?) -> Due? {
+        let today = calendar.startOfDay(for: now)
         var latest: [String: DrillRecord] = [:]
         for record in records {
             let id = "\(record.textID)|\(record.drillKey)"
@@ -165,7 +167,7 @@ public enum GrammarReview {
             latest[id] = record
         }
         let missed = latest.values
-            .filter { $0.outcome != .firstTry }
+            .filter { $0.outcome != .firstTry && $0.at < today }
             .sorted { ($0.at, $0.textID, $0.drillKey) > ($1.at, $1.textID, $1.drillKey) }
             .compactMap { record in
                 drill(record).flatMap { canReview($0) ? Item(textID: record.textID, drill: $0) : nil }

@@ -91,4 +91,15 @@ import Testing
         #expect(ReviewQueue.build(items, now: start, newLimit: 1, newSeenToday: 0) == ["due", "new1"])
         #expect(ReviewQueue.build(items, now: start, newLimit: 1, newSeenToday: 1) == ["due"])
     }
+
+    @Test func theNextReviewIsNamedByItsDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let evening = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 22)))
+        func day(_ hours: Double) -> String {
+            ReviewQueue.day(of: evening.addingTimeInterval(hours * 3600), now: evening, calendar: calendar)
+        }
+        #expect(day(1) == "later today" && day(3) == "tomorrow" && day(24 * 9) == "in 9 days")
+        #expect(day(24 * 70) == "in 2 months" && day(24 * 800) == "in 2 years")
+    }
 }
