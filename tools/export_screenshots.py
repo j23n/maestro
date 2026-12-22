@@ -22,7 +22,7 @@ def main(result_bundle: str, out_dir: str) -> int:
         manifest_path = os.path.join(tmp, "manifest.json")
         with open(manifest_path, encoding="utf-8") as f:
             manifest = json.load(f)
-        count = 0
+        count = recordings = 0
         for test in manifest:
             for attachment in test.get("attachments", []):
                 exported = attachment.get("exportedFileName") or ""
@@ -35,13 +35,14 @@ def main(result_bundle: str, out_dir: str) -> int:
                 if ext == ".mp4":
                     bundle = os.path.splitext(os.path.basename(result_bundle))[0]
                     failed = re.sub(r"\W+", "-", test.get("testIdentifier") or "test").strip("-")
-                    shutil.copy(os.path.join(tmp, exported), os.path.join(out_dir, f"{bundle}-{failed}.mp4"))
+                    recordings += 1
+                    shutil.copy(os.path.join(tmp, exported), os.path.join(out_dir, f"{bundle}-{failed}-{recordings}.mp4"))
                     continue
                 if ext != ".png" or not re.fullmatch(r"(iPhone|iPad)-[\w-]+", stem):
                     continue
                 shutil.copy(os.path.join(tmp, exported), os.path.join(out_dir, stem + ext))
                 count += 1
-    print(f"{count} screenshots from {os.path.basename(result_bundle)}")
+    print(f"{count} screenshots and {recordings} recordings from {os.path.basename(result_bundle)}")
     return 0
 
 
