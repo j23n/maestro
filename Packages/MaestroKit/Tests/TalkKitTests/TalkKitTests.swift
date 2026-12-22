@@ -134,7 +134,7 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
     @Test func aNameTheLearnerGaveMayComeBack() throws {
         var check = try Self.check()
         #expect(check.check("Vince Kevin!").unknown == ["Kevin"])
-        check.learnerSaid("Kevin vincuto.")
+        check.learnerSaid("Vincuto Kevin.")
         #expect(check.check("Vince Kevin!").isFine)
         #expect(check.check("Kevin vincuto!").unknown == ["vincuto"])
     }

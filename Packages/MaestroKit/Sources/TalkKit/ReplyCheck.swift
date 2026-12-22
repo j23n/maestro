@@ -23,9 +23,10 @@ public struct ReplyCheck: Sendable {
     let lookup: Lookup
     /// The last frequency rank of the level's core vocabulary (`coreRank` in content/<lang>/curriculum).
     let coreRank: Int
-    /// Words that always pass: those of the text and the topic, which were reviewed, and names the learner
-    /// gave.
-    private var passing: Set<String>
+    /// The words of the text and the topic, names included. They were reviewed, so they always pass.
+    private let reviewed: Set<String>
+    /// Names the learner gave, as they wrote them.
+    private var names: Set<String> = []
     private var familiar: Set<String>
 
     public init(lookup: Lookup, coreRank: Int, text: TalkText, topic: TalkTopic) {
@@ -33,17 +34,18 @@ public struct ReplyCheck: Sendable {
         self.coreRank = coreRank
         let lines = [text.title, text.body, topic.opening] + topic.points
         let words = lines.flatMap(Self.words(of:))
-        passing = Set(words.map(Normalizer.query))
+        reviewed = Set(words.map(Normalizer.query))
         familiar = Set(words.flatMap { lookup.readingsInText(of: $0).map(\.lemma.id) })
     }
 
-    /// The partner may use the learner's own words back. One the dictionary lacks passes only with a capital,
-    /// as a name (Kevin); otherwise it is a typing mistake, which the partner shouldn't repeat.
+    /// The partner may use the learner's own words back. One the dictionary lacks passes only when
+    /// both write it with a capital, as a name (Kevin). Otherwise it is a typing mistake, which the partner
+    /// shouldn't repeat; a keyboard gives it a capital at the start of a line, so the learner's isn't enough.
     public mutating func learnerSaid(_ line: String) {
         for word in Self.words(of: line) {
             let lemmas = lookup.readingsInText(of: word).map(\.lemma.id)
             familiar.formUnion(lemmas)
-            if lemmas.isEmpty, word.first?.isUppercase == true { passing.insert(Normalizer.query(word)) }
+            if lemmas.isEmpty, word.first?.isUppercase == true { names.insert(word) }
         }
     }
 
@@ -51,7 +53,7 @@ public struct ReplyCheck: Sendable {
         var unknown: [String] = [], hard: [String] = []
         // Two forms of one rare word (gazza, gazze) are one hard word.
         var hardLemmas: Set<String> = []
-        for word in Self.words(of: line) where !passing.contains(Normalizer.query(word)) {
+        for word in Self.words(of: line) where !reviewed.contains(Normalizer.query(word)) && !names.contains(word) {
             let lemmas = lookup.readingsInText(of: word).map(\.lemma)
             if lemmas.isEmpty {
                 if !unknown.contains(word) { unknown.append(word) }

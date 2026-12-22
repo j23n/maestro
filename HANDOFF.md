@@ -70,7 +70,7 @@ Decided 2026-12-22, from the structure mocks. **Not built yet:** until it is, th
 The dictionary is reached through Look up's search (3.3), a tap in a text, or a link from another page.
 
 Lookup cascade, stopping at the first hit:
-1. Normalise input (lowercase, trim, split elisions: `dall'Italia` → `dall'` + `Italia`). An articulated preposition is its preposition and its article (`nella` → `in` + `la`), before anything else spelled like it (`agli`, also the plural of *aglio*).
+1. Normalise input (lowercase, trim, split elisions: `dall'Italia` → `dall'` + `Italia`). An articulated preposition is its preposition and its article (`nella` → `in` + `la`), before anything else spelled like it (`agli`, also the plural of *aglio*), unless its part of speech in a sentence says otherwise (3.12).
 2. Exact headword.
 3. Inflected form → lemma (`andavamo` → `andare`, imperfetto, noi). Show the parse.
 4. Clitic split for verb + pronoun forms (`dammelo`).
