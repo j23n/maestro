@@ -50,6 +50,8 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
         public let title: String
         public let level: String?
         public let file: String
+        /// The text's first sentence, for its cover; absent in packs built before covers.
+        public let opening: String?
         /// The text file format it needs; 1 when absent.
         public let format: Int?
         public let words: Int
