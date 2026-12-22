@@ -151,6 +151,23 @@ def test_a_drill_is_described_with_its_answer(drill, shown, answer):
     assert proof.describe_drill(drill, SENTENCES) == (shown, answer)
 
 
+def test_the_wrong_chips_and_tiles_are_shown():
+    build = {"kind": "build", "prompt": "Order.", "sentence": "s1", "tiles": ["va", "il"], "distractors": ["lo"], "answers": ["va il"]}
+    assert proof.describe_drill(build, SENTENCES)[0].endswith("[va / il / lo]")
+    talk = {"kind": "roleplay", "prompt": "Play Marta.", "turns": [{"who": "Luca"}, {"chips": ["Sì", "No"], "answers": ["Sì"]}]}
+    shown, answer = proof.describe_drill(talk, SENTENCES)
+    assert shown.endswith("[Sì / No]") and answer == "Sì"
+
+
+def test_a_storys_texts_share_its_facts(tmp_path):
+    (tmp_path / "attualita-01.md").write_text("# Facts\n\nTexts: attualita-02 (A1), attualita-01 (B2).\n", encoding="utf-8")
+    (tmp_path / "attualita-05.md").write_text("# Facts\n\n- One.\n", encoding="utf-8")
+    lists = proof.load_facts(str(tmp_path))
+    assert set(lists) == {"attualita-01", "attualita-02", "attualita-05"}
+    assert lists["attualita-02"] == lists["attualita-01"]
+    assert proof.load_facts(str(tmp_path / "none")) == {}
+
+
 def test_a_separable_particle_shows_its_verb_only():
     # aufmachen's "auf" has no entry of its own: a tap opens the unit.
     sentence = {"units": [{"tokens": [0, 1], "surface": "mache auf", "gloss": "open"}],

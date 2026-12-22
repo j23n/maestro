@@ -88,7 +88,7 @@ class Meanings:
         details += [item[k] for k in ("gn", "case", "agree") if item.get(k)]
         return {"surface": surface, "headword": fields[1].replace("_", " ") if lemma else "",
                 "pos": fields[2] if lemma else "", "form": ", ".join(details), "gloss": self.gloss(item),
-                "note": item.get("note", ""), "grammar": ", ".join(item.get("grammar", [])), "linked": bool(lemma)}
+                "note": item.get("note", ""), "grammar": ", ".join(item.get("grammar", []))}
 
 
 def sentence_words(sentence: dict, meanings: Meanings) -> dict[int, list[dict]]:
@@ -127,6 +127,8 @@ def describe_drill(drill: dict, sentences: dict[str, dict]) -> tuple[str, str]:
         shown += f" ({drill['cue']})"
     if drill.get("options"):
         shown += " [" + " / ".join(drill["options"]) + "]"
+    if drill.get("tiles"):
+        shown += " [" + " / ".join(drill["tiles"] + drill.get("distractors", [])) + "]"
     if kind == "match":
         answer = "; ".join(" = ".join(p) for p in drill["pairs"])
     elif kind == "row":
@@ -134,6 +136,7 @@ def describe_drill(drill: dict, sentences: dict[str, dict]) -> tuple[str, str]:
     elif kind == "find":
         answer = ", ".join(sentences[t["s"]]["tokens"][t["t"]]["t"] for t in drill["targets"])
     elif kind == "roleplay":
+        shown += "".join(" [" + " / ".join(turn["chips"]) + "]" for turn in drill["turns"] if turn.get("chips"))
         answer = " ".join(a for turn in drill["turns"] for a in turn.get("answers", []))
     else:
         answer = " or ".join(drill.get("answers", []))
@@ -199,7 +202,7 @@ def _sentence(sentence: dict, meanings: Meanings, language: str) -> str:
         out.append(escape(encoded[pos * 2:start * 2].decode("utf-16-le")))
         surface = escape(encoded[start * 2:(start + length) * 2].decode("utf-16-le"))
         if i in words:
-            missing = any(not w["linked"] and not w["gloss"] for w in words[i])
+            missing = any(not w["gloss"] for w in words[i])
             out.append(f'<span class="w{" missing" if missing else ""}" '
                        f'data-w="{escape(json.dumps(words[i], ensure_ascii=False))}">{surface}</span>')
         else:
@@ -303,6 +306,22 @@ def page(manifest: dict, texts: list[tuple[dict, dict]], findings: dict[str, lis
     return re.sub(r"\{\{(TITLE|SUMMARY|NAV|TEXTS)\}\}", lambda m: fields[m.group(1)], out)
 
 
+def load_facts(facts_dir: str) -> dict[str, str]:
+    """The lists of facts by text name. A list belongs to the text its file is named after and to every text
+    its "Texts: a-01 (A1), a-02 (A2)." line names, so the texts of one story share a list."""
+    lists: dict[str, str] = {}
+    shared: dict[str, str] = {}
+    for file in sorted(os.listdir(facts_dir)) if os.path.isdir(facts_dir) else []:
+        name, ext = os.path.splitext(file)
+        if ext != ".md":
+            continue
+        with open(os.path.join(facts_dir, file), encoding="utf-8") as fh:
+            lists[name] = fh.read()
+        for line in re.findall(r"^Texts:(.*)$", lists[name], re.M):
+            shared |= {text: lists[name] for text in re.findall(r"[a-z0-9-]+-\d+", line)}
+    return shared | lists
+
+
 def run(conn: sqlite3.Connection, lib: curriculum.Library, packs_dir: str, facts_dir: str, pack: str, out_dir: str,
         only: list[str] | None = None) -> list[str]:
     """Writes the pack's proof and returns their paths, the page first."""
@@ -311,12 +330,8 @@ def run(conn: sqlite3.Connection, lib: curriculum.Library, packs_dir: str, facts
     if gone := [e["id"] for e, _ in texts if e["id"] not in by_id]:
         raise ProofError(f"{', '.join(gone)} was built from a source that is gone; run make content CONTENT=full")
     findings = {e["id"]: curriculum.check_text(lib, by_id[e["id"]]) for e, _ in texts}
-    facts = {}
-    for entry, _ in texts:
-        path = os.path.join(facts_dir, entry["id"].split(":")[-1] + ".md")
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as fh:
-                facts[entry["id"]] = fh.read()
+    lists = load_facts(facts_dir)
+    facts = {e["id"]: lists[name] for e, _ in texts if (name := e["id"].split(":")[-1]) in lists}
     meanings = Meanings(conn, lib.language)
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.join(out_dir, f"{lib.language}-{pack}")
