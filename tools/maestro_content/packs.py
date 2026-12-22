@@ -86,7 +86,7 @@ FUNCTION: dict[str, tuple[str, str, dict]] = {
     "quando": ("quando", "conj", {}), "come": ("come", "adv", {}), "mentre": ("mentre", "conj", {}),
     "non": ("non", "adv", {}), "io": ("io", "pron", {}), "tu": ("tu", "pron", {}), "lui": ("lui", "pron", {}),
     "lei": ("lei", "pron", {}), "noi": ("noi", "pron", {}), "voi": ("voi", "pron", {}),
-    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("tu", "pron", {}), "si": ("si", "pron", {}),
+    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("tu", "pron", {}), "te": ("te", "pron", {}), "si": ("si", "pron", {}),
     "ci": ("ci", "pron", {}), "c'": ("ci", "pron", {}), "vi": ("vi", "pron", {}), "ne": ("ne", "pron", {}),
     "po'": ("poco", "adv", {}), "è": ("essere", "v", {"form": "ind.pres.3s"}),
 }
@@ -416,6 +416,17 @@ def _matches(lex: Lexicon, lemma_id: str, words: str) -> list[tuple[bool, bool, 
                   for n, (sid, gloss, tags) in enumerate(lex.senses(lemma_id)) if pattern.search(gloss.lower()))
 
 
+def is_es_gibt(tokens: list[dict], i: int) -> bool:
+    """Whether a form of geben is es gibt, there is: es next to it, and no one before it who gives (er gibt es mir)."""
+    if tokens[i].get("lemmaID") != "de:geben:v" or not tokens[i].get("form", "").endswith(".3s"):
+        return False
+    before = tokens[i - 1] if i else {"t": ""}
+    if before["t"].lower() == "es":
+        return True
+    giver = before.get("case") == "nom" or i == 1 and before.get("pos") == "PROPN"
+    return i + 1 < len(tokens) and tokens[i + 1]["t"].lower() == "es" and not giver
+
+
 def sense_matching(lex: Lexicon, lemma_id: str, words: str) -> str | None:
     """The sense of a lemma whose gloss has these words, ignoring case: Kurs{=class} picks "course
     (learning program), class". A gloss that starts with them goes before one that has them later, and
@@ -562,8 +573,11 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 lemma_id, tag, pos, headword = choice
                 if pos == "v":
                     tag = packs_it.form_tag(ctx, rows, lemma_id, idx, meta, tag)
+                    lemma_id, headword = packs_it.without_clitic(lex, lemma_id, headword)
                 elif not tag:  # the headword's own row has no gender and number
                     tag = next((r[1] for r in rows if r[0] == lemma_id and r[1]), "")
+                    if pos == "n" and tag.endswith("p") and lower == headword.lower() and _has_plural(lex, lemma_id, lower):
+                        tag = ""  # signore is a man, though the dictionary lists it as signora's plural too
                 upos = UPOS.get(pos, "X")
                 if pos == "v" and headword in AUXILIARIES:
                     upos = "AUX"
@@ -591,6 +605,12 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
     units = _apply_manual_units(lex, sentence, tokens, units, warnings)
     apply_sense_hints(lex, sentence, tokens, units, warnings)
     return tokens, units, warnings
+
+
+def _has_plural(lex: Lexicon, lemma_id: str, word: str) -> bool:
+    """Whether a noun has a plural spelled differently from this word."""
+    row = lex.conn.execute("SELECT plural FROM lemma WHERE id = ?", (lemma_id,)).fetchone()
+    return bool(row and row[0] and row[0].lower() != word)
 
 
 def _apply_tag(tok: dict, tag: str, pos: str | None) -> None:

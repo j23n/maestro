@@ -483,3 +483,79 @@ def test_a_colloquial_form_is_no_drill_answer(modals):
     forms = drills.Forms(modals.conn)
     assert ("fragst", "ind.pres.2s") in forms.standard("de:fragen:v")
     assert ("frägst", "ind.pres.2s") not in forms.standard("de:fragen:v")
+
+
+def sense(gloss, *tags):
+    return {"glosses": [gloss], "tags": list(tags)}
+
+
+@pytest.fixture(scope="module")
+def everyday(tmp_path_factory):
+    def word(headword, pos, senses, forms=(), **more):
+        return {"word": headword, "lang_code": "de", "pos": pos, "senses": senses, **more,
+                "forms": [{"form": f, "tags": t.split()} for f, t in forms]}
+
+    third = PRES + "third-person singular"
+    entries, form_of = kaikki.read([
+        word("legen", "verb", [{"glosses": ["causative of liegen: to lay; to put, place"], "tags": ["causative", "form-of", "transitive"],
+                                "form_of": [{"word": "liegen: to lay; to put, place"}]},
+                               sense("to lie down", "reflexive"), sense("to castrate")], [("legt", third)]),
+        word("geben", "verb", [sense("to give"), sense("Used to indicate that something exists", "impersonal")], [("gibt", third)]),
+        word("gehen", "verb", [sense("to go, to walk"), sense("to be possible", "impersonal")], [("geht", third)]),
+        word("sein", "verb", [sense("forms the perfect", "auxiliary"), sense("to be"), sense("to have the next turn")], [("ist", third)]),
+        word("können", "verb", [sense("to be able", "auxiliary"), sense("to be to blame, to be at fault", "informal")], [("kann", third)]),
+        word("sagen", "verb", [sense("to say")], [("sagt", third), ("sagt", "imperative second-person plural")]),
+        word("mit", "prep", [sense("with (in the company of)"), sense("with, by (by means of)"), sense("at (with the age of)")]),
+        word("aus", "prep", [sense("out of; from"), sense("of; made of; out of")]),
+        word("es", "pron", [sense("it")]), word("er", "pron", [sense("he")]), word("das", "pron", [sense("this, that")]),
+        word("nicht", "adv", [sense("not")]), word("vor", "prep", [sense("[with dative] in front of; from")]),
+        word("böse", "adj", [sense("evil")], [("bösen", "weak dative neuter singular"), ("bösen", "weak genitive neuter singular")]),
+        word("Böse", "noun", [sense("evil")], [("Bösen", "genitive singular")], head_templates=[{"name": "de-noun", "args": {"1": "n"}}]),
+        *(word(n, "noun", [sense(g)]) for n, g in (("Krone", "crown"), ("Papier", "paper"), ("Zug", "train"), ("Feuer", "fire"),
+                                                  ("Hut", "hat"), ("Ei", "egg"), ("Oma", "grandma"), ("Tag", "day"))),
+    ], "de")
+    conn = build_db.create(str(tmp_path_factory.mktemp("everyday") / "c.sqlite"),
+                           os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, form_of, Registry(language="de"))
+    return packs.Lexicon(conn)
+
+
+@pytest.mark.parametrize("text, translation, word, gloss", [
+    ("Oma legt das Ei.", "Grandma puts the egg down.", "legt", "to lay; to put, place"),
+    ("Heute gibt es Feuer.", "There's a fire today.", "gibt", "there is, there are"),
+    ("Er gibt es Oma.", "He gives it to Grandma.", "gibt", "to give"),
+    ("Das geht nicht.", "That won't do.", "geht", "to be possible"),
+    ("Er geht nicht.", "He isn't going.", "geht", "to go, to walk"),
+    ("Er ist Oma im nächsten Zug.", "He's next.", "ist", "to be"),
+    ("Er kann nicht gehen.", "It's his fault he can't go.", "kann", "to be able"),
+    ("Er geht mit Oma am Tag.", "He meets Grandma at the day.", "mit", "with"),
+    ("Er geht mit dem Zug.", "He takes the train.", "mit", "with, by (by means of)"),
+    ("Krone aus Papier.", "A paper crown.", "aus", "of; made of; out of"),
+    ("Er ist aus Papier.", "He is out of paper.", "aus", "out of; from"),
+])
+def test_an_everyday_word_shows_its_everyday_meaning(everyday, text, translation, word, gloss):
+    tokens, _, _ = link(everyday, text, translation)
+    assert meaning(everyday, tokens[word]) == gloss
+
+
+def test_a_verb_after_a_quotation_or_in_a_question_is_no_command(everyday):
+    tokens, _, _ = link(everyday, "„Das geht nicht“, sagt Oma.", "“That won't do,” says Grandma.")
+    assert tokens["sagt"]["form"] == "ind.pres.3s"
+    tokens, _, _ = link(everyday, "Sagt Oma das?", "Does Grandma say that?")
+    assert tokens["Sagt"]["form"] == "ind.pres.3s"
+    tokens, _, _ = link(everyday, "Sagt das nicht!", "Don't say that!")
+    assert tokens["Sagt"]["form"] == "imp.pres.2p"
+
+
+def test_a_noun_declined_like_an_adjective_takes_its_articles_case(everyday):
+    tokens, _, _ = link(everyday, "Er geht vor dem Bösen.", "He walks in front of the evil.")
+    assert (tokens["Bösen"]["case"], tokens["Bösen"]["gn"]) == ("dat", "ns")
+
+
+def test_es_gibt_is_not_asked_for_another_person(everyday):
+    def token(tokens, word):
+        return next(i for i, t in enumerate(tokens) if t["t"] == word)
+
+    for text, english, there_is in (("Heute gibt es Feuer.", "There's a fire.", True), ("Er gibt es Oma.", "He gives it.", False)):
+        tokens = packs_de.link_sentence(everyday, packs.SourceSentence(text, english))[0]
+        assert packs.is_es_gibt(tokens, token(tokens, "gibt")) is there_is
