@@ -6,8 +6,8 @@ order: 20
 ## When it's used
 
 - What is happening now: *Leggo un libro.* (I'm reading a book.)
-- Habits: *Ogni mattina prendo il treno.*
-- Planned future: *Domani parto per Roma.*
+- Habits: *Ogni mattina prendo il treno.* (Every morning I take the train.)
+- Planned future: *Domani parto per Roma.* (Tomorrow I'm leaving for Rome.)
 
 Italian has no separate "-ing" form for everyday use; *leggo* covers both "I read" and "I'm reading".
 

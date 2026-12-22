@@ -18,12 +18,12 @@ For actions the subject does to itself, and for many verbs that are simply refle
 | ihr | euch | euch |
 | sie, Sie | sich | sich |
 
-The reflexive pronoun is in the **dative** when the sentence already has an accusative object: *Ich wasche mir die Hände.* (I wash my hands.) *Ich kaufe mir ein Fahrrad.*
+The reflexive pronoun is in the **dative** when the sentence already has an accusative object: *Ich wasche mir die Hände.* (I wash my hands.) *Ich kaufe mir ein Fahrrad.* (I'm buying myself a bike.)
 
-The pronoun stands right after the conjugated verb, or after the subject when it follows the verb: *Morgen treffe ich mich mit Paul.*
+The pronoun stands right after the conjugated verb, or after the subject when it follows the verb: *Morgen treffe ich mich mit Paul.* (Tomorrow I'm meeting Paul.)
 
 ## Common reflexive verbs
 
 sich freuen (auf/über), sich interessieren für, sich ärgern, sich erinnern an, sich beeilen, sich entschuldigen, sich fühlen, sich setzen, sich treffen, sich vorstellen, sich anziehen.
 
-In the Perfekt they take *haben*: *Ich habe mich gefreut.*
+In the Perfekt they take *haben*: *Ich habe mich gefreut.* (I was pleased.)

@@ -22,4 +22,4 @@ Whenever one of these prepositions comes right before a definite article, the tw
 ## Watch out
 
 - *Da* + a person means "at or to someone's place": *vado dal medico*, *dormo da Marta*.
-- *Del*, *dello*, *della* also mean "some": *vuoi del pane?*
+- *Del*, *dello*, *della* also mean "some": *vuoi del pane?* (do you want some bread?)

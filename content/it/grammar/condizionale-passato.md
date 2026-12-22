@@ -6,7 +6,7 @@ order: 160
 ## When it's used
 
 - What would have happened: *Sarei venuto, ma ero malato.* (I would have come, but I was ill.)
-- Regret and wishes about the past: *Avrei voluto saperlo.*
+- Regret and wishes about the past: *Avrei voluto saperlo.* (I would have liked to know.)
 - The future seen from the past: see Future in the past.
 
 ## How it's formed

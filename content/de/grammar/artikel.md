@@ -22,4 +22,4 @@ The plural article is always *die*, whatever the gender. The forms above are the
 - Compound nouns take the gender of their last part: *das Haus* + *die Tür* = *die Haustür*.
 - Nouns ending in *-ung, -heit, -keit, -schaft, -ion* are feminine: *die Zeitung*, *die Freiheit*.
 - Nouns ending in *-chen* and *-lein* are neuter: *das Mädchen*, *das Brötchen*.
-- No article for professions and nationalities after *sein*: *Ich bin Lehrerin.*
+- No article for professions and nationalities after *sein*: *Ich bin Lehrerin.* (I'm a teacher.)

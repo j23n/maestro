@@ -5,7 +5,7 @@ order: 60
 ---
 ## When it's used
 
-To tell someone to do something, give directions or make an offer: *Prendi un caffè!* *Girate a destra.*
+To tell someone to do something, give directions or make an offer: *Prendi un caffè!* (Have a coffee!) *Girate a destra.* (Turn right.)
 
 ## How it's formed
 

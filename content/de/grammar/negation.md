@@ -5,7 +5,7 @@ order: 60
 ---
 ## When it's used
 
-*kein* negates a noun that would otherwise have *ein* or no article: *Ich habe ein Auto. → Ich habe kein Auto.* *Er trinkt Kaffee. → Er trinkt keinen Kaffee.* *nicht* negates verbs, adjectives, adverbs and nouns with a definite article or possessive: *Ich komme nicht. Das ist nicht teuer. Das ist nicht mein Buch.*
+*kein* negates a noun that would otherwise have *ein* or no article: *Ich habe ein Auto. → Ich habe kein Auto.* (I have a car. → I don't have a car.) *Er trinkt Kaffee. → Er trinkt keinen Kaffee.* (He drinks coffee. → He doesn't drink coffee.) *nicht* negates verbs, adjectives, adverbs and nouns with a definite article or possessive: *Ich komme nicht. Das ist nicht teuer. Das ist nicht mein Buch.* (I'm not coming. That's not expensive. That's not my book.)
 
 ## How it's formed
 
@@ -13,12 +13,12 @@ order: 60
 
 *nicht* goes to the end of the sentence when it negates the whole statement, but before the second verb part, adjectives, and most place and manner phrases:
 
-- *Ich verstehe dich nicht.*
-- *Ich kann heute nicht kommen.*
-- *Das Essen ist nicht gut.*
-- *Wir fahren nicht nach Italien.*
+- *Ich verstehe dich nicht.* (I don't understand you.)
+- *Ich kann heute nicht kommen.* (I can't come today.)
+- *Das Essen ist nicht gut.* (The food isn't good.)
+- *Wir fahren nicht nach Italien.* (We're not going to Italy.)
 
-To negate one part only, put *nicht* right before it, often with *sondern*: *Ich fahre nicht heute, sondern morgen.*
+To negate one part only, put *nicht* right before it, often with *sondern*: *Ich fahre nicht heute, sondern morgen.* (I'm not leaving today but tomorrow.)
 
 ## Answering
 
