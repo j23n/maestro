@@ -9,7 +9,7 @@ struct QuestionScreen: View {
     let text: ReadingText
     let question: Question
     /// What stands above the question, such as "Question 2 of 4".
-    let label: String
+    let label: Text
     let onContinue: () -> Void
 
     @Environment(AppModel.self) private var model
@@ -26,7 +26,7 @@ struct QuestionScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(label).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    label.font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                     Text(marked(english ? question.promptEN : question.prompt))
                         .font(.system(.title, design: .serif))
                         .fixedSize(horizontal: false, vertical: true)

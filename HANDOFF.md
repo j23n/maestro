@@ -37,7 +37,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 
 ### 2.1 App structure
 
-Decided 2026-12-22, from the structure mocks. **Partly built:** a text's page (3.11), Practise (3.9) and Listen (3.6) are in the app. Until Today, Texts and Look up are, it still has the tabs Read, Dictionary, Reference, Remember and Listen.
+Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11), which is designed separately.
 
 | Before | Now |
 | --- | --- |
@@ -49,7 +49,7 @@ Decided 2026-12-22, from the structure mocks. **Partly built:** a text's page (3
 
 - Everything the learner can do with a text starts on that text's page. No tab repeats a list of texts for one activity.
 - Today only points at things that live in another tab, so nothing depends on it.
-- On the iPad and the Mac, a sidebar lists Today, Texts and Remember, then the collections, with the search field above them.
+- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. Look up's search field is at the top of its own column (3.3).
 
 ## 3. Functional spec
 
@@ -182,7 +182,7 @@ The app opens here. The page has three parts and stays short on purpose.
 | Vocabulary | The Remember cards due, of all three kinds (3.4) | A card is due |
 | Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | 5 and 35 days after the text was first read (`finishedAt`). A return is settled once every question has an answer dated on or after its day, wherever it was given (`TextProgress`). The text due longest comes first |
 | Conversation | Talk about one text read earlier (3.11) | A read text hasn't been talked about, on a device that has Talk |
-| Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`) |
+| Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`), from the next day on |
 
 - **One card from the library**, under Review: a moment of the year, a story from the news, or texts the learner hasn't met. Decided 2026-12-22, from the look's mocks (https://claude.ai/artifact/CAqjt6vRKxJgGrL5X8k168, "Collections and new texts"). It shows a title, an English line about it when the pack has one, and how many texts it has, or the level when it is one text. PackKit's `todayCard` picks the first of these that exists:
   1. Texts whose window holds the day (6.3). The ones whose window closes first win; among those that close the same day, new ones do. The heading is "From the news" in a news pack, else "New texts" when one of them is new (3.5), else "In season".

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Reference tab (HANDOFF.md 3.3): one page that leads to verbs, grammar and useful phrases. On the
-/// iPhone its links push; on the iPad and the Mac the page stays in a column beside what it opened.
-struct ReferenceTab: View {
+/// The Look up tab (HANDOFF.md 3.3): one search, with the reference pages under it. On the iPhone its links
+/// push; on the iPad and the Mac the page stays in a column beside what it opened.
+struct LookUpTab: View {
     @Binding var path: [Route]
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -14,7 +14,7 @@ struct ReferenceTab: View {
     var body: some View {
         if twoColumns {
             HStack(spacing: 0) {
-                ReferenceHomeView(inColumn: true, selected: path.first)
+                LookUpView(inColumn: true, selected: path.first)
                     .frame(width: 340)
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
@@ -24,7 +24,7 @@ struct ReferenceTab: View {
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
             }
         } else {
-            NavigationStack(path: $path) { ReferenceHomeView().withRoutes() }
+            NavigationStack(path: $path) { LookUpView().withRoutes() }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
         }
     }
@@ -34,8 +34,8 @@ struct ReferenceTab: View {
         if let first = path.first {
             RouteView(route: first).id(first)
         } else {
-            EmptyState(title: "Nothing open", message: "Pick a verb, a grammar topic or a useful phrase.",
-                       systemImage: "books.vertical")
+            EmptyState(title: "Nothing open", message: "Look up a word, or pick something to browse.",
+                       systemImage: "magnifyingglass")
         }
     }
 

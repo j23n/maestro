@@ -1,12 +1,19 @@
 import SwiftData
 import SwiftUI
 
-/// Tabs on iPhone; a sidebar on iPad and Mac (HANDOFF.md 2: Read, Dictionary, Reference, Remember, Listen).
+/// Today, Texts, Remember and Look up (HANDOFF.md 2.1): tabs on the iPhone; on the iPad and the Mac a sidebar
+/// that also lists the collections.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var showsCollections: Bool { sizeClass == .regular }
+    #else
+    private let showsCollections = true
+    #endif
     @State private var showOnboarding = false
     /// Each tab's navigation stack.
     @State private var paths: [AppTab: [Route]] = [:]
@@ -22,29 +29,36 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
-            Tab("Read", systemImage: "doc.text", value: AppTab.read) {
-                NavigationStack(path: path(.read)) { LibraryView().withRoutes() }
-                    .environment(\.openRoute, OpenRouteAction { paths[.read, default: []].append($0) })
+            Tab("Today", systemImage: "sun.max", value: AppTab.today) {
+                stack(.today) { TodayView() }
             }
-            Tab("Dictionary", systemImage: "book", value: AppTab.dictionary) {
-                NavigationStack(path: path(.dictionary)) { DictionaryView().withRoutes() }
-                    .environment(\.openRoute, OpenRouteAction { paths[.dictionary, default: []].append($0) })
-            }
-            Tab("Reference", systemImage: "books.vertical", value: AppTab.reference) {
-                ReferenceTab(path: path(.reference))
+            Tab("Texts", systemImage: "book", value: AppTab.texts) {
+                stack(.texts) { TextsView() }
             }
             Tab("Remember", systemImage: "rectangle.on.rectangle", value: AppTab.remember) {
-                NavigationStack(path: path(.remember)) { RememberView().withRoutes() }
-                    .environment(\.openRoute, OpenRouteAction { paths[.remember, default: []].append($0) })
+                stack(.remember) { RememberView() }
             }
             .badge(dueCount)
-            Tab("Listen", systemImage: "headphones", value: AppTab.listen) {
-                NavigationStack(path: path(.listen)) { ListenView().withRoutes() }
-                    .environment(\.openRoute, OpenRouteAction { paths[.listen, default: []].append($0) })
+            Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: .search) {
+                LookUpTab(path: path(.lookUp))
+            }
+            if showsCollections {
+                TabSection("Collections") {
+                    ForEach(model.library.shelves(read: [])) { shelf in
+                        Tab(shelf.pack.title, systemImage: "books.vertical", value: AppTab.collection(shelf.id)) {
+                            stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
+                        }
+                    }
+                }
+                .defaultVisibility(.hidden, for: .tabBar)
             }
         }
         .tabViewStyle(.sidebarAdaptable)
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
+        .onChange(of: showsCollections) { _, shown in
+            // A window made narrow loses the sidebar's collections.
+            if !shown, case .collection = model.selectedTab { model.selectedTab = .texts }
+        }
         .sheet(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
                 .interactiveDismissDisabled()
@@ -66,6 +80,12 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
             prefs.reloadFromCloud()
         }
+    }
+
+    /// A tab's pages, over its first one.
+    private func stack(_ tab: AppTab, @ViewBuilder root: () -> some View) -> some View {
+        NavigationStack(path: path(tab)) { root().withRoutes() }
+            .environment(\.openRoute, OpenRouteAction { paths[tab, default: []].append($0) })
     }
 
     private func path(_ tab: AppTab) -> Binding<[Route]> {
@@ -143,6 +163,9 @@ struct RouteView: View {
         case .grammarIndex: GrammarIndexView()
         case .phrase(let id): PhraseFunctionView(functionID: id)
         case .phraseIndex: PhraseIndexView()
+        case .cards(let kind): CardListView(kind: kind)
+        case .reviewQuestions(let id): QuestionReviewView(textID: id)
+        case .reviewGrammar: GrammarReviewView()
         case .settings: SettingsView()
         case .whatsNew: WhatsNewView()
         }

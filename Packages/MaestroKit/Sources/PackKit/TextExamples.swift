@@ -35,7 +35,7 @@ public struct TextExample: Sendable, Hashable, Identifiable {
     }
 }
 
-/// What the Reference pages find in the learner's texts (HANDOFF.md 3.3).
+/// What the reference pages find in the learner's texts (HANDOFF.md 3.3).
 extension ReadingText {
     /// The sentences that use a grammar topic: words and units tagged with it, and verbs in the forms it
     /// teaches (`ind.impf`), since the packs only tag what a reader's tap should explain.

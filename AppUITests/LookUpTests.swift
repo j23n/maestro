@@ -1,9 +1,9 @@
 import XCTest
 
-/// The Reference tab (HANDOFF.md 3.3): what needed help is listed, its page explains it with words that open
+/// The Look up tab (HANDOFF.md 3.3): what needed help is listed, its page explains it with words that open
 /// help, and "Got it" takes it off the list.
-final class ReferenceTests: XCTestCase {
-    private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "reference"]
+final class LookUpTests: XCTestCase {
+    private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "lookUp"]
 
     @MainActor
     func testGotItTakesAnItemOffTheList() {
@@ -38,6 +38,21 @@ final class ReferenceTests: XCTestCase {
         XCTAssertTrue(app.scrollViews["help"].waitForExistence(timeout: 10), "Help didn't open")
         app.buttons["closeHelp"].tap()
         XCTAssertTrue(app.scrollViews["help"].waitForNonExistence(timeout: 10), "Help didn't close")
+    }
+
+    /// The answer comes first, with its card, then the verb's page.
+    @MainActor
+    func testSearchAnswersFirst() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiQuery", "andavamo"]
+        app.launch()
+        let keep = app.buttons["Remember andavamo"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: 30), "The form has no Remember button")
+        XCTAssertEqual(app.staticTexts["andavamo"].firstMatch.exists, true, "The answer doesn't show what was typed")
+        let verb = app.buttons.matching(NSPredicate(format: "label CONTAINS 'the verb and its forms'")).firstMatch
+        XCTAssertTrue(verb.exists, "The answer doesn't lead to the verb")
+        verb.tap()
+        XCTAssertTrue(app.buttons["Play andare"].waitForExistence(timeout: 10), "The verb's page didn't open")
     }
 
     @MainActor

@@ -2,167 +2,269 @@ import SwiftData
 import SwiftUI
 import LanguageCore
 import SRSKit
+import PackKit
+import PracticeKit
 
-/// The Remember tab (HANDOFF.md 3.4): due count with Review, filters, New / Due today / Later.
+/// The Remember tab (HANDOFF.md 3.4). Before the review it says how many cards are due and shows none of them;
+/// after it, the cards just reviewed. The learner's cards are listed by kind.
 struct RememberView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
-    @Query(sort: \Card.createdAt, order: .reverse) private var cards: [Card]
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \Card.createdAt, order: .reverse) private var allCards: [Card]
+    /// Watched so the page follows the review.
     @Query private var states: [ScheduleState]
-    @State private var filter: ItemKind?
+    @Query(sort: \ReviewLog.reviewedAt, order: .reverse) private var logs: [ReviewLog]
     @State private var reviewing = false
-
-    private var active: [Card] {
-        var seen = Set<String>()
-        return cards.filter { $0.isActive && inLanguage($0) && (filter == nil || $0.kind == filter?.rawValue) && seen.insert($0.itemKey).inserted }
-    }
+    /// Drawn again when the app comes back, since cards come due meanwhile.
+    @State private var now = Date.now
 
     var body: some View {
+        let cards = allCards.kept(in: model.language)
         let stateByKey = Dictionary(states.map { ($0.itemKey, $0) }, uniquingKeysWith: { a, _ in a })
-        let now = Date.now
-        let endOfToday = Calendar.current.startOfDay(for: now).addingTimeInterval(86400)
-        let new = active.filter { (stateByKey[$0.itemKey]?.reps ?? 0) == 0 }
-        let due = active.filter { c in stateByKey[c.itemKey].map { $0.reps > 0 && $0.due < endOfToday } ?? false }
-        let later = active.filter { c in stateByKey[c.itemKey].map { $0.reps > 0 && $0.due >= endOfToday } ?? false }
-        let queueCount = RememberStore(context: context, prefs: prefs, content: model.content).queue(now: now).count
-
-        List {
-            Section {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(queueCount == 0 ? "Nothing due" : "\(queueCount) due")
-                            .font(.system(size: 28, weight: .bold))
-                        Text("\(due.count) to review, \(min(new.count, prefs.newItemsPerDay)) new today")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+        let queue = RememberStore(context: context, prefs: prefs, content: model.content).queue(now: max(now, logs.first?.reviewedAt ?? now))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                PageTitle("Remember")
+                if cards.isEmpty {
+                    EmptyState(title: "Nothing kept yet",
+                               message: "Tap a word while reading and choose Remember to add it here.",
+                               systemImage: "rectangle.stack.badge.plus")
+                } else {
+                    if queue.isEmpty {
+                        done(cards, stateByKey: stateByKey)
+                    } else {
+                        due(queue, stateByKey: stateByKey)
                     }
-                    Spacer(minLength: 8)
-                    Button("Review") { reviewing = true }
-                        .buttonStyle(PrimaryButtonStyle(fullWidth: false))
-                        .disabled(queueCount == 0)
-                }
-                .padding(16)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-            }
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-            .listRowSeparator(.hidden)
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        filterChip(nil, "All")
-                        filterChip(.word, "Words")
-                        filterChip(.verbForm, "Verb forms")
-                        filterChip(.grammar, "Grammar")
-                    }
+                    kinds(cards)
                 }
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-            .listRowSeparator(.hidden)
-            if active.isEmpty {
-                EmptyState(title: "Nothing kept yet",
-                           message: "Tap a word while reading and choose Remember to add it here.",
-                           systemImage: "rectangle.stack.badge.plus")
-            }
-            group("New", new, stateByKey: stateByKey)
-            group("Due today", due, stateByKey: stateByKey)
-            group("Later", later, stateByKey: stateByKey)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxWidth: 640, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .plainPage()
-        .navigationTitle("Remember")
+        .accessibilityIdentifier("remember")
+        .background(Theme.background)
+        .ownTitle("Remember")
+        .onAppear { now = .now }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { now = .now }
+        }
+        .reviewSheet(isPresented: $reviewing)
         #if DEBUG
         .task { if UITestLaunch.review { reviewing = true } }
         #endif
-        #if os(macOS)
-        .sheet(isPresented: $reviewing) {
-            ReviewView().frame(minWidth: 560, minHeight: 620)
-        }
-        #else
-        .fullScreenCover(isPresented: $reviewing) {
-            ReviewView()
-        }
-        #endif
     }
 
-    private func filterChip(_ kind: ItemKind?, _ title: String) -> some View {
+    // MARK: Before the review
+
+    private func due(_ queue: [Card], stateByKey: [String: ScheduleState]) -> some View {
+        let new = queue.filter { (stateByKey[$0.itemKey]?.reps ?? 0) == 0 }.count
+        let counts = [queue.count > new ? "\(queue.count - new) to review" : nil, new > 0 ? "\(new) new" : nil]
+            .compactMap { $0 }.joined(separator: ", ")
+        return VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(queue.count) due")
+                    .font(.system(size: 72, weight: .bold))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text("\(counts). \(StepTime.phrase(StepTime.reviewing(cards: queue.count)).capitalizedFirst).")
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            Button("Review") { reviewing = true }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("remember.review")
+        }
+        .padding(.vertical, 30)
+    }
+
+    // MARK: After the review
+
+    @ViewBuilder private func done(_ cards: [Card], stateByKey: [String: ScheduleState]) -> some View {
+        let reviewed = reviewedToday(cards)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(reviewed.isEmpty ? "Nothing due" : "Done for today").font(.largeTitle.bold())
+            if let next = nextCards(cards, stateByKey: stateByKey) {
+                Text("Next cards \(next)").foregroundStyle(.secondary)
+            }
+        }
+        if !reviewed.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionLabel("Reviewed today")
+                VStack(spacing: 0) {
+                    ForEach(reviewed) { card in
+                        CardRow(card: card, showsAnswer: true, when: stateByKey[card.itemKey].map { ReviewQueue.day(of: $0.due) })
+                    }
+                }
+            }
+        }
+    }
+
+    /// The cards reviewed today, the latest first.
+    private func reviewedToday(_ cards: [Card]) -> [Card] {
+        let byKey = Dictionary(cards.map { ($0.itemKey, $0) }, uniquingKeysWith: { a, _ in a })
         var seen = Set<String>()
-        let count = cards.filter { $0.isActive && inLanguage($0) && (kind == nil || $0.kind == kind?.rawValue) && seen.insert($0.itemKey).inserted }.count
-        return Button {
-            filter = kind
-        } label: {
-            ChipLabel(title: title, count: count, selected: filter == kind)
+        return logs.prefix { Calendar.current.isDateInToday($0.reviewedAt) }
+            .filter { seen.insert($0.itemKey).inserted }
+            .compactMap { byKey[$0.itemKey] }
+    }
+
+    /// When a card is next due: new ones over the daily limit wait for tomorrow.
+    private func nextCards(_ cards: [Card], stateByKey: [String: ScheduleState]) -> String? {
+        let dates = cards.map { card -> Date in
+            if let state = stateByKey[card.itemKey], state.reps > 0 { return state.due }
+            return Calendar.current.startOfDay(for: now).addingTimeInterval(36 * 60 * 60)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(filter == kind ? .isSelected : [])
+        return dates.min().map { ReviewQueue.day(of: $0, now: now) }
     }
 
-    /// The deck is per language (HANDOFF.md 5.3).
-    private func inLanguage(_ card: Card) -> Bool {
-        Language.of(itemKey: card.itemKey) == model.language
-    }
+    // MARK: The learner's cards
 
-    @ViewBuilder
-    private func group(_ title: String, _ cards: [Card], stateByKey: [String: ScheduleState]) -> some View {
-        if !cards.isEmpty {
-            LabeledSection(title) {
-                ForEach(cards) { card in
-                    CardRow(card: card, due: stateByKey[card.itemKey].flatMap { $0.reps > 0 ? $0.due : nil })
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                RememberStore(context: context, prefs: prefs, content: model.content).delete(card)
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
+    private func kinds(_ cards: [Card]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel("Your cards")
+            VStack(spacing: 0) {
+                ForEach(ItemKind.allCases, id: \.self) { kind in
+                    NavigationLink(value: Route.cards(kind)) {
+                        HStack(spacing: 12) {
+                            Text(kind.plural).font(.headline).foregroundStyle(Theme.ink)
+                            Spacer(minLength: 0)
+                            Text("\(cards.filter { $0.kind == kind.rawValue }.count)").monospacedDigit().foregroundStyle(Color.secondary)
+                            RowChevron()
                         }
-                        .contextMenu {
-                            Button(role: .destructive) {
-                                RememberStore(context: context, prefs: prefs, content: model.content).delete(card)
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
+                        .frame(minHeight: 56)
+                        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("remember.cards.\(kind.rawValue)")
                 }
             }
         }
     }
 }
 
-struct CardRow: View {
+/// The learner's cards of one kind, each with its meaning hidden until it is tapped.
+struct CardListView: View {
+    let kind: ItemKind
+
+    @Environment(AppModel.self) private var model
+    @Environment(Preferences.self) private var prefs
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Card.createdAt, order: .reverse) private var allCards: [Card]
+    @Query private var states: [ScheduleState]
+    @State private var open: Set<String> = []
+
+    private var store: RememberStore { RememberStore(context: context, prefs: prefs, content: model.content) }
+
+    var body: some View {
+        let cards = allCards.kept(in: model.language).filter { $0.kind == kind.rawValue }
+        let stateByKey = Dictionary(states.map { ($0.itemKey, $0) }, uniquingKeysWith: { a, _ in a })
+        let due = Set(store.queue().map(\.itemKey))
+        let hidden = cards.filter { due.contains($0.itemKey) }.count
+        List {
+            Text(intro(hidden: hidden, isEmpty: cards.isEmpty))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .listRowSeparator(.hidden)
+            ForEach(cards.filter { !due.contains($0.itemKey) }) { card in
+                row(card, state: stateByKey[card.itemKey])
+            }
+        }
+        .plainPage()
+        .navigationTitle(kind.plural)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+        #endif
+    }
+
+    private func intro(hidden: Int, isEmpty: Bool) -> String {
+        if isEmpty { return "Nothing kept yet. Choose Remember on a word's help to add it here." }
+        let tap = "Tap a card to see its meaning."
+        switch hidden {
+        case 0: return tap
+        case 1: return "\(tap) The one due today stays hidden until you review it."
+        default: return "\(tap) The \(hidden) due today stay hidden until you review them."
+        }
+    }
+
+    private func row(_ card: Card, state: ScheduleState?) -> some View {
+        let isOpen = open.contains(card.itemKey)
+        return Button {
+            withAnimation { open.formSymmetricDifference([card.itemKey]) }
+        } label: {
+            CardRow(card: card, showsAnswer: isOpen, when: state.flatMap { $0.reps > 0 ? ReviewQueue.day(of: $0.due) : nil } ?? "new",
+                    hasLine: false)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? "Hides its meaning" : "Shows its meaning")
+        .swipeActions { deleteButton(card) }
+        .contextMenu { deleteButton(card) }
+    }
+
+    private func deleteButton(_ card: Card) -> some View {
+        Button(role: .destructive) {
+            store.delete(card)
+        } label: {
+            Label("Delete", systemImage: "trash")
+        }
+    }
+}
+
+/// A card as the sentence it came from with its item in bold, its answer when asked for, and when it comes back.
+private struct CardRow: View {
     let card: Card
-    let due: Date?
+    let showsAnswer: Bool
+    let when: String?
+    var hasLine = true
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let kind = ItemKind(rawValue: card.kind) ?? .word
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                KindTag(kind: kind)
-                if let source = model.entries.first(where: { $0.id == card.sourceTextID })?.title {
-                    Text(source).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                Group {
-                    if let due {
-                        Text(due, format: .relative(presentation: .named))
-                    } else {
-                        Text("new")
+        HStack(alignment: .top, spacing: 14) {
+            CollectionSwatch(textID: card.sourceTextID).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(CardText.sentence(card, model: model))
+                    .font(.system(.title3, design: .serif))
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.leading)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    if showsAnswer, let answer = CardText.answer(card, model: model) {
+                        Text(answer).multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
+                    if let when { Text(when).foregroundStyle(Color.secondary).layoutPriority(1) }
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.subheadline)
+                .foregroundStyle(Color.secondary)
             }
-            line(kind)
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, hasLine ? 14 : 6)
+        .overlay(alignment: .top) { if hasLine { Rectangle().fill(Theme.hairline).frame(height: 1) } }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
+}
 
-    private func line(_ kind: ItemKind) -> Text {
-        let title = CardText.title(card, model: model)
-        var head = AttributedString(title)
-        head.languageIdentifier = kind == .grammar ? nil : TargetLanguage.current.bcp47
-        let t = Text(head).font(kind == .grammar ? .body.weight(.semibold) : .system(.body, design: .serif).weight(.semibold))
-        guard let detail = CardText.detail(card, model: model) else { return t }
-        return Text("\(t) — \(detail)")
+extension ItemKind {
+    /// What the list of the learner's cards of this kind is called.
+    var plural: String {
+        switch self {
+        case .word: "Words"
+        case .verbForm: "Verb forms"
+        case .grammar: "Grammar"
+        }
+    }
+}
+
+extension [Card] {
+    /// The language's cards the learner has, each item once (HANDOFF.md 5.3).
+    func kept(in language: Language) -> [Card] {
+        var seen = Set<String>()
+        return filter { $0.isActive && Language.of(itemKey: $0.itemKey) == language && seen.insert($0.itemKey).inserted }
     }
 }
 
@@ -176,15 +278,34 @@ struct CardRow: View {
         }
     }
 
-    static func detail(_ card: Card, model: AppModel) -> String? {
+    /// What the card asks for: a word's meaning, a form's verb, tense and person, or a grammar point's name.
+    static func answer(_ card: Card, model: AppModel) -> String? {
         switch ItemKind(rawValue: card.kind) ?? .word {
         case .word:
             return model.content?.sense(card.senseID)?.gloss ?? model.content?.lemma(card.lemmaID)?.firstGloss
         case .verbForm:
             guard let tag = FormTag(card.formTag) else { return nil }
-            return "\(LemmaID.headword(of: card.lemmaID)) · \(tag.label(in: Language.of(id: card.lemmaID) ?? .it))"
+            let language = Language.of(id: card.lemmaID) ?? .it
+            return [LemmaID.headword(of: card.lemmaID), tag.tenseLabel(in: language), tag.person?.pronoun(in: language)]
+                .compactMap { $0 }.joined(separator: ", ")
         case .grammar:
-            return model.grammarTopic(card.grammarID)?.summary
+            return model.grammarTitle(card.grammarID)
         }
+    }
+
+    /// The sentence the card came from, its item in bold and in `color`. A card without a sentence shows its item.
+    static func sentence(_ card: Card, color: Color? = nil, model: AppModel) -> AttributedString {
+        guard !card.sentenceText.isEmpty else {
+            let title = title(card, model: model)
+            return card.kind == ItemKind.grammar.rawValue ? AttributedString(title) : AttributedString(target: title)
+        }
+        var a = AttributedString(target: card.sentenceText)
+        for r in UTF16Range.list(from: card.highlightRanges) {
+            if let range = Range(NSRange(location: r.start, length: r.length), in: a) {
+                a[range].inlinePresentationIntent = .stronglyEmphasized
+                if let color { a[range].foregroundColor = color }
+            }
+        }
+        return a
     }
 }

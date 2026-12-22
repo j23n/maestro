@@ -107,7 +107,7 @@ struct HelpContent {
         self.items = items
     }
 
-    /// Help for a word of a Reference page's own example, which no pack has analyzed: the dictionary's most
+    /// Help for a word of a reference page's own example, which no pack has analyzed: the dictionary's most
     /// frequent reading, and the others it has. `sentence` is what a kept card shows.
     @MainActor init(word: String, in sentence: (text: String, translation: String, range: UTF16Range)?, model: AppModel) {
         surface = word
