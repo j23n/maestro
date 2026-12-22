@@ -530,6 +530,7 @@ def everyday(tmp_path_factory):
     ("Er kann nicht gehen.", "It's his fault he can't go.", "kann", "to be able"),
     ("Er geht mit Oma am Tag.", "He meets Grandma at the day.", "mit", "with"),
     ("Er geht mit dem Zug.", "He takes the train.", "mit", "with, by (by means of)"),
+    ("Er geht mit Oma im Zug.", "He's on the train with Grandma.", "mit", "with"),
     ("Krone aus Papier.", "A paper crown.", "aus", "of; made of; out of"),
     ("Er ist aus Papier.", "He is out of paper.", "aus", "out of; from"),
 ])
@@ -556,6 +557,7 @@ def test_es_gibt_is_not_asked_for_another_person(everyday):
     def token(tokens, word):
         return next(i for i, t in enumerate(tokens) if t["t"] == word)
 
-    for text, english, there_is in (("Heute gibt es Feuer.", "There's a fire.", True), ("Er gibt es Oma.", "He gives it.", False)):
+    for text, english, there_is in (("Heute gibt es Feuer.", "There's a fire.", True), ("Er gibt es Oma.", "He gives it.", False),
+                                  ("Oma gibt es ihm.", "Grandma gives it to him.", False)):
         tokens = packs_de.link_sentence(everyday, packs.SourceSentence(text, english))[0]
         assert packs.is_es_gibt(tokens, token(tokens, "gibt")) is there_is

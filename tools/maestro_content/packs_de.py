@@ -908,7 +908,8 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
         number = bool(ahead) and ahead[0].get("pos") == "NUM" and not (len(ahead) > 1 and ahead[1].get("pos") == "NOUN")
         time = number or any(t["t"] in TIME_WORDS for t in ahead)
         fixed = FIXED_PREPOSITIONS.get((target["t"].lower(), ahead[0]["t"])) if ahead else None
-        if target["t"].lower() == "mit" and any(t["t"] in VEHICLES for t in ahead):
+        if target["t"].lower() == "mit" and \
+                next((t["t"] for t in ahead if t.get("pos") in ("NOUN", "PROPN")), None) in VEHICLES:
             fixed = "by means of"  # takes the train: mit dem Zug
         elif target["t"].lower() == "aus" and i and tokens[i - 1].get("pos") == "NOUN" and ahead and \
                 ahead[0].get("pos") == "NOUN" and not english & {"from", "out"}:

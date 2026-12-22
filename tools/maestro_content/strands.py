@@ -102,7 +102,7 @@ def short_gloss(gloss: str) -> str:
 # word. Add a group when a proofread drill has two right answers.
 SAME_ENOUGH = [
     {"journey", "trip"}, {"flat", "apartment", "domicile", "residence"}, {"new", "modern", "recent"},
-    {"grandma", "grandpa", "elderly"}, {"cold", "chill", "chilly"}, {"empty", "clear", "drain"},
+    {"grandma", "elderly"}, {"grandpa", "elderly"}, {"cold", "chill", "chilly"}, {"empty", "clear", "drain"},
     {"walk", "proceed", "progress"}, {"village", "backwater", "burg"}, {"parliament", "assembly"},
     {"luck", "happiness", "chance"}, {"elementary", "basic"}, {"weather", "storm"}, {"table", "desk"},
     {"cabinet", "closet"}, {"covered", "overcast", "veiled"}, {"yet", "still"},
@@ -221,7 +221,7 @@ def new_words(text: dict, lex: Lexicon, known_rank: int | None) -> list[dict]:
             row = lex.lemma(lemma_id)
             rank = row[2] if row else None
             hand = None if is_es_gibt(s["tokens"], i) else tok.get("gloss")
-            gloss = hand or lex.gloss(lemma_id, tok.get("senseID"))
+            gloss = tok.get("gloss") or lex.gloss(lemma_id, tok.get("senseID"))
             if not gloss:
                 continue
             if not hand and known_rank is not None and rank is not None and rank <= known_rank:

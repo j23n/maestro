@@ -303,12 +303,15 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
     senses: list[Sense] = []
     form_of: list[FormOf] = []
     derived: list[Sense] = []
+    late: list[Sense] = []
     for s in raw.get("senses", []):
         stags = s.get("tags", [])
         targets = s.get("form_of") or s.get("alt_of")
         causative = _CAUSATIVE_RE.match(((s.get("glosses") or [""])[-1]).strip()) if pos == "v" else None
         if causative:
-            senses.append(Sense(gloss=causative["meaning"], tags=[t for t in stags if t != "form-of"]))
+            # Only a sense marked transitive is the verb's main one; erlegen's "to make succumb" goes last.
+            (senses if "transitive" in stags else late).append(
+                Sense(gloss=causative["meaning"], tags=[t for t in stags if t != "form-of"]))
             continue
         if targets and ("form-of" in stags or "alt-of" in stags or s.get("form_of")):
             meaning = (_derived_gloss((s.get("glosses") or [""])[-1], word, targets[0].get("word") or "")
@@ -336,6 +339,7 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
         senses.append(Sense(gloss=glosses[-1].strip(), tags=[t for t in stags if t != "form-of"],
                             examples=examples, senseid=(s.get("senseid") or [None])[0],
                             wikidata=(s.get("wikidata") or [None])[0]))
+    senses += late
     is_derived = not senses and bool(derived)
     if is_derived:
         senses, form_of = derived, []  # Lehrer: a noun of its own, with no other meaning listed

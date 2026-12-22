@@ -424,7 +424,8 @@ def is_es_gibt(tokens: list[dict], i: int) -> bool:
     if before["t"].lower() == "es":
         return True
     giver = before.get("case") == "nom" or i == 1 and before.get("pos") == "PROPN"
-    return i + 1 < len(tokens) and tokens[i + 1]["t"].lower() == "es" and not giver
+    given_to = i + 2 < len(tokens) and tokens[i + 2].get("case") == "dat"  # Oma gibt es ihm
+    return i + 1 < len(tokens) and tokens[i + 1]["t"].lower() == "es" and not giver and not given_to
 
 
 def sense_matching(lex: Lexicon, lemma_id: str, words: str) -> str | None:
