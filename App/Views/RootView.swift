@@ -131,6 +131,7 @@ struct RouteView: View {
         case .phrase(let id): PhraseFunctionView(functionID: id)
         case .phraseIndex: PhraseIndexView()
         case .settings: SettingsView()
+        case .whatsNew: WhatsNewView()
         }
     }
 }

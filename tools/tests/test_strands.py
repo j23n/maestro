@@ -25,7 +25,7 @@ def built(db, tmp_path, source, known_ranks=None, inventory=None):
     src_dir.mkdir(exist_ok=True)
     (src_dir / "test-01.md").write_text(source, encoding="utf-8")
     topics = grammar.load_all(os.path.join(ROOT, "content", "it", "grammar"))
-    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), "2026.10", topics=topics,
+    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), topics=topics,
                                        known_ranks=known_ranks or {}, inventory=INVENTORY if inventory is None else inventory)
     assert errors == []
     return json.loads((tmp_path / "packs" / "test-pack" / "texts" / "test-01.json").read_text(encoding="utf-8"))
@@ -175,7 +175,7 @@ def test_an_unknown_function_fails_the_build(db, tmp_path):
     src = tmp_path / "texts"
     src.mkdir()
     (src / "test-01.md").write_text(DIALOGUE.replace("@fn invite", "@fn invitare"), encoding="utf-8")
-    _, errors = packs.build_all(db, str(src), str(tmp_path / "packs"), "1", topics=[], inventory=INVENTORY)
+    _, errors = packs.build_all(db, str(src), str(tmp_path / "packs"), topics=[], inventory=INVENTORY)
     assert any("unknown function invitare" in e for e in errors)
 
 

@@ -185,7 +185,7 @@ def test_briefs_are_skipped_and_drafts_marked_in_the_manifest(conn, dirs, tmp_pa
     write(dirs, "test-01", "# Uno\nlevel: A1\ncollection: test\norder: 1\nstatus: draft\nwindow: 12-01..01-06\n\n"
                            "Il nonno va in treno. || Grandad goes by train.\n")
     write(dirs, "test-02", "# Due\nlevel: A1\ncollection: test\norder: 2\nstatus: brief\n")
-    warnings, errors = packs.build_all(conn, str(dirs["texts"]), str(tmp_path / "packs"), "1")
+    warnings, errors = packs.build_all(conn, str(dirs["texts"]), str(tmp_path / "packs"))
     assert not errors
     manifest = json.loads((tmp_path / "packs" / "test" / "manifest.json").read_text(encoding="utf-8"))
     assert [t["id"] for t in manifest["texts"]] == ["test-01"]
@@ -211,7 +211,7 @@ def test_pack_build_rejects_a_bad_status_or_window(conn, dirs, tmp_path):
                            "Il nonno va in treno. || Grandad goes by train.\n")
     write(dirs, "test-02", "# Due\nlevel: A1\ncollection: test\norder: 2\nwindow: 02-30..03-05\n\n"
                            "Il nonno va in treno. || Grandad goes by train.\n")
-    _, errors = packs.build_all(conn, str(dirs["texts"]), str(tmp_path / "packs"), "1")
+    _, errors = packs.build_all(conn, str(dirs["texts"]), str(tmp_path / "packs"))
     assert any("test-01: status 'Draft'" in e for e in errors)
     assert any("test-02: window '02-30..03-05'" in e for e in errors)
 

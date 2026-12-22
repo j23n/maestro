@@ -1,0 +1,6 @@
+title: Racconti brevi
+releases:
+  - version: 1
+    date: 2026-10-31
+    note: The first texts
+    adds: [racconti-brevi-01, racconti-brevi-03]

@@ -1,17 +1,48 @@
 import Foundation
 import LanguageCore
 
-/// Pack format, HANDOFF.md 6.3 (formatVersion 1). Unknown keys such as "$note" are ignored.
+/// A pack's manifest, HANDOFF.md 6.3 (formatVersion 2). Unknown keys such as "$note" are ignored.
 public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
     public let id: String
     public let title: String
     public let level: String
     public let formatVersion: Int
+    /// The newest release's version; 0 when the pack has none.
     public let version: Int
-    public let minContentDB: String
     public let language: String
     public let translationLanguage: String
+    /// The pack's releases, newest first.
+    public let releases: [Release]
     public let texts: [TextEntry]
+
+    /// The newest manifest format this app reads.
+    public static let supportedFormatVersion = 2
+
+    /// The manifest in a file, or nil when this app can't read it.
+    public static func decode(_ data: Data) -> PackManifest? {
+        struct Header: Decodable { let formatVersion: Int }
+        let decoder = JSONDecoder()
+        guard let header = try? decoder.decode(Header.self, from: data),
+              header.formatVersion <= supportedFormatVersion else { return nil }
+        return try? decoder.decode(PackManifest.self, from: data)
+    }
+
+    public struct Release: Codable, Sendable, Hashable {
+        public let version: Int
+        /// Such as `2027-01-15`.
+        public let date: String
+        /// What's new, in English.
+        public let note: String
+
+        /// The start of the release's day in the calendar's time zone. Dates are Gregorian on every device.
+        public func day(calendar: Calendar = .current) -> Date? {
+            let parts = date.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 3 else { return nil }
+            var gregorian = Calendar(identifier: .gregorian)
+            gregorian.timeZone = calendar.timeZone
+            return gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        }
+    }
 
     public struct TextEntry: Codable, Sendable, Hashable, Identifiable {
         public let id: String
@@ -19,17 +50,23 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
         public let title: String
         public let level: String?
         public let file: String
+        /// The text file format it needs; 1 when absent.
+        public let format: Int?
         public let words: Int
         public let topics: [String]?
         public let grammar: GrammarUse?
-        public let lemmas: [String]?
+        /// Lemma ID -> count of its running words.
+        public let lemmas: [String: Int]?
         /// When the library features the text, such as `12-01..01-06` (see `FeatureWindow`).
         public let window: String?
         /// `draft` until a native speaker has reviewed the text; absent once reviewed.
         public let status: String?
+        /// The pack version that added the text; absent while no release has.
+        public let since: Int?
 
         public var featureWindow: FeatureWindow? { window.flatMap { FeatureWindow($0) } }
         public var isDraft: Bool { status == "draft" }
+        public var isReleased: Bool { since != nil }
     }
 
     public struct GrammarUse: Codable, Sendable, Hashable {

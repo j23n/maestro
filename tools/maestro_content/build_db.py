@@ -11,7 +11,7 @@ from typing import Iterable
 
 from . import drills, drills_de, functions, grammar, kaikki, morphit
 from .normalize import fold
-from .registry import Registry, headword_key, sense_fingerprint
+from .registry import Registry, base_lemma_id, headword_key, sense_fingerprint
 
 SCHEMA_VERSION = "1"
 
@@ -85,9 +85,17 @@ def build(
                     (form, fold(form), lemma_id, tag, source))
         stats.forms += 1
 
+    # Homographs get their IDs together, so each keeps its own whatever order the dump lists them in.
+    families: dict[str, list[kaikki.Entry]] = defaultdict(list)
     for e in entries:
-        fingerprint = f"{hw_key(e.headword, e.pos)}|{e.pos}|{fold(e.senses[0].gloss)}"
-        lemma_id = registry.lemma_id(e.headword, e.pos, fingerprint)
+        families[base_lemma_id(e.headword, e.pos, lang)].append(e)
+    lemma_ids: dict[int, str] = {}
+    for family in families.values():
+        ids = registry.lemma_ids(family[0].headword, family[0].pos, [[s.gloss for s in e.senses] for e in family])
+        lemma_ids.update((id(e), lemma_id) for e, lemma_id in zip(family, ids))
+
+    for e in entries:
+        lemma_id = lemma_ids[id(e)]
         by_key[(hw_key(e.headword, e.pos), e.pos)].append(lemma_id)
         by_headword[hw_key(e.headword, "x")].append(lemma_id)
         genders[lemma_id] = e.gender

@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 
 from . import drills as drillgen
 from . import grammar
-from . import patterns
+from . import patterns, releases, sentence_ids
 from .normalize import apostrophes, nfc, utf16_len, utf16_slice
 
 # --- linguistic tables --------------------------------------------------------------------
@@ -112,6 +112,9 @@ class PackError(ValueError):
     pass
 
 
+NO_MATCH = "no dictionary match for"  # the linker warning that a word has no entry
+
+
 # --- source parsing ----------------------------------------------------------------------
 
 @dataclass
@@ -169,6 +172,9 @@ class SourceText:
     def status(self) -> str:
         """brief (no text yet), draft (not reviewed by a native speaker) or reviewed."""
         return self.meta.get("status", "reviewed")
+
+    def sentence_texts(self) -> list[str]:
+        return [s.text for b in self.blocks for s in b.sentences]
 
 
 def _strip_hints(text: str) -> tuple[str, dict[int, str]]:
@@ -566,7 +572,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                          _choose(lex.candidates(surface[:-1] + "a"), surface, prev_pos, sentence_start) or \
                          _choose(lex.candidates(surface[:-1] + "e"), surface, prev_pos, sentence_start)
             if choice is None:
-                warnings.append(f"no dictionary match for {surface!r}")
+                warnings.append(f"{NO_MATCH} {surface!r}")
                 tok["pos"] = "PROPN" if surface[:1].isupper() and not sentence_start else "X"
             else:
                 lemma_id, tag, pos, headword = choice
@@ -706,7 +712,10 @@ def _apply_manual_units(lex: Lexicon, sentence: SourceSentence, tokens: list[dic
 
 # --- building ----------------------------------------------------------------------------
 
-def build_text(lex: Lexicon, src: SourceText) -> tuple[dict, list[str]]:
+def build_text(lex: Lexicon, src: SourceText,
+               saved: list[sentence_ids.Saved] | None = None) -> tuple[dict, list[str]]:
+    """A text as its pack holds it, and the linker's warnings. `saved` are the sentence IDs of its last
+    release (sentence_ids.py); without them the sentences are numbered in order."""
     if src.language == "de":
         from . import packs_de
         link = packs_de.link_sentence
@@ -715,17 +724,17 @@ def build_text(lex: Lexicon, src: SourceText) -> tuple[dict, list[str]]:
     warnings: list[str] = []
     blocks = []
     unvoiced: list[str] = []
-    n = 0
+    ids = iter(sentence_ids.assign(saved or [], src.sentence_texts()))
     for block in src.blocks:
         texts = [s.text for s in block.sentences]
         block_text = " ".join(texts)
         sentences = []
         offset = 0
         for s in block.sentences:
-            n += 1
+            sid = next(ids)
             tokens, units, w = link(lex, s)
-            warnings.extend(f"{src.id} s{n}: {x}" for x in w)
-            entry = {"id": f"s{n}", "r": [offset, utf16_len(s.text)], "text": s.text,
+            warnings.extend(f"{src.id} {sid}: {x}" for x in w)
+            entry = {"id": sid, "r": [offset, utf16_len(s.text)], "text": s.text,
                      "translation": s.translation, "tokens": tokens}
             if units:
                 entry["units"] = units
@@ -835,16 +844,27 @@ def window_valid(window: str) -> bool:
     return True
 
 
-def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, min_content_db: str,
-              bundled: bool = True, topics: list | None = None, language: str = "it",
-              known_ranks: dict[str, int] | None = None, inventory: dict | None = None) -> tuple[list[str], list[str]]:
+FORMAT_VERSION = 2  # the manifest's
+TEXT_FORMAT = 1     # a text file's; raise it for a text that needs something older apps can't show
+
+
+def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: list | None = None,
+              language: str = "it", known_ranks: dict[str, int] | None = None, inventory: dict | None = None,
+              ids_dir: str | None = None, released_only: bool = False,
+              reviewed_only: bool = False) -> tuple[list[str], list[str]]:
     """Build every pack under source_dir into out_dir/<collection>/. Returns (warnings, errors).
 
     `language` is the packs' target language (HANDOFF.md 5.3), written into each manifest.
 
     With grammar topics, each text also gets its session's drills (drills.py, HANDOFF.md 3.9). The new
     words follow each level's `knownRank` (`known_ranks`, by default from the curriculum folder next to
-    source_dir) and Say it follows the functions (`inventory`, by default functions.yaml next to it)."""
+    source_dir) and Say it follows the functions (`inventory`, by default functions.yaml next to it).
+
+    Each collection's pack.yaml says which texts are released (releases.py). The others are built too,
+    marked unreleased, unless `released_only`. That also makes it an error when a released text changed or
+    went missing since its last release: its new sentences would ship with IDs nobody saved. Otherwise
+    it's a warning, so that `make release` can record the change. `reviewed_only` makes a released draft an error, for the
+    App Store. Sentence IDs come from `ids_dir`, by default the ids folder next to source_dir."""
     from . import curriculum, functions
 
     content_dir = os.path.dirname(os.path.abspath(source_dir))
@@ -853,10 +873,22 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, min_conte
                        curriculum.load_plans(os.path.join(content_dir, "curriculum")).items()}
     if inventory is None:
         inventory = functions.load(os.path.join(content_dir, "functions.yaml"), language)
+    if ids_dir is None:
+        ids_dir = os.path.join(content_dir, "ids")
+    saved_ids = sentence_ids.load(ids_dir)
+    hashes = releases.load_hashes(ids_dir)
+    release_lists: dict[str, releases.Pack] = {}
     lex = Lexicon(conn)
     topic_info = {t.id: drillgen.TopicInfo(t.id, t.title, t.level, t.order, t.summary) for t in topics or []}
     warnings: list[str] = []
     errors: list[str] = []
+    for name in sorted(os.listdir(source_dir)):
+        try:
+            release_lists[name] = releases.load(os.path.join(source_dir, name), language)
+        except releases.ReleaseError as e:
+            errors.append(str(e))
+    stale = errors if released_only else warnings
+    missing = {t: name for name, pack in release_lists.items() for t in pack.released()}
     collections: dict[str, list[tuple[SourceText, dict]]] = {}
     for root, _, files in os.walk(source_dir):
         for f in sorted(files):
@@ -870,7 +902,14 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, min_conte
                               "or easter-60..easter-47, with real days")
             if src.status == "brief":
                 continue  # a brief has no text yet
-            text, w = build_text(lex, src)
+            is_released = missing.pop(src.id, None) == src.collection
+            if released_only and not is_released:
+                continue
+            if is_released and reviewed_only and src.status != "reviewed":
+                errors.append(f"{src.id}: is released, but no native speaker has reviewed it")
+            if is_released and hashes.get(src.id) != releases.source_hash(os.path.join(root, f)):
+                stale.append(f"{src.id}: changed since its last release (make release PACK={src.collection})")
+            text, w = build_text(lex, src, saved_ids.get(src.id))
             warnings.extend(w)
             errors.extend(validate_text(text, lex))
             unknown = [t for t in src.introduces if topic_info and t not in topic_info]
@@ -885,15 +924,23 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, min_conte
                 errors.extend(drillgen.validate(text, text["drills"]))
             collections.setdefault(src.collection, []).append((src, text))
 
+    stale.extend(f"{name}: releases {text_id}, which has no text (make release PACK={name} drops it)"
+                 for text_id, name in missing.items())
+
+    prefix = grammar.id_prefix(language)
     for collection, items in sorted(collections.items()):
+        pack = release_lists.get(collection) or releases.Pack(collection, collection)
+        released = pack.released()
         items.sort(key=lambda x: x[0].order)
         pack_dir = os.path.join(out_dir, collection)
         os.makedirs(os.path.join(pack_dir, "texts"), exist_ok=True)
         levels = sorted({src.level for src, _ in items})
-        manifest = {"id": collection, "title": collection.replace("-", " ").capitalize(),
+        manifest = {"id": prefix + collection, "title": pack.title,
                     "level": levels[0] if len(levels) == 1 else "-".join([levels[0], levels[-1]]),
-                    "formatVersion": 1, "version": 1, "minContentDB": min_content_db, "language": language,
-                    "translationLanguage": "en", "texts": []}
+                    "formatVersion": FORMAT_VERSION, "version": pack.version, "language": language,
+                    "translationLanguage": "en",
+                    "releases": [{"version": r.version, "date": r.date, "note": r.note} for r in reversed(pack.releases)],
+                    "texts": []}
         for src, text in items:
             path = src.file_name
             with open(os.path.join(pack_dir, path), "w", encoding="utf-8") as fh:
@@ -903,22 +950,17 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, min_conte
                            for x in s["tokens"] + s.get("units", []) for g in x.get("grammar", [])})
             manifest["texts"].append({
                 "id": text["id"], "order": src.order, "title": text["title"], "level": text["level"], "file": path,
-                "words": word_count(text), "topics": src.topics,
+                "format": TEXT_FORMAT, "words": word_count(text), "topics": src.topics,
                 "grammar": {"introduces": src.introduces, "uses": uses},
-                "lemmas": sorted(counts),
+                "lemmas": dict(sorted(counts.items())),
             })
             entry = manifest["texts"][-1]
             if src.meta.get("window"):
                 entry["window"] = src.meta["window"]
             if src.status == "draft":
                 entry["status"] = "draft"
-            conn.execute("INSERT OR REPLACE INTO catalog_text (id, pack_id, title, level, collection, words, ord, bundled) "
-                         "VALUES (?,?,?,?,?,?,?,?)",
-                         (text["id"], collection, text["title"], text["level"], collection, word_count(text),
-                          src.order, 1 if bundled else 0))
-            conn.executemany("INSERT OR REPLACE INTO text_lemma (text_id, lemma_id, count) VALUES (?,?,?)",
-                             [(text["id"], lid, c) for lid, c in counts.items()])
+            if text["id"] in released:
+                entry["since"] = released[text["id"]]  # without it, the text is unreleased
         with open(os.path.join(pack_dir, "manifest.json"), "w", encoding="utf-8") as fh:
             json.dump(manifest, fh, ensure_ascii=False, indent=1)
-    conn.commit()
     return warnings, errors

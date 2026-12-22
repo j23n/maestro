@@ -1,0 +1,6 @@
+title: Alltag
+releases:
+  - version: 1
+    date: 2026-11-02
+    note: The first German texts
+    adds: [alltag-01, alltag-02, alltag-03, alltag-04, alltag-05, alltag-06, alltag-07, alltag-08]

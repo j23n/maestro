@@ -178,7 +178,7 @@ def test_build_all_writes_a_german_pack(lex, tmp_path):
         "?? Wo isst das Kind? || Where does the child eat? @s1\n- Im Haus || In the house\n"
         "* Im neuen Haus || In the new house\n", encoding="utf-8")
     out = tmp_path / "packs"
-    warnings, errors = packs.build_all(lex.conn, str(tmp_path / "texts"), str(out), "1", language="de")
+    warnings, errors = packs.build_all(lex.conn, str(tmp_path / "texts"), str(out), language="de")
     assert errors == []
     manifest = json.loads((out / "alltag" / "manifest.json").read_text(encoding="utf-8"))
     entry = manifest["texts"][0]
@@ -188,7 +188,7 @@ def test_build_all_writes_a_german_pack(lex, tmp_path):
     assert text["id"] == "de:alltag-01"
     counts = packs.text_lemmas(text)
     assert counts["de:anrufen:v"] == 1, "the separable verb counts once"
-    assert lex.conn.execute("SELECT id FROM catalog_text").fetchone()[0] == "de:alltag-01"
+    assert manifest["id"] == "de:alltag" and manifest["texts"][0]["id"] == "de:alltag-01"
 
 
 def test_verbs_after_zu_and_coordinators(lex):
@@ -311,7 +311,7 @@ def test_the_german_texts_build(lex, tmp_path):
         pytest.skip("no German texts on this branch")
     from maestro_content import grammar
     topics = grammar.load_all(os.path.join(ROOT, "content", "de", "grammar"), "de")
-    _, errors = packs.build_all(lex.conn, texts, str(tmp_path / "packs"), "1", topics=topics, language="de")
+    _, errors = packs.build_all(lex.conn, texts, str(tmp_path / "packs"), topics=topics, language="de")
     assert errors == []
     manifests = sorted(p.name for p in (tmp_path / "packs").iterdir())
     assert manifests == ["alltag", "erste-schritte"]

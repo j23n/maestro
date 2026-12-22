@@ -14,7 +14,6 @@ struct LanguageContent {
     let lookup: Lookup?
     let conjugator: Conjugator?
     let library: PackLibrary
-    let catalog: [CatalogText]
     let textLemmas: [String: [String: Int]]
     let grammarTopics: [GrammarTopicRow]
     let phraseFunctions: [PhraseFunction]
@@ -32,11 +31,12 @@ struct LanguageContent {
         content = db
         lookup = db.map { Lookup(content: $0, lemmatizer: AppModel.taggerLemma(language)) }
         conjugator = db.map { Conjugator(content: $0) }
-        library = PackLibrary(directories: directory.map { [$0.appendingPathComponent("packs")] } ?? [])
-        catalog = db?.catalogTexts() ?? []
-        textLemmas = db?.textLemmas() ?? [:]
         grammarTopics = db?.grammarTopics() ?? []
         phraseFunctions = db?.phraseFunctions() ?? []
+        // The bundled packs. Downloaded ones will be a second source.
+        library = PackLibrary(sources: directory.map { [FolderPackSource(directory: $0.appendingPathComponent("packs"))] } ?? [],
+                              topics: db == nil ? nil : Set(grammarTopics.map(\.id)))
+        textLemmas = library.lemmaCounts
         contentVersion = db?.meta("content_version") ?? "none"
     }
 }
@@ -79,6 +79,7 @@ struct LanguageContent {
         TargetLanguage.current = start
         speech.language = start
         if prefs.language != start { prefs.language = start }
+        saveBaseline()
     }
 
     /// The bundle's content folder, `Content/`, with one folder per language (HANDOFF.md 5.3).
@@ -99,13 +100,13 @@ struct LanguageContent {
         speech.language = language
         current = next
         prefs.language = language
+        saveBaseline()
     }
 
     var content: ContentDatabase? { current.content }
     var lookup: Lookup? { current.lookup }
     var conjugator: Conjugator? { current.conjugator }
     var library: PackLibrary { current.library }
-    var catalog: [CatalogText] { current.catalog }
     var textLemmas: [String: [String: Int]] { current.textLemmas }
     var grammarTopics: [GrammarTopicRow] { current.grammarTopics }
     /// Communicative functions and ways to say them, the Reference tab's useful phrases.
@@ -132,11 +133,47 @@ struct LanguageContent {
 
     /// Every text in the library, with its level, for lists.
     var entries: [LibraryEntry] {
-        library.entries.map { item in
-            LibraryEntry(id: item.text.id, title: item.text.title, level: item.text.level ?? item.pack.manifest.level,
-                         collection: item.pack.manifest.title, words: item.text.words, order: item.text.order,
-                         isDraft: item.text.isDraft)
+        library.entries.map(LibraryEntry.init)
+    }
+
+    /// Texts that only a newer version of the app can show.
+    var entriesNeedingUpdate: [LibraryEntry] {
+        library.needsUpdate.map(LibraryEntry.init)
+    }
+
+    /// The texts released since the learner started that are still new, newest release first, and what
+    /// their releases say about them.
+    func news(opened: Set<String>, on date: Date = .now) -> (texts: [LibraryEntry], notes: [String]) {
+        let news = PackNews(baseline: prefs.packBaseline(for: language) ?? [:])
+        let fresh = library.entries.filter { !opened.contains($0.id) && news.isNew($0, on: date) }
+            .compactMap { entry in
+                entry.pack.releases.first { $0.version == entry.text.since }.map { (entry: entry, release: $0) }
+            }
+            .sorted { $0.release.date > $1.release.date }
+        var notes: [String] = []
+        for item in fresh where !notes.contains(item.release.note) && !item.release.note.isEmpty {
+            notes.append(item.release.note)
         }
+        return (fresh.map { LibraryEntry($0.entry) }, notes)
+    }
+
+    /// Every pack release, newest first, for What's new.
+    var releases: [PackRelease] {
+        library.packs.flatMap { pack in
+            pack.releases.map { release in
+                PackRelease(pack: pack, release: release,
+                            titles: library.entries.filter { $0.pack.id == pack.id && $0.text.since == release.version }
+                                .map(\.text.title))
+            }
+        }
+        .sorted { ($1.release.date, $0.pack.title) < ($0.release.date, $1.pack.title) }
+    }
+
+    /// The first time a language opens on this device, remembers the pack versions it opened with, so
+    /// that only later releases count as new.
+    private func saveBaseline() {
+        guard prefs.packBaseline(for: language) == nil, !library.packs.isEmpty else { return }
+        prefs.setPackBaseline(PackNews.firstBaseline(for: library, usedBefore: prefs.usedBeforeBaselines), for: language)
     }
 
     /// IDs of the texts for this time of year, such as the winter texts in December.
@@ -146,7 +183,7 @@ struct LanguageContent {
 
     /// The grammar topics a text introduces, from its pack's manifest.
     func introduces(_ id: String) -> [String] {
-        library.entries.first { $0.text.id == id }?.text.grammar?.introduces ?? []
+        library.entry(for: id)?.text.grammar?.introduces ?? []
     }
 
     func grammarTopic(_ id: String) -> GrammarTopicRow? {
@@ -180,7 +217,30 @@ struct LibraryEntry: Identifiable, Hashable {
     let words: Int
     let order: Int
     /// Not yet reviewed by a native speaker.
-    var isDraft = false
+    let isDraft: Bool
+    /// In a pack release. Only builds for testing hold texts that aren't (HANDOFF.md 6.3).
+    let isReleased: Bool
+
+    init(_ item: PackText) {
+        id = item.id
+        title = item.text.title
+        level = item.level
+        collection = item.pack.title
+        words = item.text.words
+        order = item.text.order
+        isDraft = item.text.isDraft
+        isReleased = item.text.isReleased
+    }
+}
+
+/// A pack's release, as What's new lists it.
+struct PackRelease: Identifiable {
+    let pack: PackManifest
+    let release: PackManifest.Release
+    /// The titles of the texts it added.
+    let titles: [String]
+
+    var id: String { "\(pack.id)#\(release.version)" }
 }
 
 enum AppTab: Hashable {
@@ -202,4 +262,5 @@ enum Route: Hashable {
     case phrase(String)
     case phraseIndex
     case settings
+    case whatsNew
 }

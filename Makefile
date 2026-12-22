@@ -15,18 +15,25 @@ SWIFT_PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swi
 # The app bundles the content database and the starter packs, built by `make content` (tools/).
 # Archives for TestFlight build the real dictionary from the kaikki.org dump; other builds use a
 # dump already in .build/content-sources, or a small sample so they never wait for the download.
-# CONTENT=full|auto|sample overrides.
+# CONTENT=full|auto|sample overrides. Archives also hold only released texts (content/<lang>/texts/*/pack.yaml),
+# as does any build with RELEASED=1; other builds add the unreleased ones, marked so. APPSTORE=1 refuses
+# to build while a released text is still a draft.
 ifneq ($(filter archive archive-% testflight testflight-%,$(MAKECMDGOALS)),)
+CONTENT ?= full
+RELEASED ?= 1
+endif
+ifneq ($(filter release,$(MAKECMDGOALS)),)
 CONTENT ?= full
 endif
 CONTENT ?= auto
+CONTENT_FLAGS = $(if $(filter 1,$(RELEASED) $(APPSTORE)),--released) $(if $(filter 1,$(APPSTORE)),--reviewed)
 APP_PREREQUISITES := content
 # The screenshot walk-through is slow and only for `make screenshots`; the reader's UI tests run.
 TEST_APP_FLAGS := -skip-testing:MaestroUITests/ScreenshotTests
 
 include .apple-ci/apple.mk
 
-.PHONY: help bootstrap test test-tools content coverage check-texts brief draft screenshots ci-linux ci-macos clean
+.PHONY: help bootstrap test test-tools content coverage check-texts brief draft release save-ids update-dictionary screenshots ci-linux ci-macos clean
 
 help:
 	@echo "make bootstrap    XcodeGen and the Xcode project"
@@ -39,6 +46,8 @@ help:
 	@echo "make check-texts [TEXTS=…]   check texts against their level plan and brief"
 	@echo "make brief LEVEL=A2 COLLECTION=… [TITLE=…] [WINDOW=…]   a new brief aimed at the level's gaps"
 	@echo "make draft TEXT=…  draft a brief's text with Claude, then check it"
+	@echo "make release PACK=inverno [LANGUAGE=de] [TEXTS=…] [NOTE=…]   the pack's next release: its new and changed texts"
+	@echo "make save-ids | update-dictionary LANGUAGE=de   save new dictionary IDs, from the pinned or the newest dump"
 	@echo "make screenshots  the main screens on an iPhone and an iPad simulator, into .build/Screenshots"
 	@echo "make ci-linux | ci-macos   what CI runs"
 
@@ -66,9 +75,18 @@ endif
 content:
 	@[ -n "$(CONTENT_LANGUAGES)" ] || { echo "usage: make content [LANGUAGE=it|de]"; exit 2; }
 	@for lang in $(CONTENT_LANGUAGES); do \
-	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang"; \
-	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang || exit 1; \
+	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS)"; \
+	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) || exit 1; \
 	done
+
+# The dictionary IDs in content/<lang>/ids (HANDOFF.md 6.5). A full build fails when it needs an ID they lack,
+# which a change to the dictionary's parsing can cause: run save-ids and commit the result.
+# update-dictionary does the same with kaikki.org's newest dump, and pins it in tools/content-sources.txt.
+save-ids:
+	$(PYTHON) tools/build_content.py --save-ids --language $(LANGUAGE)
+
+update-dictionary:
+	$(PYTHON) tools/build_content.py --refresh --language $(LANGUAGE)
 
 # Texts: level plans in content/<lang>/curriculum, the checker, the coverage report and briefs
 # (tools/maestro_content/curriculum.py). They read the content database, so build it with
@@ -76,7 +94,7 @@ content:
 CONTENT_TOOL := PYTHONPATH=tools $(PYTHON) -m maestro_content
 
 # These read one language, so their content prerequisite builds only that one.
-coverage check-texts brief draft: CONTENT_LANGUAGES = $(LANGUAGE)
+coverage check-texts brief draft release: CONTENT_LANGUAGES = $(LANGUAGE)
 
 coverage: content
 	$(CONTENT_TOOL) coverage --language $(LANGUAGE)
@@ -91,6 +109,13 @@ brief: content
 draft: content
 	@[ -n "$(TEXT)" ] || { echo "usage: make draft TEXT=content/it/texts/<collection>/<id>.md"; exit 2; }
 	$(CONTENT_TOOL) draft --language $(LANGUAGE) $(TEXT)
+
+# A pack's next release (tools/maestro_content/releases.py): adds its unreleased texts, lists the changed
+# ones, and saves their sentence IDs. TEXTS limits it to some, separated by commas. ALLOW_UNLINKED=1 lets
+# through words the dictionary doesn't know.
+release: content
+	@[ -n "$(PACK)" ] || { echo "usage: make release PACK=inverno [LANGUAGE=de] [TEXTS=inverno-09,inverno-10] [NOTE=…]"; exit 2; }
+	$(CONTENT_TOOL) release --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)") $(if $(NOTE),--note "$(NOTE)") $(if $(filter 1,$(ALLOW_UNLINKED)),--allow-unlinked)
 
 # The main screens on an iPhone and an iPad simulator, as PNGs in .build/Screenshots, for checking
 # the UI against the mocks. The reader's UI tests run there too, so they also run on an iPad.
