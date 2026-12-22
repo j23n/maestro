@@ -870,7 +870,7 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
     saved_ids = sentence_ids.load(ids_dir)
     hashes = releases.load_hashes(ids_dir)
     release_lists: dict[str, releases.Pack] = {}
-    source_ids: set[str] = set()  # every text, briefs and unreleased ones too
+    sources: set[tuple[str, str]] = set()  # collection and ID of every text, briefs and unreleased ones too
     lex = Lexicon(conn)
     topic_info = {t.id: drillgen.TopicInfo(t.id, t.title, t.level, t.order, t.summary) for t in topics or []}
     warnings: list[str] = []
@@ -888,7 +888,7 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
             if not f.endswith(".md"):
                 continue
             src = parse_source(os.path.join(root, f), language)
-            source_ids.add(src.id)
+            sources.add((src.collection, src.id))
             if src.status not in STATUSES:
                 errors.append(f"{src.id}: status {src.status!r} must be one of {', '.join(STATUSES)}")
             if src.meta.get("window") and not window_valid(src.meta["window"]):
@@ -921,9 +921,9 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
     stale.extend(f"{name}: releases {text_id}, which has no text (make release PACK={name} drops it)"
                  for text_id, name in missing.items())
 
-    errors.extend(f"{name}: the feature {f.title!r} names {text_id}, which has no text"
+    errors.extend(f"{name}: the feature {f.title!r} names {text_id}, which isn't a text of the collection"
                   for name, pack in release_lists.items() for f in pack.features
-                  for text_id in f.texts if text_id not in source_ids)
+                  for text_id in f.texts if (name, text_id) not in sources)
 
     prefix = grammar.id_prefix(language)
     for collection, items in sorted(collections.items()):

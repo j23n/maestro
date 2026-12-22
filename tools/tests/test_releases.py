@@ -198,7 +198,12 @@ def test_features_ship_with_their_released_texts(world):
         "features:\n  - title: A Bologna\n    line: A family trip\n    texts: [viaggi-01, viaggi-02]\n"
         "  - title: Dopo\n    line: Later\n    texts: [viaggi-03]\n"), encoding="utf-8")
     _, _, errors = world.build()
-    assert errors == ["viaggi: the feature 'Dopo' names viaggi-03, which has no text"]
+    assert errors == ["viaggi: the feature 'Dopo' names viaggi-03, which isn't a text of the collection"]
+    other = world.folder.parent / "altro"
+    other.mkdir()
+    (other / "viaggi-03.md").write_text(TEXT.format(title="Altro", order=3, status="draft").replace(
+        "collection: viaggi", "collection: altro"), encoding="utf-8")
+    assert world.build()[2] == errors, "a text of another collection doesn't count"
     manifest = world.build(released_only=True)[0]
     assert manifest["kind"] == "news"
     assert manifest["features"] == [{"title": "A Bologna", "line": "A family trip", "texts": ["viaggi-01"]}]
