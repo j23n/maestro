@@ -1,0 +1,36 @@
+# Saves a copy of the dictionary dumps that tools/content-sources.txt pins into this repository's
+# content-sources release, because kaikki.org only serves its newest ones. Run it by hand (Actions ›
+# Content sources › Run workflow) after `make update-dictionary` changed a pin. Earlier copies stay, so
+# older commits still build.
+name: Content sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # creates the release and uploads the copies
+
+concurrency:
+  group: content-sources
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download and check the pinned dumps
+        run: python3 tools/build_content.py --export .build/export
+      - name: Upload the copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view content-sources >/dev/null 2>&1 || gh release create content-sources --latest=false \
+            --title "Content sources" \
+            --notes "Copies of the kaikki.org (Wiktionary, CC BY-SA 4.0) dumps the dictionary is built from. Not an app release."
+          # A copy that is already there stays as it is: replacing it deletes it first, and it may be the only one.
+          saved=$(gh release view content-sources --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
+          for copy in .build/export/*.jsonl.gz; do
+            grep -qxF "$(basename "$copy")" <<<"$saved" || gh release upload content-sources "$copy"
+          done

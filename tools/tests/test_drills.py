@@ -45,7 +45,7 @@ def built(db, tmp_path, source=SOURCE):
     src_dir.mkdir(exist_ok=True)
     (src_dir / "test-01.md").write_text(source, encoding="utf-8")
     grammar_topics = grammar.load_all(os.path.join(ROOT, "content", "it", "grammar"))
-    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), "2026.10", topics=grammar_topics)
+    warnings, errors = packs.build_all(db, str(src_dir), str(tmp_path / "packs"), topics=grammar_topics)
     assert errors == []
     return json.loads((tmp_path / "packs" / "test-pack" / "texts" / "test-01.json").read_text(encoding="utf-8"))
 

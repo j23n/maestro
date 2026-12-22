@@ -21,7 +21,7 @@ struct MaestroApp: App {
 
         #if os(macOS)
         Settings {
-            NavigationStack { SettingsView() }
+            NavigationStack { SettingsView().withRoutes() }
                 .frame(minWidth: 480, minHeight: 520)
                 .environment(model)
                 .environment(model.prefs)

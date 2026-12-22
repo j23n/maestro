@@ -71,8 +71,8 @@ import Testing
 
     @Test func manifestCarriesWindowAndStatus() throws {
         let json = """
-        {"id": "inverno", "title": "Inverno", "level": "A1-B2", "formatVersion": 1, "version": 1,
-         "minContentDB": "1", "language": "it", "translationLanguage": "en", "texts": [
+        {"id": "inverno", "title": "Inverno", "level": "A1-B2", "formatVersion": 2, "version": 1,
+         "language": "it", "translationLanguage": "en", "releases": [], "texts": [
           {"id": "inverno-01", "order": 1, "title": "La Befana", "level": "A2", "file": "texts/inverno-01.json",
            "words": 90, "window": "12-01..01-06", "status": "draft"},
           {"id": "inverno-02", "order": 2, "title": "Il presepe", "level": "B1", "file": "texts/inverno-02.json",
@@ -84,7 +84,7 @@ import Testing
         #expect(first.featureWindow == FeatureWindow("12-01..01-06"))
         #expect(!manifest.texts[1].isDraft && manifest.texts[1].featureWindow == nil)
 
-        let library = PackLibrary(packs: [LoadedPack(manifest: manifest, directory: URL(fileURLWithPath: "/tmp"))])
+        let library = PackLibrary(sources: [MemoryPackSource(manifest)])
         let december = try date(2026, 12, 20), june = try date(2026, 6, 20)
         #expect(library.featured(on: december, calendar: calendar).map(\.text.id) == ["inverno-01"])
         #expect(library.featured(on: june, calendar: calendar).isEmpty)

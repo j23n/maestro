@@ -1,0 +1,6 @@
+title: Inverno
+releases:
+  - version: 1
+    date: 2026-10-31
+    note: Eight stories for the winter, from the Christmas market to Carnival
+    adds: [inverno-01, inverno-02, inverno-03, inverno-04, inverno-05, inverno-06, inverno-07, inverno-08]

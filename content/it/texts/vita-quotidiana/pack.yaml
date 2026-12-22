@@ -1,0 +1,6 @@
+title: Vita quotidiana
+releases:
+  - version: 1
+    date: 2026-10-31
+    note: The first texts
+    adds: [vita-quotidiana-01, vita-quotidiana-02, vita-quotidiana-03]

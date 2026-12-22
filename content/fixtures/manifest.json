@@ -2,17 +2,24 @@
   "id": "racconti-brevi",
   "title": "Racconti brevi",
   "level": "B1",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "version": 1,
-  "minContentDB": "2026.10",
   "language": "it",
   "translationLanguage": "en",
+  "releases": [
+    {
+      "version": 1,
+      "date": "2026-10-31",
+      "note": "The first texts"
+    }
+  ],
   "texts": [
     {
       "id": "racconti-brevi-03",
       "order": 3,
       "title": "Il treno per Bologna",
       "file": "texts/racconti-brevi-03.json",
+      "format": 1,
       "words": 640,
       "topics": [
         "family",
@@ -31,30 +38,31 @@
           "preposition-contractions"
         ]
       },
-      "lemmas": [
-        "it:Bologna:propn",
-        "it:a:prep",
-        "it:andare:v",
-        "it:anno:n",
-        "it:che:conj",
-        "it:compiere:v",
-        "it:cui:pron",
-        "it:da:prep",
-        "it:decidere:v",
-        "it:essere:v",
-        "it:estate:n",
-        "it:il:art",
-        "it:in:prep",
-        "it:mio:det",
-        "it:nonno:n",
-        "it:ogni:det",
-        "it:padre:n",
-        "it:però:adv",
-        "it:quando:conj",
-        "it:ragazzo:n",
-        "it:sedici:num",
-        "it:treno:n"
-      ],
+      "lemmas": {
+        "it:Bologna:propn": 1,
+        "it:a:prep": 1,
+        "it:andare:v": 2,
+        "it:anno:n": 2,
+        "it:che:conj": 1,
+        "it:compiere:v": 1,
+        "it:cui:pron": 1,
+        "it:da:prep": 1,
+        "it:decidere:v": 1,
+        "it:essere:v": 1,
+        "it:estate:n": 1,
+        "it:il:art": 2,
+        "it:in:prep": 2,
+        "it:mio:det": 1,
+        "it:nonno:n": 1,
+        "it:ogni:det": 1,
+        "it:padre:n": 1,
+        "it:però:adv": 1,
+        "it:quando:conj": 1,
+        "it:ragazzo:n": 1,
+        "it:sedici:num": 1,
+        "it:treno:n": 1
+      },
+      "since": 1,
       "$note": "lemmas lists only the excerpt's lemmas here; a real manifest lists the whole text's."
     }
   ]

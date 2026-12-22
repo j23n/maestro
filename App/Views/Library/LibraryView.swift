@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// The library (HANDOFF.md 3.5): search, level chips, Continue reading, Good fit, By level.
+/// The library (HANDOFF.md 3.5): search, level chips, New texts, Right now, Continue reading, Good fit, By level.
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -39,12 +39,27 @@ struct LibraryView: View {
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .listRowSeparator(.hidden)
 
+                let news = model.news(opened: Set(progressByText.keys))
+                let newIDs = Set(news.texts.map(\.id))
+                let newTexts = news.texts.filter { levelFilter == nil || $0.level == levelFilter }
+                if !newTexts.isEmpty && search.isEmpty {
+                    Section {
+                        ForEach(newTexts.prefix(6)) { entry in
+                            row(entry, known: known, progress: nil, isNew: true)
+                        }
+                    } header: {
+                        SectionLabel("New texts")
+                    } footer: {
+                        if levelFilter == nil, !news.notes.isEmpty { Text(news.notes.joined(separator: "\n")) }
+                    }
+                }
+
                 let featuredIDs = model.featuredIDs()
                 let featured = filtered.filter { featuredIDs.contains($0.id) }
                 if !featured.isEmpty && search.isEmpty {
                     Section {
                         ForEach(featured) { entry in
-                            row(entry, known: known, progress: progressByText[entry.id])
+                            row(entry, known: known, progress: progressByText[entry.id], isNew: newIDs.contains(entry.id))
                         }
                     } header: {
                         SectionLabel("Right now")
@@ -60,7 +75,7 @@ struct LibraryView: View {
                 if !continuing.isEmpty && search.isEmpty {
                     LabeledSection("Continue reading") {
                         ForEach(continuing.prefix(3)) { entry in
-                            row(entry, known: known, progress: progressByText[entry.id])
+                            row(entry, known: known, progress: progressByText[entry.id], isNew: newIDs.contains(entry.id))
                         }
                     }
                 }
@@ -69,7 +84,7 @@ struct LibraryView: View {
                 if !goodFit.isEmpty && search.isEmpty {
                     Section {
                         ForEach(goodFit.prefix(4)) { entry in
-                            row(entry, known: known, progress: progressByText[entry.id])
+                            row(entry, known: known, progress: progressByText[entry.id], isNew: newIDs.contains(entry.id))
                         }
                     } header: {
                         SectionLabel("Good fit for you")
@@ -83,7 +98,7 @@ struct LibraryView: View {
                     if !texts.isEmpty {
                         Section {
                             ForEach(texts) { entry in
-                                row(entry, known: known, progress: progressByText[entry.id])
+                                row(entry, known: known, progress: progressByText[entry.id], isNew: newIDs.contains(entry.id))
                             }
                         } header: {
                             let done = texts.filter { progressByText[$0.id]?.finishedAt != nil }.count
@@ -93,6 +108,17 @@ struct LibraryView: View {
                                 Text("\(done) of \(texts.count) read").font(.caption).monospacedDigit().foregroundStyle(.secondary)
                             }
                         }
+                    }
+                }
+
+                let locked = model.entriesNeedingUpdate.filter { levelFilter == nil || $0.level == levelFilter }
+                if !locked.isEmpty && search.isEmpty {
+                    Section {
+                        ForEach(locked) { TextRow(entry: $0, knownPercent: nil, progress: nil) }
+                    } header: {
+                        SectionLabel("Needs a newer app")
+                    } footer: {
+                        Text("Update the app to read these texts.")
                     }
                 }
             }
@@ -135,9 +161,10 @@ struct LibraryView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func row(_ entry: LibraryEntry, known: KnownWordsModel, progress: TextProgress?) -> some View {
+    private func row(_ entry: LibraryEntry, known: KnownWordsModel, progress: TextProgress?,
+                     isNew: Bool = false) -> some View {
         NavigationLink(value: Route.practice(entry.id)) {
-            TextRow(entry: entry, knownPercent: known.percent(entry.id), progress: progress)
+            TextRow(entry: entry, knownPercent: known.percent(entry.id), progress: progress, isNew: isNew)
         }
     }
 
@@ -155,6 +182,7 @@ struct TextRow: View {
     let entry: LibraryEntry
     let knownPercent: Int?
     let progress: TextProgress?
+    var isNew = false
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -166,6 +194,15 @@ struct TextRow: View {
                     Text("\(entry.collection) · \(entry.words) words")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    if isNew {
+                        Text("New").font(.caption.weight(.semibold)).foregroundStyle(.tint)
+                    }
+                    if !entry.isReleased {
+                        Text("Unreleased")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Unreleased, only in builds for testing")
+                    }
                     if entry.isDraft {
                         Text("Draft")
                             .font(.caption)

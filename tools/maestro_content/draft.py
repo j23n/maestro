@@ -19,7 +19,7 @@ import sqlite3
 import subprocess
 import sys
 
-from . import curriculum, packs
+from . import curriculum, packs, sentence_ids
 
 MODEL = "claude-opus-5-5"
 ROUNDS = 3  # drafts sent back with findings before giving up
@@ -151,7 +151,8 @@ def findings_for(conn: sqlite3.Connection, args, path: str) -> list[str]:
         src = packs.parse_source(path, getattr(args, "language", None))
     except (packs.PackError, ValueError, KeyError) as exc:
         return [f"The file doesn't parse: {exc}"]
-    text, _ = packs.build_text(packs.Lexicon(conn), src)
+    saved = sentence_ids.load(os.path.join(os.path.dirname(os.path.abspath(args.texts)), "ids"))
+    text, _ = packs.build_text(packs.Lexicon(conn), src, saved.get(src.id))
     out = [f"Build: {e}" for e in packs.validate_text(text, packs.Lexicon(conn))]
     facts = next(t for t in lib.texts if os.path.abspath(t.path) == os.path.abspath(path))
     out += [f"{f.check}: {f.message}" for f in curriculum.check_text(lib, facts) if f.error]

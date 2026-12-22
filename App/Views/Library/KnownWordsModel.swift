@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import PackKit
 
-/// Known % per text (HANDOFF.md 3.5, 5.1): from the catalog's lemma counts, the learner's active
+/// Known % per text (HANDOFF.md 3.5, 5.1): from the packs' lemma counts, the learner's active
 /// Word and Verb form cards, and the texts they finished.
 @MainActor struct KnownWordsModel {
     let fractions: [String: Double]

@@ -70,25 +70,6 @@ CREATE TABLE grammar_topic (
     ord     INTEGER NOT NULL
 );
 
--- Every text the app knows about, downloaded or not (HANDOFF.md 6.3).
-CREATE TABLE catalog_text (
-    id         TEXT PRIMARY KEY,
-    pack_id    TEXT NOT NULL,
-    title      TEXT NOT NULL,
-    level      TEXT NOT NULL,
-    collection TEXT NOT NULL,
-    words      INTEGER NOT NULL,
-    ord        INTEGER NOT NULL,
-    bundled    INTEGER NOT NULL
-);
-
-CREATE TABLE text_lemma (
-    text_id  TEXT NOT NULL,
-    lemma_id TEXT NOT NULL,
-    count    INTEGER NOT NULL,
-    PRIMARY KEY (text_id, lemma_id)
-);
-
 CREATE VIRTUAL TABLE lemma_fts USING fts5 (
     lemma_id UNINDEXED,
     headword,

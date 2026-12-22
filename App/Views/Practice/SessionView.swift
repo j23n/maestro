@@ -178,7 +178,7 @@ struct SessionPlanView: View {
                     Text(target: text.title).font(.system(size: 28, weight: .bold, design: .serif))
                     HStack(spacing: 6) {
                         LevelTag(level: text.level)
-                        Text("\(model.library.entry(for: text.id)?.pack.manifest.title ?? text.collection) · \(text.wordCount) words")
+                        Text("\(model.library.entry(for: text.id)?.pack.title ?? text.collection) · \(text.wordCount) words")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

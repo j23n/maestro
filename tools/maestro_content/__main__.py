@@ -9,7 +9,7 @@ import argparse
 import os
 import sys
 
-from . import build_db, curriculum, frequency, grammar, kaikki, morphit, packs
+from . import build_db, curriculum, frequency, grammar, kaikki, morphit, packs, releases
 from .registry import Registry
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -38,7 +38,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", required=True, help="output folder (gets content.sqlite and packs/)")
     b.add_argument("--language", choices=LANGUAGES, default="it", help="target language; picks the content/<lang>/ defaults")
     b.add_argument("--ids", help="ID registry folder (default content/<lang>/ids)")
+    b.add_argument("--sentences", help="folder of the released texts' sentence IDs (default: --ids)")
     b.add_argument("--save-ids", action="store_true", help="write the updated registry back")
+    b.add_argument("--require-ids", action="store_true", help="fail when the registry lacks an ID the build needs")
+    b.add_argument("--released", action="store_true", help="only the texts a pack.yaml releases")
+    b.add_argument("--reviewed", action="store_true", help="fail when a released text is still a draft (App Store)")
     b.add_argument("--texts", help="default content/<lang>/texts")
     b.add_argument("--grammar", help="default content/<lang>/grammar")
     b.add_argument("--frequency", help="word-frequency list (form count per line); default in content/<lang>/frequency")
@@ -47,7 +51,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for name, text in (("coverage", "write the coverage report"), ("check", "check texts against their level and brief"),
                        ("brief", "propose a brief for the next text"),
-                       ("draft", "draft a brief's text with Claude, then check it")):
+                       ("draft", "draft a brief's text with Claude, then check it"),
+                       ("release", "write a pack's next release")):
         c = sub.add_parser(name, help=text)
         c.add_argument("--language", choices=LANGUAGES, default="it", help="target language; picks the defaults below")
         c.add_argument("--db", help="content.sqlite from make content (default App/Resources/Content/<lang>/)")
@@ -61,6 +66,13 @@ def main(argv: list[str] | None = None) -> int:
             c.add_argument("paths", nargs="*", help="text sources; default: every text")
         elif name == "draft":
             c.add_argument("text", help="the text source whose front matter is the brief")
+        elif name == "release":
+            c.add_argument("--ids", help="where the texts' sentence IDs are saved (default content/<lang>/ids)")
+            c.add_argument("--pack", required=True, help="the collection, such as inverno")
+            c.add_argument("--texts-only", default="", help="only these text IDs, separated by commas")
+            c.add_argument("--note", default="", help="what's new, shown in the app")
+            c.add_argument("--date", default="", help="the release's date (default today)")
+            c.add_argument("--allow-unlinked", action="store_true", help="release texts with words the dictionary lacks")
         else:
             c.add_argument("--level", required=True, choices=curriculum.LEVELS)
             c.add_argument("--collection", required=True)
@@ -74,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{args.db} is missing; run make content first", file=sys.stderr)
             return 2
         return draft.run(args)
+    if args.cmd == "release":
+        return release_command(args)
     if args.cmd != "build":
         return curriculum_command(args)
 
@@ -106,16 +120,19 @@ def main(argv: list[str] | None = None) -> int:
     base_errors = (grammar.check_base(grammar.load_base(base_path, args.language), topics)
                    if os.path.exists(base_path) else [])
 
-    content_version = conn.execute("SELECT value FROM meta WHERE key = 'content_version'").fetchone()[0]
-    warnings, errors = packs.build_all(conn, args.texts, os.path.join(out, "packs"), content_version,
-                                     topics=topics, language=args.language)
+    warnings, errors = packs.build_all(conn, args.texts, os.path.join(out, "packs"), topics=topics,
+                                       language=args.language, ids_dir=args.sentences or args.ids, released_only=args.released,
+                                       reviewed_only=args.reviewed)
     for w in warnings:
         print(f"warning: {w}")
     errors = base_errors + errors
+    unsaved = registry.unsaved()
+    if args.require_ids and unsaved:
+        errors.append(f"{len(unsaved)} dictionary IDs aren't in {args.ids}, such as {', '.join(unsaved[:3])}. "
+                      f"Run make save-ids LANGUAGE={args.language} and commit the result.")
     for e in errors:
         print(f"error: {e}", file=sys.stderr)
-    print(f"texts: {conn.execute('SELECT count(*) FROM catalog_text').fetchone()[0]}, "
-          f"{len(warnings)} linker warnings, {len(errors)} errors")
+    print(f"{len(warnings)} text warnings, {len(errors)} errors")
     build_db.finish(conn)
     if args.save_ids:
         registry.save(args.ids)
@@ -135,6 +152,33 @@ def fill_defaults(args: argparse.Namespace) -> None:
     for key, value in defaults.items():
         if hasattr(args, key) and getattr(args, key) is None:
             setattr(args, key, value)
+
+
+def release_command(args: argparse.Namespace) -> int:
+    import sqlite3
+
+    if not os.path.exists(args.db):
+        print(f"{args.db} is missing; run make content CONTENT=full first", file=sys.stderr)
+        return 2
+    conn = sqlite3.connect(args.db)
+    row = conn.execute("SELECT value FROM meta WHERE key = 'kaikki_dump'").fetchone()
+    if not (row and row[0]):
+        print("a release needs the full dictionary, to check that every word links (make content CONTENT=full)",
+              file=sys.stderr)
+        return 2
+    only = [t.strip() for t in args.texts_only.split(",") if t.strip()]
+    try:
+        made = releases.run(conn, args.texts, args.ids, args.pack, args.language, only, args.note, args.date,
+                            args.allow_unlinked)
+    except (releases.ReleaseError, packs.PackError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if made is None:
+        print(f"{args.pack}: nothing new to release")
+        return 0
+    print(f"{args.pack} release {made.version}: {len(made.adds)} new, {len(made.changes)} changed, {len(made.drops)} dropped")
+    print(f"edit its note in {os.path.join(args.texts, args.pack, releases.FILE)}, then commit it with {args.ids}")
+    return 0
 
 
 def curriculum_command(args: argparse.Namespace) -> int:
