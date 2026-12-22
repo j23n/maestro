@@ -398,6 +398,10 @@ Decided 2026-11-02: German is added to the same app, not as a second app. The pl
 - **Order of releases.** The language-aware build ships at least one release before any German content: an older build would show synced German cards in its deck.
 - **Terms.** Form and grammar names use the target language's own terms: *condizionale passato* for Italian, *Präteritum*, *Dativ*, *Konjunktiv II* for German.
 
+### 5.4 Landing page
+
+A static page on GitHub Pages, from `site/` (`site/README.md`). Its headline switches the whole page between Italian and German. A visitor taps the words of a few sentences from released texts and sees their help, as in the reader. The page lists the released texts, links to TestFlight's public link and has a waitlist form that posts to Keila. It loads nothing from other hosts and sets no cookies.
+
 ## 6. Content
 
 ### 6.1 Sources and licences
