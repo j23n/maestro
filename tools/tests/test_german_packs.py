@@ -358,8 +358,15 @@ def meaning(lex, token):
     ("Ich hole ihn.", "I'll get it.", "ihn", "de:er:pron", "it"),
     ("Ihr Zimmer ist klein.", "Your room is small.", "Ihr", "de:Ihr:det", "your"),
     ("Die Eltern lieben ihre Kinder.", "The parents love their children.", "ihre", "de:ihr:det:2", "their"),
+    ("Lenas Zimmer ist klein.", "Lena's room is small.", "Lenas", "de:Lena:propn", "Lena's"),
+    ("Alle spielen gern.", "Everyone likes playing.", "Alle", "de:all:det", "all"),
+    # An adverb, not the adjective or the conjunction spelled the same.
+    ("Der Bus kommt gleich.", "The bus is coming soon.", "gleich", "de:gleich:adv", ""),
+    ("Die Eltern spielen doch gern.", "The parents like playing, after all.", "doch", "de:doch:adv:2", "after all"),
+    ("Das Buch, das ich hole, ist schön.", "The book that I'm getting is nice.", "das", "de:das:pron", "who, that, which"),
     # The sense the translation has.
     ("Das Zimmer ist zu klein.", "The room is too small.", "zu", "de:zu:adv:2", "too"),
+    ("Ich gehe zu gern ins Kino.", "I like going to the cinema too much.", "zu", "de:zu:adv:2", "too"),
     ("Die Kinder essen gern Eis.", "The children like eating ice cream.", "Eis", "de:Eis:n", "ice cream"),
     ("Das Zimmer ist schön.", "The room is nice.", "schön", "de:schön:adj", "nice"),
     ("Wie geht es dir?", "How are you?", "geht", "de:gehen:v", "to be going; to be all right"),
@@ -376,6 +383,11 @@ def test_an_adjective_is_no_imperative(homographs):
     tokens, _, _ = link(homographs, "Ich glaube, dass die Stadt sehr schön ist.", "I think the city is very beautiful.")
     assert "form" not in tokens["schön"], "schön is also schönen's imperative, which a drill would ask for"
     assert tokens["ist"]["form"] == "ind.pres.3s"
+
+
+def test_a_first_person_verb_without_its_ending(homographs):
+    tokens, _, _ = link(homographs, "Mach ich!", "Will do!")
+    assert (tokens["Mach"]["lemmaID"], tokens["Mach"]["form"]) == ("de:machen:v", "ind.pres.1s")
 
 
 def test_ein_before_bisschen_is_the_article(homographs):
@@ -398,6 +410,21 @@ def test_a_sense_hint_picks_a_sense_or_a_homograph(homographs):
     assert meaning(homographs, tokens["Eis"]) == "ice cream"
     _, _, warnings = link(homographs, "Das Eis{=snow} ist klein.")
     assert any("sense hint 'snow' on 'Eis' matches no sense" in w for w in warnings)
+
+
+def test_a_noun_agrees_with_its_determiner_and_its_hint(homographs):
+    tokens, _, _ = link(homographs, "Die Band ist gern im Kino.", "The band likes being at the cinema.")
+    assert meaning(homographs, tokens["Band"]) == "modern music band", "die: not das Band, the ribbon"
+    assert (tokens["Band"]["case"], tokens["Band"]["gn"], tokens["Die"]["gn"]) == ("nom", "fs", "fs")
+    tokens, _, _ = link(homographs, "Er ist in dem Band{=volume}.")
+    assert tokens["Band"]["gn"] == tokens["dem"]["gn"] == "ms", "der Band, the volume"
+
+
+def test_am_before_an_ordinal_is_no_superlative(homographs):
+    tokens, _, _ = link(homographs, "Das ist am schönsten.")
+    assert "superlative" in tokens["am"]["gloss"]
+    tokens, _, _ = link(homographs, "Das ist am ersten Mai.")
+    assert "superlative" not in tokens["am"].get("gloss", "")
 
 
 def test_a_noun_listed_only_as_a_derived_form_is_an_entry(homographs):

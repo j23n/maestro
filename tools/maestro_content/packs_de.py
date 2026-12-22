@@ -309,6 +309,22 @@ def _form_entry(lex: packs.Lexicon, lemma_id: str) -> bool:
                                            senses[0][1]))
 
 
+def _agreeing(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], surface: str,
+              before: list[Info]) -> list[tuple[str, str, str, str]]:
+    """The readings without the nouns that don't fit the determiner before them, as long as a noun does
+    (die Band, the group, not das Band, the ribbon). Adjectives can stand between the two."""
+    k = len(before) - 1
+    while k >= 0 and before[k].pos == "adj":
+        k -= 1
+    if k < 0 or not before[k].slots:
+        return rows
+    nouns = {r[0]: r[3] for r in rows if r[2] == "n"}
+    fits = {lid for lid, headword in nouns.items()
+            if _noun_slots(lex, Info(pos="n", lemma=lid, headword=headword, tags=_tags(rows, lid)), surface)
+            & before[k].slots}
+    return [r for r in rows if r[2] != "n" or r[0] in fits] if fits else rows
+
+
 def _choose(lex: packs.Lexicon, rows: list[tuple[str, str, str, str]], surface: str, prev_pos: str | None,
             clause_initial: bool, following: tuple[str, int, int, str] | None,
             translation: dict[str, float]) -> tuple[str, str, str, str] | None:
@@ -543,7 +559,7 @@ def _is_too(lex: packs.Lexicon, following: tuple[str, int, int, str]) -> bool:
     if word != word.lower() or determiner(word.lower()) or word.lower() in PRONOUNS:
         return False
     rows = _rows(lex, word)
-    return any(r[2] == "adj" for r in rows) and not any(r[2] == "v" and r[1].startswith("inf") for r in rows)
+    return any(r[2] in ("adj", "adv") for r in rows) and not any(r[2] == "v" and r[1].startswith("inf") for r in rows)
 
 
 def _lemma_with_sense(lex: packs.Lexicon, headword: str, pos: str, words: str) -> str | None:
@@ -670,7 +686,8 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
                 tok["grammar"] = [VERB_LAST_TOPIC]
         else:
             rows = _readings(lex, surface, sentence_start, following)
-            choice = _choose(lex, rows, surface, prev_pos, _clause_initial(raw, idx), following, translation)
+            choice = _choose(lex, _agreeing(lex, rows, surface, infos), surface, prev_pos, _clause_initial(raw, idx),
+                             following, translation)
             if choice is None and lower in ADVERBS:
                 lemma_id, _ = _lemma(lex, ADVERBS[lower], "adv")
                 choice = (lemma_id, "", "adv", ADVERBS[lower]) if lemma_id else None
@@ -682,6 +699,8 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
                 tok["pos"] = "PROPN" if surface[:1].isupper() and not sentence_start else "X"
             else:
                 lemma_id, _, pos, headword = choice
+                if end in sentence.senses:  # Band{=modern music}: that homograph's gender counts for the phrase
+                    lemma_id = (packs.hinted_sense(lex, lemma_id, sentence.senses[end]) or (lemma_id,))[0]
                 _link(tok, lex, lemma_id, _upos(pos, headword, lower))
                 info.pos, info.lemma, info.headword = pos, lemma_id, headword
                 info.tags = _tags(rows, lemma_id)
@@ -848,7 +867,7 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
             tok.setdefault("gloss", "the")
         if info.pos not in ("prep", "conj", "contr"):
             continue
-        if tok["t"].lower() == "am" and i + 1 < len(tokens) and re.fullmatch(r"[a-zäöüß]+sten", tokens[i + 1]["t"]):
+        if tok["t"].lower() == "am" and i + 1 < len(tokens) and _is_superlative(lex, tokens[i + 1]["t"]):
             tok.setdefault("gloss", "(makes a superlative: am besten, best)")
             continue
         target = parts[0] if parts else tok
@@ -870,6 +889,11 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
         if parts and sid != lex.first_sense(lemma_id):
             gloss = next(g for x, g, _ in lex.senses(lemma_id) if x == sid)
             tok.setdefault("gloss", re.sub(r"\s*\[[^\]]*\]\s*", "", gloss))
+
+
+def _is_superlative(lex: packs.Lexicon, word: str) -> bool:
+    """besten and liebsten, not an ordinal (am ersten Mai, am zwanzigsten Mai)."""
+    return word.endswith("sten") and any(tag.startswith("sup") for _, tag, _, _ in _rows(lex, word))
 
 
 def _function_sense(lex: packs.Lexicon, lemma_id: str, english: set[str], case: str | None, time: bool | None,

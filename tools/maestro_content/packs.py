@@ -453,6 +453,13 @@ def homographs(lex: Lexicon, lemma_id: str) -> list[str]:
     return [lemma_id] + [r[0] for r in rows if r[0] != lemma_id]
 
 
+def hinted_sense(lex: Lexicon, lemma_id: str, words: str) -> tuple[str, str] | None:
+    """(lemma ID, sense ID) of the sense a hint names, on the lemma or one of its homographs."""
+    found = [(m[:2], n, other, m[3]) for n, other in enumerate(homographs(lex, lemma_id))
+             for m in _matches(lex, other, words)[:1]]
+    return min(found)[2:] if found else None
+
+
 def apply_sense_hints(lex: Lexicon, sentence: SourceSentence, tokens: list[dict], units: list[dict],
                       warnings: list[str]) -> None:
     """Sets the sense a hint picks (Kurs{=class}) on its token, and on the unit the token belongs to. The
@@ -464,16 +471,13 @@ def apply_sense_hints(lex: Lexicon, sentence: SourceSentence, tokens: list[dict]
             warnings.append(f"sense hint {words!r} is not on a word")
             continue
         unit = next((u for u in units if idx in u["tokens"] and u.get("lemmaID")), None)
-        lemma_id = (unit or {}).get("lemmaID") or tokens[idx].get("lemmaID")
-        linked = lemma_id
-        found = [(m[:2], n, m[3], other) for n, other in enumerate(homographs(lex, linked) if linked else [])
-                 for m in _matches(lex, other, words)[:1]]
-        if found:
-            _, _, sid, lemma_id = min(found)
-        else:
+        linked = (unit or {}).get("lemmaID") or tokens[idx].get("lemmaID")
+        found = hinted_sense(lex, linked, words) if linked else None
+        if found is None:
             glosses = "; ".join(g for _, g, _ in lex.senses(linked)) if linked else "no lemma"
             warnings.append(f"sense hint {words!r} on {tokens[idx]['t']!r} matches no sense of {linked} ({glosses})")
             continue
+        lemma_id, sid = found
         if unit is not None:
             unit.update({"lemmaID": lemma_id, "senseID": sid})
             for i in unit["tokens"]:
