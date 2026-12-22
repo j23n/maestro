@@ -39,6 +39,7 @@ the build checks that every pattern parses (patterns.py).
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import os
 import re
@@ -814,11 +815,18 @@ def validate_text(text: dict, lex: Lexicon | None = None) -> list[str]:
 STATUSES = ("brief", "draft", "reviewed")
 _DAY = r"(?:(\d\d)-(\d\d)|easter[+-]\d{1,3})"
 WINDOW_RE = re.compile(rf"{_DAY}\.\.{_DAY}")
+DATED_WINDOW_RE = re.compile(r"(\d{4}-\d\d-\d\d)\.\.(\d{4}-\d\d-\d\d)")
+WINDOW_FORMS = "12-01..01-06, easter-60..easter-47 or, for one time only, 2027-03-01..2027-04-15"
 _MONTH_DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)  # 02-29 is allowed
 
 
 def window_valid(window: str) -> bool:
-    """Whether a feature window reads like 12-01..01-06 or easter-60..easter-47, with real days."""
+    """Whether a feature window has one of WINDOW_FORMS, with real days and, with years, in order."""
+    if m := DATED_WINDOW_RE.fullmatch(window):
+        try:
+            return _dt.date.fromisoformat(m.group(1)) <= _dt.date.fromisoformat(m.group(2))
+        except ValueError:
+            return False
     m = WINDOW_RE.fullmatch(window)
     if not m:
         return False
@@ -882,8 +890,8 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
             if src.status not in STATUSES:
                 errors.append(f"{src.id}: status {src.status!r} must be one of {', '.join(STATUSES)}")
             if src.meta.get("window") and not window_valid(src.meta["window"]):
-                errors.append(f"{src.id}: window {src.meta['window']!r} must look like 12-01..01-06 "
-                              "or easter-60..easter-47, with real days")
+                errors.append(f"{src.id}: window {src.meta['window']!r} must look like "
+                              f"{WINDOW_FORMS}, with real days")
             if src.status == "brief":
                 continue  # a brief has no text yet
             is_released = missing.pop(src.id, None) == src.collection
