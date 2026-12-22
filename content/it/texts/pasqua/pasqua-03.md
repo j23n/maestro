@@ -29,14 +29,14 @@ speakers: Sara f, Davide m
 > Davide: Li chiamo stasera. || I'll call them tonight.
 @unit Li chiamo | grammar=direct-object-pronouns | gloss=I'll call them | note=*Li* stands for *i tuoi amici*.
 > Sara: Hai guardato il meteo? A Pasquetta piove sempre! || Have you checked the forecast? It always rains on Easter Monday!
-> Davide: Sì, l'ho guardato stamattina: c'è il sole! || Yes, I checked it this morning: it's going to be sunny!
+> Davide: Sì, l'ho guardato stamattina: ci sarà il sole! || Yes, I checked it this morning: it's going to be sunny!
 @unit l'ho guardato | grammar=direct-object-pronouns | gloss=I checked it | note=Before *ho*, *lo* and *la* become *l'*.
 @fn reassure
 
 Lunedì mattina{mattina:n} il cielo è grigio e a mezzogiorno piove forte. || On Monday morning the sky is gray, and at noon it's raining hard.
 @gloss forte = hard, heavily (of rain)
-Ma gli amici non tornano a casa. || But the friends don't go home.
-Mettono la coperta sul pavimento, nel soggiorno di Davide, e fanno il picnic lì. || They put the blanket on the floor, in Davide's living room, and have the picnic there.
+Ma gli amici non rinunciano al picnic. || But the friends don't give up on the picnic.
+Mettono la coperta sul pavimento, nel soggiorno di Davide, e mangiano lì. || They put the blanket on the floor, in Davide's living room, and eat there.
 
 ?? Chi porta il pane? || Who is bringing the bread? @s4
 * Sara || Sara

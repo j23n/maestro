@@ -10,19 +10,19 @@ register: du
 window: easter-66..easter-47
 speakers: Paul m, Opa m
 
-In Rottweil im Süden von Deutschland heißt der Karneval Fastnacht. || In Rottweil in the south of Germany, carnival is called Fastnacht.
-@gloss Fastnacht = Shrovetide
-Paul freut sich das ganze Jahr auf die Fastnacht. || Paul looks forward to Fastnacht all year.
+In Rottweil im Süden von Deutschland heißt der Karneval Fasnet. || In Rottweil in the south of Germany, carnival is called Fasnet.
+@gloss Fasnet = Shrovetide (in the dialect of the southwest)
+Paul freut sich das ganze Jahr auf die Fasnet. || Paul looks forward to Fasnet all year.
 @unit freut sich | grammar=reflexive-verben | gloss=looks forward | note=*Sich freuen auf* means "to look forward to". The pronoun changes with the person: *ich freue mich*, *du freust dich*, *er freut sich*.
-@gloss Fastnacht = Shrovetide
-Früh am Morgen zieht er sich an. || Early in the morning he gets dressed.
+@gloss Fasnet = Shrovetide (in the dialect of the southwest)
+Früh am Morgen zieht er sein Kostüm{=masquerade} an. || Early in the morning he puts on his costume.
 Dann geht er zu seinem Opa. || Then he goes to his grandpa's.
 Opas Kostüm{=masquerade} hat viele Glocken und ist sehr{=very} schwer. || Grandpa's costume has a lot of bells and is very heavy.
-Kurz vor{=in time} acht Uhr treffen sie sich mit{=in the company} den{der:art} anderen vor dem alten Tor. || Shortly before eight o'clock they meet the others in front of the old gate.
+Kurz vor{=in time} acht Uhr treffen sie sich mit{=in the company} den{der:art} anderen am alten Tor. || Shortly before eight o'clock they meet the others at the old gate.
 Dort setzt Opa eine Maske aus Holz auf. || There Grandpa puts on a wooden mask.
 
 > Paul: Ich erkenne dich nicht mehr! || I don't recognize you anymore!
-> Opa: Gut, das ist richtig{richtig:adj} so! || Good, that's how it should be!
+> Opa: Gut, so soll es sein! || Good, that's how it should be!
 > Paul: Wie alt ist die Maske? || How old is the mask?
 > Opa: Mein Großvater hat sie schon getragen{=to wear}. || My grandfather already wore it.
 
@@ -32,14 +32,14 @@ Opa bleibt stehen und schenkt ihm ein Bonbon. || Grandpa stops and gives them a 
 @gloss Bonbon = piece of candy
 Da freut sich das Kind und lacht. || Then the child is happy and laughs.
 
-> Paul: Opa, fühlst du dich noch gut? || Grandpa, do you still feel all right?
+> Paul: Opa, geht es dir noch gut? || Grandpa, are you still all right?
 > Opa: Ja, ich ruhe mich erst am Mittwoch aus! || Yes, I won't rest until Wednesday!
 
-?? Trägt Paul auch eine Maske? || Is Paul wearing a mask too? @s7 = notStated
-?? Wem hat die Maske früher gehört? || Who did the mask belong to before? @s11
+?? Kommt Pauls Vater auch mit? || Does Paul's father come along too? @s6 = notStated
+?? Wer hat die Maske früher getragen? || Who wore the mask before? @s11
 - Pauls Vater || Paul's father
 * Opas Großvater || Grandpa's grandfather
-- Einem Kind || A child
+- Ein Kind || A child
 ?? Warum versteckt sich das Kind? || Why does the child hide? @s13
 - Es ist müde. || They're tired.
 - Es spielt mit Paul. || They're playing with Paul.

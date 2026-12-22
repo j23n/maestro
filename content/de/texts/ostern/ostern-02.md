@@ -20,7 +20,7 @@ Mia und ihr Bruder Ben suchen Eier im Garten. || Mia and her brother Ben are loo
 > Oma: Nein, sie sind nicht im Baum. || No, they aren't in the tree.
 > Ben: Ich sehe keine Eier! || I don't see any eggs!
 > Ben: Ist der Osterhase nicht hier? || Isn't the Easter bunny here?
-> Oma: Doch{doch:adv=on the contrary}, aber er versteckt die Eier gut. || Yes, he is, but he hides the eggs well.
+> Oma: Doch{doch:adv=on the contrary}, aber er hat die Eier gut versteckt. || Yes, he is, but he's hidden the eggs well.
 @fn confirm
 
 Ben sucht hinter dem Haus. || Ben looks behind the house.

@@ -16,7 +16,7 @@ Mia und Papa färben Eier. || Mia and Dad are dyeing eggs.
 @unit hol | grammar=imperativ | gloss=get | note=To tell a friend or a child to do something, drop the *-st* from the *du* form: *du holst*, *hol!*
 @fn ask-help
 > Mia: Hier sind sie! || Here they are!
-> Papa: Leg das Ei in die Farbe. || Put the egg in the dye.
+> Papa: Leg ein Ei in die Farbe. || Put an egg in the dye.
 @gloss Leg = put, lay
 @gloss Farbe = dye (also: color)
 > Mia: Und jetzt? || And now?
@@ -27,7 +27,7 @@ Mia und Papa färben Eier. || Mia and Dad are dyeing eggs.
 > Papa: Gib mir bitte ein Ei. || Give me an egg, please.
 @fn ask-help
 
-Mia malt{=create a painting} einen Hasen auf das Ei. || Mia paints a bunny on the egg.
+Mia malt{=create a painting} einen Hasen auf ein Ei. || Mia paints a bunny on an egg.
 @gloss Hasen = bunny, hare
 Dann zählt Papa die Eier. || Then Dad counts the eggs.
 

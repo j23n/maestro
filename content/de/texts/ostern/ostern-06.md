@@ -37,7 +37,7 @@ danke für deinen Brief! || thank you for your letter!
 Hinter das Sofa lege ich nichts mehr. || I won't put anything behind the sofa anymore.
 @gloss lege = put, lay
 Aber auf dem Tisch findet man die Eier zu schnell. || But on the table, people find the eggs too quickly.
-Schau{=to look (at something} doch mal{=Softening} unter den Tisch! || Why don't you look under the table!
+Schau{=to look (at something} zu Ostern mal{=Softening} unter den Tisch! || At Easter, just look under the table!
 Dein Hanni Hase || Yours, Hanni Hase
 @gloss Hanni = a first name
 

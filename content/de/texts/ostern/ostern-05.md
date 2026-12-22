@@ -14,7 +14,7 @@ Sofia wohnt seit Januar in München. || Sofia has lived in Munich since January.
 Am Freitag vor Ostern will sie einkaufen, aber der Supermarkt ist zu. || On the Friday before Easter she wants to go shopping, but the supermarket is closed.
 Sie ruft Felix an. || She calls Felix.
 
-> Sofia: Weißt du, warum heute alles geschlossen ist? || Do you know why everything is closed today?
+> Sofia: Weißt du, warum heute fast alles geschlossen ist? || Do you know why almost everything is closed today?
 > Felix: Ja, weil heute Karfreitag ist. || Yes, because today is Good Friday.
 @unit weil heute Karfreitag ist | grammar=nebensaetze | gloss=because today is Good Friday | note=After *weil*, *dass* and *wenn*, the verb goes to the end.
 > Sofia: Dann gehen wir heute Abend tanzen! || Then let's go dancing tonight!
@@ -23,12 +23,12 @@ Sie ruft Felix an. || She calls Felix.
 @fn object
 > Sofia: Wirklich? || Really?
 > Felix: Ja, viele Leute finden, dass dieser Tag still{still:adj} sein soll. || Yes, many people think that this day should be quiet.
-> Sofia: Und was esse ich, wenn ich nichts kaufen kann{=to be able}? || And what am I going to eat if I can't buy anything?
-> Felix: Komm zu mir! || Come to my place!
+> Sofia: Und was esse ich, wenn ich nicht einkaufen kann{=to be able}? || And what am I going to eat if I can't go shopping?
+> Felix: Komm doch zu mir! || Come to my place!
 > Felix: Ich koche Fisch, weil meine Familie das immer so macht{=to do}. || I'm cooking fish, because my family always does it that way.
 > Sofia: Hast du denn genug zu Hause? || But do you have enough at home?
-> Felix: Ja, ich habe gestern für drei Tage eingekauft. || Yes, yesterday I bought enough for three days.
-> Felix: Letztes Jahr habe ich vergessen, dass alles zu{zu:adj} ist! || Last year I forgot that everything is closed!
+> Felix: Ja, ich habe gestern schon eingekauft. || Yes, I already went shopping yesterday.
+> Felix: Letztes Jahr habe ich vergessen, dass die Geschäfte geschlossen sind! || Last year I forgot that the stores are closed!
 
 ?? Warum ist der Supermarkt zu? || Why is the supermarket closed? @s5
 - Weil es schon spät ist || Because it's already late

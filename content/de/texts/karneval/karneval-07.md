@@ -12,7 +12,9 @@ speakers: Thomas m, Moni f
 
 Mein Onkel Thomas trug seit dreißig Jahren einen Schnurrbart. || My uncle Thomas had worn a moustache for thirty years.
 @unit trug | grammar=praeteritum | gloss=wore, had | note=*Trug* is the *Präteritum* of *tragen*. Stories are told in it, and strong verbs change their vowel.
-Niemand in unserem Dorf kannte sein Gesicht ohne ihn. || No one in our village knew his face without it.
+Nicht einmal meine Tante Moni kannte sein Gesicht ohne ihn. || Not even my aunt Moni knew his face without it.
+@unit Nicht einmal | gloss=not even
+@gloss Moni = a first name, short for Monika
 Dann suchte der Karnevalsverein Leute für das neue Dreigestirn. || Then the carnival club was looking for people for the new Dreigestirn.
 @gloss Karnevalsverein = carnival club
 @gloss Dreigestirn = the three leaders of a carnival (prince, farmer and maiden)
@@ -29,9 +31,8 @@ Also blieb für Thomas nur die Jungfrau, die traditionell ein Mann spielt. || So
 
 Im Januar kam das halbe Dorf in den Saal. || In January half the village came to the hall.
 Wer fünf Euro spendete, durfte ein Stück vom Bart abschneiden. || Anyone who donated five euros could cut off a piece of the beard.
-Zuerst kam meine Tante Moni, dann kamen die Nachbarn, und zum Schluss nahm ich die Schere. || First came my aunt Moni, then the neighbors, and at the end I took the scissors.
+Zuerst kamen die Nachbarn, dann kam Tante Moni, und zum Schluss nahm ich die Schere. || First came the neighbors, then Aunt Moni, and at the end I took the scissors.
 @unit zum Schluss | gloss=at the end
-@gloss Moni = a first name, short for Monika
 Das Geld bekam der Kindergarten. || The money went to the kindergarten.
 Als der Friseur fertig war, wurde es im Saal still. || When the barber was finished, the hall went quiet.
 @unit Als der Friseur fertig war | grammar=nebensaetze | gloss=when the barber was finished | note=*Als* is "when" for one moment in the past. The verb goes to the end of its clause.
@@ -40,7 +41,7 @@ Ohne Bart sah Thomas zehn Jahre jünger aus. || Without the beard Thomas looked 
 > Moni: Diesen Mann kenne ich nicht, aber er darf mich nach Hause bringen. || I don't know this man, but he may take me home.
 
 Nach dem Karneval sollte der Bart eigentlich wieder wachsen. || After carnival the beard was actually supposed to grow back.
-Am Aschermittwoch schenkte meine Tante ihm einen Rasierapparat. || On Ash Wednesday my aunt gave him a razor.
+Am Aschermittwoch schenkte ihm meine Tante einen Rasierapparat. || On Ash Wednesday my aunt gave him a razor.
 
 ?? Welche Rolle bekommt Thomas? || Which part does Thomas get? @s6
 - Den Prinzen || The prince

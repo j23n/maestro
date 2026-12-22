@@ -19,7 +19,7 @@ speakers: Paolo m, Signora Greco f
 > Signora Greco: Non potrebbe controllare ancora{=again} una volta? || Couldn't you check one more time?
 @unit potrebbe | grammar=condizionale-presente | gloss=could you | note=The *condizionale* of *potere* makes a request polite: *Potrebbe controllare?* is softer than *Può controllare?*
 @fn propose-politely
-> Paolo: Dentro non c'è posto, ma avrei un tavolo fuori, sotto l'albero. || There's no room inside, but I'd have a table outside, under the tree.
+> Paolo: Dentro non c'è posto, ma avrei un tavolo fuori, sotto un albero. || There's no room inside, but I'd have a table outside, under a tree.
 > Signora Greco: Fuori? E se piove? A Pasquetta piove sempre! || Outside? And what if it rains? It always rains on Easter Monday!
 @fn express-doubt
 > Paolo: Non sempre, signora: diciamo una volta su due. || Not always, ma'am: let's say every other time.
@@ -47,4 +47,4 @@ speakers: Paolo m, Signora Greco f
 - La figlia || The daughter
 - Paolo || Paolo
 * Il marito || The husband
-?? Il marito sa della telefonata? || Does the husband know about the call? @s17 = no
+?? La famiglia Greco ha già mangiato da Paolo? || Has the Greco family eaten at Paolo's before? @s14 = notStated

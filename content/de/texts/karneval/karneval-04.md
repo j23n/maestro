@@ -12,7 +12,7 @@ speakers: Lena f, Jonas m, Mädchen f
 
 Am Rosenmontag stehen Lena und Jonas an einer großen Straße in Köln. || On Carnival Monday Lena and Jonas are standing by a big street in Cologne.
 @gloss Rosenmontag = Carnival Monday
-Jonas trägt graue Ohren und eine warme Jacke. || Jonas is wearing gray ears and a warm jacket.
+Jonas ist eine Katze: Er trägt graue Ohren und eine warme Jacke. || Jonas is a cat: he's wearing gray ears and a warm jacket.
 @unit eine warme Jacke | grammar=adjektivdeklination | gloss=a warm jacket | note=An adjective before a noun takes an ending: *eine warme Jacke*, *ein roter Schirm*, *mit einer vollen Tasche*.
 Sie warten schon zwei lange Stunden. || They've already been waiting for two long hours.
 Dann hören sie laute Musik, und der erste Wagen kommt. || Then they hear loud music, and the first float comes.
@@ -20,8 +20,7 @@ Dann hören sie laute Musik, und der erste Wagen kommt. || Then they hear loud m
 
 > Lena: Du musst laut{laut:adj} rufen: „Kamelle!“ || You have to shout loudly: "Kamelle!"
 > Jonas: Was bedeutet das{das:pron=this, that}? || What does that mean?
-> Lena: Das ist ein kölsches Wort für Bonbons. || It's a Cologne word for candy.
-@gloss Bonbons = pieces of candy
+> Lena: Das ist ein kölsches Wort für Süßigkeiten. || It's a Cologne word for candy.
 
 Auf dem Wagen stehen Leute in bunten Kostümen. || On the float are people in colorful costumes.
 @gloss Wagen = float (in a parade)
@@ -43,7 +42,7 @@ Am Abend hat Jonas kalte Füße, volle Taschen und einen neuen Schirm. || In the
 
 ?? Was bedeutet „Kamelle“? || What does "Kamelle" mean? @s7
 - Blumen || Flowers
-* Bonbons || Candy
+* Süßigkeiten || Candy
 - Kostüme || Costumes
 ?? Was macht das Mädchen mit dem Schirm? || What does the girl do with the umbrella? @s16,s17
 * Es fängt Bonbons. || She catches candy.

@@ -187,6 +187,10 @@ struct ReadingRow: View {
                         Text(target: "\(reading.surface) = \(([base] + clitics).joined(separator: " + "))")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
+                    if case .contraction(let parts) = reading.via {
+                        Text(target: "\(reading.surface) = \(parts.joined(separator: " + "))")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
                     if case .compound(let parts) = reading.via {
                         Text(target: "\(reading.surface) = \(parts.joined(separator: " + "))")
                             .font(.subheadline).foregroundStyle(.secondary)

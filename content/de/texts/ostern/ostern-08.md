@@ -34,19 +34,19 @@ Dann legte sie das Ei in gelbe Farbe, setzte neues Wachs darauf{=on it} und legt
 @unit zum Schluss | gloss=at the end
 @gloss Farbe = dye (also: color)
 Unter dem Wachs blieb es weiß und gelb. || Under the wax it stayed white and yellow.
-Daniel versuchte es auch, aber seine Dreiecke sahen wie Kartoffeln aus. || Daniel tried too, but his triangles looked like potatoes.
+Daniel malte{=create a painting} eine Sonne, aber sie sah wie eine Kartoffel aus. || Daniel painted a sun, but it looked like a potato.
 
 > Frau Noack: An Ihrer Stelle würde ich langsamer arbeiten. || If I were you, I'd work more slowly.
 @unit An Ihrer Stelle | gloss=if I were you | note=Literally "in your place". It introduces advice with *würde*.
 
-Nach drei Stunden hielt er sein Ei neben die Kerze. || After three hours he held his egg next to the candle.
+Nach drei Stunden hielt er sein Ei über die Kerze. || After three hours he held his egg over the candle.
 Dann wischte er das weiche Wachs ab. || Then he wiped off the soft wax.
-Plötzlich waren die Kartoffeln eine kleine gelbe Sonne. || Suddenly the potatoes were a little yellow sun.
+Plötzlich war die Kartoffel wirklich eine kleine Sonne. || Suddenly the potato really was a little sun.
 
 > Daniel: Fertig! Ein Ei für mein Patenkind. || Done! An egg for my godchild.
-> Frau Noack: Sehr schön, aber ein Patenkind bekommt bei uns drei Eier. || Very nice, but here a godchild gets three eggs.
+> Frau Noack: Sehr schön, aber nach altem Brauch bekommt ein Patenkind drei Eier. || Very nice, but by old custom a godchild gets three eggs.
 
-Daniel hatte seine Jacke schon in der Hand, aber er setzte sich wieder. || Daniel already had his jacket in his hand, but he sat down again.
+Daniel hatte seine Jacke schon in der Hand, aber er setzte sich wieder hin. || Daniel already had his jacket in his hand, but he sat down again.
 
 ?? Was braucht man für diese Technik? || What do you need for this technique? @s3
 * Wachs und eine Feder || Wax and a feather
@@ -56,5 +56,5 @@ Daniel hatte seine Jacke schon in der Hand, aber er setzte sich wieder. || Danie
 - Glück in der Liebe || Luck in love
 * Schutz vor dem Bösen || Protection from evil
 - Viel Geld || A lot of money
-?? Kann Daniel jetzt nach Hause gehen? || Can Daniel go home now? @s17,s18 = no
+?? Geht Daniel jetzt nach Hause? || Does Daniel go home now? @s17,s18 = no
 ?? Hat Frau Noack selbst Kinder? || Does Ms. Noack have children of her own? @s17 = notStated

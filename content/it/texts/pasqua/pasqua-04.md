@@ -9,7 +9,7 @@ recycle: passato-prossimo, direct-object-pronouns
 register: tu
 window: easter-28..easter+1
 
-Nella mia famiglia, a Pasqua, si gioca con le uova sode. || In my family, at Easter, we play with hard-boiled eggs.
+Nella mia famiglia, a Pasqua si gioca con le uova sode. || In my family, at Easter, we play with hard-boiled eggs.
 @gloss sode = hard-boiled
 Due persone si siedono al tavolo e battono un uovo contro l'altro. || Two people sit down at the table and knock one egg against the other.
 @unit si siedono | grammar=reflexive-verbs | gloss=sit down | note=*Sedersi* is reflexive: *mi siedo*, *ti siedi*, *si siede*, *si siedono*.
@@ -21,11 +21,11 @@ L'anno scorso mi sono seduto davanti a lei. || Last year I sat down in front of 
 «Sei{essere:v} pronto{pronto:adj}, Marco?» mi ha chiesto. || "Are you ready, Marco?" she asked me.
 Toc! Il mio uovo si è rotto, il suo no{no:adv}. || Tock! My egg broke, hers didn't.
 @gloss Toc = tock, the sound of a knock
-Poi ha battuto anche mia sorella, mio zio e il vicino. || Then she beat my sister, my uncle and the neighbor too.
+Poi la nonna ha battuto anche mia sorella, mio zio e il vicino. || Then Grandma beat my sister, my uncle and the neighbor too.
 Dopo il caffè la nonna si è addormentata sul divano. || After coffee Grandma fell asleep on the sofa.
 Io mi sono avvicinato piano{piano:adv=carefully}, ho preso il suo uovo e l'ho guardato bene{bene:adv}. || I went up to her carefully, took her egg and had a good look at it.
 @unit l'ho guardato | grammar=direct-object-pronouns | gloss=looked at it
-Non era un uovo: era di legno! || It wasn't an egg: it was made of wood!
+Non era un uovo vero: era di legno! || It wasn't a real egg: it was made of wood!
 In quel momento la nonna ha aperto un occhio. || At that moment Grandma opened one eye.
 «Bravo, hai trovato il segreto» ha detto. «L'anno prossimo vinci tu.» || "Well done, you've found the secret," she said. "Next year you'll win."
 

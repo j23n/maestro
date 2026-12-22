@@ -1,4 +1,4 @@
-# La colomba senza testa
+# La colomba di Giulia
 level: A1
 collection: pasqua
 order: 2
@@ -18,7 +18,7 @@ speakers: Signor Conti m, Pasticciera f, Giulia f
 @unit lo zucchero | grammar=articles | gloss=the sugar | note=*Lo* replaces *il* before *z*, and before *s* + consonant: *lo zucchero*, *lo studente*.
 > Giulia: Papà, dov'è la testa? || Dad, where's the head?
 > Signor Conti: Quale testa? || What head?
-> Giulia: La colomba{=dove} ha una testa e gli occhi! || A dove has a head and eyes!
+> Giulia: La colomba{=dove} ha la testa e gli occhi! || A dove has a head and eyes!
 > Pasticciera: È vero, ma ci sono le ali! || That's true, but there are the wings!
 
 A casa Giulia mangia un'ala. || At home Giulia eats a wing.

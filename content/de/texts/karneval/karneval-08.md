@@ -22,11 +22,11 @@ Ein Mann, der wie ein Priester aussieht, hält eine Rede. || A man who looks lik
 @unit dass wir zu viel getrunken haben | grammar=nebensaetze | gloss=that we drank too much | note=In a clause with *dass*, the verb goes to the end. In the *Perfekt* that is *haben* or *sein*.
 > Alle: Der Nubbel! || The Nubbel!
 @gloss Nubbel = the straw doll that takes the blame for everything people did during carnival
-> Redner: Wer ist schuld, dass wir kein Geld mehr haben? || Whose fault is it that we have no money left?
+> Redner: Wer ist schuld, dass wir unsere Schlüssel verloren haben? || Whose fault is it that we lost our keys?
 > Alle: Der Nubbel! || The Nubbel!
 @gloss Nubbel = the straw doll that takes the blame for everything people did during carnival
 > Redner: Und wer ist schuld, dass unsere Nachbarn nicht schlafen konnten{=to be able}? || And whose fault is it that our neighbors couldn't sleep?
-> Amira: Aber wir haben doch so laut gesungen! || But we were the ones singing so loudly!
+> Amira: Aber das waren doch wir! Wir haben so laut gesungen! || But that was us! We were singing so loudly!
 @unit haben … gesungen | grammar=perfekt | gloss=sang, were singing
 
 Einen Moment lang sagt niemand etwas{etwas:pron}. || For a moment no one says anything.
@@ -45,7 +45,7 @@ Amira kommt eine Stunde zu spät ins Büro, wo ihr Chef schon wartet. || Amira g
 - Ein Priester || A priest
 * Eine Puppe aus Stroh || A straw doll
 - Eine Kneipe || A pub
-?? Wer hat die Nachbarn geweckt? || Who woke the neighbors? @s9,s10
+?? Wer war zu laut? || Who was too loud? @s9,s10
 * Amira und die anderen || Amira and the others
 - Amiras Chef || Amira's boss
 - Die Musik im Büro || The music at the office

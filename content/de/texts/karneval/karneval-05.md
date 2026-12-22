@@ -34,7 +34,7 @@ Plötzlich ist es im Zug ganz still. || Suddenly it's very quiet on the train.
 @gloss Helau = the carnival cry of Düsseldorf
 
 In Düsseldorf steigen beide aus. || In Düsseldorf they both get off.
-Herr Rossi hebt den Arm und ruft laut: „Helau!“ || Mr. Rossi raises his arm and shouts loudly: "Helau!"
+Herr Rossi hebt beide Arme und ruft laut: „Helau!“ || Mr. Rossi raises both arms and shouts loudly: "Helau!"
 @gloss Rossi = a last name
 @gloss Helau = the carnival cry of Düsseldorf
 Frau Krüger lacht: „Sehr gut!“ || Ms. Krüger laughs: "Very good!"
@@ -46,7 +46,7 @@ Dann sagt sie leise: „Alaaf! Ich komme aus Köln.“ || Then she says quietly:
 - Alaaf || Alaaf
 * Helau || Helau
 - Kamelle || Kamelle
-?? Wo sprechen die beiden? || Where do the two talk? @s2
+?? Wo treffen sich die beiden? || Where do the two meet? @s2
 - In einem Café || In a café
 - Auf der Straße || In the street
 * Im Zug || On the train

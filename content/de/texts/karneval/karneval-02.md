@@ -23,19 +23,19 @@ Herr Weber{Weber:propn} kommt aus Hamburg und ist neu im Büro. || Mr. Weber is 
 @fn thank
 > Frau Kaya: Wo ist denn meine Schere? || Now where are my scissors?
 @fn ask-where
-> Herr Weber: Ihre Schere? Sie ist hier. || Your scissors? They're here.
+> Herr Weber: Ihre Schere? Hier ist sie. || Your scissors? Here they are.
 @fn say-where
 
 Frau Kaya nimmt ihre Schere. || Ms. Kaya takes her scissors.
 @gloss Kaya = a last name
-Dann schneidet sie seine Krawatte ab. || Then she cuts off his tie.
+Dann schneidet sie ihm die Krawatte ab. || Then she cuts off his tie.
 
 > Herr Weber: Meine Krawatte! || My tie!
 > Frau Kaya: Heute ist unser Tag, Herr Weber{Weber:propn}! || Today is our day, Mr. Weber!
-> Frau Kaya: Und hier ist Ihr Kuss. || And here's your kiss.
+> Frau Kaya: Und hier ist Ihr Kuss: eine Krawatte, ein Kuss! || And here's your kiss: one tie, one kiss!
 
 Alle lachen, und Herr Weber{Weber:propn} lacht auch. || Everyone laughs, and Mr. Weber laughs too.
-Jetzt hängt seine Krawatte an der Wand. || Now his tie is hanging on the wall.
+Jetzt hängt seine halbe Krawatte an der Wand. || Now half his tie is hanging on the wall.
 Dort hängen schon zehn Krawatten. || Ten ties are already hanging there.
 
 ?? Wer hat heute eine Schere? || Who has scissors today? @s2

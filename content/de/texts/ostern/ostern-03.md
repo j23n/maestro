@@ -12,7 +12,8 @@ speakers: Verkäuferin f, Herr Yilmaz m, Lea f
 > Herr Yilmaz: Hallo! Haben Sie ein Osterlamm? || Hello! Do you have an Easter lamb?
 @gloss Osterlamm = a cake in the shape of a lamb
 @fn greet
-> Verkäuferin: Ein Lamm aus Kuchen? Ja, am Samstag. || A lamb made of cake? Yes, on Saturday.
+> Verkäuferin: Ein Osterlamm? Ja, wir backen am Samstag. || An Easter lamb? Yes, we're baking on Saturday.
+@gloss Osterlamm = a cake in the shape of a lamb
 > Herr Yilmaz: Um wie viel Uhr? || At what time?
 > Verkäuferin: Wir öffnen um sieben Uhr. || We open at seven o'clock.
 > Herr Yilmaz: Gut, ich komme am Samstag um sieben! || Good, I'll come on Saturday at seven!
@@ -29,7 +30,7 @@ Es hat zwei Augen aus Schokolade. || It has two chocolate eyes.
 Am Abend ist das Lamm noch da. || In the evening the lamb is still there.
 Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats an ear.
 
-> Herr Yilmaz: Ist das Lamm gut? || Is the lamb good?
+> Herr Yilmaz: Schmeckt das Lamm? || Does the lamb taste good?
 > Lea: Leise, Papa! Es hat noch ein Ohr! || Quiet, Dad! It still has one ear!
 
 ?? Wann kauft Herr Yilmaz das Lamm? || When does Mr. Yilmaz buy the lamb? @s5
@@ -40,4 +41,4 @@ Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats a
 - Sie hat kein Messer. || She doesn't have a knife.
 * Das Lamm sieht sie. || The lamb can see her.
 - Sie mag keinen Kuchen. || She doesn't like cake.
-?? Isst Herr Yilmaz auch ein Ohr? || Does Mr. Yilmaz eat an ear too? @s11 = notStated
+?? Kauft Herr Yilmaz auch Eier? || Does Mr. Yilmaz buy eggs too? @s5 = notStated

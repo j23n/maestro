@@ -12,7 +12,7 @@ speakers: Max m, Lena f
 Am Samstag vor{=in time} Ostern gibt{=on offer} es in Lenas Dorf ein großes Feuer. || On the Saturday before Easter there's a big fire in Lena's village.
 Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood for weeks.
 
-> Max: Dieses Jahr ist der Berg höher als unser Haus! || This year the pile is higher than our house!
+> Max: Dieses Jahr ist der Berg aus Holz höher als euer Haus! || This year the pile of wood is higher than your house!
 @unit höher als | grammar=komparation | gloss=higher than | note=Comparisons add *-er* and use *als*: *schön*, *schöner als*. *Hoch* is irregular: *höher*.
 @gloss Berg = pile (usually: mountain)
 > Lena: Nein, er ist nur so hoch{hoch:adj} wie{wie:conj=as} ein Bus. || No, it's only as high as a bus.
@@ -22,15 +22,15 @@ Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood fo
 @gloss Berg = pile (usually: mountain)
 > Lena: Das ist natürlich{natürlich:adv=of course} am wichtigsten. || That's the most important thing, of course.
 
-Am Nachmittag sucht Max im Holz nach kleinen Tieren. || In the afternoon Max looks for small animals in the wood.
+Am Nachmittag bringen die Leute das Holz an einen neuen Platz. || In the afternoon people move the wood to a new spot.
+Max sucht dort nach kleinen Tieren. || Max looks for small animals there.
 Er findet einen Igel und bringt ihn in den Garten. || He finds a hedgehog and takes it to the garden.
 Dort ist es sicherer. || It's safer there.
 Am Abend zünden die Leute das Feuer an. || In the evening people light the fire.
 @gloss Feuer = fire
 Zuerst ist es klein, aber dann wird es heller und heißer. || At first it's small, but then it gets brighter and hotter.
-Die Kinder essen Würstchen, und die Eltern trinken lieber Bier. || The children eat sausages, and the parents prefer to drink beer.
+Die Kinder essen Würstchen, und die Eltern trinken Bier. || The children eat sausages, and the parents drink beer.
 @gloss Würstchen = small sausages, frankfurters
-@gloss lieber = rather (trinken lieber: prefer to drink)
 
 > Lena: Ich finde das Osterfeuer schöner als Silvester. || I think the Easter fire is nicer than New Year's Eve.
 @gloss Osterfeuer = Easter fire
@@ -41,11 +41,11 @@ Die Kinder essen Würstchen, und die Eltern trinken lieber Bier. || The children
 - Höher als das Haus || Higher than the house
 * So hoch wie ein Bus || As high as a bus
 - So klein wie ein Igel || As small as a hedgehog
-?? Was findet Max im Holz? || What does Max find in the wood? @s8
+?? Was findet Max im Holz? || What does Max find in the wood? @s9
 * Einen Igel || A hedgehog
 - Ein Ei || An egg
 - Eine Katze || A cat
-?? Was gefällt Lena besser? || What does Lena like better? @s13
+?? Was gefällt Lena besser? || What does Lena like better? @s14
 - Silvester || New Year's Eve
 * Das Osterfeuer || The Easter fire
 - Der Winter || Winter
