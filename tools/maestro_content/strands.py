@@ -22,12 +22,14 @@ works from the text alone, so a text without tags or glosses simply gets fewer d
 
 from __future__ import annotations
 
+import functools
 import re
 import sqlite3
 
 from . import patterns
 from .drills import Candidate, Forms, _neutral, _seed, form_key, form_person, headword
 from .normalize import drill_key, fold, utf16_len
+from .packs import is_es_gibt
 
 LIMITS = {"words": 6, "verbs": 6, "say": 5}
 CORE = 3  # the first drills of each strand are the Short session's
@@ -77,18 +79,66 @@ def _close(a: str, b: str) -> bool:
 _NOTE = re.compile(r"\[[^\]]*\]|\([^()]*(?:\([^()]*\)[^()]*)*\)")
 
 
+# Words a shortened gloss doesn't end on: "the presents or treats received by".
+_DANGLING = re.compile(r"(?:[\s,]+(?:a|an|the|of|by|in|on|at|to|for|from|with|or|and|that|which|who|as|is|are))+$")
+_FUNCTION_WORDS = {"the", "and", "for", "from", "with", "that", "which", "who", "someone", "something", "one", "etc",
+                   "especially", "used", "make", "have", "get", "take", "any", "person", "people", "thing"}
+# A gloss that describes a use or leans on the one before it says nothing as an option.
+_NO_OPTION = re.compile(r"^(used|indicates|expresses|introduces|forms|synonym|translated|proverb)\b|\bsuch an?\b", re.IGNORECASE)
+# Senses of these tags are no options either: Obst as "cocaine".
+_COARSE = {"slang", "vulgar", "derogatory", "offensive", "pejorative", "obsolete", "archaic", "dated", "euphemistic"}
+
+
 def short_gloss(gloss: str) -> str:
     """A sense gloss as a short option: the first meaning, without notes in brackets."""
     g = " ".join(_NOTE.sub(" ", gloss).split(";")[0].split()).replace(" ,", ",").strip().rstrip(",.:")
     if len(g) > 40:
-        g = g[:40].rsplit(" ", 1)[0]
+        whole = g[:41].rpartition(",")[0]
+        g = whole or _DANGLING.sub("", g[:41].rpartition(" ")[0])
     return g
+
+
+# English words too close to tell apart as options, where the dictionary lists them in separate senses of one
+# word. Add a group when a proofread drill has two right answers.
+SAME_ENOUGH = [
+    {"journey", "trip"}, {"flat", "apartment", "domicile", "residence"}, {"new", "modern", "recent"},
+    {"grandma", "elderly"}, {"grandpa", "elderly"}, {"cold", "chill", "chilly"}, {"empty", "clear", "drain"},
+    {"walk", "proceed", "progress"}, {"village", "backwater", "burg"}, {"parliament", "assembly"},
+    {"luck", "happiness", "chance"}, {"elementary", "basic"}, {"weather", "storm"}, {"table", "desk"},
+    {"cabinet", "closet"}, {"covered", "overcast", "veiled"}, {"yet", "still"},
+]
+
+
+def _alike(a: str, b: str) -> bool:
+    """Whether two glosses share a word or have two too close to tell apart, so that both may be right: cat
+    and female house cat, walnut and walnut tree, sun and sunshine, journey and trip."""
+    one, two = ({re.sub(r"ies$", "y", w) for w in re.findall(r"[a-z]{3,}", g.lower()) if w not in _FUNCTION_WORDS}
+                for g in (a, b))
+    if any(one & group and two & group for group in SAME_ENOUGH):
+        return True
+    return any(x == y or min(len(x), len(y)) >= 3 and (x.startswith(y) or y.startswith(x)) for x in one for y in two)
 
 
 def gloss_parts(gloss: str) -> set[str]:
     """The meanings a gloss lists: "to celebrate, to party" -> {"to celebrate", "to party"}."""
     plain = _NOTE.sub(" ", gloss)
     return {fold(" ".join(p.split())) for p in re.split(r"[,;]", plain) if p.strip()}
+
+
+@functools.lru_cache(maxsize=2)
+def _listed_together(conn: sqlite3.Connection) -> dict[str, set[str]]:
+    """Each meaning with those listed beside it in a gloss of the dictionary, without "to" and articles."""
+    out: dict[str, set[str]] = {}
+    for (gloss,) in conn.execute("SELECT gloss FROM sense WHERE retired = 0"):
+        parts = {_plain(p) for p in gloss_parts(gloss)}
+        if 1 < len(parts) < 9:
+            for p in parts:
+                out.setdefault(p, set()).update(parts - {p})
+    return out
+
+
+def _plain(meaning: str) -> str:
+    return re.sub(r"^(to|an?|the) ", "", meaning)
 
 
 class Lexicon:
@@ -124,6 +174,19 @@ class Lexicon:
         senses = self.senses(lemma_id)
         return senses[0][1] if senses and not sense_id else None
 
+    def other_meanings(self, lemma_id: str, sense_id: str | None) -> list[str]:
+        """The glosses of a lemma's other senses, without slang and coarse ones."""
+        if self.conn is None:
+            return []
+        rows = self.conn.execute("SELECT id, gloss, tags FROM sense WHERE lemma_id = ? AND retired = 0 ORDER BY ord",
+                                 (lemma_id,)).fetchall()
+        return [g for sid, g, tags in rows if sid != sense_id and not _COARSE & set((tags or "").split())
+                and not _NO_OPTION.search(g)]
+
+    def synonyms(self, meaning: str) -> set[str]:
+        """The meanings that some gloss in the dictionary lists next to this one: "journey, trip"."""
+        return _listed_together(self.conn).get(meaning, set()) if self.conn is not None else set()
+
     def word(self, lemma_id: str) -> str:
         row = self.lemma(lemma_id)
         return row[0] if row else headword(lemma_id)
@@ -157,8 +220,8 @@ def new_words(text: dict, lex: Lexicon, known_rank: int | None) -> list[dict]:
                 continue
             row = lex.lemma(lemma_id)
             rank = row[2] if row else None
-            hand = tok.get("gloss")
-            gloss = hand or lex.gloss(lemma_id, tok.get("senseID"))
+            hand = None if is_es_gibt(s["tokens"], i) else tok.get("gloss")
+            gloss = tok.get("gloss") or lex.gloss(lemma_id, tok.get("senseID"))
             if not gloss:
                 continue
             if not hand and known_rank is not None and rank is not None and rank <= known_rank:
@@ -166,7 +229,7 @@ def new_words(text: dict, lex: Lexicon, known_rank: int | None) -> list[dict]:
             seen.add(lemma_id)
             out.append({"lemmaID": lemma_id, "senseID": tok.get("senseID"), "word": lex.word(lemma_id),
                         "surface": tok["t"], "gloss": short_gloss(gloss), "pos": tok["pos"], "sentence": s["id"],
-                        "r": tok["r"]})
+                        "r": tok["r"], "hand": bool(hand)})
             if len(out) == NEW_WORDS:
                 return out
     return out
@@ -184,11 +247,19 @@ def words_strand(text: dict, words: list[dict], lex: Lexicon) -> list[Candidate]
             break
         # A sense that shares a meaning with the right one is right too: dear, and dear or expensive.
         right = gloss_parts(w["gloss"]) | gloss_parts(lex.gloss(w["lemmaID"], w["senseID"]) or "")
-        others = [short_gloss(g) for sid, g in lex.senses(w["lemmaID"])
-                  if sid != w["senseID"] and not gloss_parts(g) & right]
+        # A word glossed by hand has no sense of its own here, so any of the dictionary's may fit too.
+        meaning = f'{w["gloss"]} {lex.gloss(w["lemmaID"], w["senseID"]) or ""}'
+        near_right = {_plain(p) for p in right} | set().union(*(lex.synonyms(_plain(p)) for p in right))
+
+        def wrong(g: str) -> bool:
+            return not {_plain(p) for p in gloss_parts(g)} & near_right and not _alike(short_gloss(g), meaning)
+
+        others = [] if w.get("hand") else [
+            short_gloss(g) for g in lex.other_meanings(w["lemmaID"], w["senseID"])
+            if wrong(g) and re.split("[,;]", _NOTE.sub("", g))[0].strip() in short_gloss(g)]  # not one cut mid-phrase
         others = [g for g in dict.fromkeys(others) if g][:2]
         same_lemma = set(others)
-        pool = [g for g in glosses if not gloss_parts(g) & right and g not in others]
+        pool = [g for g in glosses if wrong(g) and g not in others]
         others += sorted(pool, key=lambda g: _seed(w["lemmaID"], g))[: 2 - len(others)]
         if len(others) < 2:
             continue
@@ -402,6 +473,8 @@ def _tense_row(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | None:
 
 
 def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | None:
+    if is_es_gibt(s["tokens"], s["tokens"].index(tok)):
+        return None  # es gibt has one person
     key, person = form_key(tok["form"]), form_person(tok["form"])
     target = SWITCH[person]
     if key.startswith("imp.") and target == "1s":

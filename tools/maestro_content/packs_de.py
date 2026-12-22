@@ -248,6 +248,7 @@ QUANTIFIERS = {**{f: ("all", "det") for f in ("alle", "allen", "aller", "alles",
 PARTICLES_IN_CLAUSE = {"doch": "after all", "aber": "nonetheless", "denn": "used for emphasis"}
 # What a preposition means with one noun: (preposition, noun) -> words from its sense.
 FIXED_PREPOSITIONS = {("nach", "Hause"): "to, towards", ("zu", "Hause"): "at, on", ("zu", "Fuß"): "by, in, on"}
+VEHICLES = {"Auto", "Bahn", "Bus", "Fahrrad", "Flugzeug", "Rad", "S-Bahn", "Schiff", "Straßenbahn", "Taxi", "U-Bahn", "Zug"}
 # Words after which an imperative still opens its clause (Dann kauf ihr Blumen).
 BEFORE_IMPERATIVE = {"dann", "jetzt", "bitte", "doch", "mal", "also", "nun", "und", "oder", "aber"}
 
@@ -486,14 +487,14 @@ _USAGE_NOTE = re.compile(r"\bforms? the\b|^(used to|translated with|expresses|in
 
 def _best_sense(lex: packs.Lexicon, lemma_id: str, translation: dict[str, float],
                 reflexive: bool | None = None, impersonal: bool | None = None,
-                dative: bool = False) -> tuple[str | None, float]:
+                dative: bool = False, auxiliary: bool = False) -> tuple[str | None, float]:
     """The sense the sentence most likely means, and how much of its gloss the translation shares.
 
     Senses tagged archaic, regional and the like, and glosses that only describe a use ("forms the
     perfect"), are left out, and so are a name's senses other than the given name, reflexive senses of a
     verb without a reflexive pronoun (or the others when it has one), and impersonal senses of a verb
     without es, each as long as another sense is left; with es and a dative pronoun, an impersonal sense
-    with the dative is the one (wie geht es dir). Of the rest, the one whose gloss shares the most
+    with the dative is the one (wie geht es dir). A modal with an infinitive has an auxiliary's sense. Of the rest, the one whose gloss shares the most
     with the translation wins, and the first when none shares anything."""
     senses = lex.senses(lemma_id)
     if not senses:
@@ -513,8 +514,12 @@ def _best_sense(lex: packs.Lexicon, lemma_id: str, translation: dict[str, float]
                     bool({"transitive", "intransitive"} & set(x[2].split())))
     if impersonal is False:
         pool = keep(pool, lambda x: "impersonal" not in x[2].split())
+    if auxiliary:
+        pool = keep(pool, lambda x: "auxiliary" in x[2].split())
     if impersonal and dative:
         pool = keep(pool, lambda x: "impersonal" in x[2].split() and "[with dative" in x[1])
+    if auxiliary and lemma_id == "de:können:v":
+        return pool[0][0], 0.0  # the others are finer shades of "can"
     scored = [(_overlap(g, translation), -n, sid) for n, (sid, g, _) in enumerate(pool)] if translation else []
     best = max(scored) if scored else None
     if best and best[0] > 0:
@@ -903,11 +908,20 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
         number = bool(ahead) and ahead[0].get("pos") == "NUM" and not (len(ahead) > 1 and ahead[1].get("pos") == "NOUN")
         time = number or any(t["t"] in TIME_WORDS for t in ahead)
         fixed = FIXED_PREPOSITIONS.get((target["t"].lower(), ahead[0]["t"])) if ahead else None
+        if target["t"].lower() == "mit" and \
+                next((t["t"] for t in ahead if t.get("pos") in ("NOUN", "PROPN")), None) in VEHICLES:
+            fixed = "by means of"  # takes the train: mit dem Zug
+        elif target["t"].lower() == "aus" and i and tokens[i - 1].get("pos") == "NOUN" and ahead and \
+                ahead[0].get("pos") == "NOUN" and not english & {"from", "out"}:
+            fixed = "made of"  # paper crowns: Kronen aus Papier
         sid = packs.sense_matching(lex, lemma_id, fixed) if fixed else None
         nouns = {t["t"] for t in ahead}
         sid = sid or _function_sense(lex, lemma_id, english, case, None if info.pos == "conj" else time, nouns)
         if not sid:
             continue
+        if lemma_id == "de:mit:prep" and not fixed and "by" not in english and not number:
+            sid = lex.first_sense(lemma_id)
+            tok.setdefault("gloss", "with")  # a translation can't tell company, a feature and a tool apart
         target["senseID"] = sid
         if parts and sid != lex.first_sense(lemma_id):
             gloss = next(g for x, g, _ in lex.senses(lemma_id) if x == sid)
@@ -958,20 +972,33 @@ def _is_reflexive(tokens: list[dict], infos: list[Info], clause: Clause) -> bool
     return False
 
 
+def _is_possible(tokens: list[dict], words: list[int], i: int) -> bool:
+    """Whether a form of gehen says that something is possible: das geht nicht, with no word for where or how."""
+    rest = {tokens[k]["t"].lower() for k in words if k != i}
+    return bool(rest & {"das", "es"}) and rest <= {"das", "es", "nicht", "wirklich", "leider", "doch", "aber", "ja", "so",
+                                                    "auch", "heute", "hier", "jetzt", "natürlich"}
+
+
 def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], infos: list[Info],
                    clauses: list[Clause], translation: dict[str, float]) -> None:
     """Each word's sense from the sentence it's in (_best_sense), instead of the dictionary's first."""
     clause_of = {i: c for c in clauses for i in c.words}
 
     def pick(lemma_id: str, i: int) -> str | None:
+        if lemma_id == "de:sein:v":  # its other senses are ways to say "be", or idioms such as "to have the next turn"
+            return packs.sense_matching(lex, lemma_id, "to be") or lex.first_sense(lemma_id)
+        if lemma_id == "de:gehen:v" and i in clause_of and _is_possible(tokens, clause_of[i].words, i):
+            return packs.sense_matching(lex, lemma_id, "to be possible") or lex.first_sense(lemma_id)
         reflexive = impersonal = None
-        dative = False
+        dative = auxiliary = False
         if lemma_id.endswith(":v") or ":v:" in lemma_id:
             reflexive = i in clause_of and _is_reflexive(tokens, infos, clause_of[i])
             words = clause_of[i].words if i in clause_of else []
             impersonal = any(tokens[k]["t"].lower() == "es" for k in words)
             dative = any(infos[k].pos == "pron" and tokens[k].get("case") == "dat" for k in words)
-        return _best_sense(lex, lemma_id, translation, reflexive, impersonal, dative)[0]
+            if infos[i].headword in MODALS - {"wollen", "mögen"} and any(tokens[k].get("form") == "inf.pres" for k in words):
+                auxiliary = True  # Musst du arbeiten? isn't "to need to go to the bathroom"
+        return _best_sense(lex, lemma_id, translation, reflexive, impersonal, dative, auxiliary)[0]
 
     in_unit: set[int] = set()
     for unit in units:
@@ -989,7 +1016,11 @@ def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], in
         if i in in_unit or infos[i].sense_fixed or infos[i].pos == "pron" and infos[i].headword in PERSONAL:
             continue
         if tok.get("lemmaID") and tok.get("senseID") and infos[i].pos not in ("prep", "conj"):
-            sid = pick(tok["lemmaID"], i)
+            if tok["lemmaID"] == "de:geben:v" and packs.is_es_gibt(tokens, i):
+                sid = packs.sense_matching(lex, "de:geben:v", "something exists")
+                tok.setdefault("gloss", "there is, there are")
+            else:
+                sid = pick(tok["lemmaID"], i)
             if sid:
                 tok["senseID"] = sid
 
@@ -1093,6 +1124,15 @@ def _subject_persons(tokens: list[dict], infos: list[Info], clause: Clause, at: 
     return None
 
 
+def _may_command(tokens: list[dict], clause: Clause) -> bool:
+    """Whether a clause that opens with its verb can be a command: not a question (Schmeckt das Lamm?),
+    and not the words after a quotation (»Komm!«, sagt Oma)."""
+    first, last = clause.words[0], clause.words[-1]
+    ending = next((t["t"] for t in tokens[last + 1:] if t.get("pos") == "PUNCT"), "")
+    before = "".join(t["t"] for t in tokens[max(0, first - 2):first] if t.get("pos") == "PUNCT")
+    return "?" not in ending and not re.search("[“”«\"],?$", before)
+
+
 def _rank(tag: str) -> tuple:
     parts = tag.split(".")
     return (MOOD_RANK.get(parts[0], 9), 0 if parts[1:2] == ["pres"] else 1, PERSON_RANK.get(person(tag) or "", 9), tag)
@@ -1146,8 +1186,10 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
                 pool = [t for t in finite if person(t) in persons] if persons else finite
                 if not persons:
                     imperative = [t for t in finite if t.startswith("imp.")]
-                    if imperative and pos_in == 0 and not clause.subordinate:
+                    if imperative and pos_in == 0 and not clause.subordinate and _may_command(tokens, clause):
                         pool = imperative
+                    elif not _may_command(tokens, clause):
+                        pool = [t for t in finite if not t.startswith("imp.")]
                 if infos[i].headword == "sollen" and english & {"should", "shouldn", "ought", "oughtn"}:
                     pool = [t for t in pool if t.startswith("k2.")] or pool
                 chosen = min(pool or finite, key=_rank)
@@ -1185,6 +1227,15 @@ def _adjective_slots(info: Info, decl: str) -> frozenset[Slot]:
         if len(parts) == 3 and parts[0] in ("str", "wk", "mix") and parts[1] in CASES:
             by_decl.setdefault(parts[0], set()).add((parts[1], parts[2]))
     return frozenset(by_decl.get(decl, set()))
+
+
+def _as_adjective(lex: packs.Lexicon, info: Info, surface: str, decl: str) -> frozenset[Slot]:
+    """The slots of a noun that declines like an adjective (das Böse, dem Bösen). The dictionary lists only
+    the strong forms of some."""
+    tags = [tag for _, tag, pos, _ in _rows(lex, surface.lower()) if pos == "adj"]
+    row = lex.conn.execute("SELECT gender FROM lemma WHERE id = ?", (info.lemma,)).fetchone() if tags else None
+    genders = row[0] if row and row[0] else ""
+    return frozenset(s for s in _adjective_slots(Info(tags=tags), decl) if s[1] == "pl" or s[1][0] in genders)
 
 
 @dataclass
@@ -1237,7 +1288,8 @@ def _noun_phrases(lex: packs.Lexicon, tokens: list[dict], infos: list[Info], wor
             words[k] if k >= 0 and infos[words[k]].prep and infos[words[k]].pos == "prep" else None)
         decl = "str" if det is None else ("wk" if infos[det].det == "der" else "mix")
         if det is not None:
-            options &= infos[det].slots or set()
+            slots = infos[det].slots or set()
+            options = options & slots or _as_adjective(lex, info, tokens[i]["t"], decl) & slots
         for a in adjectives:
             fits = _adjective_slots(infos[a], decl)
             if fits:
@@ -1418,7 +1470,8 @@ def _separable_units(lex: packs.Lexicon, tokens: list[dict], infos: list[Info],
             continue
         persons = _subject_persons(tokens, infos, clause, verb)
         pool = [r for r in finite if person(r[1]) in persons] if persons else finite
-        if not persons and clause.words.index(verb) == 0 and any(t.startswith("imp.") for _, t in finite):
+        if not persons and clause.words.index(verb) == 0 and _may_command(tokens, clause) and \
+                any(t.startswith("imp.") for _, t in finite):
             pool = [r for r in finite if r[1].startswith("imp.")]
         own = tokens[verb].get("form")
         lemma_id, tag = min(pool or finite, key=lambda r: (r[1] != own, _rank(r[1])))

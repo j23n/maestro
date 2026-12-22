@@ -185,3 +185,45 @@ def test_a_contraction_shows_a_plain_meaning(lex):
     # The app reads the gloss of the contraction itself, not of its parts.
     tokens, _ = link(lex, "La sciarpa della nonna.", "Grandma's scarf.")
     assert tokens["della"]["gloss"] == "of; from"
+
+
+@pytest.fixture(scope="module")
+def look_alikes(tmp_path_factory):
+    entries, forms = kaikki.read([
+        entry("la", "article", "the"), entry("un", "article", "a"),
+        entry("aiutare", "verb", "to help"), entry("aiutarla", "verb", "compound of the infinitive aiutare with la"),
+        entry("signore", "noun", "man", forms=[("signori", "masculine plural", None), ("signore", "feminine plural", None)]),
+        entry("befana", "noun", "the presents children get from Befana"), entry("Befana", "name", "an old witch who brings presents"),
+        entry("te", "pron", "you"), entry("ti", "noun", "the letter T", forms=[("te", "plural", None)]),
+    ])
+    conn = build_db.create(str(tmp_path_factory.mktemp("look") / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, forms, Registry())
+    return packs.Lexicon(conn)
+
+
+def test_an_infinitive_with_a_pronoun_is_its_verb(look_alikes):
+    tokens, _ = link(look_alikes, "Posso aiutarla?", "Can I help you?")
+    assert (tokens["aiutarla"]["lemmaID"], tokens["aiutarla"]["form"]) == ("it:aiutare:v", "inf.pres")
+
+
+def test_a_singular_is_not_tagged_as_its_look_alike_plural(look_alikes):
+    tokens, _ = link(look_alikes, "Un signore.", "A man.")
+    assert tokens["signore"]["lemmaID"] == "it:signore:n" and tokens["signore"].get("gn") != "fp"
+
+
+def test_a_name_the_translation_keeps_is_the_name(look_alikes):
+    tokens, _ = link(look_alikes, "Aspetto la Befana.", "I'm waiting for the Befana.")
+    assert tokens["Befana"]["lemmaID"] == "it:Befana:propn"
+
+
+def test_te_is_the_pronoun(look_alikes):
+    tokens, _ = link(look_alikes, "Te la do.", "I'll give it to you.")
+    assert tokens["Te"]["lemmaID"] == "it:te:pron"
+
+
+def test_an_unknown_word_with_a_gloss_is_no_warning(look_alikes):
+    def warnings(**glosses):
+        return packs.link_sentence(look_alikes, packs.SourceSentence("Aspetto la Ada.", "I'm waiting for Ada.", glosses=glosses))[2]
+
+    assert any("'Ada'" in w for w in warnings())
+    assert not any("'Ada'" in w for w in warnings(Ada="a woman's name"))

@@ -226,6 +226,7 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
             s += 2 if prev_word in INTENSIFIERS else 0.5 if prev not in NOMINAL else -1
         elif pos == "propn":
             s += 4 if surface[:1].isupper() and not sentence_start else -1 if surface[:1].isupper() else -5
+            s += 3 if surface in ctx.names and not sentence_start else 0  # la Befana, "the Befana"
             if surface not in ctx.names and all(_NAME.search(g) for _, g, _ in lex.senses(lemma_id)):
                 s -= 6  # a translation keeps people's names, so Pasqua as "Easter" isn't the surname
         return (-s, packs._POS_ORDER.get(pos, 20), len(lemma_id), lemma_id, tag)
@@ -237,6 +238,18 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
         if determiner:
             return (determiner, chosen[1], "det", chosen[3])
     return chosen
+
+
+_WITH_CLITIC = re.compile(r"^compound of the infinitive (\w+) with ")
+
+
+def without_clitic(lex: packs.Lexicon, lemma_id: str, headword: str) -> tuple[str, str]:
+    """The verb of an infinitive with a pronoun at its end, which the dictionary lists as a word of its own:
+    aiutarla is aiutare, "to help", and not "compound of the infinitive aiutare with la"."""
+    senses = lex.senses(lemma_id)
+    m = _WITH_CLITIC.match(senses[0][1]) if senses else None
+    verb = lex.lemma(m[1], "v") if m else None
+    return (verb, m[1]) if m and verb else (lemma_id, headword)
 
 
 def _ranks(lex: packs.Lexicon, lemma_ids: set[str]) -> dict[str, int]:
