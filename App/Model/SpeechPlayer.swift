@@ -27,8 +27,10 @@ struct SpeechSegment: Hashable {
     private(set) var segments: [SpeechSegment] = []
     private(set) var index: Int = 0
     private(set) var isPlaying = false
-    /// Goes up each time the loaded text was played to its end.
+    /// Goes up each time the loaded text was played to its end, at least half of it aloud.
     private(set) var timesFinished = 0
+    /// The segments spoken to their end since the text was loaded or last finished.
+    private var heard: Set<Int> = []
     /// UTF-16 range of the word being spoken, within the current segment's text.
     private(set) var wordRange: NSRange?
     var rate: Double = 0.9          // 0.6x to 1x of the normal speaking rate
@@ -96,6 +98,7 @@ struct SpeechSegment: Hashable {
     func load(_ segments: [SpeechSegment], startAt: Int = 0) {
         stop()
         self.segments = segments
+        heard = []
         let textLanguage = segments.first.flatMap { Language.of(id: $0.id) } ?? language
         segmentLanguage = textLanguage
         parts = Self.cast(segments, language: textLanguage)
@@ -194,6 +197,7 @@ struct SpeechSegment: Hashable {
             return
         }
         guard isPlaying else { return }
+        heard.insert(index)
         if repeatEach && !repeated {
             repeated = true
             if let segment = currentSegment { speak(segment) }
@@ -204,7 +208,10 @@ struct SpeechSegment: Hashable {
             play()
         } else {
             isPlaying = false
-            timesFinished += 1
+            if heard.count * 2 >= segments.count {
+                timesFinished += 1
+                heard = []
+            }
         }
     }
 
