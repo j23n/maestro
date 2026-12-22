@@ -1,10 +1,11 @@
 """The Italian linker: which entry, form and sense a word gets in its sentence (packs_it.py)."""
 
 import os
+import sqlite3
 
 import pytest
 
-from maestro_content import build_db, kaikki, packs
+from maestro_content import build_db, drills, kaikki, packs, strands
 from maestro_content.registry import Registry
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -117,12 +118,15 @@ def test_negli_is_a_contraction(lex):
     assert [p["t"] for p in tokens["Negli"]["parts"]] == ["In", "gli"]
 
 
-def test_a_drill_offers_todays_verb_forms_not_old_ones():
-    import sqlite3
-
-    from maestro_content.drills import Forms
+def test_a_drill_shows_todays_verb_forms_and_still_accepts_the_others():
     conn = sqlite3.connect(":memory:")
     conn.execute("CREATE TABLE form (form, lemma_id, tag)")
-    conn.executemany("INSERT INTO form VALUES (?, 'it:fare:v', ?)",
-                     [("facevano", "ind.impf.3p"), ("faceveno", "ind.impf.3p"), ("fece", "ind.prem.3s"), ("feo", "ind.prem.3s")])
-    assert Forms(conn).of("it:fare:v") == [("facevano", "ind.impf.3p"), ("fece", "ind.prem.3s")]
+    conn.executemany("INSERT INTO form VALUES (?, 'it:dare:v', ?)", [
+        ("do", "ind.pres.1s"), ("diedi", "ind.prem.1s"), ("desti", "ind.prem.2s"), ("diede", "ind.prem.3s"),
+        ("demmo", "ind.prem.1p"), ("deste", "ind.prem.2p"), ("diedero", "ind.prem.3p"), ("denno", "ind.prem.3p"),
+        ("dettero", "ind.prem.3p")])
+    forms = drills.Forms(conn)
+    assert [f for f, t in forms.current("it:dare:v") if t == "ind.prem.3p"] == ["diedero"]
+    token = {"t": "diede", "lemmaID": "it:dare:v", "form": "ind.prem.3s"}
+    cells = strands._paradigm(token, "ind.prem", drills, forms)
+    assert cells["3p"] == ["diedero", "denno", "dettero"]

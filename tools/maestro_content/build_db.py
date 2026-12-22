@@ -175,6 +175,9 @@ def build(
         if lemma_id is None:
             stats.unlinked_form_of += 1
             continue
+        if not tag and cur.execute("SELECT 1 FROM form WHERE form = ? AND lemma_id = ?",
+                                   (fo.form, lemma_id)).fetchone():
+            continue
         add_form(fo.form, lemma_id, tag, "kaikki")
 
     for mf in morph:
