@@ -523,7 +523,7 @@ Examples: `ind.prat.1s` (ging), `k2.prat.1s` (ginge), `k2.wuerde.1s` (würde geh
 Look: quiet, text first, black on white. Colour says which collection a text belongs to, and little else. The mocks use web stand-in fonts; in the native app use **New York** (serif) for Italian text and **SF Pro** for UI.
 
 - Type: reading text serif 19/21/22 pt, line height ~1.7. Large titles 32 bold. Section labels 12, semibold, uppercase, tracking 0.06 em. Body 15. Meta 13.
-- Shape: chips 16 radius (32 high inside 44 touch target), cards 14 to 16, sheets 20, buttons 12, tags 5 to 6.
+- Shape: chips 16 radius (32 high inside 44 touch target), cards 14 to 16, sheets 20, tags 5 to 6; buttons are capsules.
 - **Collection colours.** One deep colour each, with white text on it: Natale e Capodanno `#1F4D3A`, Inverno `#2B4A73`, Racconti brevi `#6B2438`, Vita quotidiana `#7F4C0D`, Primi passi `#3C3A78`, Cronache `#3A3D42`. A German collection has its Italian counterpart's: Weihnachten und Silvester has Natale's, Alltag has Vita quotidiana's, Erste schritte has Primi passi's. A text's cover, its page's header, its drills and its cards' swatches use its collection's colour.
 - **Controls** are ink, not blue: the main button is ink with white text, the others are light gray.
 - **Less on a screen.** One main button per screen, no rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
