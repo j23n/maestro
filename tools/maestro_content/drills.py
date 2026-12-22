@@ -52,6 +52,7 @@ TENSE_LABEL = {
 # Which reading names a form that has several (vada: congiuntivo before imperativo).
 TAG_PRIORITY = {"ind.pres": 0, "ind.impf": 1, "ind.fut": 2, "ind.prem": 3, "cond.pres": 4, "sub.pres": 5,
                 "sub.impf": 6, "imp.pres": 7}
+NEGATIVE = {"imp.neg": "imperativo negativo"}  # named in a cue, but never offered as another tense
 PERSON_LABEL = {"1s": "io", "2s": "tu", "3s": "lui, lei", "1p": "noi", "2p": "voi", "3p": "loro"}
 
 # The auxiliaries' forms, by the auxiliary token's own form tag.
@@ -341,7 +342,8 @@ def form_candidates(sentence: dict, covered: set[int], forms: Forms) -> list[Can
             continue
         surface = tok["t"]
         g = _gap(sentence, *tok["r"])
-        cue = f"{infinitive}, {PERSON_LABEL.get(person, person)}"
+        # The tense too: "Sofia ____ il presepe" takes mette as well as metteva.
+        cue = f"{infinitive}, {(TENSE_LABEL | NEGATIVE).get(key, key)}, {PERSON_LABEL.get(person, person)}"
         near: dict[str, str] = {}
         others = []
         lemma_forms = forms.of(tok["lemmaID"])
@@ -352,12 +354,12 @@ def form_candidates(sentence: dict, covered: set[int], forms: Forms) -> list[Can
             if fold(form) in right or not operson:
                 continue
             if operson == person and okey != key and okey in TENSE_LABEL:
-                near.setdefault(fold(form), f"That's the {TENSE_LABEL[okey]}. We need the {TENSE_LABEL.get(key, key)}.")
+                near.setdefault(fold(form), f"That's the {TENSE_LABEL[okey]}. We need the {(TENSE_LABEL | NEGATIVE).get(key, key)}.")
                 if okey in ("ind.pres", "ind.impf", "ind.fut", "cond.pres", "sub.pres", "sub.impf", "ind.prem"):
                     others.append(match_case(form, surface))
             elif okey == key and operson != person:
                 near.setdefault(fold(form), f"Check the person: we need {PERSON_LABEL.get(person, person)}.")
-        rule = f"{infinitive}, {TENSE_LABEL.get(key, key)}, {PERSON_LABEL.get(person, person)} → {surface.lower()}."
+        rule = f"{infinitive}, {(TENSE_LABEL | NEGATIVE).get(key, key)}, {PERSON_LABEL.get(person, person)} → {surface.lower()}."
         others = sorted(set(others), key=lambda f: _seed(sentence["id"], f))[:2]
         if len(others) == 2:
             out.append(Candidate("form-choice", topic, sentence["id"], {
@@ -444,11 +446,17 @@ def unit_candidates(sentence: dict, topics: dict[str, TopicInfo]) -> list[Candid
     return out
 
 
+def movable(sentence: dict, marks: str = ",;:«»\"“”„") -> bool:
+    """Whether the sentence has a part set off by punctuation, which could stand elsewhere: the tiles come
+    without punctuation, so "disse: è bello" would be as right as "è bello, disse"."""
+    return any(t.get("pos") == "PUNCT" and t["t"] in marks for t in sentence["tokens"])
+
+
 def order_candidate(sentence: dict, topic: str) -> Candidate | None:
     words = [t for t in sentence["tokens"] if t.get("pos") != "PUNCT"]
     if not (BUILD_WORDS[0] <= len(words) <= BUILD_WORDS[1]):
         return None
-    if any(t.get("pos") == "NUM" for t in words):
+    if any(t.get("pos") == "NUM" for t in words) or movable(sentence):
         return None
     tiles = []
     for n, tok in enumerate(words):

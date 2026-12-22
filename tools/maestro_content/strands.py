@@ -22,6 +22,7 @@ works from the text alone, so a text without tags or glosses simply gets fewer d
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
 from . import patterns
@@ -79,6 +80,12 @@ def short_gloss(gloss: str) -> str:
     if len(g) > 40:
         g = g[:40].rsplit(" ", 1)[0]
     return g
+
+
+def gloss_parts(gloss: str) -> set[str]:
+    """The meanings a gloss lists: "to celebrate, to party" -> {"to celebrate", "to party"}."""
+    plain = re.sub(r"\([^()]*\)", " ", gloss)
+    return {fold(" ".join(p.split())) for p in re.split(r"[,;]", plain) if p.strip()}
 
 
 class Lexicon:
@@ -172,10 +179,13 @@ def words_strand(text: dict, words: list[dict], lex: Lexicon) -> list[Candidate]
     for w in words:
         if sum(1 for c in out if c.recipe == "sense-choice") == 2:
             break
-        others = [short_gloss(g) for sid, g in lex.senses(w["lemmaID"]) if sid != w["senseID"]]
-        others = [g for g in dict.fromkeys(others) if g and fold(g) != fold(w["gloss"])][:2]
+        # A sense that shares a meaning with the right one is right too: dear, and dear or expensive.
+        right = gloss_parts(w["gloss"]) | gloss_parts(lex.gloss(w["lemmaID"], w["senseID"]) or "")
+        others = [short_gloss(g) for sid, g in lex.senses(w["lemmaID"])
+                  if sid != w["senseID"] and not gloss_parts(g) & right]
+        others = [g for g in dict.fromkeys(others) if g][:2]
         same_lemma = set(others)
-        pool = [g for g in glosses if g != w["gloss"] and g not in others]
+        pool = [g for g in glosses if not gloss_parts(g) & right and g not in others]
         others += sorted(pool, key=lambda g: _seed(w["lemmaID"], g))[: 2 - len(others)]
         if len(others) < 2:
             continue
@@ -409,13 +419,24 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
 # --- Grammar: find -------------------------------------------------------------------------
 
 def find_forms(text: dict, topic: str, title: str, recipes) -> Candidate | None:
-    """Tap every form of the introduced tense, in up to five lines of the text."""
+    """Tap every form of the introduced tense, in up to five lines of the text. A line that could hold a
+    form the drill doesn't count is left out: a compound tense on a simple tense's page (avesse rotto), or
+    a verb inside a unit the source marked without its form (Ho messo in ordine)."""
     keys = {k for k, t in recipes.FORM_TOPIC.items() if t == topic}
+    simple = keys - recipes.COMPOUND_TENSES
+    keys = simple or keys
     if not keys:
         return None
     lines: list[tuple[dict, list[int]]] = []
     for _, s in _sentences(text):
         hits: list[int] = []
+        toks = s["tokens"]
+        if any(form_key(u.get("form") or "") in recipes.FORM_TOPIC and recipes.FORM_TOPIC[form_key(u["form"])] == topic
+               and form_key(u["form"]) not in keys for u in s.get("units", [])):
+            continue
+        if any(not u.get("form") and any(form_person(toks[i].get("form") or "") for i in u["tokens"])
+               for u in s.get("units", [])):
+            continue
         for u in s.get("units", []):
             if form_key(u.get("form") or "") in keys and topic in (u.get("grammar") or [topic]):
                 hits += sorted(u["tokens"])

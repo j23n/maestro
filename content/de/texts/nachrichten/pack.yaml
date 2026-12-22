@@ -1,6 +1,10 @@
 title: Nachrichten
 kind: news
 releases:
+  - version: 2
+    date: 2026-12-22
+    note: The pension reform at three more levels: A1, A2 and B2
+    adds: [nachrichten-02, nachrichten-03, nachrichten-04]
   - version: 1
     date: 2026-12-22
     note: The first news story: Germany's pension reform
@@ -8,4 +12,4 @@ releases:
 features:
   - title: Die Rentenreform
     line: What may change about pensions in Germany
-    texts: [nachrichten-01]
+    texts: [nachrichten-02, nachrichten-03, nachrichten-01, nachrichten-04]

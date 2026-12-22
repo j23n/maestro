@@ -10,6 +10,8 @@ import SRSKit
 /// Level and new items per day are kept per language (HANDOFF.md 5.3). Italian's stay under the keys
 /// they had before German (`level`, `newItemsPerDay`), so older builds keep reading them; other
 /// languages add a suffix (`level.de`).
+///
+/// `sessionShort` and `sessionOff` are reserved: earlier versions stored a session's length and stages there.
 @MainActor @Observable final class Preferences {
     private let cloud = NSUbiquitousKeyValueStore.default
     private let local = UserDefaults.standard
@@ -49,11 +51,6 @@ import SRSKit
         }
     }
 
-    /// Sessions after a text (HANDOFF.md 3.9): Short or Full, and the stages switched off, such as
-    /// "say,review". Synced like the other preferences; a new stage is on until switched off.
-    var sessionShort: Bool { didSet { save("sessionShort", sessionShort) } }
-    var sessionOff: Set<String> { didSet { save("sessionOff", sessionOff.sorted().joined(separator: ",")) } }
-
     var onboarded: Bool { didSet { local.set(onboarded, forKey: "onboarded") } }
     let deviceID: String
     /// Whether the learner already used the app when it began to keep pack baselines. Decided at the first
@@ -83,9 +80,6 @@ import SRSKit
         } else {
             fsrs = .default
         }
-        sessionShort = value("sessionShort") ?? true
-        let off: String = value("sessionOff") ?? ""
-        sessionOff = Set(off.split(separator: ",").map(String.init))
         let wasOnboarded = UserDefaults.standard.bool(forKey: "onboarded")
         onboarded = wasOnboarded
         if let known = UserDefaults.standard.object(forKey: "usedBeforeBaselines") as? Bool {
@@ -142,11 +136,6 @@ import SRSKit
         }
         if let v = cloud.object(forKey: "textScale") as? Double, v != textScale { textScale = v }
         if let v = cloud.object(forKey: "translationInHelp") as? Bool, v != translationInHelp { translationInHelp = v }
-        if let v = cloud.object(forKey: "sessionShort") as? Bool, v != sessionShort { sessionShort = v }
-        if let v = cloud.string(forKey: "sessionOff") {
-            let off = Set(v.split(separator: ",").map(String.init))
-            if off != sessionOff { sessionOff = off }
-        }
         if let data = cloud.data(forKey: "fsrs"), let p = try? JSONDecoder().decode(FSRSParameters.self, from: data), p != fsrs {
             fsrs = p
         }

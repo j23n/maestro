@@ -76,8 +76,8 @@ CONTRACTIONS["coi"] = ("con", "i", "mp")
 FUNCTION: dict[str, tuple[str, str, dict]] = {
     "il": ("il", "art", {"gn": "ms"}), "lo": ("il", "art", {"gn": "ms"}), "la": ("il", "art", {"gn": "fs"}),
     "l'": ("il", "art", {}), "i": ("il", "art", {"gn": "mp"}), "gli": ("il", "art", {"gn": "mp"}),
-    "le": ("il", "art", {"gn": "fp"}), "un": ("un", "art", {"gn": "ms"}), "uno": ("un", "art", {"gn": "ms"}),
-    "una": ("un", "art", {"gn": "fs"}), "un'": ("un", "art", {"gn": "fs"}),
+    "le": ("il", "art", {"gn": "fp"}), "un": ("uno", "art", {"gn": "ms"}), "uno": ("uno", "art", {"gn": "ms"}),
+    "una": ("uno", "art", {"gn": "fs"}), "un'": ("uno", "art", {"gn": "fs"}),
     "di": ("di", "prep", {}), "d'": ("di", "prep", {}), "a": ("a", "prep", {}), "ad": ("a", "prep", {}),
     "da": ("da", "prep", {}), "in": ("in", "prep", {}), "con": ("con", "prep", {}), "su": ("su", "prep", {}),
     "per": ("per", "prep", {}), "tra": ("tra", "prep", {}), "fra": ("fra", "prep", {}),
@@ -86,7 +86,7 @@ FUNCTION: dict[str, tuple[str, str, dict]] = {
     "quando": ("quando", "conj", {}), "come": ("come", "adv", {}), "mentre": ("mentre", "conj", {}),
     "non": ("non", "adv", {}), "io": ("io", "pron", {}), "tu": ("tu", "pron", {}), "lui": ("lui", "pron", {}),
     "lei": ("lei", "pron", {}), "noi": ("noi", "pron", {}), "voi": ("voi", "pron", {}),
-    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("ti", "pron", {}), "si": ("si", "pron", {}),
+    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("tu", "pron", {}), "si": ("si", "pron", {}),
     "ci": ("ci", "pron", {}), "c'": ("ci", "pron", {}), "vi": ("vi", "pron", {}), "ne": ("ne", "pron", {}),
     "po'": ("poco", "adv", {}), "è": ("essere", "v", {"form": "ind.pres.3s"}),
 }
@@ -539,7 +539,8 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                     sid = packs_it.sense(ctx, lemma_id)
                     if sid:
                         tok["senseID"] = sid
-                if pos == "pron" and lower in packs_it.PRONOUN_GLOSS:
+                about_it = lower == "ci" and "it" in ctx.forms and "us" not in ctx.forms  # ci credo: I believe it
+                if pos == "pron" and lower in packs_it.PRONOUN_GLOSS and not about_it:
                     tok["gloss"] = packs_it.PRONOUN_GLOSS[lower]
             if "gn" in extra:
                 tok["gn"] = extra["gn"]
@@ -551,7 +552,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             if kind == "el":  # quest'anno, dov'è
                 for ending in "oae":
                     rows = rows or lex.candidates(surface[:-1] + ending)
-            if sentence_start and surface != lower and not any(r[2] == "propn" for r in rows):
+            if surface != lower and (sentence_start or any(r[2] == "propn" for r in rows)) and surface not in ctx.names:
                 rows = rows + [r for r in lex.candidates(lower) if r not in rows]  # Cosa is also cosa here
             choice = packs_it.choose(ctx, rows, idx, meta, sentence_start)
             if choice is None:
@@ -574,6 +575,12 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                     tok["senseID"] = sid
                 _apply_tag(tok, tag, pos)
                 info = {"pos": pos, "tag": tag, "lemma": lemma_id, "headword": headword}
+        plain = packs_it.PLAIN_GLOSS.get((info.get("headword"), info["pos"]))
+        if plain:
+            tok["gloss"] = plain
+        for part in tok.get("parts", []):
+            if plain := packs_it.PLAIN_GLOSS.get((part["t"].lower(), "prep")):
+                part["gloss"] = plain
         gloss = sentence.glosses.get(surface)
         if gloss:
             tok["gloss"] = gloss

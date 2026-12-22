@@ -1,5 +1,9 @@
 title: Natale e Capodanno
 releases:
+  - version: 2
+    date: 2026-12-22
+    note: Clearer word help, better English translations and fairer practice in all eight texts
+    changes: [natale-01, natale-02, natale-03, natale-04, natale-05, natale-06, natale-07, natale-08]
   - version: 1
     date: 2026-12-22
     note: Eight stories for Christmas and the New Year in Italy, from the tree on 8 December to the grapes at midnight

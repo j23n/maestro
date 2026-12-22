@@ -75,6 +75,9 @@ import LanguageCore
     /// The text's language, from its ID (HANDOFF.md 5.3).
     var language: String = "it"
 
+    /// How far into a text counts as having begun it.
+    static let begun = 0.02
+
     init(textID: String) {
         self.textID = textID
         self.language = Language.of(id: textID)?.rawValue ?? ""
@@ -118,7 +121,7 @@ import LanguageCore
     }
 }
 
-/// How one drill of a session ended (HANDOFF.md 3.9), for the Review stage. Append-only, and kept on
+/// How one drill of Practise ended (HANDOFF.md 3.9), for Review and To revisit. Append-only, and kept on
 /// this device for now (cloudKitDatabase: .none): syncing it needs its record type in CloudKit's
 /// Production schema first. Drills are found again by their stable `drillKey`, never their `d<n>` ID.
 @Model final class DrillLog {
@@ -145,6 +148,30 @@ import LanguageCore
     }
 }
 
+/// A step the learner finished with a text, or a part of Practise they skipped (HANDOFF.md 3.11).
+/// Append-only, and local for now, like `DrillLog`.
+@Model final class StepLog {
+    var id: UUID = UUID()
+    var textID: String = ""
+    /// PracticeKit's `TextStep`.
+    var step: String = ""
+    var skipped: Bool = false
+    var at: Date = Date.now
+    var tzOffsetMinutes: Int = 0
+    var deviceID: String = ""
+    var language: String = "it"
+
+    init(textID: String, step: String, skipped: Bool, at: Date, deviceID: String) {
+        self.textID = textID
+        self.step = step
+        self.skipped = skipped
+        self.at = at
+        self.tzOffsetMinutes = TimeZone.current.secondsFromGMT(for: at) / 60
+        self.deviceID = deviceID
+        self.language = Language.of(id: textID)?.rawValue ?? "it"
+    }
+}
+
 /// "Got it" on a page of the Reference tab's To revisit list (HANDOFF.md 3.3): misses before `at` no
 /// longer list the page. Local only, like the drill logs the list is worked out from.
 @Model final class RevisitDismissal {
@@ -160,11 +187,11 @@ import LanguageCore
 
 enum LearnerSchema {
     static var synced: [any PersistentModel.Type] { [Card.self, ReviewLog.self, TextProgress.self, LookupEntry.self] }
-    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self, RevisitDismissal.self] }
+    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self, StepLog.self, RevisitDismissal.self] }
 
     /// Two stores: the synced one in the CloudKit private database (when the app is signed with the
-    /// iCloud entitlement; otherwise local), and a local one for the schedule cache, drill logs
-    /// and dismissals, never synced.
+    /// iCloud entitlement; otherwise local), and a local one for the schedule cache, drill and
+    /// step logs and dismissals, never synced.
     @MainActor static func makeContainer(inMemory: Bool = false) -> ModelContainer {
         let all = Schema(synced + local)
         let syncedStore = ModelConfiguration("Learner", schema: Schema(synced), isStoredInMemoryOnly: inMemory,
