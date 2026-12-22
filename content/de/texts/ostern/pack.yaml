@@ -1,0 +1,10 @@
+title: Ostern
+releases:
+  - version: 1
+    date: 2026-12-22
+    note: Easter in Germany in eight texts, from dyeing eggs to the Easter fire
+    adds: [ostern-01, ostern-02, ostern-03, ostern-04, ostern-05, ostern-06, ostern-07, ostern-08]
+features:
+  - title: Ostern
+    line: Colorful eggs, a big fire and mail for the bunny
+    texts: [ostern-01, ostern-02, ostern-03, ostern-04, ostern-05, ostern-06, ostern-07, ostern-08]

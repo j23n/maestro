@@ -57,6 +57,68 @@ attualita-04	s11		Il giudice non ha detto che la legge è sbagliata: vuole che l
 attualita-04	s12		È possibile che la Corte risponda già a febbraio, ma non c'è ancora una data.
 attualita-04	s13		Per ora la legge non cambia.
 attualita-04	s14		Questo testo è del 22 dicembre 2026.
+attualita-05	s1		È domenica 22 marzo 2026.
+attualita-05	s2		In Italia c'è un referendum sulla giustizia.
+attualita-05	s3		I nonni di Marta vanno a scuola: oggi votano lì.
+attualita-05	s4		Nonna, voti sì o no?
+attualita-05	s5		Io voto no.
+attualita-05	s6		E tu, nonno?
+attualita-05	s7		Io voto sì.
+attualita-05	s8		Perché?
+attualita-05	s9		Voglio una giustizia nuova.
+attualita-05	s10		Per me, invece, la giustizia va bene così.
+attualita-05	s11		Un sì e un no: fa zero!
+attualita-05	s12		No, Marta, fa due!
+attualita-05	s13		Io e la nonna andiamo a casa insieme!
+attualita-05	s14		Alla fine, vince il no.
+attualita-06	s1		Bologna, 24 marzo 2026
+attualita-06	s2		Ciao Sara,
+attualita-06	s3		scusa, ho dormito fino a mezzogiorno!
+attualita-06	s4		Ho lavorato due giorni in un seggio per il referendum sulla giustizia.
+attualita-06	s5		Sai che studio a Bologna, ma io sono di Palermo e dovevo votare lì.
+attualita-06	s6		Il viaggio però è lungo e costa troppo.
+attualita-06	s7		Poi un'amica mi ha dato un'idea: fare la rappresentante di lista a Bologna.
+attualita-06	s8		I rappresentanti controllano il voto e votano nel seggio dove lavorano.
+attualita-06	s9		Ho trovato un comitato e l'ho chiamato subito.
+attualita-06	s10		Così domenica ho votato a Bologna, alle sette di mattina!
+attualita-06	s11		Ho visto tanta gente e ho bevuto cinque caffè.
+attualita-06	s12		Mia madre mi ha chiamata tre volte.
+attualita-06	s13		«Hai votato sì o no?»
+attualita-06	s14		«Mamma, non lo dico a nessuno: il voto è segreto!»
+attualita-06	s15		Non lo sa neanche il comitato.
+attualita-06	s16		Un abbraccio,
+attualita-06	s17		Giulia
+attualita-07	s1		È martedì 24 marzo 2026 e al bar di Sergio tutti parlano del referendum.
+attualita-07	s2		Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia non si fa.
+attualita-07	s3		Un cappuccino, Sergio: oggi sono contenta!
+attualita-07	s4		Glielo porto subito, signora.
+attualita-07	s5		Anche per me un cappuccino, e un cornetto: io ho votato Sì e sono triste.
+attualita-07	s6		Lei ha votato No, vero? Me lo spieghi!
+attualita-07	s7		Glielo spiego volentieri.
+attualita-07	s8		Credo che una riforma così sia un rischio: i giudici diventano più deboli e il governo più forte.
+attualita-07	s9		Io non sono d'accordo: in un processo c'è chi accusa e c'è chi giudica.
+attualita-07	s10		Penso che debbano avere due carriere diverse.
+attualita-07	s11		Le carriere sono già quasi separate: me lo dice mia figlia, che è giudice.
+attualita-07	s12		E mio figlio, che è avvocato, me lo ripete sempre: non basta!
+attualita-07	s13		Almeno su una cosa siamo d'accordo: i processi in Italia sono troppo lunghi.
+attualita-07	s14		E Lei, Sergio, come ha votato? Ce lo dica!
+attualita-07	s15		Ve lo dico subito: due cappuccini e un cornetto… fanno cinque euro!
+attualita-08	s1		Nel marzo 2026 gli italiani hanno votato in un referendum sulla riforma della giustizia del governo Meloni.
+attualita-08	s2		Ha vinto il No, con poco più del 53 per cento dei voti, e la Costituzione è rimasta com'era.
+attualita-08	s3		In Italia ha votato quasi il 59 per cento degli elettori, una sorpresa anche per chi fa i sondaggi.
+attualita-08	s4		Per un referendum costituzionale non serve un quorum: il risultato sarebbe stato valido anche con pochi voti.
+attualita-08	s5		Che cosa sarebbe cambiato con il Sì?
+attualita-08	s6		I giudici, che decidono, e i pubblici ministeri, che accusano, avrebbero avuto due carriere separate.
+attualita-08	s7		Oggi un solo Consiglio superiore della magistratura decide sulle loro carriere.
+attualita-08	s8		Con la riforma l'Italia ne avrebbe avuti due, con membri scelti a sorte.
+attualita-08	s9		Una nuova Alta corte avrebbe giudicato i magistrati che non rispettano i loro doveri.
+attualita-08	s10		Per chi era a favore, i giudici sarebbero diventati più indipendenti da chi accusa.
+attualita-08	s11		Per chi era contrario, invece, la riforma avrebbe indebolito tutti i magistrati e aperto la porta al controllo della politica.
+attualita-08	s12		Dopo il voto Meloni ha detto di rispettare la decisione degli italiani.
+attualita-08	s13		La discussione, però, non è finita.
+attualita-08	s14		In autunno Forza Italia, uno dei partiti di governo, ha annunciato che vuole provare di nuovo a separare le carriere.
+attualita-08	s15		Ci vorrà tempo: forse se ne occuperà il nuovo Parlamento, dopo le elezioni del 2027.
+attualita-08	s16		Questo testo è del 22 dicembre 2026.
 cronache-01	s1		Trent'anni fa a Castelvecchio vivevano quasi duemila persone; oggi ne sono rimaste trecento.
 cronache-01	s2		Come in molti borghi dell'Appennino, i giovani se ne sono andati in città per studiare o lavorare.
 cronache-01	s3		La scuola elementare ha chiuso nel 2015, e l'ultimo negozio di alimentari due anni dopo.
@@ -275,6 +337,118 @@ natale-08	s9		Una volta le chiesi se ci credesse davvero.
 natale-08	s10		«Certo che no» rispose. «Ma se fosse vero, sarebbe un peccato non averci provato.»
 natale-08	s11		Forse è proprio questo il senso di certe tradizioni: non sono una fede, ma un modo allegro di affrontare l'anno che viene.
 natale-08	s12		Da allora, ogni 31 dicembre, conto dodici acini e li mangio tutti, per sicurezza.
+pasqua-01	s1		È la domenica di Pasqua.
+pasqua-01	s2		Sul tavolo c'è un grande uovo di cioccolato.
+pasqua-01	s3		È il regalo del nonno per Chiara e Matteo.
+pasqua-01	s4		Nell'uovo c'è una sorpresa.
+pasqua-01	s5		«È una macchina!» dice Matteo.
+pasqua-01	s6		«No, è un libro!» dice Chiara.
+pasqua-01	s7		I bambini aprono l'uovo.
+pasqua-01	s8		Dentro c'è un piccolo orologio.
+pasqua-01	s9		La nonna guarda l'orologio e dice: «È l'una, il pranzo è pronto!»
+pasqua-01	s10		Dopo il pranzo il cioccolato è ancora sul tavolo della cucina.
+pasqua-01	s11		Alle quattro del pomeriggio non c'è più.
+pasqua-01	s12		«Dov'è il cioccolato?» chiede Matteo.
+pasqua-01	s13		Il nonno non risponde, ma ha un po' di cioccolato sulla camicia.
+pasqua-02	s1		Buongiorno, signore! Desidera?
+pasqua-02	s2		Buongiorno! Una colomba, per favore.
+pasqua-02	s3		Ecco la colomba, con le mandorle e lo zucchero.
+pasqua-02	s4		Papà, dove sono gli occhi?
+pasqua-02	s5		Quali occhi?
+pasqua-02	s6		Una colomba ha gli occhi!
+pasqua-02	s7		È vero, ma ci sono le ali!
+pasqua-02	s8		A casa Giulia mangia un'ala.
+pasqua-02	s9		Allora, è buona la colomba?
+pasqua-02	s10		È buona, papà, ma non è una colomba.
+pasqua-02	s11		È un panettone con le ali!
+pasqua-03	s1		Davide, lunedì è Pasquetta!
+pasqua-03	s2		Facciamo un picnic al lago?
+pasqua-03	s3		Volentieri! E chi porta il pane?
+pasqua-03	s4		Lo porto io.
+pasqua-03	s5		E le uova?
+pasqua-03	s6		Le prepara mia madre, come ogni anno.
+pasqua-03	s7		Allora io compro la carne e la cuciniamo lì.
+pasqua-03	s8		E i tuoi amici di Torino?
+pasqua-03	s9		Li chiamo stasera.
+pasqua-03	s10		Hai guardato il meteo? A Pasquetta piove sempre!
+pasqua-03	s11		Sì, l'ho guardato stamattina: ci sarà il sole!
+pasqua-03	s12		Lunedì mattina il cielo è grigio e a mezzogiorno piove forte.
+pasqua-03	s13		Ma gli amici non rinunciano al picnic.
+pasqua-03	s14		Mettono la coperta sul pavimento, nel soggiorno di Davide, e mangiano lì.
+pasqua-04	s1		Nella mia famiglia, a Pasqua si gioca con le uova sode.
+pasqua-04	s2		Due persone si siedono al tavolo e battono un uovo contro l'altro.
+pasqua-04	s3		Se il tuo uovo si rompe, hai perso.
+pasqua-04	s4		Nonna Ada vince sempre.
+pasqua-04	s5		Ogni anno si mette gli occhiali e si prepara con calma.
+pasqua-04	s6		L'anno scorso mi sono seduto davanti a lei.
+pasqua-04	s7		«Sei pronto, Marco?» mi ha chiesto.
+pasqua-04	s8		Toc! Il mio uovo si è rotto, il suo no.
+pasqua-04	s9		Poi la nonna ha battuto anche mia sorella, mio zio e il vicino.
+pasqua-04	s10		Dopo il caffè la nonna si è addormentata sul divano.
+pasqua-04	s11		Mi sono avvicinato piano, ho preso il suo uovo e l'ho guardato bene.
+pasqua-04	s12		Non era un uovo vero: era di legno!
+pasqua-04	s13		In quel momento la nonna ha aperto un occhio.
+pasqua-04	s14		«Bravo, hai trovato il segreto» ha detto. «L'anno prossimo vinci tu.»
+pasqua-05	s1		Ogni anno, a Pasqua, nonna Carmela preparava la pastiera, un dolce di Napoli con la ricotta e il grano.
+pasqua-05	s2		La ricetta era un segreto.
+pasqua-05	s3		Quando gliela chiedevo, mi rispondeva: «Te la darò quando sarai grande».
+pasqua-05	s4		E avevo già trentacinque anni.
+pasqua-05	s5		L'anno scorso la nonna si è rotta un braccio e il giovedì prima di Pasqua mi ha telefonato.
+pasqua-05	s6		«Irene, vieni subito: quest'anno la pastiera la fai tu.»
+pasqua-05	s7		In cucina ho aperto un quaderno, ma lei me l'ha tolto dalle mani.
+pasqua-05	s8		«Le ricette non si scrivono» ha detto. «Te le insegno io.»
+pasqua-05	s9		Ho preparato la pasta e poi ho mescolato la ricotta con lo zucchero, le uova e il grano.
+pasqua-05	s10		«Quanta acqua di fiori d'arancio ci metto?» ho chiesto.
+pasqua-05	s11		«Te lo dice il naso» ha risposto.
+pasqua-05	s12		Il dolce è uscito dal forno e poi ha riposato per tre giorni, perché la pastiera diventa più buona se riposa.
+pasqua-05	s13		La domenica la nonna l'ha assaggiata in silenzio, mentre tutti la guardavano.
+pasqua-05	s14		Mio cugino Ciro voleva sapere il segreto.
+pasqua-05	s15		«Chiedilo a Irene» ha detto lei. «Forse un giorno te lo dirà.»
+pasqua-06	s1		Agriturismo La Quercia, buongiorno.
+pasqua-06	s2		Buongiorno, vorrei prenotare un tavolo per Pasquetta.
+pasqua-06	s3		Siamo in otto, ed è una sorpresa per mio marito.
+pasqua-06	s4		Mi dispiace, signora, per quel giorno siamo al completo da tre settimane.
+pasqua-06	s5		Non potrebbe controllare ancora una volta?
+pasqua-06	s6		Dentro non c'è posto, ma avrei un tavolo fuori, sotto un albero.
+pasqua-06	s7		Fuori? E se piove? A Pasquetta piove sempre!
+pasqua-06	s8		Non sempre, signora: diciamo una volta su due.
+pasqua-06	s9		Va bene, lo prendo. Che cosa si mangia?
+pasqua-06	s10		Antipasti, lasagne e agnello. Va bene per tutti?
+pasqua-06	s11		Mia figlia non mangia carne. Il menù me lo manderebbe?
+pasqua-06	s12		Certo, glielo mando stasera. A che nome prenoto?
+pasqua-06	s13		Greco.
+pasqua-06	s14		Greco? Che strano: un tavolo per otto a nome Greco c'è già.
+pasqua-06	s15		Impossibile! Chi l'ha prenotato?
+pasqua-06	s16		Un signore, tre settimane fa. Ha detto che era una sorpresa per sua moglie.
+pasqua-06	s17		Oh no! Allora mi farebbe un favore? Io non ho mai chiamato!
+pasqua-07	s1		La mattina di Pasqua, a Firenze, migliaia di persone aspettano davanti al Duomo di vedere esplodere un carro.
+pasqua-07	s2		Quattro buoi bianchi lo trascinano lentamente per le vie del centro: ha tre ripiani ed è pieno di fuochi d'artificio.
+pasqua-07	s3		Durante la messa un razzo a forma di colomba parte dall'altare, corre lungo un filo, esce dalla porta e accende il carro.
+pasqua-07	s4		Un tempo si guardava con attenzione il volo della colomba: se volava bene, si diceva, il raccolto sarebbe stato buono.
+pasqua-07	s5		Due anni fa anch'io ci sono andata con mio padre, che è nato a pochi chilometri da lì ma non l'aveva mai visto.
+pasqua-07	s6		«Avremmo dovuto alzarci prima» ha detto davanti a quella folla.
+pasqua-07	s7		Avrei voluto vedere tutto dalle spalle di qualcuno, come i bambini.
+pasqua-07	s8		Dal nostro angolo non si vedevano né il filo né la porta.
+pasqua-07	s9		Poi, all'improvviso, un fischio, un colpo fortissimo e una nuvola di fumo colorato sopra la piazza.
+pasqua-07	s10		Mio padre, che di solito parla pochissimo, ha applaudito come un ragazzino.
+pasqua-07	s11		«Tuo nonno mi ci avrebbe portato volentieri, ma doveva badare agli animali» mi ha detto più tardi, davanti a un caffè.
+pasqua-07	s12		Non so se quella volta il raccolto sia stato buono.
+pasqua-07	s13		So però che, se fossimo rimasti a casa, mi sarei persa la faccia di mio padre mentre applaudiva.
+pasqua-08	s1		«Ciao mamma, quando ascolterai questo messaggio, sarò già partita.
+pasqua-08	s2		Non arrabbiarti, lo dice anche il proverbio: Natale con i tuoi, Pasqua con chi vuoi.
+pasqua-08	s3		Io ho scelto tre amiche, una casa al mare e nessuna discussione sulla politica.
+pasqua-08	s4		Immagino che avrai già ordinato la colomba e contato le sedie, e mi dispiace.
+pasqua-08	s5		Papà dirà che lui, alla mia età, non l'avrebbe mai fatto.
+pasqua-08	s6		Dopo mesi di lavoro, però, ho bisogno di un po' di silenzio.
+pasqua-08	s7		Vi chiamerò domenica, quando avrete finito di mangiare.
+pasqua-08	s8		Un bacio, Marta.»
+pasqua-08	s9		La mattina di Pasqua, verso le undici, Marta stava preparando il caffè per le amiche quando qualcuno ha suonato alla porta.
+pasqua-08	s10		Fuori c'erano sua madre con la colomba, suo padre con sei sedie e la nonna con una teglia di lasagne ancora calde.
+pasqua-08	s11		Dietro di loro lo zio parlava già di politica con un vicino.
+pasqua-08	s12		«E voi come mi avete trovata?» ha chiesto Marta.
+pasqua-08	s13		«L'indirizzo ce l'ha dato una tua amica» ha risposto sua madre.
+pasqua-08	s14		«E il proverbio lo conosciamo anche noi: Pasqua con chi vuoi.
+pasqua-08	s15		Bene, noi vogliamo te.»
 primi-passi-01	s1		Buongiorno!
 primi-passi-01	s2		Cosa prende?
 primi-passi-01	s3		Un caffè, per favore.
