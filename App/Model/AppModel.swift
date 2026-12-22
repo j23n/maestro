@@ -16,6 +16,7 @@ struct LanguageContent {
     let library: PackLibrary
     let textLemmas: [String: [String: Int]]
     let grammarTopics: [GrammarTopicRow]
+    let phraseFunctions: [PhraseFunction]
     let contentVersion: String
 
     init(language: Language, directory: URL?) {
@@ -31,6 +32,7 @@ struct LanguageContent {
         lookup = db.map { Lookup(content: $0, lemmatizer: AppModel.taggerLemma(language)) }
         conjugator = db.map { Conjugator(content: $0) }
         grammarTopics = db?.grammarTopics() ?? []
+        phraseFunctions = db?.phraseFunctions() ?? []
         // The bundled packs. Downloaded ones will be a second source.
         library = PackLibrary(sources: directory.map { [FolderPackSource(directory: $0.appendingPathComponent("packs"))] } ?? [],
                               topics: db == nil ? nil : Set(grammarTopics.map(\.id)))
@@ -57,6 +59,7 @@ struct LanguageContent {
     private let contentRoot: URL?
     @ObservationIgnored private var loaded: [Language: LanguageContent] = [:]
     private var textCache: [String: ReadingText] = [:]
+    @ObservationIgnored private var referenceCache: [String: TextReferences] = [:]
 
     /// - Parameter contentRoot: the folder holding one folder per language (`it/content.sqlite`, `it/packs/`).
     init(contentRoot: URL? = AppModel.bundledContentRoot, prefs: Preferences = Preferences()) {
@@ -106,6 +109,8 @@ struct LanguageContent {
     var library: PackLibrary { current.library }
     var textLemmas: [String: [String: Int]] { current.textLemmas }
     var grammarTopics: [GrammarTopicRow] { current.grammarTopics }
+    /// Communicative functions and ways to say them, the Reference tab's useful phrases.
+    var phraseFunctions: [PhraseFunction] { current.phraseFunctions }
     var contentVersion: String { current.contentVersion }
 
     var hasDictionary: Bool { content != nil }
@@ -115,6 +120,15 @@ struct LanguageContent {
         guard let text = try? library.load(id) else { return nil }
         textCache[id] = text
         return text
+    }
+
+    /// Where a text of the active language uses the grammar topics and communicative functions.
+    func references(in textID: String) -> TextReferences? {
+        if let cached = referenceCache[textID] { return cached }
+        guard let text = text(textID) else { return nil }
+        let references = TextReferences(text: text, topics: grammarTopics)
+        referenceCache[textID] = references
+        return references
     }
 
     /// Every text in the library, with its level, for lists.
@@ -230,7 +244,7 @@ struct PackRelease: Identifiable {
 }
 
 enum AppTab: Hashable {
-    case read, dictionary, verbs, remember, listen, settings
+    case read, dictionary, reference, remember, listen, settings
 }
 
 /// Places a NavigationStack can go.
@@ -240,8 +254,13 @@ enum Route: Hashable {
     case practice(String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
+    /// The common irregular verbs.
+    case verbIndex
     case grammar(String)
     case grammarIndex
+    /// Ways to say something, by communicative function ID.
+    case phrase(String)
+    case phraseIndex
     case settings
     case whatsNew
 }

@@ -5,7 +5,7 @@ order: 190
 ---
 ## When it's used
 
-In written narration, news and reports: *Es war einmal ein König. Er hatte drei Töchter.* In conversation, most verbs use the Perfekt, but *sein*, *haben*, the modal verbs and a few others are almost always in the Präteritum: *Ich war gestern krank. Wir mussten lange warten. Es gab keinen Platz.*
+In written narration, news and reports: *Es war einmal ein König. Er hatte drei Töchter.* (Once upon a time there was a king. He had three daughters.) In conversation, most verbs use the Perfekt, but *sein*, *haben*, the modal verbs and a few others are almost always in the Präteritum: *Ich war gestern krank. Wir mussten lange warten. Es gab keinen Platz.* (I was ill yesterday. We had to wait a long time. There was no room.)
 
 ## How it's formed
 

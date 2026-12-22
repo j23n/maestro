@@ -2,9 +2,11 @@ import SwiftUI
 import LanguageCore
 import GrammarKit
 import LexiconKit
+import PracticeKit
 
 /// A verb page (HANDOFF.md 3.3): badges, participle and gerund, the form the learner came from,
-/// mood tabs and tense blocks, irregular forms in bold orange. Wide layouts show every mood at once.
+/// mood tabs and tense blocks, irregular forms in bold orange. Each tense links to the grammar topic that
+/// says when to use it. Wide layouts show every mood at once.
 struct VerbView: View {
     let lemmaID: String
     let highlightTag: String?
@@ -24,6 +26,7 @@ struct VerbView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header(entry, table: table)
+                    RevisitPanels(isHere: isThisVerb)
                     if let tag = highlightTag.flatMap(FormTag.init), let form = table.form(for: tag) ?? compoundForm(table, tag) {
                         banner(tag: tag, form: form, entry: entry)
                     }
@@ -43,6 +46,7 @@ struct VerbView: View {
                 .frame(maxWidth: 1000, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .wordHelp()
             .navigationTitle(entry.headword)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -53,6 +57,11 @@ struct VerbView: View {
         } else {
             EmptyState(title: "No table for this verb", message: LemmaID.headword(of: lemmaID), systemImage: "tablecells")
         }
+    }
+
+    private func isThisVerb(_ page: ReferencePage) -> Bool {
+        if case .verb(let lemma, _) = page { return lemma == lemmaID }
+        return false
     }
 
     private func compoundForm(_ table: ConjugationTable, _ tag: FormTag) -> ConjugatedForm? {
@@ -133,7 +142,8 @@ struct VerbView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12, alignment: .top)], alignment: .leading,
                       spacing: 12) {
                 ForEach(table.blocks(for: mood)) { block in
-                    TenseBlockView(block: block, highlight: highlightTag.flatMap(FormTag.init))
+                    TenseBlockView(block: block, highlight: highlightTag.flatMap(FormTag.init),
+                                   topic: model.topic(teaching: block.mood, block.tense))
                 }
             }
         }
@@ -143,10 +153,27 @@ struct VerbView: View {
 struct TenseBlockView: View {
     let block: TenseBlock
     let highlight: FormTag?
+    /// The grammar page about the tense, if there is one.
+    let topic: GrammarTopicRow?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(block.title.capitalized).font(.subheadline.weight(.semibold))
+            HStack {
+                Text(block.title.capitalized).font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                if let topic {
+                    NavigationLink(value: Route.grammar(topic.id)) {
+                        Text("When to use it")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.accent)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("When to use it: \(topic.title)")
+                }
+            }
+            .frame(minHeight: 28)
             ForEach(block.forms) { form in
                 let isHighlighted = highlight.map { $0.mood == form.tag.mood && $0.tense == form.tag.tense && $0.person == form.tag.person } ?? false
                 HStack(spacing: 8) {

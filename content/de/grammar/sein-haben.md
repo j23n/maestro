@@ -5,7 +5,7 @@ order: 30
 ---
 ## When it's used
 
-*sein* (to be) for names, origin, professions and descriptions: *Ich bin Marie. Das Wetter ist schön.* *haben* (to have) for possession and many fixed phrases: *Ich habe Hunger* (I'm hungry), *Wir haben Zeit.* Both also form the Perfekt.
+*sein* (to be) for names, origin, professions and descriptions: *Ich bin Marie. Das Wetter ist schön.* (I'm Marie. The weather is nice.) *haben* (to have) for possession and many fixed phrases: *Ich habe Hunger* (I'm hungry), *Wir haben Zeit.* (We have time.) Both also form the Perfekt.
 
 ## How it's formed
 
@@ -22,4 +22,4 @@ Past (Präteritum), used even in speech: *ich war, du warst, er war, wir waren, 
 
 ## Watch out
 
-Age uses *sein*: *Ich bin dreißig (Jahre alt).* Feelings like hunger, thirst and fear use *haben*: *Hast du Durst? Sie hat Angst.*
+Age uses *sein*: *Ich bin dreißig (Jahre alt).* (I'm thirty (years old).) Feelings like hunger, thirst and fear use *haben*: *Hast du Durst? Sie hat Angst.* (Are you thirsty? She's afraid.)

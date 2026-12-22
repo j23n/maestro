@@ -1,44 +1,42 @@
+import SwiftData
 import SwiftUI
 import GrammarKit
 import LanguageCore
 import LexiconKit
 import PackKit
+import PracticeKit
 
-/// A grammar page (HANDOFF.md 3.3): when it's used, how it's formed, irregulars, examples from
-/// the learner's own texts, and Remember.
+/// A grammar page (HANDOFF.md 3.3): the learner's own sentence that led here, when it's used, how it's
+/// formed, irregulars, examples from their texts, and Remember. Every word of an example opens help.
 struct GrammarTopicView: View {
     let topicID: String
     @Environment(AppModel.self) private var model
+    @Query private var progress: [TextProgress]
+
+    init(topicID: String) { self.topicID = topicID }
 
     var body: some View {
         if let topic = model.grammarTopic(topicID) {
+            let examples = model.examples(ofTopic: topicID, read: progress.readTextIDs(in: model.language))
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         LevelTag(level: topic.level)
                         SectionLabel("Grammar")
                         Spacer()
-                        RememberButton(item: rememberItem(topic), title: topic.title)
+                        RememberButton(item: rememberItem(topic, example: examples.first), title: topic.title)
                     }
                     Text(topic.title).font(.system(size: 30, weight: .semibold, design: .serif))
+                        .accessibilityAddTraits(.isHeader)
                     Text(markdown: topic.summary).font(.body).foregroundStyle(.secondary)
+                    RevisitPanels { $0 == .grammar(topicID) }
                     ForEach(Array(MarkdownBlock.parse(topic.body).enumerated()), id: \.offset) { _, block in
                         MarkdownBlockView(block: block)
                     }
-                    let examples = examplesInTexts
                     if !examples.isEmpty {
-                        SectionLabel("In your texts").padding(.top, 8)
-                        ForEach(examples, id: \.id) { ex in
-                            NavigationLink(value: Route.text(ex.textID)) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ex.attributed).font(.system(.body, design: .serif))
-                                    Text(ex.textTitle).font(.caption).foregroundStyle(.secondary)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-                            }
-                            .buttonStyle(.plain)
+                        VStack(alignment: .leading, spacing: 0) {
+                            SectionLabel("In your texts").padding(.top, 12)
+                            ForEach(examples) { TextExampleRow(example: $0) }
                         }
                     }
                 }
@@ -47,6 +45,8 @@ struct GrammarTopicView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Theme.background)
+            .accessibilityIdentifier("grammar")
+            .wordHelp()
             .navigationTitle(topic.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -56,55 +56,11 @@ struct GrammarTopicView: View {
         }
     }
 
-    struct Example {
-        let id: String
-        let textID: String
-        let textTitle: String
-        let sentence: Sentence
-        let ranges: [UTF16Range]
-
-        var attributed: AttributedString {
-            var a = AttributedString(sentence.text)
-            a.languageIdentifier = TargetLanguage.current.bcp47
-            for r in ranges {
-                if let range = Range(NSRange(location: r.start, length: r.length), in: a) {
-                    a[range].inlinePresentationIntent = .stronglyEmphasized
-                }
-            }
-            return a
-        }
-    }
-
-    /// Sentences in the library that use this topic, the item in bold. Find all in my texts.
-    private var examplesInTexts: [Example] {
-        var out: [Example] = []
-        for entry in model.entries {
-            guard let text = model.text(entry.id) else { continue }
-            for sentence in text.sentences {
-                var ranges: [UTF16Range] = []
-                for unit in sentence.units ?? [] where unit.grammar?.contains(topicID) == true {
-                    ranges += unit.tokens.compactMap { sentence.tokens.indices.contains($0) ? sentence.tokens[$0].r : nil }
-                }
-                for token in sentence.tokens where token.grammar?.contains(topicID) == true {
-                    ranges.append(token.r)
-                }
-                if !ranges.isEmpty {
-                    out.append(Example(id: "\(text.id)#\(sentence.id)", textID: text.id, textTitle: text.title,
-                                       sentence: sentence, ranges: ranges))
-                }
-                if out.count >= 12 { return out }
-            }
-        }
-        return out
-    }
-
-    private func rememberItem(_ topic: GrammarTopicRow) -> RememberItem {
+    private func rememberItem(_ topic: GrammarTopicRow, example: TextExample?) -> RememberItem {
         let item = RememberItem.grammar(topic.id, surface: topic.title)
-        if let ex = examplesInTexts.first {
-            return item.inSentence(textID: ex.textID, sentenceID: ex.sentence.id, text: ex.sentence.text,
-                                   translation: ex.sentence.translation, ranges: ex.ranges)
-        }
-        return item
+        guard let example else { return item }
+        return item.inSentence(textID: example.textID, sentenceID: example.sentence.id, text: example.sentence.text,
+                               translation: example.sentence.translation, ranges: example.ranges)
     }
 }
 
@@ -116,13 +72,13 @@ struct MarkdownBlockView: View {
         case .heading(let title):
             SectionLabel(title).padding(.top, 12)
         case .paragraph(let text):
-            Text(markdown: text).fixedSize(horizontal: false, vertical: true)
+            segments(text)
         case .list(let items):
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("•").foregroundStyle(.secondary)
-                        Text(markdown: item).fixedSize(horizontal: false, vertical: true)
+                        segments(item)
                     }
                 }
             }
@@ -131,6 +87,25 @@ struct MarkdownBlockView: View {
             ViewThatFits(in: .horizontal) {
                 table(header, rows)
                 ScrollView(.horizontal, showsIndicators: false) { table(header, rows) }
+            }
+        }
+    }
+
+    /// Prose, with each full-sentence example on lines of its own above its English.
+    private func segments(_ markdown: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(GrammarSegment.split(markdown).enumerated()), id: \.offset) { _, segment in
+                switch segment {
+                case .text(let text):
+                    ReferenceText(markdown: text)
+                case .example(let sentence, let english):
+                    VStack(alignment: .leading, spacing: 2) {
+                        ReferenceText(markdown: sentence, english: english)
+                            .font(.system(.title3, design: .serif))
+                        Text(english).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .padding(.bottom, 2)
+                }
             }
         }
     }

@@ -10,7 +10,7 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - **Offline first.** Every feature works in airplane mode. No runtime network calls except CloudKit sync and Background Assets pack downloads.
 - **No backend.** No accounts, analytics servers or APIs of our own.
 - **Text first.** The reader shows clean text. No highlighting layers, colour coding or inline glosses. Help appears only when the learner taps or selects.
-- **Practice comes from the text.** No standalone conjugation drills or grammar quizzes. After a text, an optional session (HANDOFF.md 3.9) drills its words, grammar point, verbs and conversation in the text's own sentences, with no scores; anything else is practised through Remember flashcards the learner chose to keep.
+- **Practice comes from the text.** No standalone conjugation drills or grammar quizzes. After a text, optional practice (HANDOFF.md 3.9) drills its words, grammar point, verbs and conversation in the text's own sentences, with no scores. Today's Review (HANDOFF.md 3.10) brings back questions from texts already read and drills from texts already practised; anything else is practised through Remember flashcards the learner chose to keep.
 
 ## Stack
 
@@ -51,10 +51,10 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - `Packages/PackKit`: pack sources, the library's rules, what's new
 - `Packages/SpeechKit`: TTS, sentence and word highlighting
 - `Packages/SyncStore`: SwiftData models, merge pass
-- `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles
+- `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles, what to revisit
 - `App/`: SwiftUI screens per platform
 - `tools/`: content database and pack build scripts
-- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter, and a `pack.yaml` per collection), `grammar/` topics and base, `functions.yaml` communicative functions, `curriculum/` level plans, `frequency/` word list, `ids/` registry
+- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter, and a `pack.yaml` per collection), `grammar/` topics and base, `functions.yaml` communicative functions with their phrases, `curriculum/` level plans, `frequency/` word list, `ids/` registry
 - `content/schema/`, `content/fixtures/`: shared by every language
 
 ## Conventions

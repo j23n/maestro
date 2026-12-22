@@ -20,8 +20,8 @@ The modal is conjugated in second position; the other verb stays in the infiniti
 | ihr | könnt | müsst | wollt | dürft | sollt | möchtet |
 | sie, Sie | können | müssen | wollen | dürfen | sollen | möchten |
 
-*mögen* (ich mag, du magst) means to like: *Ich mag Katzen.*
+*mögen* (ich mag, du magst) means to like: *Ich mag Katzen.* (I like cats.)
 
 ## Watch out
 
-*nicht müssen* means "not have to", not "must not": *Du musst nicht kommen* (you don't have to come). "Must not" is *nicht dürfen*: *Du darfst nicht kommen.* In speech, *nicht brauchen zu* also means "not have to".
+*nicht müssen* means "not have to", not "must not": *Du musst nicht kommen* (you don't have to come). "Must not" is *nicht dürfen*: *Du darfst nicht kommen.* (You must not come.) In speech, *nicht brauchen zu* also means "not have to".

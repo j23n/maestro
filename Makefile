@@ -118,7 +118,7 @@ release: content
 	$(CONTENT_TOOL) release --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)") $(if $(NOTE),--note "$(NOTE)") $(if $(filter 1,$(ALLOW_UNLINKED)),--allow-unlinked)
 
 # The main screens on an iPhone and an iPad simulator, as PNGs in .build/Screenshots, for checking
-# the UI against the mocks. The reader's UI tests run there too, so they also run on an iPad.
+# the UI against the mocks. The reader's and Reference's UI tests run there too, so they also run on an iPad.
 # The iPad runs in landscape, and the simulator saves its screenshots
 # unrotated, so they're turned upright. The iPad is the first iPad Pro 13-inch the runner has, else any iPad.
 SCREENSHOTS := $(CURDIR)/.build/Screenshots
@@ -134,7 +134,8 @@ screenshots: project $(APP_PREREQUISITES)
 	  echo "Screenshots on $$sim"; \
 	  $(XCODE) -destination "platform=iOS Simulator,name=$$sim,OS=latest" \
 	    -resultBundlePath '$(TEST_RESULTS)'/screenshots-$$key.xcresult -only-testing:MaestroUITests/ScreenshotTests -only-testing:MaestroUITests/ReaderTests \
-	    test $(UNSIGNED) || status=1; \
+	    -only-testing:MaestroUITests/ReferenceTests \
+	    test $(UNSIGNED) || { status=1; $(call show-test-failures,$(TEST_RESULTS)/screenshots-'$$key'.xcresult); }; \
 	  $(PYTHON) tools/export_screenshots.py '$(TEST_RESULTS)'/screenshots-$$key.xcresult '$(SCREENSHOTS)' || status=1; \
 	done; \
 	for f in '$(SCREENSHOTS)'/iPad-*.png; do [ ! -f "$$f" ] || sips -r 270 "$$f" >/dev/null; done; \

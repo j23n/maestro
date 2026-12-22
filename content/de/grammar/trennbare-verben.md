@@ -20,4 +20,4 @@ Common separable prefixes: *ab, an, auf, aus, ein, mit, nach, vor, weg, zu, zur�
 
 ## Inseparable prefixes
 
-*be-, emp-, ent-, er-, ge-, miss-, ver-, zer-* never separate, are never stressed, and take no *ge-* in the participle: *bekommen → Ich bekomme. Ich habe bekommen.* The prefix often changes the meaning entirely: *kommen* (come), *ankommen* (arrive), *bekommen* (get, receive).
+*be-, emp-, ent-, er-, ge-, miss-, ver-, zer-* never separate, are never stressed, and take no *ge-* in the participle: *bekommen → Ich bekomme. Ich habe bekommen.* (I get. I got.) The prefix often changes the meaning entirely: *kommen* (come), *ankommen* (arrive), *bekommen* (get, receive).

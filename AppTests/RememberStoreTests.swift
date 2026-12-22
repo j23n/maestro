@@ -2,6 +2,8 @@ import Foundation
 import SwiftData
 import Testing
 import LanguageCore
+import PackKit
+import PracticeKit
 import SRSKit
 @testable import Maestro
 
@@ -104,6 +106,29 @@ import SRSKit
         #expect(Preferences.key("level", .it) == "level")
         #expect(Preferences.key("newItemsPerDay", .it) == "newItemsPerDay")
         #expect(Preferences.key("level", .de) == "level.de")
+    }
+
+    @Test func gotItTakesAPageOffToRevisitUntilTheNextMiss() throws {
+        let json = """
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "questions": [],
+         "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
+           {"id": "s1", "r": [0, 10], "text": "Era tardi.", "translation": "It was late.", "tokens": []}]}],
+         "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "form", "topic": "imperfetto", "sentence": "s1",
+                     "prompt": "", "strand": "grammar", "r": [0, 3]}]}
+        """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        let drill = try #require(text.drills?.first)
+        let start = Date.now.addingTimeInterval(-10_000)
+        func items() -> [RevisitItem] { store.revisitItems(language: .it) { $0 == "t" ? text : nil } }
+
+        store.recordDrill(textID: "t", drill: drill, outcome: .afterHint, at: start)
+        #expect(items().map(\.page) == [.grammar("imperfetto")])
+        store.dismissRevisit(.grammar("imperfetto"), at: start.addingTimeInterval(60))
+        store.dismissRevisit(.grammar("imperfetto"), at: start.addingTimeInterval(120))
+        #expect(items().isEmpty)
+        #expect((try? container.mainContext.fetch(FetchDescriptor<RevisitDismissal>()))?.count == 1)
+        store.recordDrill(textID: "t", drill: drill, outcome: .shown, at: start.addingTimeInterval(180))
+        #expect(items().count == 1)
     }
 
     @Test func answersAreRecorded() throws {

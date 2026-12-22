@@ -5,7 +5,7 @@ order: 90
 ---
 ## When it's used
 
-To avoid repeating a noun: *Hai visto il film? Sì, l'ho visto.*
+To avoid repeating a noun: *Hai visto il film? Sì, l'ho visto.* (Have you seen the film? Yes, I've seen it.)
 
 ## How it's formed
 
@@ -20,7 +20,7 @@ To avoid repeating a noun: *Hai visto il film? Sì, l'ho visto.*
 | you (plural) | vi | vi |
 | them | li, le | gli |
 
-The pronoun goes before a conjugated verb and attaches to an infinitive, gerund or *tu* imperative: *Voglio vederlo.* *Guardala!*
+The pronoun goes before a conjugated verb and attaches to an infinitive, gerund or *tu* imperative: *Voglio vederlo.* (I want to see it.) *Guardala!* (Look at her!)
 
 ## Watch out
 

@@ -5,10 +5,10 @@ order: 80
 ---
 ## When it's used
 
-- Future events, often plans or promises: *Domani partiremo presto.*
+- Future events, often plans or promises: *Domani partiremo presto.* (Tomorrow we'll leave early.)
 - Guesses about the present: *Che ore sono? Saranno le otto.* (It must be about eight.)
 
-In speech the present often replaces it for near plans: *Domani parto.*
+In speech the present often replaces it for near plans: *Domani parto.* (I'm leaving tomorrow.)
 
 ## How it's formed
 

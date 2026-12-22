@@ -5,7 +5,7 @@ order: 130
 ---
 ## When it's used
 
-In a *che* clause after verbs and phrases that express opinion, wish, doubt, fear or emotion, when the subjects differ: *Penso che sia una buona idea.* *Voglio che tu venga.* *È importante che arriviate in tempo.*
+In a *che* clause after verbs and phrases that express opinion, wish, doubt, fear or emotion, when the subjects differ: *Penso che sia una buona idea.* (I think it's a good idea.) *Voglio che tu venga.* (I want you to come.) *È importante che arriviate in tempo.* (It's important that you arrive on time.)
 
 Also after some conjunctions: *benché*, *sebbene*, *affinché*, *prima che*, *a meno che*.
 

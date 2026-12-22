@@ -289,6 +289,25 @@ struct RememberItem: Hashable, Identifiable {
         }
     }
 
+    // MARK: To revisit
+
+    /// What the language's sessions showed the learner still needs, newest first (HANDOFF.md 3.3).
+    func revisitItems(language: Language, text: (String) -> ReadingText?) -> [RevisitItem] {
+        let dismissals = (try? context.fetch(FetchDescriptor<RevisitDismissal>())) ?? []
+        let dismissed = Dictionary(dismissals.map { ($0.pageKey, $0.at) }, uniquingKeysWith: { Swift.max($0, $1) })
+        return RevisitList.items(drillRecords(language: language), dismissed: dismissed, text: text)
+    }
+
+    /// "Got it": takes the page off the list until a drill misses it again.
+    func dismissRevisit(_ page: ReferencePage, at date: Date = .now) {
+        let key = page.key
+        for old in (try? context.fetch(FetchDescriptor<RevisitDismissal>(predicate: #Predicate { $0.pageKey == key }))) ?? [] {
+            context.delete(old)
+        }
+        context.insert(RevisitDismissal(pageKey: key, at: date))
+        try? context.save()
+    }
+
     // MARK: Lookups
 
     func recordLookup(query: String, lemmaID: String) {

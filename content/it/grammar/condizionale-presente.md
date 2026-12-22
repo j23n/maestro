@@ -5,10 +5,10 @@ order: 100
 ---
 ## When it's used
 
-- Polite requests: *Vorrei un caffè.* *Potrebbe aiutarmi?*
-- Wishes and advice: *Dovresti dormire di più.*
-- What would happen under a condition: *Se avessi tempo, verrei.*
-- Reported, unconfirmed news: *Il treno sarebbe in ritardo.*
+- Polite requests: *Vorrei un caffè.* (I'd like a coffee.) *Potrebbe aiutarmi?* (Could you help me?)
+- Wishes and advice: *Dovresti dormire di più.* (You should sleep more.)
+- What would happen under a condition: *Se avessi tempo, verrei.* (If I had time, I'd come.)
+- Reported, unconfirmed news: *Il treno sarebbe in ritardo.* (The train is reportedly late.)
 
 ## How it's formed
 

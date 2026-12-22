@@ -5,7 +5,7 @@ order: 40
 ---
 ## When it's used
 
-Word order in German is built around the verb. In a statement the conjugated verb is always the second element, whatever comes first: *Ich fahre heute nach Hamburg.* / *Heute fahre ich nach Hamburg.* (Today I'm driving to Hamburg.) The subject then moves behind the verb.
+Word order in German is built around the verb. In a statement the conjugated verb is always the second element, whatever comes first: *Ich fahre heute nach Hamburg.* (I'm driving to Hamburg today.) *Heute fahre ich nach Hamburg.* (Today I'm driving to Hamburg.) The subject then moves behind the verb.
 
 ## How it's formed
 
@@ -20,6 +20,6 @@ Word order in German is built around the verb. In a statement the conjugated ver
 
 The two verb parts form a bracket (*Satzklammer*): the conjugated verb in second place, the infinitive, participle or separable prefix at the end.
 
-*und, aber, oder, denn, sondern* join two main clauses without changing the order: *Ich bleibe zu Hause, denn ich bin müde.* Words like *deshalb* and *trotzdem* take position 1 themselves: *Ich bin müde, deshalb bleibe ich zu Hause.*
+*und, aber, oder, denn, sondern* join two main clauses without changing the order: *Ich bleibe zu Hause, denn ich bin müde.* (I'm staying home, because I'm tired.) Words like *deshalb* and *trotzdem* take position 1 themselves: *Ich bin müde, deshalb bleibe ich zu Hause.* (I'm tired, so I'm staying home.)
 
 In subordinate clauses (after *weil, dass, wenn*) the conjugated verb goes to the very end (Nebensätze).

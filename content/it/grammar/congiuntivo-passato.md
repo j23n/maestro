@@ -5,7 +5,7 @@ order: 190
 ---
 ## When it's used
 
-Where the present subjunctive is needed, but the action is already over: *Spero che tu abbia dormito bene.* *Mi sembra che siano già arrivati.*
+Where the present subjunctive is needed, but the action is already over: *Spero che tu abbia dormito bene.* (I hope you slept well.) *Mi sembra che siano già arrivati.* (I think they've already arrived.)
 
 ## How it's formed
 

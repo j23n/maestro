@@ -20,6 +20,6 @@ The pronoun goes before the conjugated verb, or attaches to an infinitive, gerun
 | voi | vi alzate |
 | loro | si alzano |
 
-Compound tenses take **essere**, and the participle agrees: *Marta si è alzata presto.*
+Compound tenses take **essere**, and the participle agrees: *Marta si è alzata presto.* (Marta got up early.)
 
 Infinitive: *Devo alzarmi* or *Mi devo alzare*. Both are correct.

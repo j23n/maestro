@@ -134,6 +134,8 @@ public struct Sentence: Codable, Sendable, Hashable, Identifiable {
     public let translation: String
     public let tokens: [Token]
     public let units: [Unit]?
+    /// The communicative functions the sentence has (`functions.yaml`): what its speaker does with it.
+    public let fn: [String]?
 
     /// The unit a token belongs to, if any.
     public func unit(containing tokenIndex: Int) -> Unit? {
