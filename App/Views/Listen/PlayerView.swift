@@ -22,7 +22,7 @@ struct PlayerView: View {
                 if !SpeechPlayer.hasEnhancedVoice(for: Language.of(id: textID) ?? .it) {
                     VoiceBanner(language: Language.of(id: textID) ?? .it)
                         .padding(14)
-                        .background(Theme.warning.background, in: RoundedRectangle(cornerRadius: 14))
+                        .background(Theme.hint.background, in: RoundedRectangle(cornerRadius: 22))
                         .padding(.horizontal, 20)
                         .padding(.top, 8)
                         .frame(maxWidth: 720)
@@ -54,22 +54,13 @@ struct PlayerView: View {
     // MARK: Text hidden
 
     private var hidden: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(spacing: 18) {
             Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 8) {
-                if let speaker = speech.currentSegment?.speaker {
-                    Text(target: speaker).font(.system(.largeTitle, design: .serif).weight(.semibold))
-                        .foregroundStyle(model.colors(of: textID).text)
-                } else {
-                    Text("Narrator").font(.system(.largeTitle, design: .serif).weight(.semibold))
-                        .foregroundStyle(model.colors(of: textID).text)
-                }
-                Text("\(speech.isPlaying ? "is speaking. " : "")\(position)").foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
+            speaker
             if shownSentence == speech.index, let segment = speech.currentSegment {
                 Text(sentence(segment, current: true))
-                    .font(.system(.title2, design: .serif))
+                    .font(.reading(.title2))
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("listen.sentence")
             }
@@ -83,8 +74,32 @@ struct PlayerView: View {
             .buttonStyle(SecondaryButtonStyle())
         }
         .padding(20)
-        .frame(maxWidth: 720, alignment: .leading)
+        .frame(maxWidth: 720)
         .frame(maxWidth: .infinity)
+    }
+
+    /// Who is speaking, large, with the others in the text below.
+    private var speaker: some View {
+        let cast = FaceCasting.cast(model.text(textID)?.speakers ?? [])
+        let name = speech.currentSegment?.speaker
+        let others = (model.text(textID)?.speakers ?? []).filter { $0.name != name }.compactMap { cast[$0.name] }
+        return VStack(spacing: 14) {
+            if let face = name.flatMap({ cast[$0] }) {
+                ArtTile(face, size: 164)
+            } else {
+                ArtTile(.of(model.library.entry(for: textID)?.pack.id), size: 164)
+            }
+            VStack(spacing: 4) {
+                (name.map { Text(target: $0) } ?? Text("Narrator")).font(.display(.title))
+                Text("\(speech.isPlaying ? "is speaking. " : "")\(position)")
+                    .font(.ui(.subheadline))
+                    .foregroundStyle(Theme.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            HStack(spacing: 10) {
+                ForEach(Array(others.prefix(5).enumerated()), id: \.offset) { ArtTile($0.element, size: 44) }
+            }
+        }
     }
 
     private var position: String { "Sentence \(speech.index + 1) of \(max(1, speech.segments.count))" }
@@ -97,9 +112,9 @@ struct PlayerView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(speech.segments.enumerated()), id: \.element.id) { i, segment in
                         Text(sentence(segment, current: i == speech.index))
-                            .font(.system(size: 20, design: .serif))
+                            .font(.reading(.title3))
                             .lineSpacing(6)
-                            .foregroundStyle(i == speech.index ? Theme.ink : Color.secondary)
+                            .foregroundStyle(i == speech.index ? Theme.ink : Theme.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())
                             .onTapGesture { speech.jump(to: i) }
@@ -120,7 +135,7 @@ struct PlayerView: View {
         var a = AttributedString(segment.text)
         a.languageIdentifier = TargetLanguage.current.bcp47
         if current, let word = speech.wordRange, let r = Range(word, in: a) {
-            a[r].backgroundColor = model.colors(of: textID).tint
+            a.highlight(r)
         }
         return a
     }
@@ -135,7 +150,7 @@ struct PlayerView: View {
                     .accessibilityValue("\(speech.index + 1) of \(speech.segments.count)")
             }
             if showsText {
-                Text(position).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                Text(position).font(.ui(.caption)).monospacedDigit().foregroundStyle(Theme.secondary)
             }
             HStack(spacing: 36) {
                 Button { speech.previous() } label: {
@@ -143,9 +158,9 @@ struct PlayerView: View {
                 }
                 .accessibilityLabel("Previous sentence")
                 Button { speech.toggle() } label: {
-                    Image(systemName: speech.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 56))
+                    Image(systemName: speech.isPlaying ? "pause.fill" : "play.fill").font(.title2)
                 }
+                .buttonStyle(RoundButtonStyle(isFilled: true, size: 60))
                 .accessibilityLabel(speech.isPlaying ? "Pause" : "Play")
                 Button { speech.next() } label: {
                     Image(systemName: "forward.end.fill").font(.title2).frame(width: 44, height: 44)
@@ -183,7 +198,7 @@ struct PlayerView: View {
                 }
                 .toggleStyle(.button)
             }
-            .font(.subheadline)
+            .font(.ui(.subheadline))
         }
         .padding()
         .background(Theme.background)

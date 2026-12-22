@@ -35,8 +35,8 @@ struct EntryView: View {
                 }
                 Section {
                     Text("Entry from Wiktionary, CC BY-SA. Inflections also from Morph-it!.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.ui(.footnote))
+                        .foregroundStyle(Theme.secondary)
                 }
             }
             .plainPage()
@@ -53,7 +53,7 @@ struct EntryView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(target: entry.headwordWithArticle)
-                    .font(.system(size: 32, weight: .semibold, design: .serif))
+                    .font(.reading(.largeTitle, .semibold))
                 Spacer(minLength: 8)
                 if let first = entry.senses.first(where: { !$0.retired }) {
                     RememberButton(item: wordItem(first, entry: entry), title: entry.headword)
@@ -61,13 +61,13 @@ struct EntryView: View {
             }
             HStack(spacing: 8) {
                 if let ipa = entry.ipa?.trimmingCharacters(in: CharacterSet(charactersIn: "/[] ")), !ipa.isEmpty {
-                    Text("/\(ipa)/").foregroundStyle(.secondary)
+                    Text("/\(ipa)/").foregroundStyle(Theme.secondary)
                 }
                 Tag(text: [PartOfSpeech.label(entry.pos), entry.genderLabel].compactMap { $0 }.joined(separator: " · "),
-                    colors: Theme.kind(.word))
+                    colors: Theme.tag)
                 if let plural = entry.plural, !plural.isEmpty {
                     HStack(spacing: 4) {
-                        Text("plural").foregroundStyle(.secondary)
+                        Text("plural").foregroundStyle(Theme.secondary)
                         Text(target: plural)
                     }
                 }
@@ -75,12 +75,12 @@ struct EntryView: View {
                 Button {
                     model.speech.say(entry.headword)
                 } label: {
-                    Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
+                    Image(systemName: "play.fill")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(RoundButtonStyle())
                 .accessibilityLabel("Play \(entry.headword)")
             }
-            .font(.subheadline)
+            .font(.ui(.subheadline))
             if entry.pos == "v" {
                 NavigationLink(value: Route.verb(lemmaID: entry.id, formTag: nil)) {
                     Label("Conjugation", systemImage: "tablecells")
@@ -93,13 +93,13 @@ struct EntryView: View {
 
     private func senseRow(_ number: Int, _ sense: Sense, entry: Entry) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("\(number)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+            Text("\(number)").font(.ui(.subheadline, .semibold)).monospacedDigit().foregroundStyle(Theme.secondary)
             VStack(alignment: .leading, spacing: 4) {
-                Text(sense.gloss).font(.body.weight(.semibold))
+                Text(sense.gloss).font(.ui(.body, .semibold))
                 ForEach(sense.examples.prefix(2), id: \.italian) { ex in
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(target: ex.italian).font(.system(.body, design: .serif)).italic()
-                        if let en = ex.english { Text(en).font(.subheadline).foregroundStyle(.secondary) }
+                        Text(target: ex.italian).font(.reading(.body)).italic()
+                        if let en = ex.english { Text(en).font(.ui(.subheadline)).foregroundStyle(Theme.secondary) }
                     }
                 }
             }

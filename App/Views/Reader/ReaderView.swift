@@ -3,7 +3,8 @@ import SwiftUI
 import LanguageCore
 import PackKit
 
-/// The reader (HANDOFF.md 3.1): clean serif text, nothing highlighted but the current selection.
+/// The reader (HANDOFF.md 3.1): clean serif text with a small face beside each speaker, nothing highlighted but
+/// the current selection.
 /// Tapping a word opens help. Reaching the end marks the text read, and its last button opens Practise.
 struct ReaderView: View {
     let textID: String
@@ -38,13 +39,14 @@ struct ReaderView: View {
         let starts = Self.blockStarts(text)
         let highlighted = Set(help?.tokenIndices ?? [])
         let spoken = spokenSentence(text)
+        let faces = FaceCasting.cast(text.speakers)
         let size = Theme.readingSize(regular: sizeClass == .regular, scale: prefs.textScale)
         return ScrollView {
             VStack(alignment: .leading, spacing: size * 0.9) {
                 header(text)
                 ForEach(Array(text.blocks.enumerated()), id: \.offset) { i, block in
                     BlockView(block: block, startIndex: starts[i], selection: selection, highlighted: highlighted,
-                              spokenSentence: spoken, size: size)
+                              spokenSentence: spoken, size: size, faces: faces, isWide: sizeClass != .compact)
                 }
                 footer(text)
             }
@@ -94,7 +96,6 @@ struct ReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { toolbar(text) }
-        .environment(\.collectionColors, model.colors(of: textID))
         .hidesTabBarOnPhone()
         .onAppear {
             guard scrolled == nil, let progress = RememberStore(context: context, prefs: prefs).progress(for: textID),
@@ -112,12 +113,13 @@ struct ReaderView: View {
     private func header(_ text: ReadingText) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(target: text.title)
-                .font(.system(size: 28, weight: .bold, design: .serif))
+                .font(.display(.largeTitle))
+                .accessibilityAddTraits(.isHeader)
             HStack(spacing: 6) {
                 LevelTag(level: text.level)
                 Text("\(collectionTitle(text)) · \(text.wordCount) words")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.footnote))
+                    .foregroundStyle(Theme.secondary)
             }
         }
         .padding(.bottom, 4)
@@ -280,10 +282,12 @@ struct HelpPresentation: ViewModifier {
             .sheet(isPresented: sheet) {
                 NavigationStack {
                     if let help {
-                        HelpView(help: help, inSheet: true) { isPresented = false }.withRoutes()
+                        HelpView(help: help, inSheet: true) { isPresented = false }.background(Theme.background).withRoutes()
                     }
                 }
+                .appType()
                 .presentationDetents([.medium, .large])
+                .presentationBackground(Theme.background)
             }
         #endif
     }
@@ -291,7 +295,7 @@ struct HelpPresentation: ViewModifier {
     private var panel: some View {
         Group {
             if let help {
-                HelpView(help: help) { isPresented = false }
+                HelpView(help: help) { isPresented = false }.background(Theme.background)
             }
         }
         .inspectorColumnWidth(min: 300, ideal: 360, max: 440)
@@ -306,14 +310,34 @@ struct BlockView: View {
     let highlighted: Set<Int>
     let spokenSentence: Int?
     let size: CGFloat
-    @Environment(\.collectionColors) private var colors
+    /// The speakers' faces by name; empty for a text nobody speaks in.
+    var faces: [String: Face] = [:]
+    /// With room for the faces in a column of their own, on the iPad and the Mac.
+    var isWide = false
 
     var body: some View {
+        if isWide && !faces.isEmpty {
+            HStack(alignment: .top, spacing: 14) {
+                Group {
+                    if let face { ArtTile(face, size: 40) } else { Color.clear.frame(height: 1) }
+                }
+                .frame(width: 40)
+                lines
+            }
+        } else {
+            lines
+        }
+    }
+
+    private var face: Face? { block.type == .dialogue ? block.speaker.flatMap { faces[$0] } : nil }
+
+    private var lines: some View {
         VStack(alignment: .leading, spacing: 2) {
             if block.type == .dialogue, let speaker = block.speaker {
-                Text(target: speaker)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    if !isWide, let face { ArtTile(face, size: 24) }
+                    Text(target: speaker).font(.ui(.subheadline, .semibold)).foregroundStyle(Theme.ink)
+                }
             }
             Text(attributed)
                 .font(Theme.readingFont(size: size))
@@ -331,14 +355,16 @@ struct BlockView: View {
             let si = startIndex + j
             if spokenSentence == si,
                let r = Range(NSRange(location: sentence.r.start, length: sentence.r.length), in: a) {
-                a[r].backgroundColor = Theme.surface
+                a[r].backgroundColor = Theme.spoken
             }
             for (k, token) in sentence.tokens.enumerated() where token.isWord {
                 let ns = NSRange(location: sentence.r.start + token.r.start, length: token.r.length)
                 guard let r = Range(ns, in: a) else { continue }
-                a[r].link = URL(string: "maestro-token://t/\(si)/\(k)")
                 if selection?.sentenceIndex == si && highlighted.contains(k) {
-                    a[r].backgroundColor = colors.tint
+                    // Its help is open, so it isn't a link: a link would keep the page's ink on the peach.
+                    a.highlight(r)
+                } else {
+                    a[r].link = URL(string: "maestro-token://t/\(si)/\(k)")
                 }
             }
         }

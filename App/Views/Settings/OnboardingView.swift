@@ -17,11 +17,12 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
+                    MaestroMark(width: 112).padding(.bottom, 12)
                     Text(target: welcome)
-                        .font(.system(size: 36, weight: .regular, design: .serif))
+                        .font(.display(.largeTitle))
                     Text("Read graded \(model.language.name), tap any word for help, and keep what you want to remember. Everything works offline.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
+                        .font(.ui(.body))
+                        .foregroundStyle(Theme.secondary)
                 }
                 .padding(.top, 24)
 
@@ -37,11 +38,10 @@ struct OnboardingView: View {
                           detail: SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Installed" : "Optional, installed from Settings") {
                         if !SpeechPlayer.hasEnhancedVoice(for: model.language) {
                             Button("Show me") { showVoiceGuide = true }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.ink)
+                                .font(.ui(.subheadline, .semibold))
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 36)
-                                .overlay(Capsule().stroke(Theme.borderControl))
+                                .control()
                                 .frame(minHeight: 44)
                                 .buttonStyle(.plain)
                         }
@@ -50,11 +50,10 @@ struct OnboardingView: View {
                     let icloud = FileManager.default.ubiquityIdentityToken != nil
                     check(icloud, "iCloud sync", detail: icloud ? "Progress follows you to your other devices" : "Sign in to iCloud to sync across devices")
                 }
-                .background(RoundedRectangle(cornerRadius: 14).fill(Theme.background))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.hairline))
+                .background(RoundedRectangle(cornerRadius: 24).fill(Theme.card))
 
                 if model.languages.count > 1 {
-                    Text("What are you learning?").font(.headline)
+                    SectionTitle("What are you learning?")
                     HStack(spacing: 8) {
                         ForEach(model.languages) { language in
                             languageTile(language)
@@ -63,10 +62,10 @@ struct OnboardingView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Where should we start?").font(.headline)
+                    SectionTitle("Where should we start?")
                     Text("Sets which texts are suggested first. Change it any time.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.ui(.subheadline))
+                        .foregroundStyle(Theme.secondary)
                 }
                 HStack(spacing: 8) {
                     ForEach(Self.levels, id: \.level) { item in
@@ -86,7 +85,7 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.background)
-        .sheet(isPresented: $showVoiceGuide) { VoiceGuideView(language: model.language) }
+        .sheet(isPresented: $showVoiceGuide) { VoiceGuideView(language: model.language).appType() }
     }
 
     private var welcome: String {
@@ -102,14 +101,11 @@ struct OnboardingView: View {
             model.activate(language)
         } label: {
             VStack(spacing: 2) {
-                Text(language.name).font(.headline)
-                Text(target: language.endonym).font(.caption2).lineLimit(1)
+                Text(language.name).font(.ui(.headline, .semibold))
+                Text(target: language.endonym).font(.ui(.caption2)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 60)
-            .foregroundStyle(selected ? Theme.background : Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Theme.ink : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Color.clear : Theme.borderInput))
-            .contentShape(Rectangle())
+            .control(.rect(cornerRadius: 18), isFilled: selected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(language.name)
@@ -122,14 +118,11 @@ struct OnboardingView: View {
             prefs.level = level
         } label: {
             VStack(spacing: 2) {
-                Text(level).font(.headline)
-                Text(name).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
+                Text(level).font(.ui(.headline, .semibold))
+                Text(name).font(.ui(.caption2)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, minHeight: 60)
-            .foregroundStyle(selected ? Theme.background : Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Theme.ink : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Color.clear : Theme.borderInput))
-            .contentShape(Rectangle())
+            .control(.rect(cornerRadius: 18), isFilled: selected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(level), \(name)")
@@ -141,11 +134,11 @@ struct OnboardingView: View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: ok ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(ok ? Theme.added.foreground : Color.secondary)
+                .foregroundStyle(ok ? Theme.ink : Theme.outline)
                 .accessibilityLabel(ok ? "Ready" : "Not set up")
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold))
-                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary) }
+                Text(title).font(.ui(.body, .semibold))
+                if let detail { Text(detail).font(.ui(.footnote)).foregroundStyle(Theme.secondary) }
             }
             Spacer(minLength: 8)
             trailing()

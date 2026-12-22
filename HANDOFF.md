@@ -37,7 +37,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 
 ### 2.1 App structure
 
-Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11) and Today's card from the library (3.10), which come next.
+Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.12) is there for the first five texts.
 
 | Before | Now |
 | --- | --- |
@@ -126,7 +126,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 ### 3.5 Texts
 
 - Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows.
-- A text's cover is its own first sentence on its collection's colour (section 7), with the title, the level and a check once it's read. Covers are wide enough that the sentence rarely breaks into more than three lines.
+- A text's cover shows the faces of the people who speak in it, or its collection's picture when nobody does (section 7), with the title and level below and a check once it's read. A row starts with its collection's picture.
 - Tapping a text opens its page (3.11). Text titles are searched in Look up (3.3).
 - "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
 - New texts: a collection with texts released since the learner started is labeled New until they're opened (6.3). Settings has What's new, with every release.
@@ -195,7 +195,7 @@ The app opens here. The page has three parts and stays short on purpose.
 
 ### 3.11 A text's page
 
-Tapping a text anywhere in the app's lists opens its page: the title, collection, level, word count and known % on the collection's colour, then four steps. Each can be done in any order, any number of times, and none is required.
+Tapping a text anywhere in the app's lists opens its page: the title, collection, level, word count and known %, the faces of the people who speak in it, then four steps. Each can be done in any order, any number of times, and none is required.
 
 | Step | What it opens | Its line says |
 | --- | --- | --- |
@@ -206,21 +206,21 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 
 - A finished step has a check. Listen is finished once the text was played to its end with at least half of its sentences heard. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
-- **Talk** has a section of its own (3.12). Until it ships, and on a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
+- **Talk** has a section of its own (3.12). On a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
 - What was done is kept in `StepLog` (section 5.1).
 
 ### 3.12 Talk
 
-Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Not built yet:** TalkKit has the logic, and the first five texts have topics; the model and the screens follow.
+Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Built so far:** typed conversations about the first five texts, opened from the text's page. **Not yet:** Apple's entitlement, without which the cloud model doesn't answer; speaking; and the last conversation on the text's page.
 
 After a text, the learner talks about it with a partner played by an AI, by typing or by voice, for about six answers. There is no score.
 
-- **Model.** Only Apple's cloud model (`PrivateCloudComputeLanguageModel`), so Talk needs a connection and iOS or macOS 27. On 60 test answers it corrected every mistake; the model on the device changed what learners said and wrote wrong German. The app needs Apple's entitlement for it.
+- **Model.** Only Apple's cloud model (`PrivateCloudComputeLanguageModel`), so Talk needs a connection and iOS or macOS 27. On 60 test answers it corrected every mistake; the model on the device changed what learners said and wrote wrong German. The app needs Apple's entitlement for it, and only a build with Xcode 27 has it: one with an older Xcode has no Talk. The launch argument `-uiTalk` (Debug builds) runs Talk on a scripted stand-in.
 - **Topics** are written and reviewed with the text: a partner with a life of their own to talk from (somebody in the text, or a friend who missed it), their first line, and at least six questions, the points. Without them the model only praises and drifts into vague questions. They are in `content/<lang>/talk/<text>.yaml` (section 6.3), and a text without that file has no Talk.
-- **Turns.** For each answer the model fills in what the learner means (in English), whether the learner needs help, which point it brings up, and its reply. The app offers only the points left, and allows one question of the model's own between two points. Asking back costs no answer. A learner who seems to be in distress gets a kind answer in English, from the model or, when it writes nothing, a fixed one, and the conversation ends. When the model can't answer (no connection, Apple's limit, a refusal), the learner's line stays, to try again or change.
+- **Turns.** For each answer the model fills in what the learner means (in English), whether the learner needs help, which point it brings up, and its reply. The app offers only the points left, and allows one question of the model's own between two points. Asking back costs no answer; the button "Help me answer" does it for the learner. A learner who seems to be in distress gets a kind answer in English, from the model or, when it writes nothing, a fixed one, and the conversation ends. When the model can't answer (no connection, Apple's limit, a refusal), the learner's line stays, to try again or change.
 - **Every word is in the dictionary.** The app looks up each word of a reply itself, with the lookup a tap uses; the model never names entries. A reply with a word the dictionary lacks, or with more than one word above the level's core vocabulary (`coreRank`) that neither the text nor the learner used, is asked for once more without those words. If the second one still has an unknown word, a line written for the topic takes its place. The only exception is a name the learner gave (*Kevin*), which the partner may say back.
 - **Which entry a tap opens.** Most words fit several entries (*gioco* is a noun and a form of *giocare*). The part of speech in the sentence, from NaturalLanguage's tagger, decides first, then what a small word usually is (*di*, *la*), then how frequent the entry is; the others stay listed. How well the tagger does this isn't measured yet.
-- **Tips.** The model corrects the learner's line in one request and judges the correction in a second one. A tip shows only if both agree and it changes more than capitals, punctuation and accents.
+- **Tips.** The model corrects the learner's line in one request and judges the correction in a second one. A tip shows only if both agree and it changes more than capitals, punctuation and accents. At the end, the learner can keep the words that the tips changed in Remember.
 
 ## 4. Screen inventory (mocks)
 
@@ -548,17 +548,19 @@ Examples: `ind.prat.1s` (ging), `k2.prat.1s` (ginge), `k2.wuerde.1s` (würde geh
 
 ## 7. Design (from the mocks)
 
-Look: quiet, text first, black on white. Colour says which collection a text belongs to, and little else. The mocks use web stand-in fonts; in the native app use **New York** (serif) for Italian text and **SF Pro** for UI.
+Decided 2026-12-22: the look is **Peach and ricotta** (https://claude.ai/artifact/CAqjt6vRKxJgGrL5X8k168, page "Peach and ricotta"): warm and pastel, dark brown ink on a cream page, with people's faces. It is still text first. The older mocks show where things go, not how they look.
 
-- Type: reading text serif 19/21/22 pt, line height ~1.7. Large titles 32 bold. Section labels 12, semibold, uppercase, tracking 0.06 em. Body 15. Meta 13.
-- Shape: chips 16 radius (32 high inside 44 touch target), cards 14 to 16, sheets 20, tags 5 to 6; buttons are capsules.
-- **Collection colours.** One deep colour each, with white text on it: Natale e Capodanno `#1F4D3A`, Inverno `#2B4A73`, Racconti brevi `#6B2438`, Vita quotidiana `#7F4C0D`, Primi passi `#3C3A78`, Cronache `#3A3D42`. A German collection has its Italian counterpart's: Weihnachten und Silvester has Natale's, Alltag has Vita quotidiana's, Erste schritte has Primi passi's. A text's cover, its page's header, its drills and its cards' swatches use its collection's colour.
-- **Controls** are ink, not blue: the main button is ink with white text, the others are light gray.
-- **Less on a screen.** One main button per screen, no rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
-- Colour tokens: `design/tokens.json`. Key ones: ink `#17181A`, secondary `#4A4E55`, tertiary `#5B5F66`, hairline `#E4E5E8`, accent `#17181A` (ink), secondary control `#F3F3F4`, selection `#E3E5E9`, added `#E7F3EC`/`#1D5A35`, irregular form `#9A4300`.
-- Kind tags: Word gray, Verb form teal, Grammar blue.
+- **Type.** New York for everything in the language the learner reads, 19/21/22 pt with a line height of about 1.7. Young Serif for titles: 34 pt for a page's, 21 pt for a part's. Figtree for the rest of the interface. The two fonts ship with the app, under the SIL Open Font License.
+- **Colors.** `design/tokens.json` has them all. Key ones: ink `#4A3135`, secondary text `#6A5050`, page `#FFFBF4`, card `#FCEFE1`, button `#F9C9AB`, highlight `#FBDCC6`, outline `#8A6A66`.
+- **Contrast.** Text has at least 4.5 to 1 against what it's on, in light and dark, and a control's edge 3 to 1. Cards may blend into the page. Nothing is told by color alone: a picked control also has an ink edge, a selected word is underlined, a right answer has a check and a wrong one a line or a cross.
+- **Controls.** The main button, and whatever is picked, is peach with an ink edge. Other controls are the page's color with an outline. One main button per screen.
+- **Faces** are only for people. Ten drawn faces stand for the people who speak in texts. PackKit's `FaceCasting` picks one from the speaker's name and gender. Someone who comes back in several texts keeps their face, and two people in one text share one only when the text has more women or more men than there are faces for. They show on Today's lesson, on covers, on a text's page, beside names in the reader, large while someone speaks in Listen, and in Practise.
+- **Collections** have a picture each, an object that says what the collection is about, on a pastel of its own: Natale a tree, Inverno mountains in the snow, Weihnachten an Advent wreath, Primi passi and Erste Schritte a shoe, Vita quotidiana a moka pot, Alltag a bicycle, Racconti brevi an open book, Cronache and the news packs a newspaper. Pasqua has a chocolate egg, Ostern a nest of painted eggs and Karneval a jester's cap. Two moments that are part of another collection have a picture for their card on Today: Carnevale a mask and Buoni propositi a list with ticks. A new collection needs one, in the asset catalog's `Collections` and `Sidebar` and in `CollectionArt`.
+- **The maestro**, the mustache of the app's icon, explains and asks: beside help's explanation, a hint or an answer, and on Remember. He never shows on a text.
+- **Shape.** Cards have a radius of 22 to 28, buttons and chips are capsules.
+- **Less on a screen.** No rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
 - Touch targets ≥ 44 pt on iPhone/iPad. Dynamic Type, VoiceOver labels on every icon button, Italian text marked `it-IT` so VoiceOver pronounces it.
-- Dark mode: Today is mocked (background `#111214`, ink `#F2F2F0`, controls inverted); the other screens follow it.
+- Dark mode: a warm near-black page, `#1E1716`, with light ink. The peach, the faces and the pictures stay as they are, with dark ink on them.
 
 ## 8. Roadmap
 
@@ -567,7 +569,7 @@ Look: quiet, text first, black on white. Colour says which collection a text bel
 | 1 Foundations | Content DB pipeline, app shell on 3 platforms, SwiftData model, lookup cascade | Any word form looks up offline on all 3 devices |
 | 2 Core loop | Dictionary + entry, Look up, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
 | 3 Read + listen | Pack format + authoring tool, library, reader with tap-for-help, questions, Listen + player, starter texts | TestFlight with native-reviewed texts |
-| New structure | Today, Texts, a text's page, Remember and Look up as in 2.1; Talk follows on its own | Every feature of the old tabs is reachable in the new ones, on all 3 platforms |
+| New structure | Today, Texts, a text's page, Remember and Look up as in 2.1 | Every feature of the old tabs is reachable in the new ones, on all 3 platforms |
 | 4 Launch v1.0 | Apple-hosted packs, onboarding, settings, widgets and App Intents, accessibility | Passes App Review; CloudKit schema in Production |
 | 5 After launch | Imported texts, AI-drafted questions, recorded audio, EN→IT curation, curriculum additions | Ongoing |
 

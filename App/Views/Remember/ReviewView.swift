@@ -52,11 +52,18 @@ struct ReviewView: View {
         let kind = ItemKind(rawValue: card.kind) ?? .word
         return ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(CardText.sentence(card, color: model.colors(of: card.sourceTextID).text, model: model))
-                    .font(.system(.title, design: .serif))
+                if let source = model.library.entry(for: card.sourceTextID) {
+                    HStack(spacing: 12) {
+                        ArtTile(.of(source.pack.id), size: 44)
+                        Text(target: source.text.title).font(.ui(.subheadline, .semibold))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text(CardText.sentence(card, isMarked: true, model: model))
+                    .font(.reading(.title))
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(kind.prompt).foregroundStyle(.secondary)
+                Text(kind.prompt).foregroundStyle(Theme.secondary)
                 if showAnswer {
                     Divider()
                     back(card, kind: kind)
@@ -81,24 +88,21 @@ struct ReviewView: View {
         VStack(alignment: .leading, spacing: 8) {
             switch kind {
             case .word:
-                Text(target: CardText.title(card, model: model)).font(.system(.title2, design: .serif).weight(.semibold))
-                if let gloss = CardText.answer(card, model: model) { Text(gloss).font(.title3) }
+                Text(target: CardText.title(card, model: model)).font(.reading(.title2, .semibold))
+                if let gloss = CardText.answer(card, model: model) { Text(gloss).font(.ui(.title3)) }
             case .verbForm:
-                if let answer = CardText.answer(card, model: model) { Text(target: answer).font(.title3.weight(.semibold)) }
+                if let answer = CardText.answer(card, model: model) { Text(target: answer).font(.ui(.title3, .semibold)) }
                 if let tag = FormTag(card.formTag), let row = model.conjugator?.table(for: card.lemmaID)?.row(for: tag) {
-                    Text(target: row).font(.system(.body, design: .serif)).foregroundStyle(.secondary)
+                    Text(target: row).font(.reading(.body)).foregroundStyle(Theme.secondary)
                 }
             case .grammar:
-                Text(model.grammarTitle(card.grammarID)).font(.title3.weight(.semibold))
+                Text(model.grammarTitle(card.grammarID)).font(.ui(.title3, .semibold))
                 if let summary = model.grammarTopic(card.grammarID)?.summary {
-                    Text(markdown: summary).foregroundStyle(.secondary)
+                    Text(markdown: summary).foregroundStyle(Theme.secondary)
                 }
             }
             if !card.sentenceTranslation.isEmpty {
-                Text(card.sentenceTranslation).foregroundStyle(.secondary)
-            }
-            if let source = model.library.entry(for: card.sourceTextID)?.text.title {
-                Text("From \(Text(target: source))").font(.subheadline).foregroundStyle(.secondary)
+                Text(card.sentenceTranslation).foregroundStyle(Theme.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,13 +120,11 @@ struct ReviewView: View {
                         grade(rating)
                     } label: {
                         VStack(spacing: 2) {
-                            Text(rating.label).font(.subheadline.weight(.semibold))
-                            if let next { Text(next).font(.footnote).monospacedDigit().foregroundStyle(Color.secondary) }
+                            Text(rating.label).font(.ui(.subheadline, .semibold))
+                            if let next { Text(next).font(.ui(.footnote)).monospacedDigit().foregroundStyle(Theme.secondary) }
                         }
-                        .frame(maxWidth: .infinity, minHeight: 60)
-                        .foregroundStyle(Theme.ink)
-                        .background(Theme.controlSecondary, in: RoundedRectangle(cornerRadius: 16))
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .control(.rect(cornerRadius: 20))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(next.map { "\(rating.label), next in \($0)" } ?? rating.label)
@@ -169,7 +171,7 @@ struct ReviewHeader: View {
             .accessibilityIdentifier("review.close")
             Spacer()
             if count > 0 {
-                Text("\(min(position + 1, count)) of \(count)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text("\(min(position + 1, count)) of \(count)").font(.ui(.subheadline, .semibold)).monospacedDigit()
                     .padding(.trailing, 10)
             }
         }
@@ -182,9 +184,9 @@ extension View {
     /// Presents the Remember review: over the whole screen on iOS, as a sheet on the Mac.
     func reviewSheet(isPresented: Binding<Bool>) -> some View {
         #if os(macOS)
-        sheet(isPresented: isPresented) { ReviewView().frame(minWidth: 560, minHeight: 620) }
+        sheet(isPresented: isPresented) { ReviewView().appType().frame(minWidth: 560, minHeight: 620) }
         #else
-        fullScreenCover(isPresented: isPresented) { ReviewView() }
+        fullScreenCover(isPresented: isPresented) { ReviewView().appType() }
         #endif
     }
 }
