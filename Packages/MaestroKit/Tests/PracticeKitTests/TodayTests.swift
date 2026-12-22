@@ -118,6 +118,16 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
         #expect(due([record("a", .firstTry, 1), record("a", .shown, 2)], [drill("a")])?.items.count == 1)
     }
 
+    @Test func aDrillComesBackTheNextDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func due(on now: Double) -> GrammarReview.Due? {
+            GrammarReview.due([record("a", .shown, 1.2)], now: day(now), calendar: calendar) { _ in drill("a") }
+        }
+        #expect(due(on: 1.9) == nil)
+        #expect(due(on: 2.1)?.items.count == 1)
+    }
+
     @Test func atMostThree() {
         let keys = ["a", "b", "c", "d"]
         let found = due(keys.enumerated().map { record($1, .shown, Double($0)) }, keys.map { drill($0) })
