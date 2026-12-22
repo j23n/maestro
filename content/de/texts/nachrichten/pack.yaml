@@ -1,0 +1,11 @@
+title: Nachrichten
+kind: news
+releases:
+  - version: 1
+    date: 2026-12-22
+    note: The first news story: Germany's pension reform
+    adds: [nachrichten-01]
+features:
+  - title: Die Rentenreform
+    line: What may change about pensions in Germany
+    texts: [nachrichten-01]
