@@ -91,15 +91,22 @@ public struct TalkConversation: Sendable, Hashable {
     /// line then asks something, and they get to answer it.
     public mutating func receive(_ reply: TalkReply) {
         guard isWaiting else { return }
-        let last = (isLastTurn && !reply.needsHelp) || reply.concern
+        let needsHelp = needsHelp(reply)
+        let last = (isLastTurn && !needsHelp) || reply.concern
         lines.append(Line(speaker: .partner, text: reply.reply, isEnglish: reply.concern))
         if last {
             isOver = true
-        } else if !reply.needsHelp {
+        } else if !needsHelp {
             answered += 1
             followedUp = pointsLeft.removeValue(forKey: Self.letter(reply.point)) == nil
         }
     }
+
+    /// The app's own request for help is one, whatever the model makes of it.
+    private func needsHelp(_ reply: TalkReply) -> Bool { reply.needsHelp || isRequestingHelp }
+
+    /// The line without an answer is the app's request for help.
+    public var isRequestingHelp: Bool { lines.last?.isHelpRequest == true }
 
     /// Removes the learner's line while it has no answer, and returns it unless it is the app's request for help.
     public mutating func takeBack() -> String? {
@@ -117,7 +124,7 @@ public struct TalkConversation: Sendable, Hashable {
     /// What to say when the model's lines can't be shown: the next point as it was written, or the partner's
     /// last question again when the learner needed help. The last turn has nothing to ask, so it is nil.
     public func fallback(for reply: TalkReply) -> TalkReply? {
-        if reply.needsHelp, let last = lines.last(where: { $0.speaker == .partner }) {
+        if needsHelp(reply), let last = lines.last(where: { $0.speaker == .partner }) {
             return TalkReply(meaning: reply.meaning, needsHelp: true, point: "", reply: last.text)
         }
         guard !isLastTurn else { return nil }
