@@ -57,6 +57,24 @@ import LexiconKit
         let lookup = Lookup(content: ContentDatabase(database: db))
         #expect(lookup.readingsInText(of: "Era").map(\.lemma.id) == ["it:essere:v", "it:era:n", "it:erare:v"])
         #expect(lookup.readingsInText(of: "xyz").isEmpty)
+        // The word's place in its sentence, when the caller knows it, comes before how frequent it is.
+        #expect(lookup.readingsInText(of: "Era", pos: ["n"]).first?.lemma.id == "it:era:n")
+    }
+
+    @Test func smallWordsAreWhatTheyUsuallyAre() throws {
+        let db = try SQLiteDatabase.inMemory()
+        try db.execute("""
+            CREATE TABLE meta (key TEXT, value TEXT);
+            CREATE TABLE lemma (id TEXT, headword TEXT, pos TEXT, gender TEXT, freq_rank INTEGER, retired INTEGER);
+            INSERT INTO lemma VALUES ('it:di:prep', 'di', 'prep', NULL, 40, 0), ('it:dovere:v', 'dovere', 'v', NULL, 8, 0),
+              ('it:a:prep', 'a', 'prep', NULL, 12, 0), ('it:il:art', 'il', 'art', NULL, 3, 0), ('it:aglio:n', 'aglio', 'n', 'm', 1, 0);
+            CREATE TABLE sense (id TEXT, lemma_id TEXT, ord INTEGER, gloss TEXT, retired INTEGER);
+            CREATE TABLE form (form TEXT, lemma_id TEXT, tag TEXT);
+            INSERT INTO form VALUES ('di', 'it:di:prep', ''), ('di', 'it:dovere:v', 'ind.pres.3s'), ('agli', 'it:aglio:n', 'mp');
+            """)
+        let lookup = Lookup(content: ContentDatabase(database: db))
+        #expect(lookup.readingsInText(of: "di").map(\.lemma.id) == ["it:di:prep", "it:dovere:v"])
+        #expect(lookup.readingsInText(of: "agli").map(\.lemma.id) == ["it:a:prep", "it:il:art", "it:aglio:n"])
     }
 }
 

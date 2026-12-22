@@ -45,6 +45,22 @@ func fixtureDatabase() throws -> ContentDatabase {
         }
     }
 
+    @Test func contractionsAreThePrepositionAndTheArticle() throws {
+        let lookup = Lookup(content: try fixtureDatabase())
+        for (word, preposition, parts) in [("nella", "it:in:prep", ["in", "la"]), ("agli", "it:a:prep", ["a", "gli"]),
+                                           ("dal", "it:da:prep", ["da", "il"]), ("Nell'", "it:in:prep", ["in", "l'"])] {
+            guard case .readings(let readings) = lookup.lookup(word) else {
+                Issue.record("expected readings for \(word)"); continue
+            }
+            #expect(readings.prefix(2).map(\.lemma.id) == [preposition, "it:il:art"])
+            #expect(readings.first?.via == .contraction(parts: parts))
+        }
+        guard case .readings(let elided) = lookup.lookup("dall’estate") else {
+            Issue.record("expected readings"); return
+        }
+        #expect(elided.map(\.lemma.id) == ["it:da:prep", "it:il:art", "it:estate:n"])
+    }
+
     @Test func severalWordsOfferTranslation() throws {
         let lookup = Lookup(content: try fixtureDatabase())
         #expect(lookup.lookup("il treno parte presto") == .phrase("il treno parte presto"))
