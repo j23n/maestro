@@ -747,6 +747,16 @@ def build_text(lex: Lexicon, src: SourceText,
     return text, warnings
 
 
+def unlinked_lines(lex: Lexicon, src: SourceText, lines: list[str]) -> list[str]:
+    """The linker's warnings about words without an entry in lines that go with a text (talk.py). Words the
+    text has too, such as its people's names, are left out: the text's own warnings cover them."""
+    from . import packs_de
+    link = packs_de.link_sentence if src.language == "de" else link_sentence
+    covered = {f"{NO_MATCH} {t[0]!r}" for s in src.sentence_texts() for t in tokenize(s)}
+    warnings = (w for line in lines for w in link(lex, SourceSentence(text=line, translation=""))[2] if NO_MATCH in w)
+    return [w for w in dict.fromkeys(warnings) if w not in covered]
+
+
 def text_lemmas(text: dict) -> Counter:
     counts: Counter = Counter()
     for block in text["blocks"]:
@@ -838,6 +848,8 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
               reviewed_only: bool = False) -> tuple[list[str], list[str]]:
     """Build every pack under source_dir into out_dir/<collection>/. Returns (warnings, errors).
 
+    Topics to talk about (talk.py) come from the talk folder next to source_dir.
+
     `language` is the packs' target language (HANDOFF.md 5.3), written into each manifest.
 
     With grammar topics, each text also gets its session's drills (drills.py, HANDOFF.md 3.9). The new
@@ -849,12 +861,12 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
     went missing since its last release: its new sentences would ship with IDs nobody saved. Otherwise
     it's a warning, so that `make release` can record the change. `reviewed_only` makes a released draft an error, for the
     App Store. Sentence IDs come from `ids_dir`, by default the ids folder next to source_dir."""
-    from . import curriculum, functions
+    from . import curriculum, functions, talk
 
     content_dir = os.path.dirname(os.path.abspath(source_dir))
+    plans = curriculum.load_plans(os.path.join(content_dir, "curriculum"))
     if known_ranks is None:
-        known_ranks = {lvl: p.known_rank for lvl, p in
-                       curriculum.load_plans(os.path.join(content_dir, "curriculum")).items()}
+        known_ranks = {lvl: p.known_rank for lvl, p in plans.items()}
     if inventory is None:
         inventory = functions.load(os.path.join(content_dir, "functions.yaml"), language)
     if ids_dir is None:
@@ -871,6 +883,12 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
             release_lists[name] = releases.load(os.path.join(source_dir, name), language)
         except releases.ReleaseError as e:
             errors.append(str(e))
+    try:
+        talks = talk.load_all(os.path.join(content_dir, "talk"), language)
+    except talk.TalkError as e:
+        errors.append(str(e))
+        talks = {}
+    unused_talks = set(talks)
     stale = errors if released_only else warnings
     missing = {t: name for name, pack in release_lists.items() for t in pack.released()}
     collections: dict[str, list[tuple[SourceText, dict]]] = {}
@@ -886,6 +904,7 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
                               "or easter-60..easter-47, with real days")
             if src.status == "brief":
                 continue  # a brief has no text yet
+            unused_talks.discard(src.id)
             is_released = missing.pop(src.id, None) == src.collection
             if released_only and not is_released:
                 continue
@@ -906,10 +925,22 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
                 text["drills"] = drillgen.generate(text, src.introduces, topic_info, conn,
                                                    known_rank=known_ranks.get(src.level), inventory=inventory)
                 errors.extend(drillgen.validate(text, text["drills"]))
+            if src.id in talks:
+                own = talks[src.id]
+                if is_released and reviewed_only and own.status != "reviewed":
+                    errors.append(f"{src.id}: no native speaker has reviewed what to talk about")
+                if src.level in plans:
+                    text["talk"] = own.pack_entry(plans[src.level].core_rank)
+                else:
+                    errors.append(f"{src.id}: has topics to talk about, but level {src.level} has no plan")
+                warnings.extend(f"{src.id}: in what to talk about, {w}"
+                                for w in unlinked_lines(lex, src, [line for t in own.topics for line in t.lines()]))
             collections.setdefault(src.collection, []).append((src, text))
 
     stale.extend(f"{name}: releases {text_id}, which has no text (make release PACK={name} drops it)"
                  for text_id, name in missing.items())
+
+    errors.extend(f"{text_id}: has topics to talk about, but no text" for text_id in sorted(unused_talks))
 
     prefix = grammar.id_prefix(language)
     for collection, items in sorted(collections.items()):

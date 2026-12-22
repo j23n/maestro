@@ -1,10 +1,13 @@
+import Foundation
 import Testing
 import LanguageCore
 import LexiconKit
+import PackKit
 @testable import TalkKit
 
 let tombola = TalkTopic(
-    id: "games", title: "Games at home, with Giulia", character: "You are Giulia from the text.",
+    id: "games", title: "Games at home", partner: "Giulia", gender: .female,
+    character: "You are Giulia from the text.",
     opening: "Ciao, sono Giulia! E tu, a che cosa giochi a Natale?",
     points: ["Chi vince di solito?", "Ti arrabbi quando perdi?", "Che cosa mangiate?", "Con chi giochi?",
              "Che cosa si vince?", "Vuoi provare la tombola?", "Chi guarda le carte?"])
@@ -85,6 +88,26 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
     }
 }
 
+@Suite struct TalkTextTests {
+    /// The pipeline writes `talk` into the text's file.
+    @Test func aPackSaysWhatToTalkAbout() throws {
+        let json = """
+            {"id": "natale-04", "title": "Una partita a tombola", "level": "A2", "collection": "natale", "questions": [],
+             "blocks": [{"type": "prose", "text": "È Natale.", "sentences": []},
+                        {"type": "dialogue", "speaker": "Nonno", "gender": "m", "text": "Novanta!", "sentences": []}],
+             "talk": {"coreRank": 1500, "topics": [{"id": "natale-04.games", "title": "Games at home", "partner": "Giulia",
+                "gender": "f", "character": "You are Giulia.", "opening": "E tu?", "points": ["Chi vince?"]}]}}
+            """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        #expect(text.talk?.coreRank == 1500)
+        #expect(text.talk?.topics.first?.partner == "Giulia" && text.talk?.topics.first?.gender == .female)
+        #expect(TalkText(text).body == "È Natale.\nNonno: Novanta!")
+        let without = try JSONDecoder().decode(
+            ReadingText.self, from: Data(json.replacingOccurrences(of: "\"talk\"", with: "\"later\"").utf8))
+        #expect(without.talk == nil)
+    }
+}
+
 @Suite struct ReplyCheckTests {
     /// A dictionary with a few common words, a rare one and a contraction's parts.
     static func lookup() throws -> Lookup {
@@ -107,6 +130,10 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
             INSERT INTO form VALUES ('gazze', 'gazze', 'it:gazza:n', 'fp');
             INSERT INTO form VALUES ('vince', 'vince', 'it:vincere:v', 'ind.pres.3s');
             INSERT INTO form VALUES ('cioccolatini', 'cioccolatini', 'it:cioccolatino:n', 'mp');
+            INSERT INTO lemma VALUES ('it:Roma:propn', 'Roma', 'roma', 'propn', NULL, NULL, 0);
+            INSERT INTO form VALUES ('Roma', 'roma', 'it:Roma:propn', '');
+            INSERT INTO lemma VALUES ('it:Vince:propn', 'Vince', 'vince', 'propn', NULL, NULL, 0);
+            INSERT INTO form VALUES ('Vince', 'vince', 'it:Vince:propn', '');
             """)
         return Lookup(content: ContentDatabase(database: db))
     }
@@ -129,6 +156,13 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         #expect(!check.check("La gazza, lo zufolo.").isFine)
         check.learnerSaid("Uno zufolo!")
         #expect(check.check("La gazza, lo zufolo.").hard == ["gazza"])
+    }
+
+    @Test func namesInTheDictionaryAreNeverHard() throws {
+        let lookup = try Self.lookup()
+        #expect(lookup.readingsInText(of: "Roma").map(\.lemma.id) == ["it:Roma:propn"])
+        #expect(lookup.readings(for: "vince").map(\.lemma.id) == ["it:vincere:v", "it:Vince:propn"])
+        #expect(try Self.check().check("La nonna, Roma, la gazza.") == .init(unknown: [], hard: ["gazza"]))
     }
 
     @Test func aNameTheLearnerGaveMayComeBack() throws {

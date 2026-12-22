@@ -27,7 +27,7 @@ let package = Package(
         .target(name: "SRSKit"),
         .target(name: "SyncLogic", dependencies: ["LanguageCore"]),
         .target(name: "PracticeKit", dependencies: ["LanguageCore", "PackKit"]),
-        .target(name: "TalkKit", dependencies: ["LanguageCore", "LexiconKit"]),
+        .target(name: "TalkKit", dependencies: ["LanguageCore", "LexiconKit", "PackKit"]),
         .testTarget(name: "LanguageCoreTests", dependencies: ["LanguageCore"]),
         .testTarget(name: "LexiconKitTests", dependencies: ["LexiconKit"], resources: [.copy("Fixtures")]),
         .testTarget(name: "GrammarKitTests", dependencies: ["GrammarKit", "LexiconKit"], resources: [.copy("Fixtures")]),
@@ -35,7 +35,7 @@ let package = Package(
         .testTarget(name: "SRSKitTests", dependencies: ["SRSKit"]),
         .testTarget(name: "SyncLogicTests", dependencies: ["SyncLogic", "LanguageCore"]),
         .testTarget(name: "PracticeKitTests", dependencies: ["PracticeKit", "PackKit", "LanguageCore"]),
-        .testTarget(name: "TalkKitTests", dependencies: ["TalkKit", "LexiconKit", "LanguageCore"]),
+        .testTarget(name: "TalkKitTests", dependencies: ["TalkKit", "LexiconKit", "PackKit", "LanguageCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

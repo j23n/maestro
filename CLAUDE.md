@@ -55,7 +55,7 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - `Packages/MaestroKit/Sources/TalkKit`: a conversation's turns, the check of its words, tips
 - `App/`: SwiftUI screens per platform
 - `tools/`: content database and pack build scripts
-- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter, and a `pack.yaml` per collection), `grammar/` topics and base, `functions.yaml` communicative functions with their phrases, `curriculum/` level plans, `frequency/` word list, `ids/` registry
+- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter, and a `pack.yaml` per collection), `talk/` topics to talk about after a text, `grammar/` topics and base, `functions.yaml` communicative functions with their phrases, `curriculum/` level plans, `frequency/` word list, `ids/` registry
 - `content/schema/`, `content/fixtures/`: shared by every language
 
 ## Conventions

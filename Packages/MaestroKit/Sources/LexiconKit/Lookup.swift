@@ -104,6 +104,8 @@ public struct Lookup: Sendable {
         }
         if content.language == .de { result = Self.collapsingCases(result) }
         return result.sorted { a, b in
+            // A name comes last: vince is a form of vincere before it is Vince.
+            if (a.lemma.pos == "propn") != (b.lemma.pos == "propn") { return b.lemma.pos == "propn" }
             let aBase = a.formTag == nil && a.genderNumber == nil && a.caseTag == nil ? 0 : 1
             let bBase = b.formTag == nil && b.genderNumber == nil && b.caseTag == nil ? 0 : 1
             if aBase != bBase { return aBase < bBase }
@@ -164,16 +166,14 @@ public struct Lookup: Sendable {
         }
     }
 
-    /// The spellings to try for a form: as given and lowercased; German also capitalized, since its nouns
-    /// are spelled with a capital and queries are lowercased (haus finds Haus).
+    /// The spellings to try for a form: as given, lowercased, and capitalized, since queries are lowercased
+    /// but names and German nouns have a capital (roma finds Roma, haus finds Haus).
     func spellings(of form: String) -> [String] {
         var out = [form]
         let lower = form.lowercased()
         if lower != form { out.append(lower) }
-        if content.language == .de {
-            let capitalized = lower.prefix(1).uppercased() + lower.dropFirst()
-            if !out.contains(capitalized) { out.append(capitalized) }
-        }
+        let capitalized = lower.prefix(1).uppercased() + lower.dropFirst()
+        if !out.contains(capitalized) { out.append(capitalized) }
         return out
     }
 

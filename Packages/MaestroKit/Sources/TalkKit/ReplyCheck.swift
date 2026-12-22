@@ -1,5 +1,6 @@
 import LanguageCore
 import LexiconKit
+import PackKit
 
 /// Checks the partner's lines against the dictionary, so that every word the learner can tap has an entry
 /// and few are above the text's level (HANDOFF.md 3.12). The model never names entries: the app looks the
@@ -57,7 +58,7 @@ public struct ReplyCheck: Sendable {
             let lemmas = lookup.readingsInText(of: word).map(\.lemma)
             if lemmas.isEmpty {
                 if !unknown.contains(word) { unknown.append(word) }
-            } else if !lemmas.contains(where: { familiar.contains($0.id) || isCore($0) }) {
+            } else if !isName(word, lemmas), !lemmas.contains(where: { familiar.contains($0.id) || isCore($0) }) {
                 if hardLemmas.isDisjoint(with: lemmas.map(\.id)) { hard.append(word) }
                 hardLemmas.formUnion(lemmas.map(\.id))
             }
@@ -66,8 +67,14 @@ public struct ReplyCheck: Sendable {
     }
 
     private func isCore(_ lemma: LemmaSummary) -> Bool {
-        // Names of places and people have no rank worth checking.
-        lemma.pos == "propn" || lookup.content.frequencyRank(lemma.id).map { $0 <= coreRank } == true
+        lookup.content.frequencyRank(lemma.id).map { $0 <= coreRank } == true
+    }
+
+    /// Names of places and people have no rank worth checking. German nouns have a capital too, so there
+    /// only a word that can be nothing else is a name.
+    private func isName(_ word: String, _ lemmas: [LemmaSummary]) -> Bool {
+        guard word.first?.isUppercase == true else { return false }
+        return lookup.content.language == .de ? lemmas.allSatisfy { $0.pos == "propn" } : lemmas.contains { $0.pos == "propn" }
     }
 
     static func words(of line: String) -> [String] { line.words.map { String(line[$0]) } }

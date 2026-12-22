@@ -90,6 +90,8 @@ public struct ReadingText: Codable, Sendable, Hashable, Identifiable {
     public let verbs: [TextVerb]?
     /// The Say it strand's intro: what the text's people do with language.
     public let functions: [TextFunction]?
+    /// What the learner can talk about afterwards; absent when nobody has written topics for the text.
+    public let talk: TextTalk?
 
     public var sentences: [Sentence] { blocks.flatMap(\.sentences) }
 
