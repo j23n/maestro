@@ -37,7 +37,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 
 ### 2.1 App structure
 
-Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11) and Today's card from the library (3.10), which come next.
+Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11), which comes next.
 
 | Before | Now |
 | --- | --- |
