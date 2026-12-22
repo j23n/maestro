@@ -14,6 +14,12 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
     /// The pack's releases, newest first.
     public let releases: [Release]
     public let texts: [TextEntry]
+    /// `news` for a pack of stories from the news; absent for the others.
+    public let kind: String?
+    /// What Today's card can advertise from this pack (`TodayCard`); absent when it names nothing.
+    public let features: [Feature]?
+
+    public var isNews: Bool { kind == "news" }
 
     /// The newest manifest format this app reads.
     public static let supportedFormatVersion = 2
@@ -25,6 +31,15 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
         guard let header = try? decoder.decode(Header.self, from: data),
               header.formatVersion <= supportedFormatVersion else { return nil }
         return try? decoder.decode(PackManifest.self, from: data)
+    }
+
+    /// A moment of the year or a news story, with the texts about it. Its dates are its texts' windows.
+    public struct Feature: Codable, Sendable, Hashable {
+        /// In the target language, such as "Carnevale".
+        public let title: String
+        /// What it's about, in English.
+        public let line: String
+        public let texts: [String]
     }
 
     public struct Release: Codable, Sendable, Hashable {
@@ -57,7 +72,7 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
         public let grammar: GrammarUse?
         /// Lemma ID -> count of its running words.
         public let lemmas: [String: Int]?
-        /// When the library features the text, such as `12-01..01-06` (see `FeatureWindow`).
+        /// When the library features the text, such as `12-01..01-06` or `2027-03-01..2027-04-15` (see `FeatureWindow`).
         public let window: String?
         /// `draft` until a native speaker has reviewed the text; absent once reviewed.
         public let status: String?

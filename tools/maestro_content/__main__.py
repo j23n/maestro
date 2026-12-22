@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
             c.add_argument("--level", required=True, choices=curriculum.LEVELS)
             c.add_argument("--collection", required=True)
             c.add_argument("--title", default="Senza titolo")
-            c.add_argument("--window", default="", help="feature window, such as 12-01..01-06")
+            c.add_argument("--window", default="", help="feature window, such as 12-01..01-06, or 2027-03-01..2027-04-15 for news")
     args = ap.parse_args(argv)
     fill_defaults(args)
     if args.cmd == "draft":
