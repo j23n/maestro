@@ -7,7 +7,7 @@ struct PageTitle: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        Text(title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+        Text(title).font(.display(.largeTitle)).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -27,26 +27,21 @@ struct RowChevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(Color.secondary)
+            .foregroundStyle(Theme.secondary)
             .accessibilityHidden(true)
     }
 }
 
-/// The colour of the collection a sentence comes from, beside it.
-struct CollectionSwatch: View {
+/// The picture of the collection a sentence comes from, beside it.
+struct SourceTile: View {
     let textID: String
     @Environment(AppModel.self) private var model
 
-    var body: some View {
-        RoundedRectangle(cornerRadius: 3)
-            .fill(model.colors(of: textID).fill)
-            .frame(width: 18, height: 24)
-            .accessibilityHidden(true)
-    }
+    var body: some View { ArtTile(.of(model.library.entry(for: textID)?.pack.id), size: 28) }
 }
 
 extension AppModel {
-    /// The text's first sentence, which stands for it on its cover.
+    /// The text's first sentence, which introduces it on Today.
     func opening(of entry: PackText) -> String {
         entry.text.opening ?? text(entry.id)?.sentences.first?.text ?? entry.text.title
     }

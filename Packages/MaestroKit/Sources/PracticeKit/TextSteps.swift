@@ -2,7 +2,7 @@ import Foundation
 
 /// Something the learner finished with a text, as `StepLog` stores it (HANDOFF.md 5.1).
 public enum TextStep: String, Sendable, Hashable, CaseIterable {
-    case read, listen, questions, words, grammar, verbs, say
+    case read, listen, questions, words, grammar, verbs, say, talk
 
     public init(_ part: PracticePart) {
         self = switch part {
@@ -14,7 +14,7 @@ public enum TextStep: String, Sendable, Hashable, CaseIterable {
         }
     }
 
-    /// The part of Practise it is; nil for Read and Listen.
+    /// The part of Practise it is; nil for Read, Listen and Talk.
     public var part: PracticePart? { PracticePart(rawValue: rawValue) }
 }
 
@@ -39,7 +39,8 @@ public struct TextSteps: Sendable, Hashable {
     public enum Next: Sendable, Hashable {
         case startReading, continueReading
         case practise(PracticePart)
-        case practiseAgain, readAgain
+        case talk
+        case talkAgain, practiseAgain, readAgain
     }
 
     /// The parts of Practise the text has, in order.
@@ -53,6 +54,9 @@ public struct TextSteps: Sendable, Hashable {
     public let lastHeard: Date?
     /// When a part of Practise was last finished or skipped.
     public let lastPractised: Date?
+    /// Whether the learner can talk about the text now: it has topics, and this device can reach the model.
+    public let canTalk: Bool
+    public let lastTalked: Date?
     private let hasBegun: Bool
 
     /// - Parameters:
@@ -61,8 +65,9 @@ public struct TextSteps: Sendable, Hashable {
     ///   - hasBegun: whether some of the text was read.
     ///   - answeredAt: when the last of the text's questions was answered; nil while one has no answer. The
     ///     synced answers decide whether Questions is finished, whatever the records say.
+    ///   - canTalk: whether Talk can be next.
     public init(textID: String, records: [StepRecord], parts: [PracticePart], finishedAt: Date?, hasBegun: Bool,
-                answeredAt: Date?) {
+                answeredAt: Date?, canTalk: Bool = false) {
         let own = records.filter { $0.textID == textID }
         let practice = own.filter { $0.step.part != nil }
         var finished = Set(practice.filter { !$0.skipped && $0.step != .questions }.compactMap(\.step.part))
@@ -75,6 +80,8 @@ public struct TextSteps: Sendable, Hashable {
         reads = logged.isEmpty ? finishedAt.map { [$0] } ?? [] : logged
         lastHeard = own.filter { $0.step == .listen }.map(\.at).max()
         lastPractised = practice.map(\.at).max() ?? answeredAt
+        self.canTalk = canTalk
+        lastTalked = own.filter { $0.step == .talk }.map(\.at).max()
         self.hasBegun = hasBegun
     }
 
@@ -90,6 +97,7 @@ public struct TextSteps: Sendable, Hashable {
     public var next: Next {
         if !isRead { return hasBegun ? .continueReading : .startReading }
         if let nextPart { return .practise(nextPart) }
+        if canTalk { return lastTalked == nil ? .talk : .talkAgain }
         return parts.isEmpty ? .readAgain : .practiseAgain
     }
 
@@ -107,6 +115,11 @@ public struct TextSteps: Sendable, Hashable {
     /// "On Saturday"; nil before the text is heard.
     public func listenLine(now: Date = .now, calendar: Calendar = .current) -> String? {
         lastHeard.map { Self.capitalized(RelativeDay.phrase(for: $0, now: now, calendar: calendar)) }
+    }
+
+    /// "Yesterday"; nil before the first conversation.
+    public func talkLine(now: Date = .now, calendar: Calendar = .current) -> String? {
+        lastTalked.map { Self.capitalized(RelativeDay.phrase(for: $0, now: now, calendar: calendar)) }
     }
 
     /// "Finished on Wednesday" once Practise is done, "1 of 5 parts done" before; nil when nothing is done.
@@ -131,6 +144,8 @@ public enum StepTime {
     static let wordsHeard = 130
     static let secondsPerDrill = 25
     static let secondsPerCard = 20
+    /// A conversation's six answers, typed.
+    public static let talking = 5
 
     public static func reading(words: Int) -> Int { minutes(Double(words) / Double(wordsRead)) }
     public static func listening(words: Int) -> Int { minutes(Double(words) / Double(wordsHeard)) }

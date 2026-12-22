@@ -92,7 +92,7 @@ final class ScriptedModel: TalkModel {
         let kind = TalkReply(meaning: "", concern: true, needsHelp: false, point: "", reply: "I'm sorry to hear that.")
         let session = try session(ScriptedModel([.success(kind)], corrected: "Sto molto male."))
         await session.say("sta molto male")
-        #expect(session.talk.isOver && session.tips.isEmpty)
+        #expect(session.talk.isOver && session.tips.isEmpty && session.talk.lines.map(\.isEnglish) == [false, false, true])
     }
 
     @Test func somebodyInDistressIsNeverLeftWithoutAnAnswer() async throws {

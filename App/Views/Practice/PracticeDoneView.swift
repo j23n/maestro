@@ -14,12 +14,12 @@ struct PracticeDoneView: View {
     let again: () -> Void
 
     @Environment(AppModel.self) private var model
-    @Environment(\.collectionColors) private var colors
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                Text("Practice done").font(.largeTitle.bold())
+                MaestroMark(width: 96)
+                Text("Practice done").font(.display(.largeTitle))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("practice.summary")
                 VStack(spacing: 0) {
@@ -28,7 +28,7 @@ struct PracticeDoneView: View {
                 let suggestions = PracticeSummary.keepSuggestions(run.sections.flatMap(\.drills), outcomes: outcomes, text: text)
                 if !suggestions.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Keep for later?").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        SectionTitle("Keep for later?")
                         VStack(spacing: 0) {
                             ForEach(suggestions) { keepRow($0) }
                         }
@@ -64,14 +64,14 @@ struct PracticeDoneView: View {
         return HStack(spacing: 10) {
             Image(systemName: "checkmark")
                 .font(.body.weight(.semibold))
-                .foregroundStyle(colors.text)
+                .foregroundStyle(Theme.ink)
                 .opacity(isSkipped ? 0 : 1)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Text(section.part.title).font(.body.weight(.semibold))
+            Text(section.part.title).font(.ui(.body, .semibold))
             Spacer(minLength: 8)
             if let note = isSkipped ? "skipped" : help(section.drills) {
-                Text(note).font(.subheadline).foregroundStyle(.secondary)
+                Text(note).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             }
         }
         .frame(minHeight: 44)
@@ -107,11 +107,11 @@ struct PracticeDoneView: View {
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 if item.kind == .grammar {
-                    Text(words.title).font(.body.weight(.semibold))
+                    Text(words.title).font(.ui(.body, .semibold))
                 } else {
-                    Text(target: item.surface).font(.system(.body, design: .serif).weight(.semibold))
+                    Text(target: item.surface).font(.reading(.body, .semibold))
                 }
-                Text("\(item.kind.label), \(detail)").font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                Text("\(item.kind.label), \(detail)").font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             RememberButton(item: item, title: item.kind == .grammar ? words.title : item.surface)

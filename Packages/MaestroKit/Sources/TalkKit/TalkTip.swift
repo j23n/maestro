@@ -36,6 +36,14 @@ public enum TalkTip {
         return !after.isEmpty && after != key(said, language)
     }
 
+    /// The correction's words that the learner didn't write, in order: what a tip teaches.
+    public static func newWords(in corrected: String, said: String, language: Language) -> [String] {
+        var seen = Set(key(said, language))
+        return corrected.words.map { String(corrected[$0]) }.filter { word in
+            key(word, language).first.map { seen.insert($0).inserted } == true
+        }
+    }
+
     /// Italian without accents. German keeps its umlauts apart, since dropping one is often another word
     /// (hatte for hätte), but reads ae, oe and ue as umlauts.
     private static func key(_ line: String, _ language: Language) -> [String] {

@@ -858,6 +858,18 @@ def opening(text: dict) -> str:
     return text["blocks"][0]["sentences"][0]["text"]
 
 
+def speakers(text: dict) -> list[dict]:
+    """The dialogue's speakers in order of first line, whose faces its cover shows."""
+    found: dict[str, dict] = {}
+    for block in text["blocks"]:
+        if block["type"] == "dialogue" and block.get("speaker"):
+            speaker = {"name": block["speaker"]}
+            if "gender" in block:
+                speaker["gender"] = block["gender"]
+            found.setdefault(block["speaker"], speaker)
+    return list(found.values())
+
+
 FORMAT_VERSION = 2  # the manifest's
 TEXT_FORMAT = 1     # a text file's; raise it for a text that needs something older apps can't show
 
@@ -1003,6 +1015,8 @@ def build_all(conn: sqlite3.Connection, source_dir: str, out_dir: str, topics: l
                 "lemmas": dict(sorted(counts.items())),
             })
             entry = manifest["texts"][-1]
+            if people := speakers(text):
+                entry["speakers"] = people
             if src.meta.get("window"):
                 entry["window"] = src.meta["window"]
             if src.status == "draft":
