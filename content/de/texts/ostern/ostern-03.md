@@ -16,18 +16,18 @@ speakers: Verkäuferin f, Herr Yilmaz m, Lea f
 @gloss Osterlamm = a cake in the shape of a lamb
 > Herr Yilmaz: Um wie viel Uhr? || At what time?
 > Verkäuferin: Wir öffnen um sieben Uhr. || We open at seven o'clock.
-> Herr Yilmaz: Gut, ich komme am Samstag um sieben! || Good, I'll come on Saturday at seven!
+> Herr Yilmaz: Gut{gut:intj}, ich komme am Samstag um sieben! || Good, I'll come on Saturday at seven!
 @unit am Samstag um sieben | grammar=praepositionen-zeit | gloss=on Saturday at seven | note=*Am* goes with days, *um* with clock times.
 @fn confirm
 
 Am Sonntag steht das Lamm auf dem Tisch. || On Sunday the lamb is on the table.
-Es hat zwei Augen aus Schokolade. || It has two chocolate eyes.
+Es hat zwei Augen aus{=of; made of} Schokolade. || It has two chocolate eyes.
 
-> Herr Yilmaz: Lea, nimm das Messer! || Lea, take the knife!
+> Herr Yilmaz: Lea{=a female given name}, nimm das Messer! || Lea, take the knife!
 > Lea: Nein, Papa, das Lamm sieht mich! || No, Dad, the lamb can see me!
 @fn decline
 
-Am Abend ist das Lamm noch da. || In the evening the lamb is still there.
+Am Abend ist das Lamm noch{=still, yet} da. || In the evening the lamb is still there.
 Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats an ear.
 
 > Herr Yilmaz: Ist das Lamm lecker? || Is the lamb tasty?

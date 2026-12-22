@@ -12,7 +12,7 @@ speakers: Frau Kaya f, Herr Weber m
 Es ist der Donnerstag vor{=in time} Rosenmontag. || It's the Thursday before Carnival Monday.
 @gloss Rosenmontag = Carnival Monday
 In Köln haben heute viele Frauen eine Schere in der Tasche. || In Cologne many women have a pair of scissors in their bag today.
-Herr Weber{Weber:propn} kommt aus Hamburg und ist neu im Büro. || Mr. Weber is from Hamburg and is new in the office.
+Herr Weber{Weber:propn} kommt aus Hamburg und ist neu im Büro. || Mr. Weber is from Hamburg and is new at the office.
 
 > Frau Kaya: Guten Morgen, Herr Weber{Weber:propn}! || Good morning, Mr. Weber!
 @fn greet
@@ -23,7 +23,7 @@ Herr Weber{Weber:propn} kommt aus Hamburg und ist neu im Büro. || Mr. Weber is 
 @fn thank
 > Frau Kaya: Wo ist denn meine Schere? || Now where are my scissors?
 @fn ask-where
-> Herr Weber: Ihre Schere? Hier ist sie. || Your scissors? Here they are.
+> Herr Weber: Ihre Schere? Hier ist sie{=it}. || Your scissors? Here they are.
 @fn say-where
 
 Frau Kaya nimmt ihre Schere. || Ms. Kaya takes her scissors.

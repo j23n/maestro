@@ -10,6 +10,7 @@ register: tu
 window: easter-28..easter+1
 
 Ogni anno, a Pasqua, nonna Carmela preparava la pastiera, un dolce di Napoli con la ricotta e il grano. || Every year, at Easter, Grandma Carmela used to make pastiera, a cake from Naples with ricotta and wheat.
+@gloss grano = wheat
 @gloss pastiera = Neapolitan Easter tart
 La ricetta era un segreto. || The recipe was a secret.
 Quando gliela chiedevo, mi rispondeva: «Te{te:pron} la darò quando sarai grande{grande:adj}». || When I asked her for it, she would answer: "I'll give it to you when you're grown up."
@@ -28,10 +29,11 @@ Ho preparato la pasta e poi ho mescolato la ricotta con lo zucchero, le uova e i
 «Te{te:pron} lo dice il naso» ha risposto. || "Your nose will tell you," she answered.
 @gloss lo = it, that
 @unit Te lo dice | grammar=combined-pronouns | gloss=will tell you (it)
-Il dolce è uscito dal forno e poi ha riposato per due giorni, perché la pastiera diventa più buona se riposa. || The cake came out of the oven and then rested for two days, because pastiera gets better if it rests.
+Il dolce è uscito dal forno e poi ha riposato per tre giorni, perché la pastiera diventa più buona se riposa. || The cake came out of the oven and then rested for three days, because pastiera gets better if it rests.
+@gloss uscito = come out
 La domenica la nonna l'{la:pron=her, it}ha assaggiata in silenzio, mentre tutti la guardavano. || On Sunday Grandma tasted it in silence, while everyone watched her.
 Mio cugino Ciro voleva sapere il segreto. || My cousin Ciro wanted to know the secret.
-«Chiedilo a Irene» ha detto lei. «Forse un giorno te{te:pron} lo dirà.» || "Ask Irene," she said. "Maybe one day she'll tell you."
+«Chiedilo{chiedere:v} a Irene» ha detto lei. «Forse un giorno te{te:pron} lo dirà.» || "Ask Irene," she said. "Maybe one day she'll tell you."
 @gloss lo = it, that
 @gloss Chiedilo = ask (chiedi) it (lo)
 @unit te lo dirà | grammar=combined-pronouns | gloss=she'll tell you (it)

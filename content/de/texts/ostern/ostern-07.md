@@ -15,22 +15,23 @@ Vor etwa hundert Jahren stellten Forscher in ganz Deutschland eine einfache Frag
 In vielen Orten war es schon der Hase, aber nicht überall. || In many places it was already the hare, but not everywhere.
 In Teilen von Bayern brachte{bringen:v} der Hahn die Eier. || In parts of Bavaria the rooster brought the eggs.
 @unit brachte | grammar=praeteritum | gloss=brought | note=*Bringen* is irregular: *ich brachte*, *er brachte*, without a *-t* at the end.
-Im Thüringer Wald warteten manche Kinder auf den Storch, und im Teutoburger Wald kam der Fuchs. || In the Thuringian Forest some children waited for the stork, and in the Teutoburg Forest the fox came.
+Im Thüringer Wald warteten manche Kinder auf{=[with accusative] to, for} den Storch, und im Teutoburger Wald kam der Fuchs. || In the Thuringian Forest some children waited for the stork, and in the Teutoburg Forest the fox came.
+@gloss Thüringer = of Thuringia (a state in central Germany)
 @gloss manche = some
 @gloss Teutoburger = of Teutoburg (a range of hills in the northwest)
 Andere Kinder erzählten vom Kuckuck. || Other children talked about the cuckoo.
 
-Dabei war der Hase keine neue Idee. || And yet the hare was no new idea.
+Dabei war der Hase keine neue Idee. || And yet the hare wasn't a new idea.
 @gloss Dabei = and yet
 Schon 1682 schrieb ein Arzt über einen Hasen, der die Ostereier versteckt. || As early as 1682, a doctor wrote about a hare that hides the Easter eggs.
-Überall bekannt wurde er aber{aber:conj} erst im 20. Jahrhundert. || But he only became known everywhere in the 20th century.
+Überall bekannt wurde er aber{aber:conj} erst{=not until} im 20. Jahrhundert. || But he only became known everywhere in the 20th century.
 Postkarten, Spielzeug und Schokolade halfen ihm dabei. || Postcards, toys and chocolate helped him with that.
 @gloss dabei = with that
-Vielleicht ist ein Hase aus Schokolade einfach netter als ein Fuchs. || Maybe a chocolate bunny is simply nicer than a fox.
+Vielleicht ist ein Hase aus{=of; made of} Schokolade einfach netter als ein Fuchs. || Maybe a chocolate bunny is simply nicer than a fox.
 
 Meine Urgroßmutter wohnte am Teutoburger Wald. || My great-grandmother lived near the Teutoburg Forest.
 @gloss Teutoburger = of Teutoburg (a range of hills in the northwest)
-Wenn wir im Garten ein Ei fanden, suchten wir dort auch den Hasen. || Whenever we found an egg in the garden, we looked for the bunny there too.
+Wenn wir im Garten ein Ei fanden, suchten wir dort auch den Hasen{acc.ms}. || Whenever we found an egg in the garden, we looked for the bunny there too.
 Sie aber{aber:conj} rief immer in den Wald: „Danke, lieber Fuchs!“ || But she always called into the forest: "Thank you, dear fox!"
 
 ?? Wer brachte die Eier in Teilen von Bayern? || Who brought the eggs in parts of Bavaria? @s5

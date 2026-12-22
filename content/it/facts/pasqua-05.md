@@ -3,7 +3,7 @@
 Checked 2026-12-22. The text is written from this list, not from an article.
 
 - The pastiera is an Easter tart from Naples with ricotta, wheat and orange blossom water. [1] [2]
-- It is traditionally made on the Thursday before Easter and rests until Sunday. [1] [2]
+- It is traditionally made on the Thursday before Easter and rests three days, until Sunday. [1]
 
 Sources:
 

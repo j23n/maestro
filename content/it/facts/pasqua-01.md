@@ -2,7 +2,7 @@
 
 Checked 2026-12-22. The text is written from this list, not from an article.
 
-- Chocolate eggs with a surprise inside are the usual Easter present for children in Italy. [1] [2]
+- Chocolate eggs with a surprise inside are a usual Easter present in Italy. [1] [2]
 
 Sources:
 

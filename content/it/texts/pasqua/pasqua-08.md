@@ -11,7 +11,7 @@ window: easter-28..easter+1
 
 «Ciao mamma, quando ascolterai questo messaggio, sarò già partita. || "Hi Mom, by the time you listen to this message, I'll already have left.
 @unit sarò già partita | grammar=futuro-anteriore | gloss=I'll already have left | note=The *futuro anteriore* is for something finished before another moment in the future (*quando ascolterai*).
-Non arrabbiarti, lo{=it, this} dice anche il proverbio: Natale con i tuoi, Pasqua con chi vuoi. || Don't be angry, even the proverb says so: Christmas with your family, Easter with whoever you like.
+Non arrabbiarti, lo{=it, this} dice anche il proverbio: Natale con i tuoi, Pasqua con chi vuoi. || Don't be angry, even the proverb says so: Christmas with your family, Easter with whoever you want.
 @unit con i tuoi | gloss=with your family | note=*I tuoi*, literally "yours", means your parents or your family.
 Io ho scelto tre amiche{amico:n}, una casa al mare e nessuna discussione sulla politica. || I've chosen three friends, a house by the sea and no arguments about politics.
 Immagino che avrai già ordinato la colomba{colomba:n=Easter cake} e contato le sedie, e mi dispiace. || I imagine you've probably already ordered the colomba and counted the chairs, and I'm sorry.
@@ -26,10 +26,11 @@ La mattina di Pasqua, verso le undici, Marta stava preparando il caffè per le a
 Fuori c'erano sua madre con la colomba{colomba:n=Easter cake}, suo padre con sei sedie e la nonna con una teglia di lasagne ancora calde. || Outside were her mother with the colomba, her father with six chairs and her grandma with a pan of lasagna, still warm.
 Dietro di loro lo zio parlava già di politica con un vicino. || Behind them her uncle was already talking politics with a neighbor.
 «E voi come mi avete trovata?» ha chiesto Marta. || "And how did you find me?" asked Marta.
-«L'indirizzo ce l'ha dato una tua amica» ha risposto sua madre. || "One of your friends gave us the address," her mother answered.
+«L'indirizzo ce l'ha dato una{uno:art} tua amica» ha risposto sua madre. || "One of your friends gave us the address," her mother answered.
+@gloss l' = it
 @unit ce l'ha dato | grammar=combined-pronouns | gloss=gave it to us | note=*Ci* becomes *ce* before *lo*, and *lo* becomes *l'* before *ha*.
-«E il proverbio lo conosciamo anche noi: Pasqua con chi vuoi. || "And we know the proverb too: Easter with whoever you like.
-Bene, noi vogliamo te{te:pron}.» || Well, we'd like you."
+«E il proverbio lo{=it, this} conosciamo anche noi: Pasqua con chi vuoi. || "And we know the proverb too: Easter with whoever you want.
+Bene, noi vogliamo te{te:pron}.» || Well, we want you."
 
 ?? Che cosa cerca Marta al mare? || What is Marta looking for at the seaside? @s6
 - Un nuovo lavoro || A new job

@@ -2,7 +2,7 @@
 
 Checked 2026-12-22. The text is written from this list, not from an article.
 
-- The colomba is an Easter cake in the shape of a dove, made of the same dough as panettone, with almonds and pearl sugar on top. [1] [2] [3]
+- The colomba is an Easter cake in the shape of a dove. [1] [2] [3] It is made of the same dough as panettone, [1] [2] with almonds [1] [3] and pearl sugar [1] on top.
 
 Sources:
 

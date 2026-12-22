@@ -16,10 +16,10 @@ speakers: Signor Conti m, Pasticciera f, Giulia f
 > Pasticciera: Ecco la colomba{colomba:n=Easter cake}, con le mandorle e lo zucchero. || Here's the colomba, with the almonds and the sugar.
 @gloss Ecco = here is
 @unit lo zucchero | grammar=articles | gloss=the sugar | note=*Lo* replaces *il* before *z*, and before *s* + consonant: *lo zucchero*, *lo studente*.
-> Giulia: Papà, dov'è la testa? || Dad, where's the head?
-> Signor Conti: Quale testa? || What head?
-> Giulia: La colomba{=dove} ha la testa e gli occhi! || A dove has a head and eyes!
-> Pasticciera: È vero, ma ci sono le ali! || That's true, but there are the wings!
+> Giulia: Papà, dove sono gli occhi? || Dad, where are the eyes?
+> Signor Conti: Quali occhi? || What eyes?
+> Giulia: Una colomba{=dove} ha gli occhi! || A dove has eyes!
+> Pasticciera: È vero, ma ci sono le ali! || That's true, but it does have wings!
 
 A casa Giulia mangia un'ala. || At home Giulia eats a wing.
 
@@ -33,7 +33,7 @@ A casa Giulia mangia un'ala. || At home Giulia eats a wing.
 * Una colomba || A colomba
 - Un panettone || A panettone
 ?? Che cosa non ha la colomba? || What doesn't the colomba have? @s4
-* La testa || The head
+* Gli occhi || The eyes
 - Le ali || The wings
 - Lo zucchero || The sugar
 ?? La colomba è buona? || Is the colomba good? @s10 = yes

@@ -9,7 +9,7 @@ register: du
 window: easter-14..easter+1
 speakers: Max m, Lena f
 
-Am Samstag vor{=in time} Ostern gibt{=on offer} es in Lenas Dorf ein großes Feuer. || On the Saturday before Easter there's a big fire in Lena's village.
+Am Samstag vor{=in time} Ostern gibt{=used to indicate that something exists} es in Lenas Dorf ein großes Feuer. || On the Saturday before Easter there's a big fire in Lena's village.
 Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood for weeks.
 
 > Max: Dieses Jahr ist der Berg aus Holz höher als euer Haus! || This year the pile of wood is higher than your house!
@@ -22,9 +22,10 @@ Die Leute sammeln schon seit Wochen Holz. || People have been collecting wood fo
 @gloss Berg = pile (usually: mountain)
 > Lena: Das ist natürlich{natürlich:adv=of course} am wichtigsten. || That's the most important thing, of course.
 
-Am Nachmittag bringen die Leute das Holz an einen neuen Platz. || In the afternoon people move the wood to a new spot.
-Max sucht dort nach kleinen Tieren. || Max looks for small animals there.
+Am Nachmittag bringen die Leute das Holz an{=on, onto} einen neuen Platz. || In the afternoon people move the wood to a new spot.
+Max sucht im Holz nach kleinen Tieren. || Max looks for small animals in the wood.
 Er findet einen Igel und bringt ihn in den Garten. || He finds a hedgehog and takes it to the garden.
+@gloss ihn = it
 Dort ist es sicherer. || It's safer there.
 Am Abend zünden die Leute das Feuer an. || In the evening people light the fire.
 @gloss Feuer = fire

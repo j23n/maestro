@@ -9,18 +9,20 @@ register: Sie
 window: easter-60..easter-47
 speakers: Herr Rossi m, Frau Krüger f
 
-Herr Rossi war zwei Tage in Köln und kennt jetzt ein neues Wort. || Mr. Rossi has been in Cologne for two days, and now he knows a new word.
+Herr Rossi war zwei Tage in Köln und kennt jetzt ein neues Wort. || Mr. Rossi was in Cologne for two days, and now he knows a new word.
 @gloss Rossi = a last name
 Am Rosenmontag fährt{=to go by vehicle} er mit dem Zug nach Düsseldorf. || On Carnival Monday he takes the train to Düsseldorf.
 @gloss Rosenmontag = Carnival Monday
-Neben ihm sitzt eine Frau mit einem bunten Hut. || Next to him sits a woman with a colorful hat.
+Neben ihm sitzt eine Frau mit{=with (having} einem bunten Hut. || Next to him sits a woman with a colorful hat.
 
 > Herr Rossi: Alaaf! || Alaaf!
 @gloss Alaaf = the carnival cry of Cologne
 
-Plötzlich ist es im Zug ganz still. || Suddenly it's very quiet on the train.
+Plötzlich ist es im Zug ganz{=very} still. || Suddenly it's very quiet on the train.
 
 > Frau Krüger: Das würde ich in Düsseldorf nicht rufen. || I wouldn't shout that in Düsseldorf.
+@accept Ich würde das in Düsseldorf nicht rufen.
+@gloss würde = would
 @unit würde ich … nicht rufen | grammar=konjunktiv-2 | gloss=I wouldn't shout | note=*Würde* + infinitive says what you would do. It makes advice sound friendly.
 @fn object
 > Herr Rossi: Warum nicht? In Köln rufen das alle! || Why not? Everyone shouts it in Cologne!

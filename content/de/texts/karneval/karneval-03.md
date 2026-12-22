@@ -12,9 +12,10 @@ speakers: Tim m, Oma f, Mama f
 Es ist Karneval, und Oma kommt zum Kaffee. || It's carnival, and Grandma is coming for coffee.
 Tim kauft sechs Berliner. || Tim buys six doughnuts.
 @gloss Berliner = doughnuts filled with jam, without a hole
-Fünf sind mit Marmelade, aber einer ist mit Senf! || Five have jam in them, but one has mustard!
+Fünf sind mit{=with (having} Marmelade, aber einer{einer:pron=one} ist mit{=with (having} Senf! || Five have jam in them, but one has mustard!
 
 > Mama: Wer will einen Berliner? || Who wants a doughnut?
+@accept Wer {will|möchte} einen Berliner?
 @gloss Berliner = doughnut filled with jam, without a hole
 @fn offer-service
 > Tim: Oma, hier ist dein Berliner. || Grandma, here's your doughnut.
@@ -30,6 +31,7 @@ Tim sagt nichts und isst den Berliner. || Tim says nothing and eats the doughnut
 @gloss Berliner = doughnut filled with jam, without a hole
 
 > Tim: Hilfe, ich brauche Wasser{=H₂O}! || Help, I need water!
+@gloss Hilfe = help!
 @fn ask-help
 > Oma: Hier, Tim. || Here, Tim.
 > Oma: Ich kenne den Trick schon sehr lange! || I've known that trick for a very long time!

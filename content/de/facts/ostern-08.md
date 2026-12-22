@@ -3,7 +3,7 @@
 Checked 2026-12-22. The text is written from this list, not from an article.
 
 - In the wax technique, wax is put on the egg with a goose feather, the egg is dyed, and the wax is wiped off at the end. What was under the wax keeps its color. [1] [2]
-- The dyeing goes from light colors to dark ones, and the wax is melted off over a candle. [1] [5]
+- The dyeing goes from light colors to dark ones, and the wax is melted off at a candle. [1] [5]
 - Triangles are wolf's teeth and protect against evil. [2] [4] The sun is a common pattern and stands for life. [3] [4]
 - By old custom godparents gave a child three eggs. [3] [4]
 - Bautzen in Saxony is the center of the Sorbs, a Slavic people. [6]

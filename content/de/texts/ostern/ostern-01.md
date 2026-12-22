@@ -24,7 +24,7 @@ Mia und Papa färben Eier. || Mia and Dad are dyeing eggs.
 > Mia: Das Ei ist rot! || The egg is red!
 > Papa: Sehr schön! || Very nice!
 @fn praise
-> Papa: Gib mir bitte ein Ei. || Give me an egg, please.
+> Papa: Gib mir bitte zwei Eier. || Give me two eggs, please.
 @fn ask-help
 
 Mia malt{=create a painting} einen Hasen auf ein Ei. || Mia paints a bunny on an egg.

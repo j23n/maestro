@@ -13,7 +13,7 @@ Es ist Ostern, und das Wetter ist schön. || It's Easter, and the weather is nic
 Mia und ihr Bruder Ben suchen Eier im Garten. || Mia and her brother Ben are looking for eggs in the garden.
 
 > Mia: Hier ist kein Ei. || There's no egg here.
-@unit kein Ei | grammar=negation | gloss=no egg | note=*Kein* says "no" before a noun: *ein Ei*, *kein Ei*. Anything else takes *nicht*: *sie sind nicht im Baum*.
+@unit kein Ei | grammar=negation | gloss=no egg | note=*Kein* is the "no" form of *ein*: *ein Ei*, *kein Ei*. It also goes before a noun with no article: *keine Eier*. Otherwise use *nicht*: *nicht im Baum*, *nicht der Osterhase*.
 > Ben: Ich finde auch nichts. || I'm not finding anything either.
 > Mia: Oma, sind die Eier im Baum? || Grandma, are the eggs in the tree?
 @fn ask-where
