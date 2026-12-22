@@ -1,6 +1,10 @@
 title: Attualità
 kind: news
 releases:
+  - version: 2
+    date: 2026-12-22
+    note: The electoral law at three more levels, A1 to B1
+    adds: [attualita-02, attualita-03, attualita-04]
   - version: 1
     date: 2026-12-22
     note: The first news story: Italy's new electoral law
@@ -8,4 +12,4 @@ releases:
 features:
   - title: La nuova legge elettorale
     line: Why a judge sent Italy's new electoral law to the Constitutional Court
-    texts: [attualita-01]
+    texts: [attualita-02, attualita-03, attualita-04, attualita-01]
