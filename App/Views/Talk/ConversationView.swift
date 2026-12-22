@@ -123,7 +123,7 @@ struct ConversationView: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Button("Help me answer") {
-                    send(TalkConversation.askingForHelp(in: model.language))
+                    Task { await session.askForHelp() }
                 }
                 .font(.ui(.subheadline, .semibold))
                 .buttonStyle(.plain)
@@ -171,7 +171,7 @@ struct ConversationView: View {
 
     private func send(_ line: String) {
         guard !session.isThinking, !line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        if line == draft { draft = "" }
+        draft = ""
         Task { await session.say(line) }
     }
 

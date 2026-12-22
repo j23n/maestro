@@ -83,7 +83,9 @@ struct RootView: View {
             #endif
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { maintain() }
+            guard phase == .active else { return }
+            model.talk.refresh()
+            maintain()
         }
         .onChange(of: model.speech.timesFinished) {
             guard let textID = model.speech.currentSegment?.id.split(separator: "#").first.map(String.init) else { return }

@@ -19,6 +19,9 @@ import FoundationModels
         case ready
     }
 
+    /// What the device allows, whatever the connection. The system doesn't say when it changes, so `refresh`
+    /// reads it again.
+    private var device = Status.absent
     private var isOnline = true
     @ObservationIgnored private let monitor = NWPathMonitor()
 
@@ -28,9 +31,15 @@ import FoundationModels
             Task { @MainActor in self?.isOnline = online }
         }
         monitor.start(queue: DispatchQueue(label: "TalkAccess"))
+        refresh()
     }
 
-    var status: Status {
+    var status: Status { device != .absent && !isOnline ? .offline : device }
+
+    /// Call it when the app comes back, since the learner may have turned Apple Intelligence on or off.
+    func refresh() { device = Self.device() }
+
+    private static func device() -> Status {
         #if DEBUG
         if UITestLaunch.talk { return .ready }
         // Other UI tests expect the same screens on every simulator.
@@ -39,9 +48,9 @@ import FoundationModels
         #if compiler(>=6.4)
         if #available(iOS 27.0, macOS 27.0, *) {
             switch PrivateCloudComputeLanguageModel().availability {
-            case .available: return isOnline ? .ready : .offline
+            case .available: return .ready
             case .unavailable(.deviceNotEligible): return .absent
-            case .unavailable: return isOnline ? .notReady : .offline
+            case .unavailable: return .notReady
             }
         }
         #endif
