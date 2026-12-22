@@ -126,6 +126,10 @@ schemes:
     build:
       targets:
         Maestro: all
+    run:
+      # Off unless ticked in the scheme's arguments: Talk on a scripted stand-in (UITesting.swift).
+      commandLineArguments:
+        "-uiTalk": false
     test:
       targets:
         - MaestroTests

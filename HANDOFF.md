@@ -211,7 +211,7 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 
 ### 3.12 Talk
 
-Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Built so far:** typed conversations about the first five texts, opened from the text's page. **Not yet:** Apple's entitlement, without which the cloud model doesn't answer; speaking; and the last conversation on the text's page.
+Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Built so far:** typed conversations about the first five texts, opened from the text's page. **Not yet:** Apple's entitlement, without which the cloud model doesn't answer; speaking; the last conversation on the text's page; and Today's Conversation row (3.10).
 
 After a text, the learner talks about it with a partner played by an AI, by typing or by voice, for about six answers. There is no score.
 
