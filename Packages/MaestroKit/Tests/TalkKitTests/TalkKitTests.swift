@@ -51,6 +51,16 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         #expect(talk.pointsLeft.count == tombola.points.count)
     }
 
+    @Test func theButtonForHelpNeverCountsAsAnAnswer() {
+        var talk = TalkConversation(topic: tombola)
+        for _ in 0..<10 {
+            talk.askForHelp(in: .it)
+            #expect(talk.fallback(for: answer("A"))?.reply == talk.lines.last { $0.speaker == .partner }?.text)
+            talk.receive(answer("A"))
+        }
+        #expect(!talk.isOver && talk.pointsLeft.count == tombola.points.count)
+    }
+
     @Test func theSixthAnswerEndsIt() {
         var talk = TalkConversation(topic: tombola)
         for letter in ["A", "B", "C", "D", "E"] {
