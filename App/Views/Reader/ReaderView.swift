@@ -17,8 +17,13 @@ struct ReaderView: View {
     @State private var selection: TokenSelection?
     @State private var help: HelpContent?
     @State private var showHelp = false
-    /// Nil until the text is laid out.
+    /// Nil until the first change in how the text scrolls, which a text that is never scrolled may not have.
     @State private var scrolled: ScrollReading?
+    /// The heights of the whole page, of the screen it scrolls in and of what follows the text; 0 until they
+    /// are laid out.
+    @State private var pageHeight: CGFloat = 0
+    @State private var screenHeight: CGFloat = 0
+    @State private var footerHeight: CGFloat = 0
     @State private var scrollPosition = ScrollPosition()
     /// Where a text begun earlier goes on, 0 to 1, until the reader has scrolled there.
     @State private var resumeAt: Double?
@@ -41,28 +46,30 @@ struct ReaderView: View {
         let spoken = spokenSentence(text)
         let faces = FaceCasting.cast(text.speakers)
         let size = Theme.readingSize(regular: sizeClass == .regular, scale: prefs.textScale)
+        let spacing = size * 0.9, margin: CGFloat = 16
         return ScrollView {
-            VStack(alignment: .leading, spacing: size * 0.9) {
+            VStack(alignment: .leading, spacing: spacing) {
                 header(text)
                 ForEach(Array(text.blocks.enumerated()), id: \.offset) { i, block in
                     BlockView(block: block, startIndex: starts[i], selection: selection, highlighted: highlighted,
                               spokenSentence: spoken, size: size, faces: faces, isWide: sizeClass != .compact)
                 }
                 footer(text)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 + spacing + margin }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            .padding(.vertical, margin)
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         }
         .accessibilityIdentifier("reader")
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
         .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: ScrollReading.self) { geo in
             ScrollReading(offset: max(0, geo.contentOffset.y + geo.contentInsets.top),
-                          height: max(0, geo.contentSize.height - geo.containerSize.height),
-                          isLaidOut: geo.contentSize.height > 0)
+                          height: max(0, geo.contentSize.height - geo.containerSize.height))
         } action: { _, new in
-            guard new.isLaidOut else { return }
             if let start = resumeAt, !new.fitsScreen {
                 resumeAt = nil
                 scrollPosition.scrollTo(y: start * new.height)
@@ -71,7 +78,7 @@ struct ReaderView: View {
             scrolled = new
             // While the text is laid out its end can seem to be on the screen, so before any scrolling that only
             // counts on leaving.
-            if new.offset > 0 && new.isAtEnd { scrolledToEnd = true }
+            if new.offset > 0 && isAtEnd(new) { scrolledToEnd = true }
         }
         .environment(\.openURL, OpenURLAction { url in
             open(url, in: text)
@@ -176,10 +183,16 @@ struct ReaderView: View {
         showHelp = true
     }
 
+    /// Whether the last line of the text has come onto the screen: only the button after it may still be below.
+    private func isAtEnd(_ reading: ScrollReading) -> Bool {
+        footerHeight > 0 && reading.height - reading.offset <= footerHeight
+    }
+
     private func saveProgress() {
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
-        guard let scrolled else { return }
-        if scrolledToEnd || scrolled.isAtEnd {
+        guard pageHeight > 0, screenHeight > 0, footerHeight > 0 else { return }
+        let scrolled = scrolled ?? ScrollReading(offset: 0, height: max(0, pageHeight - screenHeight))
+        if scrolledToEnd || isAtEnd(scrolled) {
             guard !isLogged else { return }
             isLogged = true
             store.finishReading(textID: textID)
@@ -249,15 +262,9 @@ private struct ScrollReading: Equatable {
     let offset: Double
     /// How far it can scroll; 0 when it fits the screen.
     let height: Double
-    /// False before the text has a size. A text that fits the screen would otherwise read the same before and
-    /// after, and never be reported.
-    let isLaidOut: Bool
-
     var fitsScreen: Bool { height <= 0 }
     /// 0 at the top, 1 at the end.
     var fraction: Double { fitsScreen ? 1 : min(1, offset / height) }
-    /// Whether only the button after the text can still be below the screen's edge.
-    var isAtEnd: Bool { height - offset <= 60 }
 }
 
 /// Where tapped-word help appears, in the reader and on the reference pages: a sheet on the iPhone (and the iPad in compact width), an
