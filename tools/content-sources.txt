@@ -2,8 +2,8 @@
 # name  url  (lines are tried in order for each name; the first that has the pinned dump wins)
 #
 # Dictionary IDs are saved from one dump per language (content/<lang>/ids), so full builds use exactly that
-# dump: the SHA-256 is its uncompressed content's. kaikki.org only serves its newest, so our own copies are
-# in this repository's content-sources release ({copy} is the file's name there). `make update-dictionary`
+# dump: the SHA-256 is its uncompressed content's. kaikki.org only serves its newest, so each of our own
+# copies is in a release of this repository ({copy}, such as kaikki-italian-f112deb9747b). `make update-dictionary`
 # moves to the newest dump and changes the hash; then run the Content sources workflow to save a copy.
 sha256-it f112deb9747b7f33f4247da4999dfba0aa739bb4aaff9dd42fdf0615918a9c11
 sha256-de 4fb15662a125085e1eb6b533a210b45edcdffa7b8e72e07634f46e1485e4e715
@@ -11,8 +11,8 @@ sha256-de 4fb15662a125085e1eb6b533a210b45edcdffa7b8e72e07634f46e1485e4e715
 # English Wiktionary's Italian (kaikki) and German (kaikki-de) entries, from kaikki.org (wiktextract). The
 # per-language files are marked deprecated on kaikki.org; when one is gone, the all-languages dump is
 # streamed and filtered to the language instead.
-kaikki https://github.com/j23n/maestro/releases/download/content-sources/{copy}
+kaikki https://github.com/j23n/maestro/releases/download/{copy}/{copy}.jsonl.gz
 kaikki https://kaikki.org/dictionary/Italian/kaikki.org-dictionary-Italian.jsonl
-kaikki-de https://github.com/j23n/maestro/releases/download/content-sources/{copy}
+kaikki-de https://github.com/j23n/maestro/releases/download/{copy}/{copy}.jsonl.gz
 kaikki-de https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl
 kaikki-all https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz

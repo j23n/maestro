@@ -1,7 +1,7 @@
-# Saves a copy of the dictionary dumps that tools/content-sources.txt pins into this repository's
-# content-sources release, because kaikki.org only serves its newest ones. Run it by hand (Actions ›
-# Content sources › Run workflow) after `make update-dictionary` changed a pin. Earlier copies stay, so
-# older commits still build.
+# Saves a copy of each dictionary dump that tools/content-sources.txt pins, because kaikki.org only serves
+# its newest ones. Run it by hand (Actions › Content sources › Run workflow) after `make update-dictionary`
+# changed a pin. Every copy gets a release of its own, because this repository's releases can't be changed
+# once they're published. Earlier copies stay, so older commits still build.
 name: Content sources
 
 on:
@@ -26,11 +26,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view content-sources >/dev/null 2>&1 || gh release create content-sources --latest=false \
-            --title "Content sources" \
-            --notes "Copies of the kaikki.org (Wiktionary, CC BY-SA 4.0) dumps the dictionary is built from. Not an app release."
-          # A copy that is already there stays as it is: replacing it deletes it first, and it may be the only one.
-          saved=$(gh release view content-sources --json assets --jq '.assets[] | select(.state == "uploaded") | .name')
           for copy in .build/export/*.jsonl.gz; do
-            grep -qxF "$(basename "$copy")" <<<"$saved" || gh release upload content-sources "$copy"
+            tag=$(basename "$copy" .jsonl.gz)
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag is already saved"
+              continue
+            fi
+            # With a file, gh publishes the release only once the file is uploaded.
+            gh release create "$tag" "$copy" --target "$GITHUB_SHA" --latest=false --title "Dictionary source $tag" \
+              --notes "A copy of a kaikki.org (Wiktionary, CC BY-SA 4.0) dump the dictionary is built from. Not an app release."
           done

@@ -322,7 +322,7 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 
 ### 6.2 Build pipeline (offline, never on device)
 
-1. Download pinned dumps: kaikki/wiktextract Italian and German data, Morph-it!, Tatoeba ita–eng pairs; never build from "latest". `tools/content-sources.txt` pins each kaikki dump by its SHA-256 and a full build refuses any other. kaikki.org only serves its newest, so the Content sources workflow keeps our copies in the repository's `content-sources` release. `make update-dictionary LANGUAGE=…` moves to the newest dump.
+1. Download pinned dumps: kaikki/wiktextract Italian and German data, Morph-it!, Tatoeba ita–eng pairs; never build from "latest". `tools/content-sources.txt` pins each kaikki dump by its SHA-256 and a full build refuses any other. kaikki.org only serves its newest, so the Content sources workflow keeps our copies, each in a release of its own in this repository. `make update-dictionary LANGUAGE=…` moves to the newest dump.
 2. Normalise into SQLite: `lemma`, `sense`, `form`, `conjugation`, `sentence`, `grammar_topic`, `id_redirect`, plus FTS5 on headwords and glosses. All text NFC.
 3. Match against the ID registry (section 6.5): reuse existing IDs, mint new ones, retire or redirect vanished ones, write the review list.
 4. Map source morphology tags (Morph-it!, kaikki) to our form tags through one tested mapping table (section 6.5).

@@ -196,6 +196,9 @@ def test_the_pinned_dumps_have_one_copy_each():
     for lang in build_content.LANGUAGES:
         assert len(build_content.pin(lang)) == 64
         assert build_content.pin(lang)[:12] in build_content.copy_name(lang)
+        ours = [url for name, url in build_content.sources() if name == build_content.SOURCE_NAMES[lang] and "{copy}" in url]
+        name = build_content.copy_name(lang)
+        assert [u.replace("{copy}", name).split("/download/")[1] for u in ours] == [f"{name}/{name}.jsonl.gz"]
 
 
 def test_a_dump_that_isnt_the_pinned_one_is_refused(tmp_path, monkeypatch):
