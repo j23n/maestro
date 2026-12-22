@@ -185,7 +185,8 @@ struct ReferenceHomeView: View {
                     .font(.system(.body, design: .serif).weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .layoutPriority(1)
-                Text(lemma.firstGloss).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                // Color.secondary: a borderless button draws plain .secondary in its tint.
+                Text(lemma.firstGloss).font(.footnote).foregroundStyle(Color.secondary).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
