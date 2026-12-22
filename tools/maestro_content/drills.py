@@ -203,9 +203,10 @@ class Forms:
         return self.cache[lemma_id]
 
     def standard(self, lemma_id: str) -> list[tuple[str, str]]:
-        """The forms an answer may be. The dictionary lists a verb's forms of today together, tag by tag
-        (devo, debbo), and the archaic, dialectal and clipped ones after them (deggio, devon). A German
-        separable verb has two such groups, aufwache and wache auf."""
+        """The forms an answer may be: of each tag, the first ones that stand together. build_db stores a
+        verb's head line first (devo, debbo; dovetti), then its tables, today's before the archaic ones
+        (deggio), then the entries that only name a form (devon). So an old form comes after another tag has
+        ended its group. A German separable verb has two groups, aufwache and wache auf."""
         if self.conn is None or not lemma_id or lemma_id.split(":")[-1] != "v" and ":v:" not in lemma_id:
             return self.of(lemma_id)
         if lemma_id not in self.standard_cache:
