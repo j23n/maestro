@@ -35,8 +35,4 @@ import PackKit
     func percent(_ textID: String) -> Int? {
         fractions[textID].map { Int(($0 * 100).rounded()) }
     }
-
-    func isGoodFit(_ textID: String) -> Bool {
-        fractions[textID].map { KnownWords.goodFit.contains($0) } ?? false
-    }
 }

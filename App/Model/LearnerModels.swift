@@ -172,7 +172,7 @@ import LanguageCore
     }
 }
 
-/// "Got it" on a page of the Reference tab's To revisit list (HANDOFF.md 3.3): misses before `at` no
+/// "Got it" on a page of Look up's To revisit list (HANDOFF.md 3.3): misses before `at` no
 /// longer list the page. Local only, like the drill logs the list is worked out from.
 @Model final class RevisitDismissal {
     /// `ReferencePage.key`, such as "grammar|imperfetto".

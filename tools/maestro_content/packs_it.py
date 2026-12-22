@@ -45,7 +45,7 @@ AUXILIARIES = {"essere": "essere", "esserci": "essere", "avere": "avere", "averc
 GENERAL_VERBS = {"essere", "esserci", "avere", "averci", "fare"}
 _LEADING = {"please", "so", "then", "now", "and", "but", "or", "just"}
 
-_THEN = re.compile(r"\b(at that time|back then|back in the day|in those (days|times))\b")  # allora, the adverb
+_THEN = re.compile(r"\b(at that time|back then|back in the day|in those (days|times)|at the time(?=[,.;!?]|$))\b")  # allora, the adverb
 
 
 class Context:
@@ -144,6 +144,10 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
         rows = only(lambda r: r[2] == "v")
     elif lower == "sono":  # never suonare's or suono's old spelling
         rows = only(lambda r: r[3] == "essere")
+    elif lower == "ero":  # nor the slang noun, heroin
+        rows = only(lambda r: r[3] == "essere")
+    elif lower == "no":  # nor Noh, the Japanese drama
+        rows = only(lambda r: r[2] == "adv")
     elif lower == "anno":  # nor avere's old anno, for hanno
         rows = only(lambda r: r[2] == "n")
     elif lower == "essere" and prev not in NOMINAL:
@@ -327,7 +331,7 @@ def sense(ctx: Context, lemma_id: str) -> str | None:
     of religious gathering". A function word's gloss is also compared with the translation's function words
     (how, there, before)."""
     senses = ctx.lex.senses(lemma_id)
-    if not senses or lemma_id.split(":")[1] in GENERAL_VERBS:
+    if not senses or lemma_id.split(":")[1] in GENERAL_VERBS or lemma_id == "it:non:adv":
         return ctx.lex.first_sense(lemma_id)
     if lemma_id == "it:dovere:v" and "owe" not in ctx.words:
         return packs.sense_matching(ctx.lex, lemma_id, "to have to") or ctx.lex.first_sense(lemma_id)

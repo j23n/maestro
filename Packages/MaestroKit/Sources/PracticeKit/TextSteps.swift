@@ -130,6 +130,7 @@ public enum StepTime {
     /// Words the player speaks in a minute.
     static let wordsHeard = 130
     static let secondsPerDrill = 25
+    static let secondsPerCard = 20
 
     public static func reading(words: Int) -> Int { minutes(Double(words) / Double(wordsRead)) }
     public static func listening(words: Int) -> Int { minutes(Double(words) / Double(wordsHeard)) }
@@ -137,6 +138,8 @@ public enum StepTime {
     public static func practising(_ sections: [PracticeSection], questions: Int) -> Int {
         minutes(Double((sections.reduce(0) { $0 + $1.drills.count } + questions) * secondsPerDrill) / 60)
     }
+
+    public static func reviewing(cards: Int) -> Int { minutes(Double(cards * secondsPerCard) / 60) }
 
     /// "About a minute", "about 8 minutes" in a sentence.
     public static func phrase(_ minutes: Int) -> String {

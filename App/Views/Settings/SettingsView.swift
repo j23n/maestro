@@ -23,7 +23,7 @@ struct SettingsView: View {
             }
             LabeledSection("Offline") {
                 LabeledContent("Dictionary", value: model.hasDictionary ? "Built in (\(model.contentVersion))" : "Missing")
-                LabeledContent("Texts on this device", value: "\(model.entries.count)")
+                LabeledContent("Texts on this device", value: "\(model.library.entries.count)")
                 LabeledContent("\(model.language.name) voice", value: SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Enhanced" : "Standard only")
             }
             Section {

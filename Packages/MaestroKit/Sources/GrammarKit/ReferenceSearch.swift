@@ -1,7 +1,7 @@
 import LanguageCore
 import LexiconKit
 
-/// Search over the Reference tab's grammar topics and useful phrases (HANDOFF.md 3.3), in either language
+/// Search over Look up's grammar topics and useful phrases (HANDOFF.md 3.3), in either language
 /// and ignoring case and accents. Verb forms go through the dictionary's `Lookup`.
 public enum ReferenceSearch {
     /// Topics whose title, summary or ID has the query, titles first.

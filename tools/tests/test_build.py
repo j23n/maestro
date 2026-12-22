@@ -127,6 +127,7 @@ def test_pack_build_links_and_validates(db, tmp_path):
     assert manifest["texts"][0]["words"] > 20 and "it:andare:v" in manifest["texts"][0]["lemmas"]
     assert manifest["language"] == "it"
     assert manifest["texts"][0]["lemmas"]["it:andare:v"] >= 3
+    assert manifest["texts"][0]["opening"] == b0["sentences"][0]["text"]
     assert manifest["version"] == 0 and "since" not in manifest["texts"][0], "nothing is released yet"
 
 

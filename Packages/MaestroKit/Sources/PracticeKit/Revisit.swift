@@ -43,7 +43,7 @@ public struct RevisitItem: Sendable, Hashable, Identifiable {
     }
 }
 
-/// The Reference tab's "To revisit" list: what sessions showed the learner still needs, worked out from
+/// Look up's "To revisit" list: what sessions showed the learner still needs, worked out from
 /// the drill outcomes. Pure, so it needs no store of its own but the dates of "Got it".
 public enum RevisitList {
     /// A first try this long after a miss counts as a later session's. A session has several drills on one

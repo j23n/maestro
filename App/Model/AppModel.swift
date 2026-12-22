@@ -54,7 +54,7 @@ struct LanguageContent {
     private(set) var current: LanguageContent
 
     /// Set to jump to a tab from elsewhere (onboarding, a widget later).
-    var selectedTab: AppTab = .read
+    var selectedTab: AppTab = .today
 
     private let contentRoot: URL?
     @ObservationIgnored private var loaded: [Language: LanguageContent] = [:]
@@ -109,7 +109,7 @@ struct LanguageContent {
     var library: PackLibrary { current.library }
     var textLemmas: [String: [String: Int]] { current.textLemmas }
     var grammarTopics: [GrammarTopicRow] { current.grammarTopics }
-    /// Communicative functions and ways to say them, the Reference tab's useful phrases.
+    /// Communicative functions and ways to say them, Look up's useful phrases.
     var phraseFunctions: [PhraseFunction] { current.phraseFunctions }
     var contentVersion: String { current.contentVersion }
 
@@ -131,30 +131,10 @@ struct LanguageContent {
         return references
     }
 
-    /// Every text in the library, with its level, for lists.
-    var entries: [LibraryEntry] {
-        library.entries.map(LibraryEntry.init)
-    }
-
-    /// Texts that only a newer version of the app can show.
-    var entriesNeedingUpdate: [LibraryEntry] {
-        library.needsUpdate.map(LibraryEntry.init)
-    }
-
-    /// The texts released since the learner started that are still new, newest release first, and what
-    /// their releases say about them.
-    func news(opened: Set<String>, on date: Date = .now) -> (texts: [LibraryEntry], notes: [String]) {
+    /// The collections with texts released since the learner started that are still new and unopened.
+    func newCollections(opened: Set<String>, on date: Date = .now) -> Set<String> {
         let news = PackNews(baseline: prefs.packBaseline(for: language) ?? [:])
-        let fresh = library.entries.filter { !opened.contains($0.id) && news.isNew($0, on: date) }
-            .compactMap { entry in
-                entry.pack.releases.first { $0.version == entry.text.since }.map { (entry: entry, release: $0) }
-            }
-            .sorted { $0.release.date > $1.release.date }
-        var notes: [String] = []
-        for item in fresh where !notes.contains(item.release.note) && !item.release.note.isEmpty {
-            notes.append(item.release.note)
-        }
-        return (fresh.map { LibraryEntry($0.entry) }, notes)
+        return Set(library.entries.filter { !opened.contains($0.id) && news.isNew($0, on: date) }.map(\.pack.id))
     }
 
     /// Every pack release, newest first, for What's new.
@@ -209,30 +189,6 @@ struct LanguageContent {
     }
 }
 
-struct LibraryEntry: Identifiable, Hashable {
-    let id: String
-    let title: String
-    let level: String
-    let collection: String
-    let words: Int
-    let order: Int
-    /// Not yet reviewed by a native speaker.
-    let isDraft: Bool
-    /// In a pack release. Only builds for testing hold texts that aren't (HANDOFF.md 6.3).
-    let isReleased: Bool
-
-    init(_ item: PackText) {
-        id = item.id
-        title = item.text.title
-        level = item.level
-        collection = item.pack.title
-        words = item.text.words
-        order = item.text.order
-        isDraft = item.text.isDraft
-        isReleased = item.text.isReleased
-    }
-}
-
 /// A pack's release, as What's new lists it.
 struct PackRelease: Identifiable {
     let pack: PackManifest
@@ -244,7 +200,9 @@ struct PackRelease: Identifiable {
 }
 
 enum AppTab: Hashable {
-    case read, dictionary, reference, remember, listen, settings
+    case today, texts, remember, lookUp
+    /// A collection in the sidebar, by pack ID.
+    case collection(String)
 }
 
 /// Places a NavigationStack can go.
@@ -257,13 +215,18 @@ enum Route: Hashable {
     case practice(String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
-    /// The common irregular verbs.
     case verbIndex
     case grammar(String)
     case grammarIndex
     /// Ways to say something, by communicative function ID.
     case phrase(String)
     case phraseIndex
+    /// The learner's cards of one kind.
+    case cards(ItemKind)
+    /// The questions due on a text read earlier.
+    case reviewQuestions(String)
+    /// The drills due on one grammar topic.
+    case reviewGrammar
     case settings
     case whatsNew
 }

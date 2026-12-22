@@ -309,3 +309,15 @@ def test_an_api_error_after_a_broken_round_sets_the_draft_aside(conn, dirs):
         draft._rounds(api, args, conn, path, brief, [])
     assert open(path, encoding="utf-8").read() == brief
     assert os.path.exists(path + ".failed")
+
+
+def test_texts_are_named_by_id_or_file(tmp_path):
+    folder = tmp_path / "ostern"
+    folder.mkdir()
+    paths = [str(folder / f"ostern-0{n}.md") for n in (1, 2)]
+    for p in paths:
+        open(p, "w").close()
+    assert curriculum.source_paths(str(tmp_path), ["de:ostern-01,ostern-02"]) == paths
+    assert curriculum.source_paths(str(tmp_path), paths) == paths
+    with pytest.raises(FileNotFoundError):
+        curriculum.source_paths(str(tmp_path), ["ostern-03"])
