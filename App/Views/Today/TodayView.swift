@@ -97,7 +97,7 @@ struct TodayView: View {
                           alignment: .leading, spacing: 16) {
                     if plan.dueCards > 0 {
                         Button { reviewing = true } label: {
-                            ReviewTile(name: "Vocabulary", line: "\(plan.dueCards) \(plan.dueCards == 1 ? "card" : "cards")") {
+                            ReviewTile(name: "Vocabulary", line: Text("\(plan.dueCards) \(plan.dueCards == 1 ? "card" : "cards")")) {
                                 MaestroTile(size: reviewArtSize)
                             }
                         }
@@ -106,16 +106,15 @@ struct TodayView: View {
                     if let due = plan.comprehension, let entry = model.library.entry(for: due.textID) {
                         NavigationLink(value: Route.reviewQuestions(due.textID)) {
                             ReviewTile(name: "Comprehension",
-                                       line: "\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions")") {
+                                       line: Text("\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions") on \(Text(target: entry.text.title))")) {
                                 TextArt(entry: entry, size: reviewArtSize, limit: 1)
                             }
                         }
-                        .accessibilityHint("On \(entry.text.title)")
                         .accessibilityIdentifier("today.comprehension")
                     }
                     if let due = plan.grammar {
                         NavigationLink(value: Route.reviewGrammar) {
-                            ReviewTile(name: "Grammar", line: model.grammarTitle(due.topic)) {
+                            ReviewTile(name: "Grammar", line: Text(model.grammarTitle(due.topic))) {
                                 if let entry = due.items.first.flatMap({ model.library.entry(for: $0.textID) }) {
                                     TextArt(entry: entry, size: reviewArtSize, limit: 1)
                                 }
@@ -137,7 +136,7 @@ private let reviewArtSize: CGFloat = 42
 /// One kind of review that has something due.
 private struct ReviewTile<Art: View>: View {
     let name: String
-    let line: String
+    let line: Text
     @ViewBuilder let art: Art
 
     var body: some View {
@@ -145,7 +144,7 @@ private struct ReviewTile<Art: View>: View {
             art
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).font(.ui(.subheadline, .semibold)).foregroundStyle(Theme.ink)
-                Text(line).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
+                line.font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(3)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)

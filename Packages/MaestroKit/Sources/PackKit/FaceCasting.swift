@@ -26,7 +26,7 @@ public enum FaceCasting {
     private static let anyone: [Face] = [.sara, .davide, .elisa, .giorgio, .giulia, .luca]
 
     /// A face for each speaker, keyed by name, given in order of first line. Two speakers share a face only
-    /// when a text has more people than there are faces.
+    /// when a text has more people of a gender than there are faces for.
     public static func cast(_ speakers: [Speaker]) -> [String: Face] {
         var faces: [String: Face] = [:]
         for speaker in speakers where faces[speaker.name] == nil {

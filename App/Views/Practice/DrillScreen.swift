@@ -428,9 +428,10 @@ struct DrillScreen: View {
                             .frame(width: 82, alignment: .leading)
                         if cell.given || feedback.outcome == .shown {
                             Text(target: cell.forms.first ?? "").font(.reading(.title3))
-                                .foregroundStyle(cell.given ? Theme.ink : Theme.wrongInk)
+                                .underline(!cell.given)
                             Spacer()
                         } else {
+                            let isWrong = wrongCells.contains(cell.p)
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
                                 .font(.reading(.title3))
@@ -439,11 +440,23 @@ struct DrillScreen: View {
                                 .textInputAutocapitalization(.never)
                                 #endif
                                 .focused($focusedCell, equals: cell.p)
-                                .padding(.horizontal, 10)
+                                .padding(.leading, 10)
+                                .padding(.trailing, isWrong ? 34 : 10)
                                 .frame(minHeight: 44)
                                 .background(RoundedRectangle(cornerRadius: 14)
-                                    .stroke(wrongCells.contains(cell.p) ? Theme.wrongInk
-                                            : feedback.isDone ? Theme.buttonEdge : Theme.outline, lineWidth: 1.5))
+                                    .strokeBorder(isWrong ? Theme.wrongInk : feedback.isDone ? Theme.buttonEdge : Theme.outline,
+                                                  lineWidth: isWrong ? 2 : 1.5))
+                                .overlay(alignment: .trailing) {
+                                    if isWrong {
+                                        Image(systemName: "xmark")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Theme.wrongInk)
+                                            .padding(.trailing, 12)
+                                            .allowsHitTesting(false)
+                                            .accessibilityHidden(true)
+                                    }
+                                }
+                                .accessibilityHint(isWrong ? "Not right yet" : "")
                                 .disabled(feedback.isDone)
                                 .onSubmit { nextCell(after: cell.p) }
                                 .targetLanguage()
@@ -548,7 +561,7 @@ struct DrillScreen: View {
             }
             wrongCells = wrong
             grade = wrong.isEmpty ? .correct
-                : .wrong(hint: wrong.count == 1 ? "Check the cell in red." : "Check the \(wrong.count) cells in red.")
+                : .wrong(hint: wrong.count == 1 ? "Check the cell with a cross." : "Check the \(wrong.count) cells with a cross.")
         default:
             return
         }
@@ -770,11 +783,19 @@ struct MatchTile: View {
         case .wrong: .wrong
         }
         Button(action: action) {
-            Group {
-                if english {
-                    Text(title).font(.ui(.subheadline))
-                } else {
-                    Text(target: title).font(.reading(.body))
+            HStack(spacing: 6) {
+                Group {
+                    if english {
+                        Text(title).font(.ui(.subheadline))
+                    } else {
+                        Text(target: title).font(.reading(.body))
+                    }
+                }
+                .strikethrough(state == .wrong)
+                if state == .matched || state == .wrong {
+                    Image(systemName: state == .matched ? "checkmark" : "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
                 }
             }
             .multilineTextAlignment(.center)
@@ -784,6 +805,7 @@ struct MatchTile: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(state == .selected ? .isSelected : [])
+        .accessibilityValue(state == .matched ? "Matched" : state == .wrong ? "Not a pair" : "")
     }
 }
 
