@@ -158,6 +158,7 @@ struct RouteView: View {
         case .text(let id): ReaderView(textID: id)
         case .listen(let id): PlayerView(textID: id)
         case .practice(let id): PractiseView(textID: id)
+        case .collection(let id): CollectionView(packID: id)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
         case .verbIndex: VerbIndexView()

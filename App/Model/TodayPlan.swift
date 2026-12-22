@@ -13,6 +13,7 @@ import SyncLogic
     let dueCards: Int
     let comprehension: ComprehensionReview.Due?
     let grammar: GrammarReview.Due?
+    let newTexts: TodayCard?
     let hasRead: Bool
 
     var isNothingDue: Bool { dueCards == 0 && comprehension == nil && grammar == nil }
@@ -33,6 +34,7 @@ import SyncLogic
         lesson = LessonPicker.pick(candidates, level: Level(rawValue: model.prefs.level) ?? .a1)
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
+        newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
         dueCards = store.queue(now: now).count
         comprehension = store.comprehensionDue(now: now) { model.text($0) }
         grammar = store.grammarDue(language: model.language, now: now) { model.text($0) }

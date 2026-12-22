@@ -3,7 +3,7 @@ import SwiftUI
 import PackKit
 import PracticeKit
 
-/// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing, then new texts.
+/// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing, then one card of new texts.
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -40,6 +40,7 @@ struct TodayView: View {
                                    systemImage: "books.vertical")
                     }
                     review(plan)
+                    if let card = plan.newTexts { NewTextsCard(card: card) }
                 }
             }
             .padding(.horizontal, 20)
