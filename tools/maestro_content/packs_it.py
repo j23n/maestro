@@ -45,7 +45,7 @@ AUXILIARIES = {"essere": "essere", "esserci": "essere", "avere": "avere", "averc
 GENERAL_VERBS = {"essere", "esserci", "avere", "averci", "fare"}
 _LEADING = {"please", "so", "then", "now", "and", "but", "or", "just"}
 
-_THEN = re.compile(r"\b(at that time|at the time|back then|in those days)\b")  # allora, the adverb
+_THEN = re.compile(r"\b(at that time|back then|back in the day|in those (days|times))\b")  # allora, the adverb
 
 
 class Context:
