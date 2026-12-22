@@ -25,7 +25,7 @@ Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia 
 @unit Glielo | grammar=combined-pronouns | gloss=it to you | note=*Gli* or *le* + *lo* becomes one word, *glielo*. With *Lei* it means "it to you".
 > Signor Ferri: Anche per me un cappuccino, e un cornetto: io ho votato Sì e sono triste. || A cappuccino for me too, and a croissant: I voted Yes and I'm sad.
 @fn order
-> Signor Ferri: Lei{=she} ha votato No, vero? Me lo spieghi! || You voted No, right? Explain it to me!
+> Signor Ferri: Lei{=you} ha votato No, vero? Me lo spieghi! || You voted No, right? Explain it to me!
 @unit Me lo spieghi | grammar=combined-pronouns | gloss=explain it to me
 @gloss lo = it
 @gloss Lei = you (polite)
@@ -46,7 +46,7 @@ Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia 
 > Signora Conti: Almeno su una cosa siamo d'accordo: i processi in Italia sono troppo{troppo:adv} lunghi. || At least we agree on one thing: trials in Italy are too long.
 @unit d'accordo | gloss=in agreement (essere d'accordo: to agree)
 @gloss troppo = too
-> Signor Ferri: E Lei{=she}, Sergio, come ha votato? Ce lo dica! || And you, Sergio, how did you vote? Tell us!
+> Signor Ferri: E Lei{=you}, Sergio, come ha votato? Ce lo dica! || And you, Sergio, how did you vote? Tell us!
 @gloss Lei = you (polite)
 @unit Ce lo dica | grammar=combined-pronouns | gloss=tell us (it)
 @gloss lo = it
