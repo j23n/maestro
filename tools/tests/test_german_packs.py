@@ -314,7 +314,7 @@ def test_the_german_texts_build(lex, tmp_path):
     _, errors = packs.build_all(lex.conn, texts, str(tmp_path / "packs"), topics=topics, language="de")
     assert errors == []
     manifests = sorted(p.name for p in (tmp_path / "packs").iterdir())
-    assert manifests == ["alltag", "erste-schritte"]
+    assert manifests == sorted(d for d in os.listdir(texts) if os.path.isdir(os.path.join(texts, d)))
     for name in manifests:
         manifest = json.loads((tmp_path / "packs" / name / "manifest.json").read_text(encoding="utf-8"))
         assert all(t["id"].startswith("de:") and t["status"] == "draft" for t in manifest["texts"])

@@ -324,7 +324,7 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     readings.add(right)
     near: dict[str, str] = {}
     by_tag = {}
-    for f, t in lemma_forms:
+    for f, t in forms.current(tok["lemmaID"]):
         by_tag.setdefault(t.split("+")[0], f)
     # Another person of the same tense, then the same person in another tense.
     distractors: list[str] = []
@@ -363,8 +363,10 @@ def _paradigm(tok: dict, key: str, recipes, forms: Forms) -> dict[str, list[str]
     person = form_person(tok["form"])
     own = tok["t"][:1].lower() + tok["t"][1:]
     cells[person] = [own] + [f for f in cells[person] if fold(f) != fold(own)]
+    current = set(forms.current(tok["lemmaID"]))
     for p in cells:
-        rest = sorted(dict.fromkeys(cells[p][1:] if p == person else cells[p]), key=lambda f: (len(f), f))
+        rest = sorted(dict.fromkeys(cells[p][1:] if p == person else cells[p]),
+                      key=lambda f: ((f, f"{key}.{p}") not in current, len(f), f))
         cells[p] = ([own] if p == person else []) + rest
     return cells
 
@@ -391,8 +393,9 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     target = SWITCH[person]
     if key.startswith("imp.") and target == "1s":
         return None
+    current = set(forms.current(tok["lemmaID"]))
     answers = sorted({f for f, t in forms.of(tok["lemmaID"]) if t.split("+")[0] == f"{key}.{target}"},
-                     key=lambda f: (len(f), f))
+                     key=lambda f: ((f, f"{key}.{target}") not in current, len(f), f))
     if not answers:
         return None
     word = headword(tok["lemmaID"])
