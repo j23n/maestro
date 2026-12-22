@@ -23,6 +23,7 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 ## Build, CI and TestFlight
 
 - `make` is the interface, as in every j23n app (`.apple-ci/claude/apps.md`, j23n/apple-ci's README): `make bootstrap`, `make test` (every package in `Packages/` and the pipeline's pytest tests in `tools/`), `make build`, `make test-app`, `make ci-linux`, `make ci-macos`.
+- **Releasing texts** (HANDOFF.md 6.3): a text ships once a release in its collection's `pack.yaml` adds it. `make release PACK=inverno` writes the release and saves the texts' sentence IDs; run it after editing a released text too, and commit what it changes. `make update-dictionary LANGUAGE=it` moves to the newest dictionary dump. Agents release texts only when the owner asks.
 - **CI** (`.github/workflows/ci.yml`): Linux runs `make ci-linux` on every push. The Mac runs `make ci-macos` with the runner's default Xcode on `main`, by hand, and on pull requests labeled `ci:mac`, which Claude's review adds when the change needs the Mac's build.
 - **TestFlight** (`.github/workflows/testflight.yml`): the owner pushes a `v*` tag on `main`; the tag's version becomes `MARKETING_VERSION` and the build number is the commit count. Agents never push such a tag or run `make archive` or `make testflight`.
 
@@ -37,23 +38,23 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 
 ## Content IDs and form tags (HANDOFF.md 6.5)
 
-- Lemma and sense IDs come only from the ID registry in `content/<lang>/ids/`, written by the pipeline. Never edit or invent them by hand. Grammar topic slugs are the file names in `content/<lang>/grammar/`; the grammar base (`content/<lang>/grammar/base.yaml`) lists every syllabus point and the topic that covers it.
+- Lemma and sense IDs come only from the ID registry in `content/<lang>/ids/`, written by the pipeline, and so do sentence IDs once a text is released. Never edit or invent them by hand. Grammar topic slugs are the file names in `content/<lang>/grammar/`; the grammar base (`content/<lang>/grammar/base.yaml`) lists every syllabus point and the topic that covers it.
 - German IDs all start with `de:` (lemmas, senses, grammar topics and base points, texts); the pipeline adds the prefix, so file names don't carry it. Italian lemma and sense IDs start with `it:`; other Italian IDs have no prefix, and an ID without one is Italian.
 - Verb forms use only the form tags in HANDOFF.md 6.5 (`cond.pass.1p`); labels are rendered from tags, never stored.
-- Pack text is NFC; token and sentence ranges are UTF-16 `[start, length]`. Pack files must validate against `content/schema/`.
+- Pack text is NFC; token and sentence ranges are UTF-16 `[start, length]`. `PackModels.swift` defines the pack format.
 
 ## Code layout (suggested)
 
 - `Packages/LexiconKit`: lookup cascade, forms, entries
 - `Packages/GrammarKit`: verb tables, grammar topics
 - `Packages/SRSKit`: FSRS, log replay
-- `Packages/PackKit`: pack loading, `PackStore`, downloads
+- `Packages/PackKit`: pack sources, the library's rules, what's new
 - `Packages/SpeechKit`: TTS, sentence and word highlighting
 - `Packages/SyncStore`: SwiftData models, merge pass
 - `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles
 - `App/`: SwiftUI screens per platform
 - `tools/`: content database and pack build scripts
-- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter), `grammar/` topics and base, `functions.yaml` communicative functions, `curriculum/` level plans, `frequency/` word list, `ids/` registry
+- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter, and a `pack.yaml` per collection), `grammar/` topics and base, `functions.yaml` communicative functions, `curriculum/` level plans, `frequency/` word list, `ids/` registry
 - `content/schema/`, `content/fixtures/`: shared by every language
 
 ## Conventions
