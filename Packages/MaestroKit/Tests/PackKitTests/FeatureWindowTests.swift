@@ -53,6 +53,16 @@ import Testing
         for day in outside { #expect(!carnevale.contains(day, calendar: calendar)) }
     }
 
+    @Test func theEndIsTheNextLastDayOfAnOpenWindow() throws {
+        let winter = try #require(FeatureWindow("12-01..01-06"))
+        let befana = try calendar.startOfDay(for: date(2027, 1, 6))
+        #expect(try winter.end(from: date(2026, 12, 20), calendar: calendar) == befana)
+        #expect(try winter.end(from: date(2027, 1, 6), calendar: calendar) == befana)
+        #expect(try winter.end(from: date(2027, 1, 7), calendar: calendar) == nil)
+        let carnevale = try #require(FeatureWindow("easter-60..easter-47"))
+        #expect(try carnevale.end(from: date(2027, 2, 1), calendar: calendar) == calendar.startOfDay(for: date(2027, 2, 9)))
+    }
+
     @Test func windowIsGregorianWhateverTheDeviceCalendar() throws {
         // A Buddhist-calendar device calls 2026 the year 2569; an Islamic one has another month 12.
         let winter = try #require(FeatureWindow("12-01..01-06"))

@@ -62,18 +62,30 @@ public struct FeatureWindow: Sendable, Hashable, CustomStringConvertible {
         return today >= first || today <= last  // runs over the new year
     }
 
+    /// The start of the window's last day, when the window holds the date; nil when it doesn't.
+    public func end(from date: Date, calendar: Calendar = .current) -> Date? {
+        guard contains(date, calendar: calendar) else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let today = gregorian.startOfDay(for: date)
+        let year = gregorian.component(.year, from: date)
+        return [year, year + 1].lazy.compactMap { self.date(of: end, year: $0, gregorian) }.first { $0 >= today }
+    }
+
     /// Day of the year of one end of the window, in the given year.
     private func resolve(_ day: Day, year: Int, _ calendar: Calendar) -> Int? {
-        let date: Date?
+        date(of: day, year: year, calendar).flatMap { Self.ordinal($0, calendar) }
+    }
+
+    private func date(of day: Day, year: Int, _ calendar: Calendar) -> Date? {
         switch day {
         case .fixed(let month, let d):
-            date = calendar.date(from: DateComponents(year: year, month: month, day: d))
+            return calendar.date(from: DateComponents(year: year, month: month, day: d))
         case .easter(let offset):
             let e = Self.easter(year: year)
-            date = calendar.date(from: DateComponents(year: year, month: e.month, day: e.day))
+            return calendar.date(from: DateComponents(year: year, month: e.month, day: e.day))
                 .flatMap { calendar.date(byAdding: .day, value: offset, to: $0) }
         }
-        return date.flatMap { Self.ordinal($0, calendar) }
     }
 
     private static func ordinal(_ date: Date, _ calendar: Calendar) -> Int? {
