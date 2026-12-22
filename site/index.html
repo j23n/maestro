@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-language="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maestro: learn Italian or German by reading</title>
+<meta name="description" content="Maestro is an app for iPhone, iPad and Mac with short, graded texts in Italian and German.">
+<meta property="og:title" content="Maestro: learn Italian or German by reading">
+<meta property="og:description" content="An app for iPhone, iPad and Mac with short, graded texts in Italian and German.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{address}}">
+<meta property="og:image" content="{{address}}icon.png">
+<link rel="canonical" href="{{address}}">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<noscript><style>.needs-script { display: none !important }</style></noscript>
+</head>
+<body>
+
+<header class="top wrap">
+  <div class="brand"><img src="icon.png" alt="" width="32" height="32">Maestro</div>
+  <a class="button quiet" href="#join">Join the beta</a>
+</header>
+
+<main>
+<section class="hero wrap">
+  <h1 class="unseen">Learn Italian or German by reading</h1>
+  <div class="headline">
+    <span aria-hidden="true">Learn</span>
+    <span class="switch" role="group" aria-label="Language">
+      <button type="button" data-pick="it" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#009246" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#ce2b37" d="M20 0h10v20H20z"/></svg>Italian</button>
+      <button type="button" data-pick="de" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#000" d="M0 0h30v6.7H0z"/><path fill="#d00" d="M0 6.7h30v6.6H0z"/><path fill="#ffce00" d="M0 13.3h30V20H0z"/></svg>German</button>
+    </span>
+    <span aria-hidden="true">by reading</span>
+  </div>
+  <div class="intro">
+    <p data-for="it">Maestro is an app with short Italian texts, graded from {{it.levels}}. It runs on iPhone, iPad and Mac.</p>
+    <p data-for="de">Maestro is an app with short German texts at {{de.levels}}. It runs on iPhone, iPad and Mac.</p>
+    <a class="button" href="#join">Join the beta on TestFlight</a>
+  </div>
+</section>
+
+<section class="try" aria-label="Try it">
+  <div class="wrap">
+    <div class="try-bar needs-script">
+      <p>Tap a word to see its meaning.</p>
+      <div class="levels" role="group" aria-label="Level" data-for="it">{{it.buttons}}</div>
+      <div class="levels" role="group" aria-label="Level" data-for="de">{{de.buttons}}</div>
+    </div>
+    <div class="reader">
+      <div class="passages">
+{{it.passages}}
+{{de.passages}}
+      </div>
+      <aside class="help needs-script" aria-label="Help" aria-live="polite">
+        <div>
+          <p class="help-word target"></p>
+          <p class="help-meaning"></p>
+          <p class="help-form"></p>
+        </div>
+        <p class="help-note"></p>
+        <div class="help-cards"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="features wrap">
+  <h2>What you can do with each text</h2>
+
+  <section class="feature">
+    <div>
+      <h3>Listen</h3>
+      <p>Play the text with the words hidden. Dialogues use different voices for the speakers.</p>
+    </div>
+    <div>
+      <div data-for="it">
+        <p class="speaker target" lang="it" data-color="green">Giulia</p>
+        <p class="caption">is speaking. Sentence 4 of 18.</p>
+      </div>
+      <div data-for="de">
+        <p class="speaker target" lang="de" data-color="petrol">Jonas</p>
+        <p class="caption">is speaking. Sentence 4 of 13.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div>
+      <h3>Practise</h3>
+      <p>The exercises use sentences from the text. After a wrong answer you get a hint and can try again.</p>
+    </div>
+    <div>
+      <div class="drill" data-for="it" data-color="green">
+        <p class="sentence target" lang="it">Ragazzi, <span class="gap" data-answer="prendete" style="min-width: 4.2em"></span> una cartella!</p>
+        <div class="options target needs-script" lang="it">
+          <button type="button" aria-pressed="false" data-hint="Prendi is for one person. Grandpa is talking to all the children.">prendi</button>
+          <button type="button" aria-pressed="false" data-hint="Right. Voi is for several people: prendete, ascoltate, sentite.">prendete</button>
+          <button type="button" aria-pressed="false" data-hint="Prendono means “they take”. Grandpa is giving an instruction.">prendono</button>
+        </div>
+        <p class="hint" aria-live="polite">Tell the children to take a card. The verb is prendere.</p>
+      </div>
+      <div class="drill" data-for="de" data-color="petrol">
+        <p class="sentence target" lang="de">Häng es bitte an <span class="gap" data-answer="die" style="min-width: 2.2em"></span> Wand über dem Sofa.</p>
+        <div class="options target needs-script" lang="de">
+          <button type="button" aria-pressed="false" data-hint="Der Wand is the Dativ, for where something already is. Here the picture still has to get there.">der</button>
+          <button type="button" aria-pressed="false" data-hint="Right. Moving something to a place takes the Akkusativ: an die Wand.">die</button>
+          <button type="button" aria-pressed="false" data-hint="Den is for masculine nouns. Wand is feminine: die Wand.">den</button>
+        </div>
+        <p class="hint" aria-live="polite">Ask your friend to hang the picture on the wall. The noun is die Wand.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div>
+      <h3>Remember</h3>
+      <p>Save words, verb forms and grammar points as flashcards. Each card shows the sentence it came from.</p>
+    </div>
+    <div>
+      <div data-for="it" data-color="burgundy">
+        <p class="sentence target" lang="it">Mio padre decise che <strong>saremmo andati</strong> a Bologna in treno.</p>
+        <p class="caption">What is this construction, and how would you say it in English?</p>
+      </div>
+      <div data-for="de" data-color="petrol">
+        <p class="sentence target" lang="de">Jeden Morgen <strong>stand</strong> sie um fünf Uhr <strong>auf</strong>.</p>
+        <p class="caption">Which verb, tense and person?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div>
+      <h3>Look up</h3>
+      <p>Search for a word in any form. For a verb, the dictionary shows the infinitive, the tense and the person.</p>
+    </div>
+    <div>
+      <div data-for="it">
+        <p class="entry"><span class="headword target" lang="it">andavamo</span> <span>we used to go, we were going</span></p>
+        <p class="caption" lang="it">andare, imperfetto, noi</p>
+      </div>
+      <div data-for="de">
+        <p class="entry"><span class="headword target" lang="de">ging</span> <span>went, walked</span></p>
+        <p class="caption"><span lang="de">gehen, Präteritum, ich</span> or <span lang="de">er/sie/es</span></p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section class="offline">
+  <div class="wrap">
+    <p>Maestro works offline and doesn't need an account. Your cards sync through iCloud.</p>
+  </div>
+</section>
+
+<section class="texts wrap">
+  <div data-for="it">
+    <h2>{{it.count}} Italian texts so far</h2>
+    <p>Stories, dialogues and letters. The app also has {{de.count}} German texts at {{de.levels}}.</p>
+    {{it.titles}}
+  </div>
+  <div data-for="de">
+    <h2>{{de.count}} German texts so far</h2>
+    <p>Stories and dialogues. The app also has {{it.count}} Italian texts from {{it.levels}}.</p>
+    {{de.titles}}
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div class="wrap">
+    <div class="beta">
+      <h2>Maestro is in beta</h2>
+      <p>You need an iPhone, iPad or Mac with iOS, iPadOS or macOS 26 or later. Some texts are still drafts, so please report mistakes through TestFlight.</p>
+      <a class="button" href="{{testflight}}">Join the beta on TestFlight</a>
+    </div>
+    <!-- waitlist -->
+    <div class="waitlist">
+      <h3>Or join the waitlist</h3>
+      <p class="waitlist-text" role="status">We'll email you when Maestro is released.</p>
+      <form action="{{waitlist}}" method="post">
+        <label for="email">Email</label>
+        <div class="row">
+          <input id="email" name="contact[email]" type="email" required autocomplete="email">
+          <button class="button" type="submit">Join the waitlist</button>
+        </div>
+        <!-- Keila drops a sign-up that fills this in: only bots see it. -->
+        <input name="h[url]" type="text" hidden tabindex="-1" autocomplete="off">
+      </form>
+    </div>
+    <!-- /waitlist -->
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Dictionary entries come from Wiktionary, under CC BY-SA. This page doesn't use cookies or analytics.</p>
+    <a href="{{source}}">Source on GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

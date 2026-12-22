@@ -1,0 +1,154 @@
+{
+  "it": [
+    {
+      "text": "primi-passi-02",
+      "color": "indigo",
+      "opens": "chiamo",
+      "paragraphs": [
+        [
+          {"word": "Mi", "meaning": "myself", "form": "mi, reflexive pronoun, io", "note": "Mi chiamo is literally “I call myself”.", "card": "word"},
+          {"word": "chiamo", "meaning": "I'm called", "form": "chiamarsi, presente, io", "note": "Italian says “I call myself” where English says “my name is”.", "card": "verb"},
+          {"word": "Luca", "meaning": "Luca", "form": "a man's name"},
+          {"word": "e", "meaning": "and", "form": "e, conjunction", "card": "word"},
+          {"word": "ho", "meaning": "I have", "form": "avere, presente, io", "note": "Italian says you have an age: ho venti anni.", "card": "verb"},
+          {"word": "venti", "meaning": "twenty", "form": "venti, number", "card": "word"},
+          {"word": "anni", "after": ".", "meaning": "years", "form": "l'anno, noun, plural gli anni", "card": "word"}
+        ],
+        [
+          {"word": "Abito", "meaning": "I live", "form": "abitare, presente, io", "card": "verb"},
+          {"word": "a", "meaning": "in", "form": "a, preposition", "note": "Cities take a: a Torino, a Roma.", "card": "word"},
+          {"word": "Torino", "meaning": "Turin", "form": "a city in Piedmont"},
+          {"word": "con", "meaning": "with", "form": "con, preposition", "card": "word"},
+          {"word": "la", "meaning": "the", "form": "la, article", "card": "word"},
+          {"word": "mia", "meaning": "my", "form": "mio, feminine singular", "note": "Mia matches famiglia, not Luca.", "card": "word"},
+          {"word": "famiglia", "after": ".", "meaning": "family", "form": "la famiglia, noun", "card": "word"}
+        ]
+      ]
+    },
+    {
+      "text": "vita-quotidiana-03",
+      "color": "amber",
+      "opens": "vivevo",
+      "paragraphs": [
+        [
+          {"word": "Quando", "meaning": "when", "form": "quando, conjunction", "card": "word"},
+          {"word": "ero", "meaning": "I was", "form": "essere, imperfetto, io", "card": "verb"},
+          {"word": "piccola", "after": ",", "meaning": "little", "form": "piccolo, feminine singular", "note": "It ends in -a because a woman is speaking.", "card": "word"},
+          {"word": "vivevo", "meaning": "I lived", "form": "vivere, imperfetto, io", "note": "The imperfetto is for how things used to be.", "card": "verb"},
+          {"word": "in", "meaning": "in", "form": "in, preposition", "card": "word"},
+          {"word": "un", "meaning": "a", "form": "un, article", "card": "word"},
+          {"word": "paese", "meaning": "village", "form": "il paese, noun", "note": "Paese also means “country”. Here it's a village.", "card": "word"},
+          {"word": "vicino", "meaning": "near", "form": "vicino a, near to", "card": "word"},
+          {"word": "al", "meaning": "to the", "form": "al = a + il", "card": "word"},
+          {"word": "mare", "after": ".", "meaning": "sea", "form": "il mare, noun", "card": "word"}
+        ],
+        [
+          {"word": "La", "meaning": "the", "form": "la, article", "card": "word"},
+          {"word": "nostra", "meaning": "our", "form": "nostro, feminine singular", "card": "word"},
+          {"word": "casa", "meaning": "house", "form": "la casa, noun", "card": "word"},
+          {"word": "era", "meaning": "was", "form": "essere, imperfetto, lei", "card": "verb"},
+          {"word": "piccola", "after": ",", "meaning": "small", "form": "piccolo, feminine singular", "note": "It matches casa.", "card": "word"},
+          {"word": "ma", "meaning": "but", "form": "ma, conjunction", "card": "word"},
+          {"word": "aveva", "meaning": "it had", "form": "avere, imperfetto, lei", "card": "verb"},
+          {"word": "un", "meaning": "a", "form": "un, article", "card": "word"},
+          {"word": "balcone", "meaning": "balcony", "form": "il balcone, noun", "card": "word"},
+          {"word": "pieno", "meaning": "full", "form": "pieno di, full of", "card": "word"},
+          {"word": "di", "meaning": "of", "form": "di, preposition", "card": "word"},
+          {"word": "fiori", "after": ".", "meaning": "flowers", "form": "il fiore, noun, plural i fiori", "card": "word"}
+        ]
+      ]
+    },
+    {
+      "text": "racconti-brevi-03",
+      "color": "burgundy",
+      "opens": "saremmo andati",
+      "paragraphs": [
+        [
+          {"word": "Quando", "meaning": "when", "form": "quando, conjunction", "card": "word"},
+          {"word": "eravamo", "meaning": "we were", "form": "essere, imperfetto, noi", "card": "verb"},
+          {"word": "ragazzi", "after": ",", "meaning": "kids", "form": "il ragazzo, noun, plural i ragazzi", "card": "word"},
+          {"word": "andavamo", "meaning": "we used to go", "form": "andare, imperfetto, noi", "note": "Every summer, so the imperfetto.", "card": "verb"},
+          {"word": "ogni", "meaning": "every", "form": "ogni, always with a singular noun", "card": "word"},
+          {"word": "estate", "meaning": "summer", "form": "l'estate, noun, feminine", "card": "word"},
+          {"word": "dai", "meaning": "to the", "form": "dai = da + i", "note": "Going to someone's home takes da.", "card": "word"},
+          {"word": "nonni", "after": ".", "meaning": "grandparents", "form": "i nonni, noun, plural", "card": "word"}
+        ],
+        [
+          {"word": "L'anno", "meaning": "the year", "form": "l'anno, noun", "card": "word"},
+          {"word": "in cui", "meaning": "in which", "form": "in cui = in + cui, relative pronoun", "card": "word"},
+          {"word": "compii", "meaning": "turned (an age)", "form": "compiere, passato remoto, io", "card": "verb"},
+          {"word": "sedici", "meaning": "sixteen", "form": "sedici, number", "card": "word"},
+          {"word": "anni", "after": ",", "meaning": "years", "form": "l'anno, noun, plural gli anni", "card": "word"},
+          {"word": "però", "after": ",", "meaning": "though", "form": "però, adverb", "card": "word"},
+          {"word": "mio", "meaning": "my", "form": "mio, masculine singular", "note": "Close family in the singular drops the article: mio padre.", "card": "word"},
+          {"word": "padre", "meaning": "father", "form": "il padre, noun", "card": "word"},
+          {"word": "decise", "meaning": "decided", "form": "decidere, passato remoto, lui", "card": "verb"},
+          {"word": "che", "meaning": "that", "form": "che, conjunction", "card": "word"},
+          {"word": "saremmo andati", "meaning": "we would go", "form": "andare, condizionale passato, noi", "note": "After a past verb such as decise, Italian uses the condizionale passato where English says “would”.", "card": "verb"},
+          {"word": "a", "meaning": "to", "form": "a, preposition", "note": "Cities take a: a Bologna.", "card": "word"},
+          {"word": "Bologna", "meaning": "Bologna", "form": "a city in Emilia-Romagna"},
+          {"word": "in", "meaning": "by", "form": "in, preposition", "note": "Transport takes in: in treno, in macchina.", "card": "word"},
+          {"word": "treno", "after": ".", "meaning": "train", "form": "il treno, noun", "card": "word"}
+        ]
+      ]
+    }
+  ],
+  "de": [
+    {
+      "text": "erste-schritte-04",
+      "color": "indigo",
+      "opens": "fährt",
+      "paragraphs": [
+        [
+          {"word": "Lena", "meaning": "Lena", "form": "a woman's name"},
+          {"word": "hat", "meaning": "has", "form": "haben, Präsens, er/sie/es", "card": "verb"},
+          {"word": "am", "meaning": "on", "form": "am = an + dem", "note": "Days take am: am Montag, am Freitag.", "card": "word"},
+          {"word": "Montag", "meaning": "Monday", "form": "der Montag, noun", "card": "word"},
+          {"word": "viel", "meaning": "a lot of", "form": "viel, with a singular noun", "card": "word"},
+          {"word": "Arbeit", "after": ".", "meaning": "work", "form": "die Arbeit, noun", "card": "word"}
+        ],
+        [
+          {"word": "Um", "meaning": "at", "form": "um, preposition", "note": "Clock times take um: um acht Uhr.", "card": "word"},
+          {"word": "acht", "meaning": "eight", "form": "acht, number", "card": "word"},
+          {"word": "Uhr", "meaning": "o'clock", "form": "die Uhr, noun", "note": "Uhr also means “clock” or “watch”.", "card": "word"},
+          {"word": "frühstückt", "meaning": "has breakfast", "form": "frühstücken, Präsens, er/sie/es", "note": "The verb comes second, so it stands before sie.", "card": "verb"},
+          {"word": "sie", "after": ".", "meaning": "she", "form": "sie, pronoun", "card": "word"},
+          {"word": "Dann", "meaning": "then", "form": "dann, adverb", "card": "word"},
+          {"word": "fährt", "meaning": "goes, rides", "form": "fahren, Präsens, er/sie/es", "note": "The a changes to ä with du and with er, sie or es.", "card": "verb"},
+          {"word": "sie", "meaning": "she", "form": "sie, pronoun", "card": "word"},
+          {"word": "mit", "meaning": "by", "form": "mit, preposition with the Dativ", "card": "word"},
+          {"word": "dem", "meaning": "the", "form": "das, Dativ", "note": "After mit, das Fahrrad becomes dem Fahrrad.", "card": "word"},
+          {"word": "Fahrrad", "meaning": "bicycle", "form": "das Fahrrad, noun", "card": "word"},
+          {"word": "zur", "meaning": "to the", "form": "zur = zu + der", "card": "word"},
+          {"word": "Uni", "after": ".", "meaning": "university", "form": "die Uni, noun, short for Universität", "card": "word"}
+        ]
+      ]
+    },
+    {
+      "text": "alltag-07",
+      "color": "petrol",
+      "opens": "lebte",
+      "paragraphs": [
+        [
+          {"word": "Lenas", "meaning": "Lena's", "form": "Lena, Genitiv", "note": "German adds the s without an apostrophe."},
+          {"word": "Oma", "meaning": "grandma", "form": "die Oma, noun", "card": "word"},
+          {"word": "erzählt", "meaning": "talks, tells", "form": "erzählen, Präsens, er/sie/es", "card": "verb"},
+          {"word": "gern", "meaning": "gladly", "form": "gern, adverb", "note": "A verb with gern means you like doing it: sie erzählt gern.", "card": "word"},
+          {"word": "von", "meaning": "about", "form": "von, preposition with the Dativ", "card": "word"},
+          {"word": "früher", "after": ".", "meaning": "the old days", "form": "früher, adverb", "card": "word"}
+        ],
+        [
+          {"word": "Als", "meaning": "when", "form": "als, conjunction", "note": "Als is for one time in the past. It sends the verb to the end: als sie jung war.", "card": "word"},
+          {"word": "sie", "meaning": "she", "form": "sie, pronoun", "card": "word"},
+          {"word": "jung", "meaning": "young", "form": "jung, adjective", "card": "word"},
+          {"word": "war", "after": ",", "meaning": "was", "form": "sein, Präteritum, er/sie/es", "card": "verb"},
+          {"word": "lebte", "meaning": "lived", "form": "leben, Präteritum, er/sie/es", "note": "The Präteritum is the past tense most stories use.", "card": "verb"},
+          {"word": "sie", "meaning": "she", "form": "sie, pronoun", "card": "word"},
+          {"word": "auf", "meaning": "on", "form": "auf, preposition", "card": "word"},
+          {"word": "einem", "meaning": "a", "form": "ein, Dativ", "note": "Auf takes the Dativ when it says where something is.", "card": "word"},
+          {"word": "Bauernhof", "after": ".", "meaning": "farm", "form": "der Bauernhof, noun, plural die Bauernhöfe", "card": "word"}
+        ]
+      ]
+    }
+  ]
+}
