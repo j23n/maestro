@@ -137,6 +137,12 @@ struct LanguageContent {
         return Set(library.entries.filter { !opened.contains($0.id) && news.isNew($0, on: date) }.map(\.pack.id))
     }
 
+    /// What Today puts forward from the library, besides its lesson.
+    func todayCard(opened: Set<String>, lesson: String?, on date: Date = .now) -> TodayCard? {
+        library.todayCard(on: date, news: PackNews(baseline: prefs.packBaseline(for: language) ?? [:]), opened: opened,
+                          lesson: lesson, level: Level(rawValue: prefs.level) ?? .a1)
+    }
+
     /// Every pack release, newest first, for What's new.
     var releases: [PackRelease] {
         library.packs.flatMap { pack in
@@ -213,6 +219,8 @@ enum Route: Hashable {
     case text(String)
     case listen(String)
     case practice(String)
+    /// A collection, by its pack's ID.
+    case collection(String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
     case verbIndex

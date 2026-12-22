@@ -29,7 +29,7 @@ struct QuestionReviewView: View {
                 Spacer()
             }
         }
-        .reviewPage("Comprehension", colors: model.colors(of: textID))
+        .reviewPage("Comprehension")
         .onAppear {
             guard questions.isEmpty else { return }
             let store = RememberStore(context: context, prefs: prefs, content: model.content)
@@ -42,8 +42,7 @@ struct QuestionReviewView: View {
 
     private func label(_ text: ReadingText) -> Text {
         let title = Text(target: text.title)
-        let label = readOn.map { Text("\(title), read \(RelativeDay.phrase(for: $0))") } ?? title
-        return label.foregroundStyle(model.colors(of: textID).text)
+        return readOn.map { Text("\(title), read \(RelativeDay.phrase(for: $0))") } ?? title
     }
 }
 
@@ -78,7 +77,7 @@ struct GrammarReviewView: View {
                 Spacer()
             }
         }
-        .reviewPage("Grammar", colors: items.indices.contains(position) ? model.colors(of: items[position].textID) : .cronache)
+        .reviewPage("Grammar")
         .onAppear {
             guard items.isEmpty else { return }
             items = store.grammarDue(language: model.language) { model.text($0) }?.items ?? []
@@ -89,9 +88,8 @@ struct GrammarReviewView: View {
 
 private extension View {
     /// A review pushed on Today: its own header instead of the bar.
-    func reviewPage(_ title: String, colors: CollectionColors) -> some View {
+    func reviewPage(_ title: String) -> some View {
         background(Theme.background)
-            .environment(\.collectionColors, colors)
             .navigationTitle(title)
             .navigationBarBackButtonHidden()
             #if os(iOS)

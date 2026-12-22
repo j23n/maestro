@@ -13,18 +13,18 @@ struct VoiceBanner: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "waveform.badge.exclamationmark")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Only the standard \(language.name) voice is installed").font(.subheadline.weight(.semibold))
+                    Text("Only the standard \(language.name) voice is installed").font(.ui(.subheadline, .semibold))
                     Text("An Enhanced or Premium voice sounds much more natural. Tap for how to get one.")
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                 }
                 .multilineTextAlignment(.leading)
             }
-            .foregroundStyle(Theme.warning.foreground)
+            .foregroundStyle(Theme.hint.foreground)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $showGuide) { VoiceGuideView(language: language) }
+        .sheet(isPresented: $showGuide) { VoiceGuideView(language: language).appType() }
     }
 }
 

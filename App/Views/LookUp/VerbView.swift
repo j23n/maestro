@@ -72,26 +72,26 @@ struct VerbView: View {
 
     private func header(_ entry: Entry, table: ConjugationTable) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(target: entry.headword).font(.system(size: 32, weight: .bold, design: .serif))
+            HStack(spacing: 12) {
+                Text(target: entry.headword).font(.reading(.largeTitle, .semibold))
                 Button {
                     model.speech.say(entry.headword)
                 } label: {
-                    Image(systemName: "speaker.wave.2.fill").frame(width: 44, height: 44)
+                    Image(systemName: "play.fill")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(RoundButtonStyle())
                 .accessibilityLabel("Play \(entry.headword)")
             }
             if let gloss = entry.senses.first(where: { !$0.retired })?.gloss {
-                Text(gloss).font(.title3)
+                Text(gloss).font(.ui(.title3))
             }
             HStack(spacing: 6) {
                 if table.isIrregular { Tag(text: "irregular", colors: Theme.irregularBadge) }
                 if let aux = table.auxiliary {
                     Tag(text: aux == "both" ? (language == .de ? "haben or sein" : "essere or avere") : "with \(aux)",
-                        colors: Theme.kind(.word))
+                        colors: Theme.tag)
                 }
-                Tag(text: group(entry.headword), colors: Theme.kind(.word))
+                Tag(text: group(entry.headword), colors: Theme.tag)
             }
             HStack(spacing: 16) {
                 if let p = table.participle { labeled(language == .de ? "Partizip II" : "participio", p) }
@@ -101,14 +101,14 @@ struct VerbView: View {
             NavigationLink(value: Route.entry(entry.id)) {
                 Label("In dictionary", systemImage: "character.book.closed")
             }
-            .font(.subheadline)
+            .font(.ui(.subheadline))
         }
     }
 
     private func labeled(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
-            Text(target: value).font(.system(.body, design: .serif))
+            Text(label).font(.ui(.caption)).foregroundStyle(Theme.secondary)
+            Text(target: value).font(.reading(.body))
         }
     }
 
@@ -123,8 +123,8 @@ struct VerbView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(target: form.text).font(.system(.title3, design: .serif).weight(.semibold))
-                    Text(tag.label(in: language)).font(.subheadline)
+                    Text(target: form.text).font(.reading(.title3, .semibold))
+                    Text(tag.label(in: language)).font(.ui(.subheadline))
                 }
                 Spacer()
             }
@@ -133,12 +133,12 @@ struct VerbView: View {
             RememberRow(item: item, title: text.title, detail: text.detail)
         }
         .padding(12)
-        .background(Theme.info.background, in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.hint.background, in: RoundedRectangle(cornerRadius: 22))
     }
 
     private func moodSection(_ mood: Mood, table: ConjugationTable, showTitle: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if showTitle { SectionLabel(mood.name(in: language)) }
+            if showTitle { SectionTitle(mood.name(in: language)) }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12, alignment: .top)], alignment: .leading,
                       spacing: 12) {
                 ForEach(table.blocks(for: mood)) { block in
@@ -159,13 +159,13 @@ struct TenseBlockView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(block.title.capitalized).font(.subheadline.weight(.semibold))
+                Text(block.title.capitalized).font(.ui(.subheadline, .semibold))
                 Spacer(minLength: 8)
                 if let topic {
                     NavigationLink(value: Route.grammar(topic.id)) {
                         Text("When to use it")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.accent)
+                            .font(.ui(.footnote))
+                            .foregroundStyle(Theme.ink)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -178,11 +178,11 @@ struct TenseBlockView: View {
                 let isHighlighted = highlight.map { $0.mood == form.tag.mood && $0.tense == form.tag.tense && $0.person == form.tag.person } ?? false
                 HStack(spacing: 8) {
                     Text(form.tag.person?.pronoun(in: block.language) ?? "")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.ui(.footnote))
+                        .foregroundStyle(Theme.secondary)
                         .frame(width: 58, alignment: .leading)
                     Text(target: form.text)
-                        .font(.system(.body, design: .serif).weight(form.isIrregular ? .bold : .regular))
+                        .font(.reading(.body).weight(form.isIrregular ? .bold : .regular))
                         .foregroundStyle(form.isIrregular ? Theme.irregularForm : Theme.ink)
                     Spacer(minLength: 0)
                 }
@@ -195,6 +195,6 @@ struct TenseBlockView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22))
     }
 }

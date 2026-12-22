@@ -3,7 +3,7 @@ import SwiftUI
 import PackKit
 import PracticeKit
 
-/// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing.
+/// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing, then one card of new texts.
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -17,6 +17,8 @@ struct TodayView: View {
     @Query private var drills: [DrillLog]
     @State private var plan: TodayPlan?
     @State private var reviewing = false
+    /// Two tiles beside each other on the iPhone, one below the other in the largest text sizes.
+    @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
 
     /// Changes when one of the records does.
     private var records: [Double] {
@@ -38,6 +40,7 @@ struct TodayView: View {
                                    systemImage: "books.vertical")
                     }
                     review(plan)
+                    if let card = plan.newTexts { NewTextsCard(card: card) }
                 }
             }
             .padding(.horizontal, 20)
@@ -68,16 +71,14 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle("Today")
                 Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.subheadline))
+                    .foregroundStyle(Theme.secondary)
             }
             Spacer(minLength: 12)
             NavigationLink(value: Route.settings) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
                     .frame(width: 44, height: 44)
-                    .background(Theme.controlSecondary, in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -90,27 +91,34 @@ struct TodayView: View {
 
     @ViewBuilder private func review(_ plan: TodayPlan) -> some View {
         if !plan.isNothingDue {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Review").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle("Review")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12, alignment: .topLeading)],
+                          alignment: .leading, spacing: 16) {
                     if plan.dueCards > 0 {
                         Button { reviewing = true } label: {
-                            ReviewRow(name: "Vocabulary",
-                                      line: Text("\(plan.dueCards) \(plan.dueCards == 1 ? "card" : "cards"), \(StepTime.phrase(StepTime.reviewing(cards: plan.dueCards)))"))
+                            ReviewTile(name: "Vocabulary", line: Text("\(plan.dueCards) \(plan.dueCards == 1 ? "card" : "cards")")) {
+                                MaestroTile(size: reviewArtSize)
+                            }
                         }
                         .accessibilityIdentifier("today.vocabulary")
                     }
-                    if let due = plan.comprehension, let title = model.library.entry(for: due.textID)?.text.title {
+                    if let due = plan.comprehension, let entry = model.library.entry(for: due.textID) {
                         NavigationLink(value: Route.reviewQuestions(due.textID)) {
-                            ReviewRow(name: "Comprehension",
-                                      line: Text("\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions") on \(Text(target: title))"))
+                            ReviewTile(name: "Comprehension",
+                                       line: Text("\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions") on \(Text(target: entry.text.title))")) {
+                                TextArt(entry: entry, size: reviewArtSize, limit: 1)
+                            }
                         }
                         .accessibilityIdentifier("today.comprehension")
                     }
                     if let due = plan.grammar {
                         NavigationLink(value: Route.reviewGrammar) {
-                            ReviewRow(name: "Grammar",
-                                      line: Text("\(model.grammarTitle(due.topic)), \(due.items.count) \(due.items.count == 1 ? "sentence" : "sentences")"))
+                            ReviewTile(name: "Grammar", line: Text(model.grammarTitle(due.topic))) {
+                                if let entry = due.items.first.flatMap({ model.library.entry(for: $0.textID) }) {
+                                    TextArt(entry: entry, size: reviewArtSize, limit: 1)
+                                }
+                            }
                         }
                         .accessibilityIdentifier("today.grammar")
                     }
@@ -118,45 +126,48 @@ struct TodayView: View {
                 .buttonStyle(.plain)
             }
         } else if !plan.hasRead && plan.lesson != nil {
-            Text("What you read comes back here to review.").foregroundStyle(.secondary)
+            Text("What you read comes back here to review.").foregroundStyle(Theme.secondary)
         }
     }
 }
 
+private let reviewArtSize: CGFloat = 42
+
 /// One kind of review that has something due.
-private struct ReviewRow: View {
+private struct ReviewTile<Art: View>: View {
     let name: String
     let line: Text
+    @ViewBuilder let art: Art
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.headline).foregroundStyle(Theme.ink)
-                line.font(.subheadline).foregroundStyle(Color.secondary)
+        HStack(spacing: 10) {
+            art
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(.ui(.subheadline, .semibold)).foregroundStyle(Theme.ink)
+                line.font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(3)
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            RowChevron()
         }
-        .padding(.vertical, 12)
-        .frame(minHeight: 64)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// The next lesson: the text's first sentence on its collection's colour. All of it opens the text's page.
+/// The next lesson: who speaks in the text and its first sentence. All of the card opens the text's page.
 private struct LessonCard: View {
     let lesson: NextLesson
     let entry: PackText
     let position: Double
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var labels: (tag: String, button: String) {
+    private var action: String {
         switch lesson.kind {
-        case .start: ("Next lesson", "Start")
-        case .resume: ("Continue reading", "Continue")
-        case .readAgain: ("Read it again", "Read again")
+        case .start: "Start"
+        case .resume: "Continue"
+        case .readAgain: "Read again"
         }
     }
 
@@ -180,31 +191,36 @@ private struct LessonCard: View {
     }
 
     var body: some View {
-        let colors = CollectionColors.of(entry.pack.id)
         NavigationLink(value: Route.page(entry.id)) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(labels.tag).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                TextArt(entry: entry, size: 76)
                 Text(target: model.opening(of: entry))
-                    .font(.system(.title, design: .serif))
+                    .font(.reading(.title))
                     .multilineTextAlignment(.leading)
-                    .padding(.top, 10)
-                Spacer(minLength: 18)
-                Text(target: entry.text.title).font(.body.weight(.semibold))
-                Text(detail).font(.subheadline).foregroundStyle(.white.opacity(0.85))
-                Text(labels.button)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(colors.fill)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(.white, in: Capsule())
-                    .padding(.top, 16)
+                    .padding(.top, 18)
+                    .padding(.bottom, 24)
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(target: entry.text.title).font(.ui(.body, .semibold))
+                        Text(detail).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(action)
+                        .font(.ui(.body, .semibold))
+                        .fixedSize()
+                        .padding(.horizontal, 24)
+                        .frame(minHeight: 50)
+                        .control(isFilled: true)
+                }
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 22)
-            .padding(.top, 18)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, minHeight: 262, alignment: .leading)
-            .background(colors.fill, in: RoundedRectangle(cornerRadius: 22))
-            .contentShape(RoundedRectangle(cornerRadius: 22))
+            .foregroundStyle(Theme.ink)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 28))
+            .contentShape(RoundedRectangle(cornerRadius: 28))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

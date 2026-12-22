@@ -17,6 +17,20 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(app.buttons["textPage.next"].waitForExistence(timeout: 10), "The lesson didn't open its text's page")
     }
 
+    /// Whatever the date, there are texts a new learner hasn't opened.
+    @MainActor
+    func testNewTextsArePutForward() {
+        let app = XCUIApplication()
+        app.launchArguments = base
+        app.launch()
+        let card = app.buttons["today.newTexts"]
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "Today puts no texts forward")
+        if !card.isHittable { app.swipeUp() }
+        card.tap()
+        let cover = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cover.'")).firstMatch
+        XCTAssertTrue(cover.waitForExistence(timeout: 10) || app.buttons["textPage.next"].exists, "The card opened no texts")
+    }
+
     @MainActor
     func testVocabularyIsReviewedCardByCard() {
         let app = XCUIApplication()

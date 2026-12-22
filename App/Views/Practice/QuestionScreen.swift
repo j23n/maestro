@@ -15,7 +15,6 @@ struct QuestionScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
-    @Environment(\.collectionColors) private var colors
     @State private var english = false
     /// The choices picked, in order.
     @State private var picks: [Int] = []
@@ -26,9 +25,9 @@ struct QuestionScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    label.font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    label.font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
                     Text(marked(english ? question.promptEN : question.prompt))
-                        .font(.system(.title, design: .serif))
+                        .font(.reading(.title))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -40,7 +39,7 @@ struct QuestionScreen: View {
                 }
                 Button(english ? "Show in \(TargetLanguage.current.name)" : "Show in English") { english.toggle() }
                     .buttonStyle(.plain)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.ui(.subheadline, .semibold))
                     .frame(minHeight: 44)
                 if !picks.isEmpty { answer }
             }
@@ -71,7 +70,7 @@ struct QuestionScreen: View {
         } label: {
             HStack(spacing: 12) {
                 Text(marked(choice))
-                    .font(.system(.title3, design: .serif))
+                    .font(.reading(.title3))
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if picked {
@@ -83,10 +82,7 @@ struct QuestionScreen: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .foregroundStyle(picked && !right ? Color.secondary : Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 16).fill(right ? colors.tint : picked ? Theme.surface : Theme.background))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(right ? colors.text : Theme.hairline, lineWidth: 1.5))
-            .contentShape(Rectangle())
+            .answerLook(right ? .right : picked ? .wrong : .open, cornerRadius: 20)
         }
         .buttonStyle(.plain)
         .disabled(isRight || picked)
@@ -96,15 +92,15 @@ struct QuestionScreen: View {
 
     private var answer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isRight ? "Right. The text says:" : "Not quite. Look at what the text says:").font(.body)
+            Text(isRight ? "Right. The text says:" : "Not quite. Look at what the text says:").font(.ui(.body))
             ForEach(question.answerSentences, id: \.self) { id in
                 if let sentence = text.sentence(id) {
-                    Text(target: sentence.text).font(.system(.title3, design: .serif))
-                    if english { Text(sentence.translation).font(.subheadline).foregroundStyle(.secondary) }
+                    Text(target: sentence.text).font(.reading(.title3))
+                    if english { Text(sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary) }
                 }
             }
             NavigationLink(value: Route.text(text.id)) {
-                Text("Show in text").font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                Text("Show in text").font(.ui(.subheadline, .semibold)).frame(minHeight: 44)
             }
             .buttonStyle(.plain)
         }

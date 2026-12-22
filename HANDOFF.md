@@ -37,7 +37,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 
 ### 2.1 App structure
 
-Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11) and Today's card from the library (3.10), which come next.
+Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11), which comes next.
 
 | Before | Now |
 | --- | --- |
@@ -126,7 +126,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 ### 3.5 Texts
 
 - Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows.
-- A text's cover is its own first sentence on its collection's colour (section 7), with the title, the level and a check once it's read. Covers are wide enough that the sentence rarely breaks into more than three lines.
+- A text's cover shows the faces of the people who speak in it, or its collection's picture when nobody does (section 7), with the title and level below and a check once it's read. A row starts with its collection's picture.
 - Tapping a text opens its page (3.11). Text titles are searched in Look up (3.3).
 - "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
 - New texts: a collection with texts released since the learner started is labeled New until they're opened (6.3). Settings has What's new, with every release.
@@ -195,7 +195,7 @@ The app opens here. The page has three parts and stays short on purpose.
 
 ### 3.11 A text's page
 
-Tapping a text anywhere in the app's lists opens its page: the title, collection, level, word count and known % on the collection's colour, then four steps. Each can be done in any order, any number of times, and none is required.
+Tapping a text anywhere in the app's lists opens its page: the title, collection, level, word count and known %, the faces of the people who speak in it, then four steps. Each can be done in any order, any number of times, and none is required.
 
 | Step | What it opens | Its line says |
 | --- | --- | --- |
@@ -548,17 +548,19 @@ Examples: `ind.prat.1s` (ging), `k2.prat.1s` (ginge), `k2.wuerde.1s` (würde geh
 
 ## 7. Design (from the mocks)
 
-Look: quiet, text first, black on white. Colour says which collection a text belongs to, and little else. The mocks use web stand-in fonts; in the native app use **New York** (serif) for Italian text and **SF Pro** for UI.
+Decided 2026-12-22: the look is **Peach and ricotta** (https://claude.ai/artifact/CAqjt6vRKxJgGrL5X8k168, page "Peach and ricotta"): warm and pastel, dark brown ink on a cream page, with people's faces. It is still text first. The older mocks show where things go, not how they look.
 
-- Type: reading text serif 19/21/22 pt, line height ~1.7. Large titles 32 bold. Section labels 12, semibold, uppercase, tracking 0.06 em. Body 15. Meta 13.
-- Shape: chips 16 radius (32 high inside 44 touch target), cards 14 to 16, sheets 20, tags 5 to 6; buttons are capsules.
-- **Collection colours.** One deep colour each, with white text on it: Natale e Capodanno `#1F4D3A`, Inverno `#2B4A73`, Racconti brevi `#6B2438`, Vita quotidiana `#7F4C0D`, Primi passi `#3C3A78`, Cronache `#3A3D42`. A German collection has its Italian counterpart's: Weihnachten und Silvester has Natale's, Alltag has Vita quotidiana's, Erste schritte has Primi passi's. A text's cover, its page's header, its drills and its cards' swatches use its collection's colour.
-- **Controls** are ink, not blue: the main button is ink with white text, the others are light gray.
-- **Less on a screen.** One main button per screen, no rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
-- Colour tokens: `design/tokens.json`. Key ones: ink `#17181A`, secondary `#4A4E55`, tertiary `#5B5F66`, hairline `#E4E5E8`, accent `#17181A` (ink), secondary control `#F3F3F4`, selection `#E3E5E9`, added `#E7F3EC`/`#1D5A35`, irregular form `#9A4300`.
-- Kind tags: Word gray, Verb form teal, Grammar blue.
+- **Type.** New York for everything in the language the learner reads, 19/21/22 pt with a line height of about 1.7. Young Serif for titles: 34 pt for a page's, 21 pt for a part's. Figtree for the rest of the interface. The two fonts ship with the app, under the SIL Open Font License.
+- **Colors.** `design/tokens.json` has them all. Key ones: ink `#4A3135`, secondary text `#6A5050`, page `#FFFBF4`, card `#FCEFE1`, button `#F9C9AB`, highlight `#FBDCC6`, outline `#8A6A66`.
+- **Contrast.** Text has at least 4.5 to 1 against what it's on, in light and dark, and a control's edge 3 to 1. Cards may blend into the page. Nothing is told by color alone: a picked control also has an ink edge, a selected word is underlined, a right answer has a check and a wrong one a line or a cross.
+- **Controls.** The main button, and whatever is picked, is peach with an ink edge. Other controls are the page's color with an outline. One main button per screen.
+- **Faces** are only for people. Ten drawn faces stand for the people who speak in texts. PackKit's `FaceCasting` picks one from the speaker's name and gender. Someone who comes back in several texts keeps their face, and two people in one text share one only when the text has more women or more men than there are faces for. They show on Today's lesson, on covers, on a text's page, beside names in the reader, large while someone speaks in Listen, and in Practise.
+- **Collections** have a picture each, an object that says what the collection is about, on a pastel of its own: Natale a tree, Inverno mountains in the snow, Weihnachten an Advent wreath, Primi passi and Erste Schritte a shoe, Vita quotidiana a moka pot, Alltag a bicycle, Racconti brevi an open book, Cronache and the news packs a newspaper. Pasqua has a chocolate egg, Ostern a nest of painted eggs and Karneval a jester's cap. Two moments that are part of another collection have a picture for their card on Today: Carnevale a mask and Buoni propositi a list with ticks. A new collection needs one, in the asset catalog's `Collections` and `Sidebar` and in `CollectionArt`.
+- **The maestro**, the mustache of the app's icon, explains and asks: beside help's explanation, a hint or an answer, and on Remember. He never shows on a text.
+- **Shape.** Cards have a radius of 22 to 28, buttons and chips are capsules.
+- **Less on a screen.** No rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
 - Touch targets ≥ 44 pt on iPhone/iPad. Dynamic Type, VoiceOver labels on every icon button, Italian text marked `it-IT` so VoiceOver pronounces it.
-- Dark mode: Today is mocked (background `#111214`, ink `#F2F2F0`, controls inverted); the other screens follow it.
+- Dark mode: a warm near-black page, `#1E1716`, with light ink. The peach, the faces and the pictures stay as they are, with dark ink on them.
 
 ## 8. Roadmap
 

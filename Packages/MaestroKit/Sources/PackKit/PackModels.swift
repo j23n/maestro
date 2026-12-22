@@ -67,6 +67,8 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
         public let file: String
         /// The text's first sentence, for its cover; absent in packs built before covers.
         public let opening: String?
+        /// The dialogue's speakers in order of first line, for its cover's faces; absent for a text without any.
+        public let speakers: [Speaker]?
         /// The text file format it needs; 1 when absent.
         public let format: Int?
         public let words: Int
@@ -112,6 +114,15 @@ public struct ReadingText: Codable, Sendable, Hashable, Identifiable {
 
     public var sentences: [Sentence] { blocks.flatMap(\.sentences) }
 
+    /// The dialogue's speakers, in order of first line.
+    public var speakers: [Speaker] {
+        var seen: Set<String> = []
+        return blocks.compactMap { block in
+            guard block.type == .dialogue, let name = block.speaker, seen.insert(name).inserted else { return nil }
+            return Speaker(name: name, gender: block.gender)
+        }
+    }
+
     /// Drills this app version can show, in pack order.
     public var practice: [Drill] { (drills ?? []).filter { $0.format != nil } }
 
@@ -140,7 +151,21 @@ public struct Block: Codable, Sendable, Hashable {
     public var speakerGender: SpeakerGender? { gender.flatMap(SpeakerGender.init(rawValue:)) }
 }
 
-/// A dialogue speaker's gender, which picks the voice that reads their lines.
+/// Someone who speaks in a text's dialogue.
+public struct Speaker: Codable, Sendable, Hashable {
+    public let name: String
+    /// `m` or `f`; absent when not given.
+    public let gender: String?
+
+    public var speakerGender: SpeakerGender? { gender.flatMap(SpeakerGender.init(rawValue:)) }
+
+    public init(name: String, gender: String?) {
+        self.name = name
+        self.gender = gender
+    }
+}
+
+/// A dialogue speaker's gender, which picks the voice that reads their lines and the face beside them.
 public enum SpeakerGender: String, Codable, Sendable, Hashable {
     case female = "f"
     case male = "m"

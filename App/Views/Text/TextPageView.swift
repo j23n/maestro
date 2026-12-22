@@ -78,23 +78,22 @@ struct TextPageView: View {
     // MARK: Header
 
     private func header(_ text: ReadingText) -> some View {
-        let colors = model.colors(of: text.id)
-        return VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(target: text.title)
-                .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                .font(.display(.largeTitle))
                 .accessibilityAddTraits(.isHeader)
             Text("\(Text(target: collectionTitle(text))), \(text.level), \(text.wordCount) words\(knownPercent.map { ", \($0)% known" } ?? "")")
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
+                .font(.ui(.subheadline))
+                .foregroundStyle(Theme.secondary)
+            if let entry = model.library.entry(for: text.id) {
+                TextArt(entry: entry, size: 60, limit: 5).padding(.top, 12)
+            }
         }
-        .foregroundStyle(.white)
         .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 26)
+        .padding(.top, 8)
+        .padding(.bottom, 18)
         .frame(maxWidth: 640, alignment: .leading)
         .frame(maxWidth: .infinity)
-        // The colour runs up under the navigation bar, and past it when the page is pulled down.
-        .background { colors.fill.padding(.top, -800) }
     }
 
     private func collectionTitle(_ text: ReadingText) -> String {
@@ -106,21 +105,13 @@ struct TextPageView: View {
     private func row(_ name: String, line: String, isDone: Bool, route: Route) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 14) {
-                Image(systemName: isDone ? "checkmark" : "circle")
-                    .font(isDone ? .footnote.weight(.bold) : .title2.weight(.light))
-                    .foregroundStyle(isDone ? model.colors(of: textID).text : Theme.borderControl)
-                    .frame(width: 28, height: 28)
-                    .background(isDone ? model.colors(of: textID).tint : Color.clear, in: Circle())
-                    .accessibilityHidden(true)
+                StepMark(isDone: isDone)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.title3.weight(.semibold)).foregroundStyle(Theme.ink)
-                    Text(line).font(.subheadline).foregroundStyle(Color.secondary)
+                    Text(name).font(.ui(.body, .semibold)).foregroundStyle(Theme.ink)
+                    Text(line).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.secondary)
-                    .accessibilityHidden(true)
+                RowChevron()
             }
             .padding(.vertical, 13)
             .frame(minHeight: 70)
@@ -175,9 +166,9 @@ struct TextPageView: View {
                 model.selectedTab = .remember
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Kept from here").font(.footnote.weight(.semibold)).foregroundStyle(Color.secondary)
+                    Text("Kept from here").font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
                     Text(own.map { CardText.title($0, model: model) }.joined(separator: ", "))
-                        .font(.system(.body, design: .serif))
+                        .font(.reading(.body))
                         .foregroundStyle(Theme.ink)
                         .multilineTextAlignment(.leading)
                 }
@@ -188,6 +179,23 @@ struct TextPageView: View {
             .buttonStyle(.plain)
             .accessibilityHint("Opens Remember")
         }
+    }
+}
+
+/// An empty circle, or a check once the step is done.
+private struct StepMark: View {
+    let isDone: Bool
+
+    var body: some View {
+        Group {
+            if isDone {
+                Image(systemName: "checkmark").font(.footnote.weight(.bold)).frame(width: 32, height: 32)
+                    .control(.circle, isFilled: true)
+            } else {
+                Circle().strokeBorder(Theme.outline, lineWidth: 2).frame(width: 32, height: 32)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
