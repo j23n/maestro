@@ -27,7 +27,12 @@ Row = tuple[str, str, str, str]  # lemma ID, form tag, part of speech, headword
 CLITICS = {"mi", "ti", "si", "ci", "vi", "ne", "li", "lo", "la", "le", "gli", "l'", "c'", "m'", "t'", "s'", "v'"}
 SUBJECTS = {"io": "1s", "tu": "2s", "lui": "3s", "lei": "3s", "noi": "1p", "voi": "2p", "loro": "3p"}
 # What a pronoun means here. Wiktionary's own first sense describes a use (mi: "Used as ethical dative").
-PRONOUN_GLOSS = {"mi": "me, to me; myself", "ti": "you, to you; yourself", "vi": "you, to you; yourselves"}
+PRONOUN_GLOSS = {"mi": "me, to me; myself", "ti": "you, to you; yourself", "vi": "you, to you; yourselves",
+                 "ci": "us, to us; ourselves, each other"}
+# Likewise for the commonest prepositions and essere: di's first sense "indicates possession", in di notte too.
+PLAIN_GLOSS = {("a", "prep"): "to; at, in", ("di", "prep"): "of; from", ("da", "prep"): "from; by; at or to someone's place",
+               ("essere", "v"): "to be"}
+_NAME = re.compile(r"\b(surname|given name)\b")
 PERSON_ORDER = {"3s": 0, "3p": 1, "1s": 2, "1p": 3, "2s": 4, "2p": 5}
 NOMINAL = {"art", "contr", "det", "num"}
 # Verbs and adjectives whose che-clause takes the subjunctive.
@@ -49,6 +54,7 @@ class Context:
         self.raw = raw
         self.words = english_words(translation)
         self.forms = english_forms(translation)
+        self.names = set(re.findall(r"[^\W\d_]+", translation))
         self.commands, self.lets, self.negated = _commands(translation)
         self.question = any(t == "?" for t, *_ in raw)
         self._pos: dict[int, set[str]] = {}
@@ -141,6 +147,19 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
         rows = only(lambda r: r[2] == "v")
     elif lower == "più":  # the adverb is only non … più
         rows = only(lambda r: r[2] == ("adv" if ctx.forms & {"anymore", "longer"} else "adj"))
+    elif lower == "allora":  # "at that time" only in da allora and where the translation says so
+        then = prev_word == "da" or ctx.forms & {"time", "days", "back"}
+        rows = only(lambda r: r[2] == ("adv" if then else "conj"))
+    elif lower == "babbo":  # nor the adjective "silly" before Natale
+        rows = only(lambda r: r[2] == "n")
+    elif lower == "certo" and (alone or idx + 1 < len(raw) and raw[idx + 1][3] == "p" or next_word == "che"):
+        rows = only(lambda r: r[2] == "adv")
+    elif lower == "solo" and ctx.forms & {"only", "just"} and prev_word not in ("un", "uno"):
+        rows = only(lambda r: r[2] == "adv")
+    elif lower == "quasi":
+        rows = only(lambda r: r[2] == "adv")
+    elif lower in ("miei", "tuoi", "suoi") and after & {"n", "adj"}:
+        rows = only(lambda r: r[2] == "det")
     elif lower == "dopo":
         rows = only(lambda r: r[2] in ("adv", "prep"))
     elif lower == "vicino" and packs.CONTRACTIONS.get(next_word, (next_word,))[0] in ("a", "ad"):
@@ -200,6 +219,8 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
             s += 2 if prev_word in INTENSIFIERS else 0.5 if prev not in NOMINAL else -1
         elif pos == "propn":
             s += 4 if surface[:1].isupper() and not sentence_start else -1 if surface[:1].isupper() else -5
+            if surface not in ctx.names and all(_NAME.search(g) for _, g, _ in lex.senses(lemma_id)):
+                s -= 6  # a translation keeps people's names, so Pasqua as "Easter" isn't the surname
         return (-s, packs._POS_ORDER.get(pos, 20), len(lemma_id), lemma_id, tag)
 
     chosen = min(rows, key=score)
@@ -339,6 +360,9 @@ def function_word(ctx: Context, idx: int, meta: list[dict]) -> tuple[str, str] |
         return ("ci", "adv")
     if lower in ("tutto", "tutta", "tutti", "tutte") and ctx.possible(idx + 1) & {"art"}:
         return ("tutto", "det")
+    if lower in ("uno", "una") and "one" in ctx.forms and not ctx.possible(idx + 1) & {"n", "propn"} - (
+            {"n"} if ctx.raw[idx + 1:] and ctx.raw[idx + 1][0].lower() in ("solo", "sola") else set()):
+        return ("uno", "num")  # uno degli studenti, uno per ogni mese
     if lower == "loro" and "their" in ctx.forms and ctx.possible(idx + 1) & {"n", "adj"}:
         return ("loro", "det")
     return None

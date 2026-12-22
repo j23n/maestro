@@ -12,6 +12,7 @@ speakers: Nonno m, Giulia f, Luca m, Nonna f
 È il pomeriggio di Natale e tutta la famiglia è seduta{seduto:adj} a tavola. || It's Christmas afternoon and the whole family is sitting at the table.
 
 > Nonno: Ragazzi, prendete una cartella! || Kids, take a card!
+@gloss Ragazzi = kids, you guys
 @gloss cartella = tombola card
 > Nonno: Giulia, passa i fagioli a tuo fratello. || Giulia, pass your brother the beans.
 > Giulia: Nonno, perché usiamo i fagioli? || Grandpa, why do we use beans?
@@ -19,10 +20,9 @@ speakers: Nonno m, Giulia f, Luca m, Nonna f
 @accept (Nonno,) {perché|come mai} usiamo i fagioli?
 > Nonno: Ascolta il numero e metti un fagiolo sulla cartella. || Listen to the number and put a bean on your card.
 @gloss cartella = tombola card
-@fn explain
 > Nonno: Siete pronti? || Are you ready?
 > Nonno: Ventidue! || Twenty-two!
-> Nonno: Novanta! || Ninety!
+> Nonno: Novanta{novanta:num}! || Ninety!
 > Giulia: Aspetta, nonno, non andare così veloce! || Wait, Grandpa, don't go so fast!
 > Nonno: Va bene, ripeto: novanta. || All right, I'll repeat: ninety.
 @fn agree
@@ -32,8 +32,9 @@ speakers: Nonno m, Giulia f, Luca m, Nonna f
 @gloss Ambo = two numbers in one row
 > Giulia: Ho due numeri sulla stessa riga{=line}. || I have two numbers in the same row.
 > Nonno: Brava, prendi un cioccolatino! || Well done, take a chocolate!
+@gloss Brava = well done
 
-Dopo mezz'ora la nonna alza la mano. || After half an hour grandma raises her hand.
+Dopo mezz'ora la nonna alza la mano. || After half an hour Grandma raises her hand.
 
 > Nonna: Tombola{tombola:n}! || Tombola!
 > Luca: Nonna, vinci sempre tu! || Grandma, you always win!

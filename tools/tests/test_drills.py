@@ -146,7 +146,7 @@ def test_form_choice_names_the_wrong_tense():
     gap = next(c.drill for c in cands if c.recipe == "form").copy()
     assert gap["near"]["vada"] == "That's the congiuntivo presente. We need the presente."
     assert gap["near"]["vai"] == "Check the person: we need lui, lei."
-    assert gap["cue"] == "andare, lui, lei"
+    assert gap["cue"] == "andare, presente, lui, lei"  # andava and andò fit the gap too
 
 
 def test_validate_catches_a_broken_gap():
@@ -235,3 +235,20 @@ def test_match_pairs_never_repeat_a_participle():
     for d in fixture_text()["drills"]:
         if d["kind"] == "match":
             assert len({b for _, b in d["pairs"]}) == len(d["pairs"])
+
+
+def test_a_negative_command_is_named_in_the_cue():
+    sentence = {"id": "s1", "text": "Non guardare!", "tokens": [
+        {"t": "Non", "r": [0, 3], "pos": "ADV"},
+        {"t": "guardare", "r": [4, 8], "pos": "VERB", "lemmaID": "it:guardare:v", "form": "imp.neg.2s"},
+        {"t": "!", "r": [12, 1], "pos": "PUNCT"}]}
+    gap = next(c.drill for c in drills.form_candidates(sentence, set(), FakeForms([])) if c.recipe == "form")
+    assert gap["cue"] == "guardare, imperativo negativo, tu"
+
+
+def test_no_word_order_drill_when_a_part_could_move():
+    def sentence(*words):
+        return {"id": "s1", "text": " ".join(words), "translation": "",
+                "tokens": [{"t": w, "pos": "PUNCT" if w in "«»,." else "X"} for w in words]}
+    assert drills.order_candidate(sentence("Così", "è", "più", "bello", "."), "t") is not None
+    assert drills.order_candidate(sentence("«", "Così", "è", "più", "bello", "»", "disse", "."), "t") is None

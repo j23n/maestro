@@ -125,6 +125,12 @@ def test_a_word_without_an_entry_is_marked(made):
     assert '<span class="w missing"' in files[".html"]
 
 
+def test_a_word_linked_to_a_missing_entry_is_marked(tmp_path):
+    conn = build_db.create(str(tmp_path / "content.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    sentence = {"text": "una", "tokens": [{"t": "una", "r": [0, 3], "pos": "DET", "lemmaID": "it:un:art"}]}
+    assert 'class="w missing"' in proof._sentence(sentence, proof.Meanings(conn, "it"), "it")
+
+
 def test_an_unknown_pack_or_text_is_an_error(made):
     with pytest.raises(proof.ProofError, match="no built pack 'mare'"):
         made(pack="mare")
