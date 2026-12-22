@@ -2,8 +2,8 @@ import Foundation
 import LanguageCore
 
 /// The lookup cascade of HANDOFF.md 3.2, stopping at the first step that finds something:
-/// normalise and split elisions; exact headword and inflected form (every reading of an ambiguous
-/// form); clitic split; an optional lemmatizer (NLTagger in the app); accent-insensitive and prefix
+/// normalise and split elisions; the preposition and the article of a contraction (nella is in + la);
+/// exact headword and inflected form (every reading of an ambiguous form); clitic split; an optional lemmatizer (NLTagger in the app); accent-insensitive and prefix
 /// suggestions; several words offer sentence translation.
 ///
 /// German skips the elision and clitic steps. It finds nouns whatever their case as typed (haus finds
@@ -39,12 +39,12 @@ public struct Lookup: Sendable {
         if !german {
             let pieces = Normalizer.splitElision(query)
             if pieces.count > 1 {
-                let all = pieces.flatMap { readings(for: $0) }
+                let all = pieces.flatMap { contractionReadings(for: $0) + readings(for: $0) }
                 if !all.isEmpty { return .readings(all) }
             }
         }
 
-        let direct = readings(for: query)
+        let direct = (german ? [] : contractionReadings(for: query)) + readings(for: query)
         if !direct.isEmpty { return .readings(direct) }
 
         if german {
@@ -74,6 +74,17 @@ public struct Lookup: Sendable {
         return suggestions.isEmpty ? .empty : .suggestions(suggestions)
     }
 
+    /// An Italian articulated preposition as its preposition and its article: nella is in + la. They come
+    /// before the form's own readings, since agli is far more often a + gli than the plural of aglio.
+    func contractionReadings(for word: String) -> [Reading] {
+        guard let parts = FunctionWords.contraction(word), let preposition = parts.first else { return [] }
+        return [(preposition, "prep"), ("il", "art")].flatMap { headword, pos in
+            content.lemmas(headword: headword).filter { $0.pos == pos }.prefix(1).map {
+                Reading(lemma: $0, formTag: nil, genderNumber: nil, surface: word, via: .contraction(parts: parts))
+            }
+        }
+    }
+
     /// Headword and form matches, most useful first: lemmas whose headword is the query, then verbs.
     public func readings(for form: String) -> [Reading] {
         var result: [Reading] = []
@@ -93,6 +104,8 @@ public struct Lookup: Sendable {
         }
         if content.language == .de { result = Self.collapsingCases(result) }
         return result.sorted { a, b in
+            // A name comes last: vince is a form of vincere before it is Vince.
+            if (a.lemma.pos == "propn") != (b.lemma.pos == "propn") { return b.lemma.pos == "propn" }
             let aBase = a.formTag == nil && a.genderNumber == nil && a.caseTag == nil ? 0 : 1
             let bBase = b.formTag == nil && b.genderNumber == nil && b.caseTag == nil ? 0 : 1
             if aBase != bBase { return aBase < bBase }
@@ -101,14 +114,30 @@ public struct Lookup: Sendable {
         }
     }
 
-    /// The readings of a word met in running text, the most frequent lemma first: "era" is a form of essere
-    /// before it is the noun. A lemma without a rank comes last; otherwise the order stays.
-    public func readingsInText(of word: String) -> [Reading] {
+    /// The readings of a word met in running text, the likeliest first. When the caller knows the word's
+    /// place in its sentence, the parts of speech in `pos` come first ("la" in "la vedo" is the pronoun).
+    /// Then come a contraction's preposition and article, what a small word usually is ("con" is the
+    /// preposition, not a form of come), and the most frequent lemma ("era" is a form of essere before it is
+    /// the noun). A lemma without a rank comes last; otherwise the order stays.
+    public func readingsInText(of word: String, pos: Set<String> = []) -> [Reading] {
         guard case .readings(let found) = lookup(word) else { return [] }
+        let usual = FunctionWords.usual(Normalizer.query(word), in: content.language)
         var ranks: [String: Int] = [:]
         for reading in found { ranks[reading.lemma.id] = content.frequencyRank(reading.lemma.id) }
+        // A contraction's parts keep their order: alla is a + la, although la is more frequent.
+        func rank(_ reading: Reading) -> Int {
+            if case .contraction = reading.via { return 0 }
+            return ranks[reading.lemma.id] ?? .max
+        }
+        func order(_ reading: Reading) -> Int {
+            // A tagger calls nella a preposition, article included.
+            if case .contraction = reading.via { return pos.isEmpty || pos.contains("prep") ? 0 : 3 }
+            let other = pos.isEmpty || pos.contains(reading.lemma.pos) ? 0 : 3
+            let isUsual = reading.lemma.headword == usual?.headword && reading.lemma.pos == usual?.pos
+            return other + (isUsual ? 1 : 2)
+        }
         return found.enumerated().sorted { a, b in
-            (ranks[a.element.lemma.id] ?? .max, a.offset) < (ranks[b.element.lemma.id] ?? .max, b.offset)
+            (order(a.element), rank(a.element), a.offset) < (order(b.element), rank(b.element), b.offset)
         }.map(\.element)
     }
 
@@ -137,16 +166,14 @@ public struct Lookup: Sendable {
         }
     }
 
-    /// The spellings to try for a form: as given and lowercased; German also capitalized, since its nouns
-    /// are spelled with a capital and queries are lowercased (haus finds Haus).
+    /// The spellings to try for a form: as given, lowercased, and capitalized, since queries are lowercased
+    /// but names and German nouns have a capital (roma finds Roma, haus finds Haus).
     func spellings(of form: String) -> [String] {
         var out = [form]
         let lower = form.lowercased()
         if lower != form { out.append(lower) }
-        if content.language == .de {
-            let capitalized = lower.prefix(1).uppercased() + lower.dropFirst()
-            if !out.contains(capitalized) { out.append(capitalized) }
-        }
+        let capitalized = lower.prefix(1).uppercased() + lower.dropFirst()
+        if !out.contains(capitalized) { out.append(capitalized) }
         return out
     }
 

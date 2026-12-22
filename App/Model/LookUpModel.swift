@@ -197,7 +197,7 @@ extension Reading {
     var composition: String? {
         switch via {
         case .clitics(let base, let clitics): "\(surface) = \(([base] + clitics).joined(separator: " + "))"
-        case .compound(let parts): "\(surface) = \(parts.joined(separator: " + "))"
+        case .contraction(let parts), .compound(let parts): "\(surface) = \(parts.joined(separator: " + "))"
         default: nil
         }
     }
