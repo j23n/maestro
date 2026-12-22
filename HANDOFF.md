@@ -175,12 +175,12 @@ The app opens here. The page has two parts and stays short on purpose.
   3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the order of Texts (3.5): the collections' order, then the text's place in its collection.
   4. The same two picks one level up, then further up, then down.
   5. With every text read, the one whose latest `read` in `StepLog` is oldest (or `finishedAt`, without one), with "Read again".
-- **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due. Until the learner has read a text, one line stands in its place: "What you read comes back here to review."
+- **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due. When nothing is due and no text has been read yet, one line stands in its place: "What you read comes back here to review."
 
 | Row | What it holds | When it shows |
 | --- | --- | --- |
 | Vocabulary | The Remember cards due, of all three kinds (3.4) | A card is due |
-| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | Five days after a text was first read, and again 35 days after. Answering its questions on or after that day settles it, wherever they were answered (`TextProgress`); the text due longest comes first |
+| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | 5 and 35 days after the text was first read (`finishedAt`). A return is settled once every question has an answer dated on or after its day, wherever it was given (`TextProgress`). The text due longest comes first |
 | Conversation | Talk about one text read earlier (3.11) | A read text hasn't been talked about, on a device that has Talk |
 | Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`) |
 
