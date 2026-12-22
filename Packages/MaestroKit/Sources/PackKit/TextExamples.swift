@@ -11,12 +11,20 @@ public struct TextExample: Sendable, Hashable, Identifiable {
 
     public var id: String { "\(textID)#\(sentence.id)" }
 
-    /// The marked words alone, for a list: "sono andata". An Italian word that opens the sentence loses its
-    /// capital; a German one keeps it, since it may be a noun's.
+    /// The first marked word alone, with the rest of its unit, for a list: "sono andata". An Italian word that
+    /// opens the sentence loses its capital; a German one keeps it, since it may be a noun's.
     public var snippet: String {
-        let words = ranges.compactMap(sentence.text.substring).joined(separator: " ")
+        let words = firstUse.compactMap(sentence.text.substring).joined(separator: " ")
         guard ranges.first?.start == 0, Language.of(id: textID) != .de else { return words }
         return words.prefix(1).lowercased() + words.dropFirst()
+    }
+
+    /// The first marked range, and the marked ones in the same unit.
+    private var firstUse: [UTF16Range] {
+        guard let first = ranges.first else { return [] }
+        guard let i = sentence.tokens.firstIndex(where: { $0.r == first }), let unit = sentence.unit(containing: i) else { return [first] }
+        let members = Set(unit.tokens.filter(sentence.tokens.indices.contains).map { sentence.tokens[$0].r })
+        return ranges.filter(members.contains)
     }
 
     public init(textID: String, textTitle: String, sentence: Sentence, ranges: [UTF16Range]) {

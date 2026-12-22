@@ -27,6 +27,7 @@ struct GrammarIndexView: View {
         }
         .plainPage()
         .navigationTitle("Grammar")
+        .indexTitle()
     }
 }
 
@@ -52,6 +53,7 @@ struct PhraseIndexView: View {
         }
         .plainPage()
         .navigationTitle("Useful phrases")
+        .indexTitle()
     }
 }
 
@@ -65,6 +67,7 @@ struct VerbIndexView: View {
         }
         .plainPage()
         .navigationTitle("Common irregular verbs")
+        .indexTitle()
     }
 }
 
@@ -77,5 +80,17 @@ private struct IndexIntro: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .listRowSeparator(.hidden)
+    }
+}
+
+private extension View {
+    /// The title in the bar, as on the pages: beside the Reference column a large one starts at the divider,
+    /// left of the rows.
+    func indexTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
     }
 }

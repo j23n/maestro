@@ -41,6 +41,18 @@ import LanguageCore
         #expect(compound.first?.snippet == "siamo andati")
     }
 
+    /// A sentence that uses the topic twice shows one of them in a list: "alle", not "alle dal".
+    @Test func aSnippetIsOneUse() throws {
+        let json = """
+        {"id": "s", "r": [0, 18], "text": "Alle tre dal nonno", "translation": "",
+         "tokens": [{"t": "Alle", "r": [0, 4], "grammar": ["prep"]}, {"t": "tre", "r": [5, 3]}, {"t": "dal", "r": [9, 3], "grammar": ["prep"]}]}
+        """
+        let sentence = try JSONDecoder().decode(Sentence.self, from: Data(json.utf8))
+        let example = TextExample(textID: "t", textTitle: "T", sentence: sentence, ranges: sentence.ranges(ofTopic: "prep", forms: []))
+        #expect(example.ranges.count == 2)
+        #expect(example.snippet == "alle")
+    }
+
     @Test func taggedWordsCount() {
         #expect(text.examples(ofTopic: "place", forms: []).first?.ranges == [UTF16Range(start: 13, length: 3)])
         #expect(text.examples(ofTopic: "articles", forms: []).isEmpty)
