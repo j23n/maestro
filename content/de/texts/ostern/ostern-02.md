@@ -37,7 +37,7 @@ Sie hat noch mehr Eier im Haus. || She has more eggs in the house.
 * Im Garten || In the garden
 - Im Auto || In the car
 ?? Sind die Eier im Baum? || Are the eggs in the tree? @s6 = no
-?? Wo ist der Hund? || Where is the dog? @s11
+?? Wo ist der Hund? || Where is the dog? @s10,s11
 - Im Baum || In the tree
 * Hinter dem Haus || Behind the house
 - In der Küche || In the kitchen
