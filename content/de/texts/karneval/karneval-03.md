@@ -7,7 +7,7 @@ topics: holidays, city, food
 introduces: adjektivdeklination
 recycle: imperativ
 register: du
-window: easter-60..easter-46
+window: easter-60..easter-47
 speakers: Lena f, Jonas m, Mädchen f
 
 Am Rosenmontag stehen Lena und Jonas an einer großen Straße in Köln. || On Carnival Monday Lena and Jonas are standing by a big street in Cologne.

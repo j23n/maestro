@@ -7,7 +7,7 @@ topics: holidays, family, traditions
 introduces: reflexive-verben
 recycle: perfekt
 register: du
-window: easter-66..easter-46
+window: easter-66..easter-47
 speakers: Paul m, Opa m
 
 In Rottweil im Süden von Deutschland heißt der Karneval Fastnacht. || In Rottweil in the south of Germany, carnival is called Fastnacht.
