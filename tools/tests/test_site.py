@@ -42,12 +42,17 @@ def test_level_range():
     assert build_site.level_range(["A1", "A2", "B1", "B2"]) == "from A1 to B2"
 
 
+def _plain(html):
+    """A sentence of the page as text, with the exercise's answer in its gap."""
+    return re.sub(r"<[^>]+>", "", re.sub(r'<span class="gap" data-answer="(\w+)".*?</span>', r"\1", html))
+
+
 def test_examples_come_from_released_texts(template):
     """The exercise and the flashcard quote a text, so an edit to it has to reach the page."""
     quotes = re.findall(r'<p class="sentence target" lang="(\w+)">(.*?)</p>', template)
     assert len(quotes) == 4
     for language, html in quotes:
-        sentence = re.sub(r"<[^>]+>", "", re.sub(r'<span class="gap" data-answer="(\w+)".*?</span>', r"\1", html))
+        sentence = _plain(html)
         whole = " ".join(s for t in build_site.released_texts(language).values() for s in t.sentence_texts())
         assert sentence[1:] in whole, sentence
 
@@ -60,6 +65,16 @@ def test_listen_example_counts_its_text(template):
         text = build_site.released_texts(language)[id_prefix(language) + text_id]
         speakers = [b.speaker for b in text.blocks for _ in b.sentences]
         assert (speakers[int(number) - 1], len(speakers)) == (speaker, int(count))
+
+
+def test_drill_names_the_speaker_of_its_sentence(template):
+    drills = re.findall(r'<p class="says" lang="(\w+)"><img [^>]+>(\w+)</p>\s*<p class="sentence target" lang="\w+">(.*?)</p>', template)
+    assert len(drills) == 2
+    for language, speaker, html in drills:
+        sentence = _plain(html)
+        said_by = {b.speaker for t in build_site.released_texts(language).values() for b in t.blocks
+                   for s in b.sentences if sentence in s.text}
+        assert said_by == {speaker}, sentence
 
 
 def test_each_drill_has_its_answer_among_the_options(template):
