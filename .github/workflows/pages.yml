@@ -10,7 +10,6 @@ on:
       - content/*/texts/**
       - tools/build_site.py
       - tools/maestro_content/**
-      - App/Resources/Assets.xcassets/AppIcon.appiconset/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 

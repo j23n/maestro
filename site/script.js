@@ -58,7 +58,6 @@ function showHelp(word) {
 
 function showPassage(passage) {
   for (const p of all(".passage")) p.hidden = p !== passage;
-  one(".try").dataset.color = passage.dataset.color;
   const buttons = all(`.levels[data-for="${passage.lang}"] button`);
   press(buttons, buttons.find((b) => b.dataset.passage === passage.id));
   showHelp(one("[aria-pressed=true]", passage) ?? one("button", passage));
@@ -97,6 +96,7 @@ for (const drill of all(".drill")) {
       for (const o of options) o.classList.toggle("right", right && o === option);
       gap.textContent = right ? option.textContent : "";
       one(".hint", drill).textContent = option.dataset.hint;
+      one(".feedback img", drill).src = right ? "faces/maestro-happy.svg" : "faces/maestro.svg";
     });
   }
 }

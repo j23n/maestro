@@ -400,7 +400,7 @@ Decided 2026-11-02: German is added to the same app, not as a second app. The pl
 
 ### 5.4 Landing page
 
-A static page on GitHub Pages, from `site/` (`site/README.md`). Its headline switches the whole page between Italian and German. A visitor taps the words of a few sentences from released texts and sees their help, as in the reader. The page lists the released texts, links to TestFlight's public link and has a waitlist form that posts to Keila. It loads nothing from other hosts and sets no cookies.
+A static page on GitHub Pages, from `site/` (`site/README.md`). Its headline switches the whole page between Italian and German. The page is pink in Italian and blue in German. A visitor taps the words of a few sentences from released texts and sees their help, as in the reader. The page lists the released texts, links to TestFlight's public link and has a waitlist form that posts to Keila. It loads nothing from other hosts and sets no cookies.
 
 ## 6. Content
 

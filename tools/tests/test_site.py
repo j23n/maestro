@@ -53,7 +53,7 @@ def test_examples_come_from_released_texts(template):
 
 
 def test_listen_example_counts_its_text(template):
-    examples = re.findall(r'data-text="([\w-]+)">\s*<p class="speaker target" lang="(\w+)"[^>]*>(\w+)</p>\s*'
+    examples = re.findall(r'data-text="([\w-]+)">\s*<img [^>]+>\s*<p class="speaker" lang="(\w+)">(\w+)</p>\s*'
                           r'<p class="caption">is speaking. Sentence (\d+) of (\d+).</p>', template)
     assert len(examples) == 2
     for text_id, language, speaker, number, count in examples:
@@ -104,8 +104,9 @@ def test_build_writes_every_file_the_page_loads(tmp_path):
     build_site.build(str(out))
     page = (out / "index.html").read_text(encoding="utf-8")
     style = (out / "style.css").read_text(encoding="utf-8")
-    loaded = re.findall(r'<(?:link rel="(?:icon|stylesheet|apple-touch-icon)" href|script src|img src)="([^"]+)"', page)
+    loaded = re.findall(r'<link rel="(?:icon|stylesheet|apple-touch-icon)" href="([^"]+)"|\bsrc="([^"]+)"', page)
+    loaded = [href or src for href, src in loaded]
     loaded += re.findall(r'url\("([^"]+)"\)', style)
-    assert len(loaded) >= 6
+    assert len(loaded) >= 11
     for name in loaded:  # nothing from another host, so visitors' addresses go nowhere else
         assert (out / name).is_file(), name

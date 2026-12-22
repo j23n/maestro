@@ -9,23 +9,23 @@
 <meta property="og:description" content="An app for iPhone, iPad and Mac with short, graded texts in Italian and German.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{address}}">
-<meta property="og:image" content="{{address}}icon.png">
+<meta property="og:image" content="{{address}}logo.png">
 <link rel="canonical" href="{{address}}">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
 <noscript><style>.needs-script { display: none !important }</style></noscript>
 </head>
 <body>
 
+<div class="hero">
 <header class="top wrap">
-  <div class="brand"><img src="icon.png" alt="" width="32" height="32">Maestro</div>
+  <div class="brand"><img src="logo.svg" alt="" width="40" height="40">Maestro</div>
   <a class="button quiet" href="#join">Join the beta</a>
 </header>
 
-<main>
-<section class="hero wrap">
+<section class="wrap">
   <h1 class="unseen">Learn Italian or German by reading</h1>
   <div class="headline">
     <span aria-hidden="true">Learn</span>
@@ -41,7 +41,9 @@
     <a class="button" href="#join">Join the beta on TestFlight</a>
   </div>
 </section>
+</div>
 
+<main>
 <section class="try" aria-label="Try it">
   <div class="wrap">
     <div class="try-bar needs-script">
@@ -55,6 +57,7 @@
 {{de.passages}}
       </div>
       <aside class="help needs-script" aria-label="Help" aria-live="polite">
+        <span class="peek" aria-hidden="true"></span>
         <div>
           <p class="help-word target"></p>
           <p class="help-meaning"></p>
@@ -67,7 +70,7 @@
   </div>
 </section>
 
-<section class="features wrap">
+<section class="features"><div class="wrap">
   <h2>What you can do with each text</h2>
 
   <section class="feature">
@@ -77,11 +80,13 @@
     </div>
     <div>
       <div data-for="it" data-text="natale-04">
-        <p class="speaker target" lang="it" data-color="green">Giulia</p>
+        <img class="face big" src="faces/giulia.svg" alt="" width="148" height="148">
+        <p class="speaker" lang="it">Giulia</p>
         <p class="caption">is speaking. Sentence 4 of 18.</p>
       </div>
       <div data-for="de" data-text="alltag-02">
-        <p class="speaker target" lang="de" data-color="petrol">Jonas</p>
+        <img class="face big" src="faces/jonas.svg" alt="" width="148" height="148">
+        <p class="speaker" lang="de">Jonas</p>
         <p class="caption">is speaking. Sentence 4 of 13.</p>
       </div>
     </div>
@@ -93,23 +98,25 @@
       <p>The exercises use sentences from the text. After a wrong answer you get a hint and can try again.</p>
     </div>
     <div>
-      <div class="drill" data-for="it" data-color="green">
+      <div class="drill" data-for="it">
+        <p class="says" lang="it"><img class="face" src="faces/nonno.svg" alt="" width="64" height="64">Nonno</p>
         <p class="sentence target" lang="it">Ragazzi, <span class="gap" data-answer="prendete" style="min-width: 4.2em"></span> una cartella!</p>
         <div class="options target needs-script" lang="it">
           <button type="button" aria-pressed="false" data-hint="Prendi is for one person. Grandpa is talking to all the children.">prendi</button>
           <button type="button" aria-pressed="false" data-hint="Right. Voi is for several people: prendete, ascoltate, sentite.">prendete</button>
           <button type="button" aria-pressed="false" data-hint="Prendono means “they take”. Grandpa is giving an instruction.">prendono</button>
         </div>
-        <p class="hint" aria-live="polite">Tell the children to take a card. The verb is prendere.</p>
+        <div class="feedback"><img src="faces/maestro.svg" alt="" width="66" height="53"><p class="hint" aria-live="polite">Tell the children to take a card. The verb is prendere.</p></div>
       </div>
-      <div class="drill" data-for="de" data-color="petrol">
+      <div class="drill" data-for="de">
+        <p class="says" lang="de"><img class="face" src="faces/tom.svg" alt="" width="64" height="64">Tom</p>
         <p class="sentence target" lang="de">Häng es bitte an <span class="gap" data-answer="die" style="min-width: 2.2em"></span> Wand über dem Sofa.</p>
         <div class="options target needs-script" lang="de">
           <button type="button" aria-pressed="false" data-hint="Der Wand is the Dativ, for where something already is. Here the picture still has to get there.">der</button>
           <button type="button" aria-pressed="false" data-hint="Right. Moving something to a place takes the Akkusativ: an die Wand.">die</button>
           <button type="button" aria-pressed="false" data-hint="Den is for masculine nouns. Wand is feminine: die Wand.">den</button>
         </div>
-        <p class="hint" aria-live="polite">Ask your friend to hang the picture on the wall. The noun is die Wand.</p>
+        <div class="feedback"><img src="faces/maestro.svg" alt="" width="66" height="53"><p class="hint" aria-live="polite">Ask your friend to hang the picture on the wall. The noun is die Wand.</p></div>
       </div>
     </div>
   </section>
@@ -120,11 +127,11 @@
       <p>Save words, verb forms and grammar points as flashcards. Each card shows the sentence it came from.</p>
     </div>
     <div>
-      <div data-for="it" data-color="burgundy">
+      <div data-for="it">
         <p class="sentence target" lang="it">Mio padre decise che <strong>saremmo andati</strong> a Bologna in treno.</p>
         <p class="caption">What is this construction, and how would you say it in English?</p>
       </div>
-      <div data-for="de" data-color="petrol">
+      <div data-for="de">
         <p class="sentence target" lang="de">Jeden Morgen <strong>stand</strong> sie um fünf Uhr <strong>auf</strong>.</p>
         <p class="caption">Which verb, tense and person?</p>
       </div>
@@ -147,7 +154,7 @@
       </div>
     </div>
   </section>
-</section>
+</div></section>
 
 <section class="offline">
   <div class="wrap">

@@ -9,8 +9,11 @@ The page at https://j23n.github.io/maestro/. `make site` builds it into `.build/
 - `passages.json` holds the sentences a visitor can tap, with their help. The sentences must be in a
   released text, or the build stops.
 - `links.json` holds the links that change (below).
-- `style.css` starts with the colors and fonts. The icon is the app's own, from `App/Resources`.
-- `fonts/` holds Inter and Source Serif 4, for visitors without Apple's fonts, with their licenses.
+- `style.css` starts with the colors and fonts.
+- `logo.svg` and `logo.png` (512 px) are the logo. Replace both when it changes. `faces/` holds the people
+  and the maestro, who blinks and smiles at a right answer.
+- `fonts/` holds Caprasimo for titles, Figtree for the interface and Source Serif 4 for reading, with their
+  licenses. Apple devices read in New York instead.
 
 The text lists and their counts come from each collection's `pack.yaml`, so a release updates the page.
 

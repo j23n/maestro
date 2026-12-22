@@ -2,7 +2,6 @@
   "it": [
     {
       "text": "primi-passi-02",
-      "color": "indigo",
       "opens": "chiamo",
       "paragraphs": [
         [
@@ -27,7 +26,6 @@
     },
     {
       "text": "vita-quotidiana-03",
-      "color": "amber",
       "opens": "vivevo",
       "paragraphs": [
         [
@@ -60,7 +58,6 @@
     },
     {
       "text": "racconti-brevi-03",
-      "color": "burgundy",
       "opens": "saremmo andati",
       "paragraphs": [
         [
@@ -96,7 +93,6 @@
   "de": [
     {
       "text": "erste-schritte-04",
-      "color": "indigo",
       "opens": "fährt",
       "paragraphs": [
         [
@@ -126,7 +122,6 @@
     },
     {
       "text": "alltag-07",
-      "color": "petrol",
       "opens": "lebte",
       "paragraphs": [
         [

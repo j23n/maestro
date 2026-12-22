@@ -25,10 +25,9 @@ from maestro_content.grammar import id_prefix
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE = os.path.join(ROOT, "site")
 OUT = os.path.join(ROOT, ".build", "site")
-ICON = os.path.join(ROOT, "App", "Resources", "Assets.xcassets", "AppIcon.appiconset", "icon-ios-1024.png")
 LANGUAGES = ("it", "de")
 FIRST_LEVEL = "A2"  # the text the page opens with
-ASSETS = ("style.css", "script.js", "fonts")
+ASSETS = ("style.css", "script.js", "logo.svg", "logo.png", "faces", "fonts")
 
 
 class SiteError(ValueError):
@@ -72,7 +71,9 @@ def _word(entry: dict[str, str], pressed: bool) -> str:
         data["front"] = re.split(r", | = ", entry["form"])[0]
     attributes = "".join(f' data-{key}="{escape(value)}"' for key, value in data.items())
     word = escape(entry["word"])
-    return f'<button type="button" aria-pressed="{str(pressed).lower()}"{attributes}>{word}</button>{entry.get("after", "")}'
+    button = f'<button type="button" aria-pressed="{str(pressed).lower()}"{attributes}>{word}</button>'
+    # Punctuation stays on its word's line.
+    return f'<span class="whole">{button}{entry["after"]}</span>' if "after" in entry else button
 
 
 def passage(source: dict, text: packs.SourceText, language: str) -> str:
@@ -95,7 +96,7 @@ def passage(source: dict, text: packs.SourceText, language: str) -> str:
     first = text.level == FIRST_LEVEL
     hidden = "" if first else " hidden"
     return (f'<article class="passage target" id="{language}-{text.level}" lang="{language}" data-for="{language}"'
-            f' data-color="{source["color"]}"{" data-first" if first else ""}{hidden}>'
+            f'{" data-first" if first else ""}{hidden}>'
             f"<h2>{escape(text.title)}</h2>{''.join(paragraphs)}</article>")
 
 
@@ -154,7 +155,6 @@ def build(out: str) -> None:
     for name in ASSETS:
         source, target = os.path.join(SITE, name), os.path.join(out, name)
         (shutil.copytree if os.path.isdir(source) else shutil.copyfile)(source, target)
-    shutil.copyfile(ICON, os.path.join(out, "icon.png"))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
 
