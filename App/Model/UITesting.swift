@@ -2,15 +2,17 @@
 import Foundation
 import LanguageCore
 import PackKit
+import PracticeKit
 
 /// Launch arguments the screenshot UI test (`make screenshots`) uses to open a screen directly,
 /// instead of tapping its way there. Debug builds only.
 ///
-/// - `-uiTab dictionary`: the tab to show (read, dictionary, verbs, remember, listen).
+/// - `-uiTab dictionary`: the tab to show (read, dictionary, reference, remember, listen).
 /// - `-uiRoute entry:it:andare:v`: a screen to push on it (see `route(_:)`).
 /// - `-uiQuery canti`: a search to type into the tab's search field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
-/// - `-uiSeed`: keep a few items from a starter text, so Remember has cards.
+/// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
+///   drills of the texts, so Reference has something to revisit.
 /// - `-uiReview`: open the Remember review.
 enum UITestLaunch {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -24,7 +26,7 @@ enum UITestLaunch {
         switch value("uiTab") {
         case "read": .read
         case "dictionary": .dictionary
-        case "verbs": .verbs
+        case "reference": .reference
         case "remember": .remember
         case "listen": .listen
         default: nil
@@ -37,7 +39,7 @@ enum UITestLaunch {
     static var review: Bool { arguments.contains("-uiReview") }
 
     /// "text:<id>", "questions:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
-    /// "grammar:<id>", "grammarIndex" or "settings".
+    /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex" or "settings".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -49,8 +51,11 @@ enum UITestLaunch {
         case "verb":
             let verb = arg.split(separator: "@", maxSplits: 1).map(String.init)
             return .verb(lemmaID: verb[0], formTag: verb.count == 2 ? verb[1] : nil)
+        case "verbIndex": return .verbIndex
         case "grammar": return .grammar(arg)
         case "grammarIndex": return .grammarIndex
+        case "phrase": return .phrase(arg)
+        case "phraseIndex": return .phraseIndex
         case "settings": return .settings
         default: return nil
         }
@@ -72,6 +77,25 @@ enum UITestLaunch {
             if let k = sentence.tokens.firstIndex(where: { $0.lemmaID != nil }) { return (si, k) }
         }
         return nil
+    }
+
+    /// Reads the texts and needs help with one drill each on grammar, a verb and a phrase, days apart.
+    @MainActor static func seedRevisit(_ store: RememberStore, model: AppModel) {
+        var wanted: [(strand: Strand, outcome: Outcome, daysAgo: Double)] = [
+            (.grammar, .afterHint, 2), (.verbs, .shown, 8), (.say, .afterHint, 1),
+        ]
+        for entry in model.entries {
+            guard let text = model.text(entry.id) else { continue }
+            store.updateProgress(textID: text.id, position: 1)
+            for drill in text.practice {
+                guard let sentence = text.sentence(drill.sentence), RevisitList.page(for: drill, sentence: sentence) != nil,
+                      let i = wanted.firstIndex(where: { $0.strand == drill.strandKind }) else { continue }
+                let miss = wanted.remove(at: i)
+                store.recordDrill(textID: text.id, drill: drill, outcome: miss.outcome,
+                                  at: .now.addingTimeInterval(-miss.daysAgo * 24 * 60 * 60))
+            }
+            if wanted.isEmpty { return }
+        }
     }
 
     /// Keeps up to two items of each kind from the first starter text that has them.

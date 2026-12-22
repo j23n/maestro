@@ -26,6 +26,8 @@ struct HelpContent {
     let items: [RememberItem]
     /// Token ranges within the sentence, for the card snapshot and the selection highlight.
     let tokenIndices: [Int]
+    /// What else the form can be, when only the dictionary tells.
+    var otherReadings: [Reading] = []
 
     init(text: ReadingText, sentence: Sentence, tokenIndex: Int, content: ContentDatabase?) {
         let token = sentence.tokens[tokenIndex]
@@ -103,5 +105,55 @@ struct HelpContent {
             items.append(snapshot(.grammar(g, surface: surface)))
         }
         self.items = items
+    }
+
+    /// Help for a word of a Reference page's own example, which no pack has analyzed: the dictionary's most
+    /// frequent reading, and the others it has. `sentence` is what a kept card shows.
+    @MainActor init(word: String, in sentence: (text: String, translation: String, range: UTF16Range)?, model: AppModel) {
+        surface = word
+        sentenceTranslation = sentence?.translation ?? ""
+        splits = []
+        tokenIndices = []
+        var readings = model.lookup?.readingsInText(of: word) ?? []
+        guard let reading = readings.first else {
+            gloss = nil
+            headword = nil
+            analysis = nil
+            note = "The dictionary doesn't have this word."
+            grammarIDs = []
+            lemmaID = nil
+            isVerb = false
+            formTag = nil
+            items = []
+            return
+        }
+        readings.removeFirst()
+        var seen: Set<String> = [reading.lemma.id]
+        otherReadings = readings.filter { seen.insert($0.lemma.id).inserted }
+        let lemma = reading.lemma
+        gloss = lemma.firstGloss.isEmpty ? nil : lemma.firstGloss
+        headword = lemma.headword
+        analysis = reading.formTag?.label(in: reading.language)
+            ?? [lemma.posLabel, reading.formLine].compactMap { $0 }.joined(separator: ", ")
+        note = nil
+        lemmaID = lemma.id
+        isVerb = lemma.pos == "v"
+        let tag = reading.formTag
+        formTag = tag?.description
+        grammarIDs = tag.flatMap { model.topic(teaching: $0.mood, $0.tense) }.map { [$0.id] } ?? []
+
+        var items: [RememberItem] = []
+        if let sense = model.content?.entry(lemma.id)?.senses.first(where: { !$0.retired }) {
+            items.append(.word(lemmaID: lemma.id, senseID: sense.id, surface: lemma.headword))
+        }
+        if let tag, isVerb, !(tag.mood == .inf && tag.tense == .pres) {
+            items.append(.verbForm(lemmaID: lemma.id, formTag: tag.description, surface: word))
+        }
+        for topic in grammarIDs { items.append(.grammar(topic, surface: word)) }
+        self.items = items.map { item in
+            guard let sentence else { return item }
+            return item.inSentence(textID: "", sentenceID: "", text: sentence.text, translation: sentence.translation,
+                                   ranges: [sentence.range])
+        }
     }
 }

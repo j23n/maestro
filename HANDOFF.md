@@ -28,7 +28,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Grammar | Reference (lookup, verb tables, grammar pages), plus an optional session after each text: its questions, new words, grammar point, verbs and, for dialogues, what its people say, all in the text's own sentences, with stepped hints and no scores (3.9). No standalone drills or quizzes. The grammar base lists every A0 to B2 point and the page that covers it. |
 | Remember | Replaces the "vocab trainer". Three kinds of item: Word, Verb form, Grammar point. Reviewed as flashcards (FSRS scheduling), front shows the original sentence with the item highlighted. |
 | Library | 100 texts across A1 to B2, grouped by level and collection, ranked by "good fit" (share of words the learner already knows). |
-| Navigation (iPhone) | Tabs: Read, Dictionary, Verbs, Remember, Listen. Settings is reached from Read. "Today" was dropped. |
+| Navigation (iPhone) | Tabs: Read, Dictionary, Reference, Remember, Listen. Settings is reached from Read. "Today" was dropped. |
 | Listening | On-device TTS (`AVSpeechSynthesizer`). Player with "Show text" and "Listen first" modes, sentence-by-sentence navigation, repeat, speed. |
 | Questions | Each text has comprehension questions; a wrong answer shows the sentence that answers it. |
 | Languages | Italian, then German (decided 2026-11-02). One app; the learner picks a language at onboarding and can switch in Settings. One language is active at a time, and every tab shows only that language (section 5.3). |
@@ -72,14 +72,18 @@ Entry page: headword with article, IPA, gender, plural, numbered senses with exa
 
 English → Italian search runs over English glosses; weaker, so curate the most frequent words by hand.
 
-### 3.3 Verbs and grammar reference
+### 3.3 Reference: verbs, grammar and useful phrases
 
-- Verbs home: search accepting any form (`vada`), recent verbs, most-used irregular verbs, list of grammar topics.
-- Verb page: lemma, meaning, badges (irregular, auxiliary, conjugation group), participle and gerund, a banner for the form the learner came from, mood tabs, tense blocks with irregular forms in bold orange, the looked-up form highlighted.
+- **Home.** One page, in this order: To revisit, Verbs (the ones looked up last, or six common irregular ones), Grammar (topics met in the texts read last, each with an example from them), Useful phrases (from the same texts). Each section links to its full list. On the iPad and the Mac the page is a column beside the page it opens.
+- **Search** covers all three: any verb form (`andavamo` finds *andare*, imperfetto, noi), a grammar topic, or what to say in either language (*order*, *caffè*). Close spellings of verbs are offered only when nothing else matches.
+- **To revisit.** What sessions (3.9) showed the learner still needs, worked out from the drill outcomes (`PracticeKit.RevisitList`): a grammar topic, a tense of a verb, or a communicative function. Each row is the learner's own sentence with the part the drill asked about in bold, the page that explains it, and what happened ("needed a hint on Tuesday"). A page leaves the list when the learner taps "Got it" on it, when the same drill is then right on the first try, or when another drill of the page is in a session at least four hours later. Opening it isn't enough. Words aren't listed: they belong to Remember. A page that is listed opens with that sentence, its translation, its text and "Got it"; a function's shows the line it answers too.
+- **Useful phrases.** One page for each communicative function (`functions.yaml`), listed by situation: ways to say it in the language and English, each with a play button, how the learner's texts say it, and what people say next in the texts' conversations. No Remember button until there are Phrase cards (3.4).
+- **Examples.** Every full-sentence example has its English below it. Its words, and the words and forms a page writes in italics, open tap-for-help (3.1). A sentence from a text uses the pack's analysis; a page's own example uses the dictionary's most frequent reading and lists the others.
+- Verb page: lemma, meaning, badges (irregular, auxiliary, conjugation group), participle and gerund, a banner for the form the learner came from, mood tabs, tense blocks with irregular forms in bold orange, the looked-up form highlighted. Each tense links to the grammar topic that says when to use it.
 - Mac shows the full table at once (indicativo presente, imperfetto, passato remoto, futuro; congiuntivo presente, imperfetto; condizionale; imperativo).
 - Compound tenses are generated from auxiliary + past participle, with agreement for *essere* verbs (`andato/a/i/e`). Store the auxiliary per verb (some take both).
 - Reflexive and pronominal verbs (`lavarsi`, `andarsene`) are modelled explicitly.
-- Grammar pages: when it is used, how it is formed (table), common irregulars, examples from the learner's own texts, "Find all in my texts", Remember button.
+- Grammar pages: when it is used, how it is formed (table), common irregulars, examples from the learner's own texts, those read first, and a Remember button. A tense's examples are found by its form tags, since packs tag only what a tap should explain (`grammar_topic.forms`).
 
 ### 3.4 Remember and review
 
@@ -129,11 +133,11 @@ Decided 2026-11-02 as a grammar practice set; widened to sessions on 2026-11-05,
 - **Grammar comes first.** No drill on the introduced point comes before its intro. Such a drill in the Words stage moves to Verbs (it is left out when Verbs is switched off), and when Grammar is switched off, the first stage that drills the point opens with the point's intro instead.
 - **Formats.** `choice` (2 to 4 options, keys 1 to 4 on a keyboard; English options for meanings), `gap` (typed, with accent keys à è é ì ò ù), `listen` (hear a word and type it, with a slower replay), `match` (2 to 4 pairs), `build` (word tiles in order, one distractor at most), `find` (tap every token of a kind in a few lines), `row` (type the missing cells of a tense's row), `say` (an open answer to an English cue), `roleplay` (the learner takes one speaker's turns, picking a reply chip or typing one, with the turns' goals ticked off). Options appear in a seeded shuffle (FNV-1a 64 + SplitMix64 over text, drill and round) of an order the build makes independent of the answer. Word tiles and match pairs are given in answer order, so they never appear in that order.
 - **Grammar recipes.** Compound tenses: pick avere or essere; type the participle; pick the agreement ending after essere; match verbs to participles. Simple tenses: pick or type the form, with the infinitive and person as the cue. Articles and articulated prepositions: pick from the same family (il lo la l', al allo alla all'…). Hand-marked units with a topic (si impersonale, pronouns, future in the past): type the unit, with its gloss as the cue. One word-order drill per set. A set needs at least three grammar drills, or the stage is left out.
-- **Open answers.** Sentences tagged `@fn <function>` feed Say it; `@accept <pattern>` adds accepted answers, with `(optional)` words and `{a|b}` choices, nestable. Functions come from `content/<lang>/functions.yaml`: for Italian the Profilo della lingua italiana's functions, A1 to B1. Their IDs are frozen once shipped. A role-play's wrong chips come from the opposite kind of turn (a price for a greeting), never from formulas that fit any turn.
+- **Open answers.** Sentences tagged `@fn <function>` feed Say it; `@accept <pattern>` adds accepted answers, with `(optional)` words and `{a|b}` choices, nestable. Functions come from `content/<lang>/functions.yaml`: for Italian the Profilo della lingua italiana's functions, A1 to B1. Their IDs are frozen once shipped. Each also has the situation it is listed under and its phrases in English, for Reference (3.3). A role-play's wrong chips come from the opposite kind of turn (a price for a greeting), never from formulas that fit any turn.
 - **Feedback.** Stepped: a first miss shows the drill's hint for that answer (a near miss such as *prenduto* gets "prendere has an irregular participle"), or a generic one ("Check the ending.", "There's one more."), and allows one more try; a second miss shows the answer and the rule. "Show a hint" before answering, when the drill has one, and "Show answer" at any time. A role-play's second miss shows the text's line and the conversation goes on. An answer that differs only in accents is accepted with "Watch the accent". Open answers show other ways to say it. No scores, lives or streaks.
 - **Wrap-up.** What to keep in Remember, each in the sentence it came from: a Grammar card for a point that needed help, a Word card for a new word, a Verb form card for a verb form. Then each stage's first tries, the drills that needed help (First try / After a hint / Answer shown) and the time taken. "Practise again" reruns the session.
 - **German.** German texts use their own grammar recipes (`tools/maestro_content/drills_de.py`): haben or sein, the participle, the verb form, the article in the case its phrase needs, *im* or *ins*, and a separable verb's particle. Answers typed with *ae*, *oe*, *ue* or *ss* for *ä*, *ö*, *ü* or *ß* (*haeuser*) count, like a missing accent; an answer that just drops an umlaut doesn't, since it is often another form (*hatte* for *hätte*).
-- **Data.** Drills are generated when packs are built (`tools/maestro_content/drills.py` and `strands.py`), from the tokens' form tags, units and agreement, the frequency list and the function tags, and stored in the text's JSON (section 6.3). Each drill has a stable `key`, a hash of its text, recipe and content, so Review finds it again after a rebuild; drill IDs (`d<n>`) are regenerated on every build, so nothing may depend on them. Each drill's outcome is stored in `DrillLog` (section 5.1) for Review.
+- **Data.** Drills are generated when packs are built (`tools/maestro_content/drills.py` and `strands.py`), from the tokens' form tags, units and agreement, the frequency list and the function tags, and stored in the text's JSON (section 6.3). Each drill has a stable `key`, a hash of its text, recipe and content, so Review finds it again after a rebuild; drill IDs (`d<n>`) are regenerated on every build, so nothing may depend on them. Each drill's outcome is stored in `DrillLog` (section 5.1) for Review and for To revisit (3.3).
 - **Not yet.** Phrase cards from Say it (needs the Phrase kind, 3.4, and its CloudKit record), reading numbers and prices aloud, speaking (speech recognition), practice outcomes feeding Remember automatically, drills on texts the learner hasn't opened. German recipes for negation, word order (Verbstellung), reflexive verbs, comparison, adjective endings and time prepositions, and for the würde-Form as a unit: a German text that introduces one of these gets a set on another topic it uses, or none. Futur I has no grammar topic yet, so no text introduces it and its units get no drills.
 
 ## 4. Screen inventory (mocks)
@@ -147,7 +151,7 @@ Decided 2026-11-02 as a grammar practice set; widened to sessions on 2026-11-05,
 | Flashcard review (word / verb form / grammar variants) | iPhone | Review.dc.html |
 | Form lookup results | iPhone | Lookup.dc.html |
 | Dictionary entry | iPhone | Entry.dc.html |
-| Verbs and grammar home | iPhone | VerbsHome.dc.html |
+| Reference (home, search, lists, grammar, phrase and verb pages, word help) | iPhone, Mac | Reference mock: https://claude.ai/artifact/2qnWx7uVvoRnizqu9d6LGk |
 | Verb page | iPhone | Verb.dc.html |
 | Grammar reference page | iPhone | Grammar.dc.html |
 | Listen | iPhone | ListenHome.dc.html |
@@ -273,7 +277,14 @@ A session's drill outcomes (section 3.9) go in the local store too, for now:
 }
 ```
 
-`DrillLog` follows the synced models' rules, so it can move to the synced store once its record type is deployed to CloudKit's Production schema. Until then each device has its own Review stage.
+`DrillLog` follows the synced models' rules, so it can move to the synced store once its record type is deployed to CloudKit's Production schema. Until then each device has its own Review stage and To revisit list. "Got it" is stored beside it, one record per page:
+
+```swift
+@Model final class RevisitDismissal {
+    var pageKey: String = ""            // grammar|imperfetto, verb|it:andare:v|ind.pres, function|order
+    var at: Date = Date.now             // misses before it no longer list the page
+}
+```
 
 Preferences (level, text size, new items per day, reminder, session length and the stages switched off) and the FSRS parameters go in `NSUbiquitousKeyValueStore`.
 
@@ -281,7 +292,7 @@ Preferences (level, text size, new items per day, reminder, session length and t
 
 ### 5.2 Sync rules
 
-- What syncs: cards, review logs, text progress, lookup history (capped), preferences, FSRS parameters. What doesn't: the schedule cache (`ScheduleState`, rebuilt per device), content DB (ships with the app), downloaded packs (re-downloaded per device), translation models and voices (system assets).
+- What syncs: cards, review logs, text progress, lookup history (capped), preferences, FSRS parameters. What doesn't: the schedule cache (`ScheduleState`, rebuilt per device), drill outcomes and "Got it" (`DrillLog`, `RevisitDismissal`), content DB (ships with the app), downloaded packs (re-downloaded per device), translation models and voices (system assets).
 - SwiftData + CloudKit constraints: no `@Attribute(.unique)`; every property optional or defaulted; relationships optional; never rename, delete or retype a property after the schema is in Production (add new ones instead); lightweight migrations only; deploy the schema to Production in the CloudKit Dashboard before each release that changes it; private database only.
 - `ReviewLog` is append-only and the source of truth. It is never edited, not even by the merge pass. After remote changes, replay an item's logs in time order into `ScheduleState`.
 - Replay must give the same result on every device. The FSRS parameters (weights, desired retention, maximum interval, learning steps, short-term mode) are one versioned blob in `NSUbiquitousKeyValueStore`; changing them rebuilds every `ScheduleState`. Replay uses no fuzz, or fuzz seeded from the log's UUID. The day rolls over at 4:00 local time, using each log's `tzOffsetMinutes`.
@@ -297,7 +308,7 @@ Preferences (level, text size, new items per day, reminder, session length and t
 
 Decided 2026-11-02: German is added to the same app, not as a second app. The plan: https://claude.ai/artifact/NGCtsY5wjnmSVAWUdYjYhu.
 
-- **One active language.** The learner picks Italian or German at onboarding; Settings switches. Library, Dictionary, Verbs, Remember, Listen and Practice show only the active language. Level, new items per day, the Remember deck and due count, Continue reading, lookup history and the voice are per language. The daily reminder is one reminder and counts what is due in every language. The language choice appears only when the app bundles content for more than one language.
+- **One active language.** The learner picks Italian or German at onboarding; Settings switches. Library, Dictionary, Reference, Remember, Listen and Practice show only the active language. Level, new items per day, the Remember deck and due count, Continue reading, lookup history and the voice are per language. The daily reminder is one reminder and counts what is due in every language. The language choice appears only when the app bundles content for more than one language.
 - **Language codes.** `it` and `de` (`LanguageCore.Language`). They prefix lemma IDs today (`it:andare:v`) and every German ID (section 6.5).
 - **Content per language.** Sources live in `content/<lang>/` (`texts/`, `grammar/`, `curriculum/`, `frequency/`, `ids/`); `content/schema/` and `content/fixtures/` are shared. The app bundles `Content/<lang>/content.sqlite` and `Content/<lang>/packs/`; a language is available when its database is in the bundle. Each database records its language in `meta.language`, each pack manifest in `language`.
 - **Shared code.** The packages never decide a language on their own: the app passes the active `Language` in, and Italian rules (form tags, elision and clitic lookup, the conjugator, drill recipes) sit behind it until German's arrive.
@@ -322,7 +333,7 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 ### 6.2 Build pipeline (offline, never on device)
 
 1. Download pinned, dated dumps: kaikki/wiktextract Italian data, Morph-it!, Tatoeba ita–eng pairs. Record the dump dates; never build from "latest".
-2. Normalise into SQLite: `lemma`, `sense`, `form`, `conjugation`, `sentence`, `grammar_topic`, `id_redirect`, `catalog_text`, `text_lemma`, plus FTS5 on headwords and glosses. All text NFC.
+2. Normalise into SQLite: `lemma`, `sense`, `form`, `conjugation`, `sentence`, `grammar_topic`, `phrase_function`, `phrase`, `id_redirect`, `catalog_text`, `text_lemma`, plus FTS5 on headwords and glosses. All text NFC.
 3. Match against the ID registry (section 6.5): reuse existing IDs, mint new ones, retire or redirect vanished ones, write the review list.
 4. Map source morphology tags (Morph-it!, kaikki) to our form tags through one tested mapping table (section 6.5).
 5. Validate: every Morph-it! verb form resolves to a lemma; common verbs match Wiktionary; every source tag maps; no ID used by a pack or listed as in use vanishes; every catalog text has its lemma set.
@@ -436,7 +447,7 @@ Look: quiet, text first, no colour except where it carries meaning. The mocks us
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | 1 Foundations | Content DB pipeline, app shell on 3 platforms, SwiftData model, lookup cascade | Any word form looks up offline on all 3 devices |
-| 2 Core loop | Dictionary + entry, Verbs home, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
+| 2 Core loop | Dictionary + entry, Reference home, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
 | 3 Read + listen | Pack format + authoring tool, library, reader with tap-for-help, questions, Listen + player, starter texts | TestFlight with native-reviewed texts |
 | 4 Launch v1.0 | Apple-hosted packs, onboarding, settings, widgets and App Intents, accessibility | Passes App Review; CloudKit schema in Production |
 | 5 After launch | Imported texts, AI-drafted questions, recorded audio, EN→IT curation, curriculum additions | Ongoing |

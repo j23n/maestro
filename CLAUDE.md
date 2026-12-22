@@ -50,10 +50,10 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - `Packages/PackKit`: pack loading, `PackStore`, downloads
 - `Packages/SpeechKit`: TTS, sentence and word highlighting
 - `Packages/SyncStore`: SwiftData models, merge pass
-- `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles
+- `Packages/MaestroKit/Sources/PracticeKit`: sessions, drill grading, stepped feedback, role-play, seeded shuffles, what to revisit
 - `App/`: SwiftUI screens per platform
 - `tools/`: content database and pack build scripts
-- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter), `grammar/` topics and base, `functions.yaml` communicative functions, `curriculum/` level plans, `frequency/` word list, `ids/` registry
+- `content/<lang>/` (`it`, `de`): pack sources in `texts/` (Markdown + front matter), `grammar/` topics and base, `functions.yaml` communicative functions with their phrases, `curriculum/` level plans, `frequency/` word list, `ids/` registry
 - `content/schema/`, `content/fixtures/`: shared by every language
 
 ## Conventions

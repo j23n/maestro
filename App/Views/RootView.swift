@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Tabs on iPhone; a sidebar on iPad and Mac (HANDOFF.md 2: Read, Dictionary, Verbs, Remember, Listen).
+/// Tabs on iPhone; a sidebar on iPad and Mac (HANDOFF.md 2: Read, Dictionary, Reference, Remember, Listen).
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -30,9 +30,8 @@ struct RootView: View {
                 NavigationStack(path: path(.dictionary)) { DictionaryView().withRoutes() }
                     .environment(\.openRoute, OpenRouteAction { paths[.dictionary, default: []].append($0) })
             }
-            Tab("Verbs", systemImage: "tablecells", value: AppTab.verbs) {
-                NavigationStack(path: path(.verbs)) { VerbsHomeView().withRoutes() }
-                    .environment(\.openRoute, OpenRouteAction { paths[.verbs, default: []].append($0) })
+            Tab("Reference", systemImage: "books.vertical", value: AppTab.reference) {
+                ReferenceTab(path: path(.reference))
             }
             Tab("Remember", systemImage: "rectangle.on.rectangle", value: AppTab.remember) {
                 NavigationStack(path: path(.remember)) { RememberView().withRoutes() }
@@ -72,7 +71,9 @@ struct RootView: View {
     /// The screenshot UI test opens screens directly (UITestLaunch).
     private func openFromLaunchArguments() async {
         if UITestLaunch.seed {
-            UITestLaunch.seedRemember(RememberStore(context: context, prefs: prefs, content: model.content), model: model)
+            let store = RememberStore(context: context, prefs: prefs, content: model.content)
+            UITestLaunch.seedRemember(store, model: model)
+            UITestLaunch.seedRevisit(store, model: model)
         }
         if let tab = UITestLaunch.tab { model.selectedTab = tab }
         if let route = UITestLaunch.route {
@@ -124,8 +125,11 @@ struct RouteView: View {
         case .practice(let id): SessionView(textID: id)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
+        case .verbIndex: VerbIndexView()
         case .grammar(let id): GrammarTopicView(topicID: id)
         case .grammarIndex: GrammarIndexView()
+        case .phrase(let id): PhraseFunctionView(functionID: id)
+        case .phraseIndex: PhraseIndexView()
         case .settings: SettingsView()
         }
     }

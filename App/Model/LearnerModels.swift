@@ -145,13 +145,26 @@ import LanguageCore
     }
 }
 
+/// "Got it" on a page of the Reference tab's To revisit list (HANDOFF.md 3.3): misses before `at` no
+/// longer list the page. Local only, like the drill logs the list is worked out from.
+@Model final class RevisitDismissal {
+    /// `ReferencePage.key`, such as "grammar|imperfetto".
+    var pageKey: String = ""
+    var at: Date = Date.now
+
+    init(pageKey: String, at: Date) {
+        self.pageKey = pageKey
+        self.at = at
+    }
+}
+
 enum LearnerSchema {
     static var synced: [any PersistentModel.Type] { [Card.self, ReviewLog.self, TextProgress.self, LookupEntry.self] }
-    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self] }
+    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self, RevisitDismissal.self] }
 
     /// Two stores: the synced one in the CloudKit private database (when the app is signed with the
-    /// iCloud entitlement; otherwise local), and a local one for the schedule cache and drill logs,
-    /// never synced.
+    /// iCloud entitlement; otherwise local), and a local one for the schedule cache, drill logs
+    /// and dismissals, never synced.
     @MainActor static func makeContainer(inMemory: Bool = false) -> ModelContainer {
         let all = Schema(synced + local)
         let syncedStore = ModelConfiguration("Learner", schema: Schema(synced), isStoredInMemoryOnly: inMemory,
