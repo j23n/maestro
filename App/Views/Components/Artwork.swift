@@ -20,13 +20,19 @@ struct CollectionArt: Hashable {
         case "inverno": CollectionArt("inverno", 0xC5E4FB)
         case "primi-passi": CollectionArt("primi-passi", 0xDFD5FA)
         case "vita-quotidiana": CollectionArt("vita-quotidiana", 0xFFF0BF)
-        case "cronache": CollectionArt("cronache", 0xCFF0DF)
+        // A newspaper, also for the packs of real news.
+        case "cronache", "attualita", "de:nachrichten": CollectionArt("cronache", 0xCFF0DF)
         case "de:weihnachten": CollectionArt("weihnachten", 0xC5E4FB)
         case "de:erste-schritte": CollectionArt("erste-schritte", 0xDFD5FA)
         case "de:alltag": CollectionArt("alltag", 0xCFF0DF)
         // An open book, also for a collection this app doesn't know.
         default: CollectionArt("racconti-brevi", 0xFFD6CC)
         }
+    }
+
+    /// Carnevale is part of the winter's texts and has a picture of its own.
+    static func of(_ card: TodayCard) -> CollectionArt {
+        card.title == "Carnevale" ? CollectionArt("carnevale", 0xDFD5FA) : of(card.pack.id)
     }
 }
 
