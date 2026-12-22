@@ -108,8 +108,9 @@ struct MemoryPackSource: PackSource {
             """
             return MemoryPackSource(try #require(PackManifest.decode(Data(json.utf8))))
         }
-        let library = PackLibrary(sources: [try pack("old", ["2026-10-31", "2026-12-22"]), try pack("festive", ["2026-12-22"])])
-        #expect(PackNews.firstBaseline(for: library, usedBefore: true) == ["old": 1])
-        #expect(PackNews.firstBaseline(for: library, usedBefore: false) == ["old": 2, "festive": 1])
+        let library = PackLibrary(sources: [try pack("old", ["2026-10-31", "2026-12-22"]), try pack("festive", ["2026-12-22"]),
+                                            try pack("quick", ["2026-10-31", "2026-11-20"])])
+        #expect(PackNews.firstBaseline(for: library, usedBefore: true) == ["old": 1, "quick": 2])
+        #expect(PackNews.firstBaseline(for: library, usedBefore: false) == ["old": 2, "festive": 1, "quick": 2])
     }
 }

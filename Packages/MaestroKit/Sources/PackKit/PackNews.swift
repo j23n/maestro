@@ -22,7 +22,7 @@ public struct PackNews: Sendable {
     public static func firstBaseline(for library: PackLibrary, usedBefore: Bool) -> [String: Int] {
         let packs = usedBefore
             ? library.packs.compactMap { pack in
-                pack.releases.last { $0.date < firstReleasesEnd }.map { (pack.id, $0.version) }
+                pack.releases.first { $0.date < firstReleasesEnd }.map { (pack.id, $0.version) }
             }
             : library.packs.map { ($0.id, $0.version) }
         return Dictionary(packs, uniquingKeysWith: { first, _ in first })
