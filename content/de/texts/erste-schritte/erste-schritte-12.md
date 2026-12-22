@@ -15,6 +15,7 @@ Im Mai hat sie Prüfungen. || She has exams in May.
 Nach dem Kurs geht sie zum Sport. || After class she goes to sport.
 Vor dem Abendessen telefoniert sie mit ihrer Mutter. || Before dinner she phones her mother.
 Am Wochenende hat sie frei. || She's free at the weekend.
+@unit hat … frei | gloss=is free, has time off
 
 > Jonas: Hast du am Freitag Zeit? || Are you free on Friday?
 > Lena: Ja, ab fünf Uhr. || Yes, from five o'clock.

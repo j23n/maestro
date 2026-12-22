@@ -10,6 +10,7 @@ speakers: Kellnerin f, Lena f, Jonas m
 
 Lena und Jonas sitzen im Café. || Lena and Jonas are sitting in a café.
 Sie trinken gern Kaffee. || They like drinking coffee.
+@gloss gern = gladly, with pleasure
 Lena studiert Musik. || Lena studies music.
 Jonas arbeitet hier in Leipzig. || Jonas works here in Leipzig.
 
@@ -25,7 +26,7 @@ Jonas arbeitet hier in Leipzig. || Jonas works here in Leipzig.
 @fn order
 > Kellnerin: Und was essen Sie? || And what would you like to eat?
 @fn offer-service
-> Jonas: Ich esse ein Stück Kuchen. || I'll have a piece of cake.
+> Jonas: Ich esse ein Stück{=piece (portion} Kuchen. || I'll have a piece of cake.
 > Lena: Ich esse nichts, danke. || Nothing to eat for me, thanks.
 @fn decline
 @accept {Ich esse nichts|Nichts}, danke.

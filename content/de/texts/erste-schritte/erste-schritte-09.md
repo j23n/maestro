@@ -10,12 +10,15 @@ register: du
 Das ist meine Familie. || This is my family.
 Mein Vater heißt Peter. || My father is called Peter.
 Er ist Lehrer. || He's a teacher.
+@gloss Lehrer = teacher
 Meine Mutter heißt Anna. || My mother is called Anna.
 Sie ist Ärztin. || She's a doctor.
 Mein Bruder Max ist zwölf. || My brother Max is twelve.
 Sein Hobby ist Fußball. || His hobby is football.
 Unsere Katze heißt Mimi. || Our cat is called Mimi.
+@gloss Mimi = a cat's name
 Ihr Lieblingsplatz ist das Sofa. || Her favourite spot is the sofa.
+@gloss Lieblingsplatz = favourite spot
 Meine Eltern wohnen in einem Dorf. || My parents live in a village.
 Ich besuche sie oft am Wochenende. || I often visit them at the weekend.
 Und deine Familie? || And your family?
