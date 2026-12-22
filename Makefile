@@ -33,7 +33,7 @@ TEST_APP_FLAGS := -skip-testing:MaestroUITests/ScreenshotTests
 
 include .apple-ci/apple.mk
 
-.PHONY: help bootstrap test test-tools content coverage check-texts brief draft release save-ids update-dictionary screenshots ci-linux ci-macos clean
+.PHONY: help bootstrap test test-tools content coverage check-texts brief draft release save-ids update-dictionary screenshots site ci-linux ci-macos clean
 
 help:
 	@echo "make bootstrap    XcodeGen and the Xcode project"
@@ -49,6 +49,7 @@ help:
 	@echo "make release PACK=inverno [LANGUAGE=de] [TEXTS=…] [NOTE=…]   the pack's next release: its new and changed texts"
 	@echo "make save-ids | update-dictionary LANGUAGE=de   save new dictionary IDs, from the pinned or the newest dump"
 	@echo "make screenshots  the main screens on an iPhone and an iPad simulator, into .build/Screenshots"
+	@echo "make site         the landing page (site/), into .build/site"
 	@echo "make ci-linux | ci-macos   what CI runs"
 
 bootstrap: tools project
@@ -140,6 +141,10 @@ screenshots: project $(APP_PREREQUISITES)
 	done; \
 	for f in '$(SCREENSHOTS)'/iPad-*.png; do [ ! -f "$$f" ] || sips -r 270 "$$f" >/dev/null; done; \
 	ls '$(SCREENSHOTS)'; exit $$status
+
+# The landing page, as .github/workflows/pages.yml deploys it (site/README.md).
+site:
+	@$(PYTHON) tools/build_site.py
 
 ci-linux: test
 

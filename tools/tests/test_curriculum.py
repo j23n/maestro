@@ -206,6 +206,14 @@ def test_window_format():
     assert not packs.window_valid("13-01..01-06")
 
 
+def test_a_window_with_years_happens_once():
+    assert packs.window_valid("2026-12-22..2027-02-28")
+    assert packs.window_valid("2027-03-01..2027-03-01")
+    assert not packs.window_valid("2027-02-28..2026-12-22"), "it can't end before it starts"
+    assert not packs.window_valid("2027-02-01..2027-02-29"), "2027 has no 29 February"
+    assert not packs.window_valid("2026-12-22..02-28"), "both ends need a year"
+
+
 def test_pack_build_rejects_a_bad_status_or_window(conn, dirs, tmp_path):
     write(dirs, "test-01", "# Uno\nlevel: A1\ncollection: test\norder: 1\nstatus: Draft\n\n"
                            "Il nonno va in treno. || Grandad goes by train.\n")
