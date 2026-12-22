@@ -26,16 +26,16 @@ struct GrammarTopicView: View {
                         Spacer()
                         RememberButton(item: rememberItem(topic, example: examples.first), title: topic.title)
                     }
-                    Text(topic.title).font(.system(size: 30, weight: .semibold, design: .serif))
+                    Text(topic.title).font(.display(.largeTitle))
                         .accessibilityAddTraits(.isHeader)
-                    Text(markdown: topic.summary).font(.body).foregroundStyle(.secondary)
+                    Text(markdown: topic.summary).font(.ui(.body)).foregroundStyle(Theme.secondary)
                     RevisitPanels { $0 == .grammar(topicID) }
                     ForEach(Array(MarkdownBlock.parse(topic.body).enumerated()), id: \.offset) { _, block in
                         MarkdownBlockView(block: block)
                     }
                     if !examples.isEmpty {
                         VStack(alignment: .leading, spacing: 0) {
-                            SectionLabel("In your texts").padding(.top, 12)
+                            SectionTitle("In your texts").padding(.top, 12)
                             ForEach(examples) { TextExampleRow(example: $0) }
                         }
                     }
@@ -70,14 +70,14 @@ struct MarkdownBlockView: View {
     var body: some View {
         switch block {
         case .heading(let title):
-            SectionLabel(title).padding(.top, 12)
+            SectionTitle(title).padding(.top, 12)
         case .paragraph(let text):
             segments(text)
         case .list(let items):
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("•").foregroundStyle(.secondary)
+                        Text("•").foregroundStyle(Theme.secondary)
                         segments(item)
                     }
                 }
@@ -101,8 +101,8 @@ struct MarkdownBlockView: View {
                 case .example(let sentence, let english):
                     VStack(alignment: .leading, spacing: 2) {
                         ReferenceText(markdown: sentence, english: english)
-                            .font(.system(.title3, design: .serif))
-                        Text(english).font(.subheadline).foregroundStyle(.secondary)
+                            .font(.reading(.title3))
+                        Text(english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                     }
                     .padding(.bottom, 2)
                 }
@@ -114,7 +114,7 @@ struct MarkdownBlockView: View {
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
             GridRow {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                    Text(markdown: cell).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(markdown: cell).font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
                         .padding(.vertical, 6)
                 }
             }
@@ -123,8 +123,8 @@ struct MarkdownBlockView: View {
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
                         Text(markdown: cell)
-                            .font(i == 0 ? .footnote : .system(.body, design: .serif))
-                            .foregroundStyle(i == 0 ? Color.secondary : Color.primary)
+                            .font(i == 0 ? .ui(.footnote, .semibold) : .reading(.body))
+                            .foregroundStyle(i == 0 ? Theme.secondary : Theme.ink)
                             .fixedSize()
                             .padding(.vertical, 8)
                     }

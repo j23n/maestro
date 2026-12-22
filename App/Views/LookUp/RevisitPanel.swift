@@ -38,13 +38,13 @@ private struct RevisitPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("You \(item.reason(here: true))").font(.footnote.weight(.semibold))
+            Text("You \(item.reason(here: true))").font(.ui(.footnote, .semibold))
                 .accessibilityAddTraits(.isHeader)
             if let line = item.lineBefore {
                 // A phrase is an answer: the line it answers comes first.
                 VStack(alignment: .leading, spacing: 2) {
                     if let speaker = line.speaker {
-                        Text(target: speaker).font(.footnote).foregroundStyle(.secondary)
+                        Text(target: speaker).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
                     }
                     ForEach(line.sentences) { sentence in
                         ExampleText(example: TextExample(textID: item.example.textID, textTitle: item.example.textTitle,
@@ -54,12 +54,12 @@ private struct RevisitPanel: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 ExampleText(example: item.example)
-                Text(item.example.sentence.translation).font(.subheadline).foregroundStyle(.secondary)
+                Text(item.example.sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             }
             HStack {
                 NavigationLink(value: Route.text(item.example.textID)) {
                     Text("Open \(Text(target: item.example.textTitle))")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.ui(.subheadline, .semibold))
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -68,12 +68,10 @@ private struct RevisitPanel: View {
                 Spacer(minLength: 12)
                 Button(action: gotIt) {
                     Text("Got it")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.ui(.subheadline, .semibold))
                         .padding(.horizontal, 14)
-                        .frame(minHeight: 34)
-                        .foregroundStyle(Theme.ink)
-                        .background(Capsule().fill(Theme.background))
-                        .overlay(Capsule().stroke(Theme.borderControl))
+                        .frame(minHeight: 36)
+                        .control()
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -84,6 +82,6 @@ private struct RevisitPanel: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22))
     }
 }

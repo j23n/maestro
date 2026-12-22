@@ -14,7 +14,6 @@ struct DrillScreen: View {
     let onContinue: () -> Void
 
     @Environment(AppModel.self) private var model
-    @Environment(\.collectionColors) private var colors
     @State private var feedback = StepFeedback()
     @State private var panel: Panel?
     @State private var typed = ""
@@ -29,6 +28,7 @@ struct DrillScreen: View {
     @State private var wrongCells: Set<String> = []
     @State private var roleplayDone: Outcome?
     @State private var revealRoleplay = false
+    @Environment(\.colorScheme) private var scheme
     @FocusState private var fieldFocused: Bool
     @FocusState private var focusedCell: String?
 
@@ -46,8 +46,8 @@ struct DrillScreen: View {
             VStack(alignment: .leading, spacing: 18) {
                 heading
                 Text(drill.prompt)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.subheadline, .semibold))
+                    .foregroundStyle(Theme.secondary)
                 content
                 if let panel { panelView(panel) }
             }
@@ -75,9 +75,9 @@ struct DrillScreen: View {
     /// The part, and the grammar topic or function the drill is about.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(part.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
             if let detail {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(detail).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -116,22 +116,28 @@ struct DrillScreen: View {
     /// The sentence: with its gap (blank while answering), or whole with the word to look at marked.
     private func stimulus(filled: String?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let line = text.line(of: drill.sentence), let name = line.speaker {
+                HStack(spacing: 10) {
+                    if let face = FaceCasting.cast(text.speakers)[name] { ArtTile(face, size: 48) }
+                    Text(target: name).font(.ui(.subheadline, .semibold))
+                }
+                .padding(.bottom, 4)
+            }
             Group {
                 if hasGap {
-                    Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? "",
-                                             color: colors.text))
+                    Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? ""))
                 } else {
-                    Text(PracticeText.highlighted(sentenceText, range: drill.focus, color: colors.text))
+                    Text(PracticeText.highlighted(sentenceText, range: drill.focus))
                 }
             }
-            .font(.system(.title2, design: .serif))
+            .font(.reading(.title2))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("practice.sentence")
             if let cue = drill.cue, drill.strandKind != .verbs || hasGap {
                 cueText(cue)
             }
             if let translation = sentence?.translation, drill.recipe != "word-recall" || isDone {
-                Text(translation).font(.footnote).foregroundStyle(.secondary)
+                Text(translation).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -139,9 +145,9 @@ struct DrillScreen: View {
     /// A gap's cue: the infinitive and person, or for a word-recall drill its English meaning.
     @ViewBuilder private func cueText(_ cue: String) -> some View {
         if drill.strandKind == .words && drill.format != .choice {
-            Text("(\(cue))").font(.callout).foregroundStyle(.secondary)
+            Text("(\(cue))").font(.ui(.callout)).foregroundStyle(Theme.secondary)
         } else if drill.format != .choice || drill.strandKind == .grammar {
-            Text(target: "(\(cue))").font(.callout).foregroundStyle(.secondary)
+            Text(target: "(\(cue))").font(.ui(.callout)).foregroundStyle(Theme.secondary)
         }
     }
 
@@ -161,14 +167,13 @@ struct DrillScreen: View {
                     } label: {
                         HStack(spacing: 12) {
                             Text("\(n + 1)")
-                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .font(.ui(.caption, .semibold).monospacedDigit())
                                 .frame(width: 22, height: 22)
-                                .background(Theme.chip, in: RoundedRectangle(cornerRadius: 6))
                                 .accessibilityHidden(true)
                             if english {
-                                Text(option).font(.body)
+                                Text(option).font(.ui(.body))
                             } else {
-                                Text(target: option).font(.system(.title3, design: .serif))
+                                Text(target: option).font(.reading(.title3))
                             }
                             Spacer()
                             if isRight {
@@ -179,13 +184,7 @@ struct DrillScreen: View {
                         }
                         .padding(.horizontal, 14)
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .foregroundStyle(isRight ? Theme.added.foreground : isWrong ? Theme.error.foreground : Theme.ink)
-                        .background(RoundedRectangle(cornerRadius: 12)
-                            .fill(isRight ? Theme.added.background : isWrong ? Theme.error.background : Theme.background))
-                        .overlay(RoundedRectangle(cornerRadius: 12)
-                            .stroke(isRight ? Theme.addedBorder : isWrong ? Theme.error.foreground : Theme.hairline,
-                                    lineWidth: 1.5))
-                        .contentShape(Rectangle())
+                        .answerLook(isRight ? .right : isWrong ? .wrong : .open, cornerRadius: 18)
                     }
                     .buttonStyle(.plain)
                     .disabled(feedback.isDone || isWrong)
@@ -222,13 +221,9 @@ struct DrillScreen: View {
                 Button {
                     model.speech.say(drill.speak ?? drill.answer)
                 } label: {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.title2)
-                        .frame(width: 56, height: 56)
-                        .foregroundStyle(Theme.background)
-                        .background(Theme.ink, in: Circle())
+                    Image(systemName: "speaker.wave.2.fill").font(.title2)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RoundButtonStyle(isFilled: true, size: 56))
                 .accessibilityLabel("Play the word")
                 .accessibilityIdentifier("practice.play")
                 Button("Slower") { model.speech.say(drill.speak ?? drill.answer, slow: true) }
@@ -236,7 +231,7 @@ struct DrillScreen: View {
                 Spacer()
             }
             .padding(12)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22))
             stimulus(filled: feedback.isDone ? drill.answer : nil)
             answerField
         }
@@ -245,7 +240,7 @@ struct DrillScreen: View {
     private var answerField: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Type in \(TargetLanguage.current.name)", text: $typed)
-                .font(.system(.title3, design: .serif))
+                .font(.reading(.title3))
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -253,7 +248,7 @@ struct DrillScreen: View {
                 .focused($fieldFocused)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 50)
-                .background(RoundedRectangle(cornerRadius: 12).stroke(fieldBorder, lineWidth: 1.5))
+                .background(RoundedRectangle(cornerRadius: 16).strokeBorder(fieldBorder, lineWidth: 1.5))
                 .disabled(feedback.isDone)
                 .onSubmit(check)
                 .targetLanguage()
@@ -271,9 +266,9 @@ struct DrillScreen: View {
 
     private var fieldBorder: Color {
         switch panel?.kind {
-        case .success: Theme.addedBorder
-        case .hint: Theme.error.foreground
-        default: Theme.borderInput
+        case .success: Theme.buttonEdge
+        case .hint: Theme.wrongInk
+        default: Theme.outline
         }
     }
 
@@ -282,7 +277,7 @@ struct DrillScreen: View {
     private var say: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let cue = drill.cue {
-                Text(cue).font(.system(.title2, design: .serif)).italic()
+                Text(cue).font(.reading(.title2)).italic()
                     .fixedSize(horizontal: false, vertical: true)
             }
             answerField
@@ -299,7 +294,7 @@ struct DrillScreen: View {
         let bank = tileBank
         return VStack(alignment: .leading, spacing: 14) {
             if let translation = drill.translation {
-                Text(translation).font(.system(.title3, design: .serif)).italic()
+                Text(translation).font(.reading(.title3)).italic()
             }
             FlowLayout(spacing: 8) {
                 ForEach(Array(built.enumerated()), id: \.offset) { position, index in
@@ -311,7 +306,7 @@ struct DrillScreen: View {
             }
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 12)
+            .background(RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(fieldBorder, style: StrokeStyle(lineWidth: 1.5, dash: panel == nil ? [5, 4] : [])))
             .accessibilityLabel("Your sentence")
             if !feedback.isDone {
@@ -400,14 +395,14 @@ struct DrillScreen: View {
                                 }
                                 .disabled(feedback.isDone)
                             } else {
-                                Text(token.t).font(.system(.title3, design: .serif)).padding(.vertical, 8)
+                                Text(token.t).font(.reading(.title3)).padding(.vertical, 8)
                             }
                         }
                     }
                     .targetLanguage()
                 }
             }
-            Text("\(picked.count) picked").font(.footnote).foregroundStyle(.secondary)
+            Text("\(picked.count) picked").font(.ui(.footnote)).foregroundStyle(Theme.secondary)
         }
     }
 
@@ -422,23 +417,23 @@ struct DrillScreen: View {
 
     private var row: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(PracticeText.highlighted(sentenceText, range: drill.focus, color: colors.text))
-                .font(.system(.title3, design: .serif))
+            Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+                .font(.reading(.title3))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 0) {
                 ForEach(Array((drill.cells ?? []).enumerated()), id: \.offset) { n, cell in
                     if n > 0 { Divider() }
                     HStack(spacing: 12) {
-                        Text(target: cell.label).font(.subheadline).foregroundStyle(.secondary)
+                        Text(target: cell.label).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                             .frame(width: 82, alignment: .leading)
                         if cell.given || feedback.outcome == .shown {
-                            Text(target: cell.forms.first ?? "").font(.system(.title3, design: .serif))
-                                .foregroundStyle(cell.given ? Theme.ink : Theme.error.foreground)
+                            Text(target: cell.forms.first ?? "").font(.reading(.title3))
+                                .foregroundStyle(cell.given ? Theme.ink : Theme.wrongInk)
                             Spacer()
                         } else {
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
-                                .font(.system(.title3, design: .serif))
+                                .font(.reading(.title3))
                                 .autocorrectionDisabled()
                                 #if os(iOS)
                                 .textInputAutocapitalization(.never)
@@ -446,9 +441,9 @@ struct DrillScreen: View {
                                 .focused($focusedCell, equals: cell.p)
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 44)
-                                .background(RoundedRectangle(cornerRadius: 10)
-                                    .stroke(wrongCells.contains(cell.p) ? Theme.error.foreground
-                                            : feedback.isDone ? Theme.addedBorder : Theme.borderInput, lineWidth: 1.5))
+                                .background(RoundedRectangle(cornerRadius: 14)
+                                    .stroke(wrongCells.contains(cell.p) ? Theme.wrongInk
+                                            : feedback.isDone ? Theme.buttonEdge : Theme.outline, lineWidth: 1.5))
                                 .disabled(feedback.isDone)
                                 .onSubmit { nextCell(after: cell.p) }
                                 .targetLanguage()
@@ -459,7 +454,7 @@ struct DrillScreen: View {
                 }
             }
             .padding(.horizontal, 12)
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.hairline))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Theme.hairline))
             if !feedback.isDone {
                 AccentKeys { key in
                     if let p = focusedCell { cells[p, default: ""] += key }
@@ -618,43 +613,71 @@ struct DrillScreen: View {
 
     private func panelView(_ panel: Panel) -> some View {
         let colors: Theme.Pair = switch panel.kind {
-        case .success: Theme.added
-        case .hint: Theme.warning
-        case .shown: Theme.error
+        case .success: Theme.right
+        case .hint: Theme.hint
+        case .shown: Theme.wrong
         }
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(panel.headline).font(.headline)
-            if let detail = panel.detail {
-                if panel.kind == .shown {
-                    if drill.englishOptions && drill.format == .choice && !hasGap {
-                        Text(detail).font(.body)
-                    } else {
-                        Text(target: detail).font(.system(.body, design: .serif))
-                    }
-                    if let rule = drill.rule, !isFormat(.build, .find, .row, .say) {
-                        Text(markdown: rule).font(.callout)
-                    }
-                } else {
-                    Text(markdown: detail).font(.callout)
-                }
-            }
-            if !panel.also.isEmpty && panel.kind != .hint {
-                Text("You could also say").font(.footnote.weight(.semibold)).padding(.top, 4)
-                ForEach(panel.also, id: \.self) { line in
-                    Text(target: line).font(.system(.callout, design: .serif))
-                }
-            }
+        return HStack(alignment: .top, spacing: 14) {
+            MaestroMark(width: 44)
+                // Butter and peach stay light in the dark, so the mark stays ink on them.
+                .environment(\.colorScheme, panel.kind == .hint ? scheme : .light)
+            panelText(panel)
         }
         .foregroundStyle(colors.foreground)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(colors.background, in: RoundedRectangle(cornerRadius: 14))
+        .padding(16)
+        .background(colors.background, in: RoundedRectangle(cornerRadius: 22))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("practice.feedback")
+    }
+
+    private func panelText(_ panel: Panel) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(panel.headline).font(.ui(.headline, .semibold))
+            if let detail = panel.detail {
+                if panel.kind == .shown {
+                    if drill.englishOptions && drill.format == .choice && !hasGap {
+                        Text(detail).font(.ui(.body))
+                    } else {
+                        Text(target: detail).font(.reading(.body))
+                    }
+                    if let rule = drill.rule, !isFormat(.build, .find, .row, .say) {
+                        Text(markdown: rule).font(.ui(.callout))
+                    }
+                } else {
+                    Text(markdown: detail).font(.ui(.callout))
+                }
+            }
+            if !panel.also.isEmpty && panel.kind != .hint {
+                Text("You could also say").font(.ui(.footnote, .semibold)).padding(.top, 4)
+                ForEach(panel.also, id: \.self) { line in
+                    Text(target: line).font(.reading(.callout))
+                }
+            }
+        }
     }
 }
 
 // MARK: Small controls
+
+/// How an answer to pick from looks. Right and wrong also carry a symbol or a line, never the color alone.
+enum AnswerLook { case open, picked, right, wrong }
+
+extension View {
+    func answerLook(_ look: AnswerLook, cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        let colors: (fill: Color, ink: Color, edge: Color) = switch look {
+        case .open: (Theme.background, Theme.ink, Theme.outline)
+        case .picked: (Theme.button, Theme.inkOnPeach, Theme.buttonEdge)
+        case .right: (Theme.right.background, Theme.right.foreground, Theme.buttonEdge)
+        case .wrong: (Theme.wrong.background, Theme.wrong.foreground, Theme.wrongInk)
+        }
+        return foregroundStyle(colors.ink)
+            .background(colors.fill, in: shape)
+            .overlay { shape.strokeBorder(colors.edge, lineWidth: look == .open ? 1.5 : 2).allowsHitTesting(false) }
+            .contentShape(shape)
+    }
+}
 
 /// The target language's accent keys (à è é ì ò ù for Italian), appended to the answer.
 struct AccentKeys: View {
@@ -664,9 +687,9 @@ struct AccentKeys: View {
         HStack(spacing: 6) {
             ForEach(TargetLanguage.current.accentKeys, id: \.self) { c in
                 Button { insert(c) } label: {
-                    Text(c).font(.system(.title3, design: .serif))
-                        .frame(width: 44, height: 40)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                    Text(c).font(.reading(.title3))
+                        .frame(width: 44, height: 44)
+                        .control(.rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Type \(c)")
@@ -682,11 +705,10 @@ struct TileButton: View {
     var body: some View {
         Button(action: action) {
             Text(target: title)
-                .font(.system(.title3, design: .serif))
-                .padding(.horizontal, 12)
+                .font(.reading(.title3))
+                .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.hairline))
+                .control(.rect(cornerRadius: 14))
         }
         .buttonStyle(.plain)
     }
@@ -702,15 +724,16 @@ struct FindToken: View {
     var body: some View {
         let colors: (Color, Color) = switch look {
         case .idle: (Color.clear, Theme.ink)
-        case .selected: (Theme.selectionFill, Theme.accent)
-        case .right: (Theme.added.background, Theme.added.foreground)
-        case .wrong: (Theme.error.background, Theme.error.foreground)
-        case .missed: (Color.clear, Theme.added.foreground)
+        case .selected: (Theme.button, Theme.inkOnPeach)
+        case .right: (Theme.right.background, Theme.right.foreground)
+        case .wrong: (Theme.wrong.background, Theme.wrong.foreground)
+        case .missed: (Color.clear, Theme.ink)
         }
         Button(action: action) {
             Text(title)
-                .font(.system(.title3, design: .serif).weight(look == .idle ? .regular : .semibold))
-                .underline(look == .missed)
+                .font(.reading(.title3).weight(look == .idle ? .regular : .semibold))
+                .underline(look == .missed || look == .selected || look == .right)
+                .strikethrough(look == .wrong)
                 .padding(.horizontal, 3)
                 .frame(minHeight: 44)
                 .foregroundStyle(colors.1)
@@ -740,26 +763,24 @@ struct MatchTile: View {
     let action: () -> Void
 
     var body: some View {
-        let colors: (Color, Color, Color) = switch state {
-        case .idle: (Theme.background, Theme.ink, Theme.hairline)
-        case .selected: (Theme.selectionFill, Theme.ink, Theme.accent)
-        case .matched: (Theme.added.background, Theme.added.foreground, Theme.addedBorder)
-        case .wrong: (Theme.error.background, Theme.error.foreground, Theme.error.foreground)
+        let look: AnswerLook = switch state {
+        case .idle: .open
+        case .selected: .picked
+        case .matched: .right
+        case .wrong: .wrong
         }
         Button(action: action) {
             Group {
                 if english {
-                    Text(title).font(.subheadline)
+                    Text(title).font(.ui(.subheadline))
                 } else {
-                    Text(target: title).font(.system(.body, design: .serif))
+                    Text(target: title).font(.reading(.body))
                 }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .foregroundStyle(colors.1)
-            .background(colors.0, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(colors.2, lineWidth: 1.5))
+            .answerLook(look, cornerRadius: 16)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(state == .selected ? .isSelected : [])

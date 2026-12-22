@@ -10,11 +10,13 @@ struct RememberRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            KindTag(kind: item.kind)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(target: title).font(.body.weight(.semibold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.kind.label).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                Group {
+                    if item.kind == .grammar { Text(title).font(.ui(.body, .semibold)) } else { Text(target: title).font(.reading(.body, .semibold)) }
+                }
                 if let detail {
-                    Text(detail).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    Text(detail).font(.ui(.footnote)).foregroundStyle(Theme.secondary).lineLimit(2)
                 }
             }
             Spacer(minLength: 8)
@@ -23,11 +25,11 @@ struct RememberRow: View {
     }
 }
 
-/// The Remember / Added toggle: an outlined capsule that turns green once the item is kept.
+/// The Remember / Added toggle: a peach capsule that turns to an outline with a check once the item is kept.
 struct RememberButton: View {
     let item: RememberItem
     let title: String
-    /// The screen's main action, such as "Remember this form": filled with ink until the item is kept.
+    /// The screen's main action, such as "Remember this form": larger than the button in a row.
     let action: String?
 
     @Environment(AppModel.self) private var model
@@ -53,14 +55,12 @@ struct RememberButton: View {
                 Image(systemName: isAdded ? "checkmark" : "plus").font(.caption.weight(.bold))
                 Text(isAdded ? "Added" : action ?? "Remember")
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.ui(.subheadline, .semibold))
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, action == nil ? 12 : 18)
-            .frame(minHeight: action == nil ? 32 : 44)
-            .foregroundStyle(isAdded ? Theme.added.foreground : action == nil ? Theme.ink : Theme.background)
-            .background(Capsule().fill(isAdded ? Theme.added.background : action == nil ? Color.clear : Theme.ink))
-            .overlay(Capsule().stroke(isAdded ? Theme.addedBorder : action == nil ? Theme.borderControl : Color.clear))
+            .frame(minHeight: action == nil ? 36 : 44)
+            .control(isFilled: !isAdded)
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())

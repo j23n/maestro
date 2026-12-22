@@ -45,7 +45,7 @@ struct RootView: View {
             if showsCollections {
                 TabSection("Collections") {
                     ForEach(model.library.shelves(read: [])) { shelf in
-                        Tab(shelf.pack.title, systemImage: "books.vertical", value: AppTab.collection(shelf.id)) {
+                        Tab(shelf.pack.title, image: "Sidebar/\(CollectionArt.of(shelf.id).image)", value: AppTab.collection(shelf.id)) {
                             stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
                         }
                     }
@@ -54,6 +54,7 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .appType()
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
         .onChange(of: showsCollections) { _, shown in
             // A window made narrow loses the sidebar's collections.
@@ -61,6 +62,7 @@ struct RootView: View {
         }
         .sheet(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
+                .appType()
                 .interactiveDismissDisabled()
         }
         .task {

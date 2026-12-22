@@ -63,6 +63,6 @@ final class LookUpTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ordering food or drink'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 30), "Search didn't find the phrases for ordering")
         row.tap()
-        XCTAssertTrue(app.staticTexts["WAYS TO SAY IT"].waitForExistence(timeout: 10), "The phrases didn't open")
+        XCTAssertTrue(app.staticTexts["Ways to say it"].waitForExistence(timeout: 10), "The phrases didn't open")
     }
 }

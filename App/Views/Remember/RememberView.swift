@@ -64,21 +64,26 @@ struct RememberView: View {
         let new = queue.filter { (stateByKey[$0.itemKey]?.reps ?? 0) == 0 }.count
         let counts = [queue.count > new ? "\(queue.count - new) to review" : nil, new > 0 ? "\(new) new" : nil]
             .compactMap { $0 }.joined(separator: ", ")
-        return VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(queue.count) due")
-                    .font(.system(size: 72, weight: .bold))
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                Text("\(counts). \(StepTime.phrase(StepTime.reviewing(cards: queue.count)).capitalizedFirst).")
-                    .foregroundStyle(.secondary)
+        return VStack(alignment: .leading, spacing: 22) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("\(queue.count) due")
+                        .font(.display(size: 46, relativeTo: .largeTitle))
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                    Text("\(counts). \(StepTime.phrase(StepTime.reviewing(cards: queue.count)).capitalizedFirst).")
+                        .foregroundStyle(Theme.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                MaestroMark(width: 112)
             }
-            .accessibilityElement(children: .combine)
             Button("Review") { reviewing = true }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("remember.review")
         }
-        .padding(.vertical, 30)
+        .padding(20)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 28))
     }
 
     // MARK: After the review
@@ -86,14 +91,14 @@ struct RememberView: View {
     @ViewBuilder private func done(_ cards: [Card], stateByKey: [String: ScheduleState]) -> some View {
         let reviewed = reviewedToday(cards)
         VStack(alignment: .leading, spacing: 6) {
-            Text(reviewed.isEmpty ? "Nothing due" : "Done for today").font(.largeTitle.bold())
+            Text(reviewed.isEmpty ? "Nothing due" : "Done for today").font(.display(.title2))
             if let next = nextCards(cards, stateByKey: stateByKey) {
-                Text("Next cards \(next)").foregroundStyle(.secondary)
+                Text("Next cards \(next)").foregroundStyle(Theme.secondary)
             }
         }
         if !reviewed.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionLabel("Reviewed today")
+                SectionTitle("Reviewed today")
                 VStack(spacing: 0) {
                     ForEach(reviewed) { card in
                         CardRow(card: card, showsAnswer: true, when: stateByKey[card.itemKey].map { ReviewQueue.day(of: $0.due) })
@@ -125,18 +130,18 @@ struct RememberView: View {
 
     private func kinds(_ cards: [Card]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("Your cards")
+            SectionTitle("Your cards")
             VStack(spacing: 0) {
                 ForEach(ItemKind.allCases, id: \.self) { kind in
                     NavigationLink(value: Route.cards(kind)) {
                         HStack(spacing: 12) {
-                            Text(kind.plural).font(.headline).foregroundStyle(Theme.ink)
+                            Text(kind.plural).font(.ui(.headline, .semibold)).foregroundStyle(Theme.ink)
                             Spacer(minLength: 0)
-                            Text("\(cards.filter { $0.kind == kind.rawValue }.count)").monospacedDigit().foregroundStyle(Color.secondary)
+                            Text("\(cards.filter { $0.kind == kind.rawValue }.count)").monospacedDigit().foregroundStyle(Theme.secondary)
                             RowChevron()
                         }
                         .frame(minHeight: 56)
-                        .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -167,8 +172,8 @@ struct CardListView: View {
         let hidden = cards.filter { due.contains($0.itemKey) }.count
         List {
             Text(intro(hidden: hidden, isEmpty: cards.isEmpty))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.ui(.subheadline))
+                .foregroundStyle(Theme.secondary)
                 .listRowSeparator(.hidden)
             ForEach(cards.filter { !due.contains($0.itemKey) }) { card in
                 row(card, state: stateByKey[card.itemKey])
@@ -224,10 +229,10 @@ private struct CardRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            CollectionSwatch(textID: card.sourceTextID).padding(.top, 2)
+            SourceTile(textID: card.sourceTextID).padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(CardText.sentence(card, model: model))
-                    .font(.system(.title3, design: .serif))
+                    .font(.reading(.title3))
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -235,10 +240,10 @@ private struct CardRow: View {
                         Text(answer).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                     }
-                    if let when { Text(when).foregroundStyle(Color.secondary).layoutPriority(1) }
+                    if let when { Text(when).foregroundStyle(Theme.secondary).layoutPriority(1) }
                 }
-                .font(.subheadline)
-                .foregroundStyle(Color.secondary)
+                .font(.ui(.subheadline))
+                .foregroundStyle(Theme.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -293,8 +298,9 @@ extension [Card] {
         }
     }
 
-    /// The sentence the card came from, its item in bold and in `color`. A card without a sentence shows its item.
-    static func sentence(_ card: Card, color: Color? = nil, model: AppModel) -> AttributedString {
+    /// The sentence the card came from, its item in bold, or marked for a review. A card without a sentence shows
+    /// its item.
+    static func sentence(_ card: Card, isMarked: Bool = false, model: AppModel) -> AttributedString {
         guard !card.sentenceText.isEmpty else {
             let title = title(card, model: model)
             return card.kind == ItemKind.grammar.rawValue ? AttributedString(title) : AttributedString(target: title)
@@ -302,8 +308,7 @@ extension [Card] {
         var a = AttributedString(target: card.sentenceText)
         for r in UTF16Range.list(from: card.highlightRanges) {
             if let range = Range(NSRange(location: r.start, length: r.length), in: a) {
-                a[range].inlinePresentationIntent = .stronglyEmphasized
-                if let color { a[range].foregroundColor = color }
+                if isMarked { a.highlight(range) } else { a[range].inlinePresentationIntent = .stronglyEmphasized }
             }
         }
         return a

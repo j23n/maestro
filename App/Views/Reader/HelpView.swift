@@ -22,34 +22,35 @@ struct HelpView: View {
                 if !help.splits.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(help.splits, id: \.self) { split in
-                            Text(target: split).font(.system(.body, design: .serif))
+                            Text(target: split).font(.reading(.body))
                         }
                     }
                 }
                 if let noteText {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if let first = help.grammarIDs.first {
-                            Text(model.grammarTitle(first)).font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.info.foreground)
+                    HStack(alignment: .center, spacing: 14) {
+                        MaestroMark(width: 46)
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let first = help.grammarIDs.first {
+                                Text(model.grammarTitle(first)).font(.ui(.subheadline, .semibold))
+                            }
+                            Text(markdown: noteText).font(.ui(.subheadline))
                         }
-                        Text(markdown: noteText).font(.subheadline)
                     }
-                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.info.background, in: RoundedRectangle(cornerRadius: 12))
                 }
                 if showsTranslation, !help.sentenceTranslation.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         SectionLabel("Sentence")
-                        Text(help.sentenceTranslation).font(.subheadline).foregroundStyle(.secondary)
+                        Text(help.sentenceTranslation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                     }
                 }
                 if !help.items.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionLabel("Remember")
+                    VStack(spacing: 0) {
                         ForEach(help.items) { item in
                             let text = item.rowText(model: model)
                             RememberRow(item: item, title: text.title, detail: text.detail)
+                                .padding(.vertical, 6)
+                                .overlay(alignment: .top) { Rectangle().fill(Theme.hairline).frame(height: 1) }
                         }
                     }
                 }
@@ -70,16 +71,15 @@ struct HelpView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(spacing: 10) {
                 Text(target: help.surface)
-                    .font(.system(size: 26, weight: .semibold, design: .serif))
+                    .font(.reading(.title, .semibold))
                 Button {
                     model.speech.say(help.surface)
                 } label: {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .frame(width: 44, height: 44)
+                    Image(systemName: "play.fill")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(RoundButtonStyle())
                 .accessibilityLabel("Play \(help.surface)")
                 Spacer()
                 if !inSheet {
@@ -93,12 +93,12 @@ struct HelpView: View {
                 }
             }
             if let gloss = help.gloss {
-                Text(gloss).font(.title3)
+                Text(gloss).font(.ui(.title3))
             }
             if let headword = help.headword {
                 Text("\(Text(target: headword).bold())\(help.analysis.map { " · \($0)" } ?? "")")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.subheadline))
+                    .foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -110,8 +110,8 @@ struct HelpView: View {
                 ForEach(help.otherReadings) { reading in
                     NavigationLink(value: Route.entry(reading.lemma.id)) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text("\(Text(target: reading.lemma.headword).font(.system(.body, design: .serif).weight(.semibold)))  \(Text(reading.lemma.posLabel).font(.footnote).foregroundStyle(.secondary))")
-                            Text(reading.lemma.firstGloss).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            Text("\(Text(target: reading.lemma.headword).font(.reading(.body, .semibold)))  \(Text(reading.lemma.posLabel).font(.ui(.footnote)).foregroundStyle(Theme.secondary))")
+                            Text(reading.lemma.firstGloss).font(.ui(.footnote)).foregroundStyle(Theme.secondary).lineLimit(1)
                             Spacer(minLength: 0)
                         }
                         .frame(minHeight: 44)
@@ -149,7 +149,7 @@ struct HelpView: View {
         HStack {
             Label(title, systemImage: systemImage)
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.secondary)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
