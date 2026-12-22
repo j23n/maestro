@@ -13,11 +13,19 @@ public struct PackNews: Sendable {
         self.baseline = baseline
     }
 
-    /// The versions to start from when a device has none saved. Someone who used the app before versions
-    /// existed has seen each pack's first release; for anyone else, nothing is new yet.
+    /// The first releases, which listed every text of the app at the time, are dated before this day.
+    static let firstReleasesEnd = "2026-12-01"
+
+    /// The versions to start from when a device has none saved. For a new learner nothing is new yet.
+    /// Someone who used the app before it kept versions has seen the first releases, and only those: a
+    /// pack that came later stays out, so all of it is new.
     public static func firstBaseline(for library: PackLibrary, usedBefore: Bool) -> [String: Int] {
-        Dictionary(library.packs.map { ($0.id, usedBefore ? min($0.version, 1) : $0.version) },
-                   uniquingKeysWith: { first, _ in first })
+        let packs = usedBefore
+            ? library.packs.compactMap { pack in
+                pack.releases.last { $0.date < firstReleasesEnd }.map { (pack.id, $0.version) }
+            }
+            : library.packs.map { ($0.id, $0.version) }
+        return Dictionary(packs, uniquingKeysWith: { first, _ in first })
     }
 
     public func isNew(_ entry: PackText, on date: Date, calendar: Calendar = .current) -> Bool {

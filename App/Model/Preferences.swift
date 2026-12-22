@@ -56,6 +56,9 @@ import SRSKit
 
     var onboarded: Bool { didSet { local.set(onboarded, forKey: "onboarded") } }
     let deviceID: String
+    /// Whether the learner already used the app when it began to keep pack baselines. Decided at the first
+    /// launch that keeps them, so a language opened much later still starts from the right versions.
+    let usedBeforeBaselines: Bool
 
     init() {
         func value<T>(_ key: String) -> T? {
@@ -83,7 +86,14 @@ import SRSKit
         sessionShort = value("sessionShort") ?? true
         let off: String = value("sessionOff") ?? ""
         sessionOff = Set(off.split(separator: ",").map(String.init))
-        onboarded = UserDefaults.standard.bool(forKey: "onboarded")
+        let wasOnboarded = UserDefaults.standard.bool(forKey: "onboarded")
+        onboarded = wasOnboarded
+        if let known = UserDefaults.standard.object(forKey: "usedBeforeBaselines") as? Bool {
+            usedBeforeBaselines = known
+        } else {
+            UserDefaults.standard.set(wasOnboarded, forKey: "usedBeforeBaselines")
+            usedBeforeBaselines = wasOnboarded
+        }
         if let id = UserDefaults.standard.string(forKey: "deviceID") {
             deviceID = id
         } else {

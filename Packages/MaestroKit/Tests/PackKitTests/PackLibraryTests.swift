@@ -96,6 +96,20 @@ struct MemoryPackSource: PackSource {
         #expect(new([:], on: february) == ["a-01", "a-02"], "a pack the learner didn't have is new as a whole")
         #expect(new(["a": 1], on: april).isEmpty, "two months later it isn't new")
         #expect(PackNews.firstBaseline(for: library, usedBefore: false) == ["a": 2])
-        #expect(PackNews.firstBaseline(for: library, usedBefore: true) == ["a": 1])
+    }
+
+    /// Someone who had the app before it kept versions: the texts it had then aren't new, later ones are.
+    @Test func earlierLearnersStartFromTheFirstReleases() throws {
+        func pack(_ id: String, _ dates: [String]) throws -> MemoryPackSource {
+            let releases = dates.enumerated().reversed().map { #"{"version": \#($0 + 1), "date": "\#($1)", "note": ""}"# }
+            let json = """
+            {"id": "\(id)", "title": "\(id)", "level": "A1", "formatVersion": 2, "version": \(dates.count), "language": "it",
+             "translationLanguage": "en", "releases": [\(releases.joined(separator: ","))], "texts": []}
+            """
+            return MemoryPackSource(try #require(PackManifest.decode(Data(json.utf8))))
+        }
+        let library = PackLibrary(sources: [try pack("old", ["2026-10-31", "2026-12-22"]), try pack("festive", ["2026-12-22"])])
+        #expect(PackNews.firstBaseline(for: library, usedBefore: true) == ["old": 1])
+        #expect(PackNews.firstBaseline(for: library, usedBefore: false) == ["old": 2, "festive": 1])
     }
 }

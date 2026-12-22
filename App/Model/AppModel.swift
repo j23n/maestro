@@ -159,7 +159,7 @@ struct LanguageContent {
     /// that only later releases count as new.
     private func saveBaseline() {
         guard prefs.packBaseline(for: language) == nil, !library.packs.isEmpty else { return }
-        prefs.setPackBaseline(PackNews.firstBaseline(for: library, usedBefore: prefs.onboarded), for: language)
+        prefs.setPackBaseline(PackNews.firstBaseline(for: library, usedBefore: prefs.usedBeforeBaselines), for: language)
     }
 
     /// IDs of the texts for this time of year, such as the winter texts in December.
