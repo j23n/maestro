@@ -163,7 +163,7 @@ struct CardListView: View {
     var body: some View {
         let cards = allCards.kept(in: model.language).filter { $0.kind == kind.rawValue }
         let stateByKey = Dictionary(states.map { ($0.itemKey, $0) }, uniquingKeysWith: { a, _ in a })
-        let due = Set(store.queue().map(\.itemKey))
+        let due = dueToday(stateByKey)
         let hidden = cards.filter { due.contains($0.itemKey) }.count
         List {
             Text(intro(hidden: hidden, isEmpty: cards.isEmpty))
@@ -179,6 +179,15 @@ struct CardListView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
         #endif
+    }
+
+    /// The cards in today's review, and those that come back later today.
+    private func dueToday(_ stateByKey: [String: ScheduleState]) -> Set<String> {
+        let calendar = Calendar.current
+        let later = stateByKey.values.filter {
+            $0.reps > 0 && ($0.due < .now || calendar.isDateInToday($0.due))
+        }
+        return Set(store.queue().map(\.itemKey)).union(later.map(\.itemKey))
     }
 
     private func intro(hidden: Int, isEmpty: Bool) -> String {
