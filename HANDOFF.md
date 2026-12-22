@@ -63,7 +63,7 @@ Decided 2026-12-22, from the structure mocks. **Not built yet:** until it is, th
   - A short "why this form" note when there is a grammar point (e.g. "future in the past: condizionale passato after a past verb, where English says *would*").
   - **Remember** rows, one per item that can be kept: Word (`andare`, to go), Verb form (`saremmo andati`, cond. passato, noi), Grammar (`Future in the past`). Each toggles Remember / Added.
   - Links: open the verb page, open the dictionary entry.
-- Read aloud and text-size controls in the reader toolbar. The questions are the first part of Practise (3.9). The end of the text has one button, "Practise this text"; tapping it marks the text read.
+- Read aloud and text-size controls in the reader toolbar. The questions are the first part of Practise (3.9). The end of the text has one button, "Practise this text"; reaching the end is what marks the text read, whether or not the learner taps it.
 
 ### 3.2 Dictionary
 
@@ -125,7 +125,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 ### 3.5 Texts
 
-- Every text appears once, in its collection's row. A collection in season (its texts' `window`, section 6.3) comes first. A level filter (All, A1, A2, B1, B2) sits above the rows.
+- Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows.
 - A text's cover is its own first sentence on its collection's colour (section 7), with the title, the level and a check once it's read. Covers are wide enough that the sentence rarely breaks into more than three lines.
 - Tapping a text opens its page (3.11). Text titles are searched in Look up (3.3).
 - "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
@@ -153,7 +153,7 @@ Multiple choice and yes/no/not stated per text, in Italian with an English toggl
 Decided 2026-11-02 as a grammar practice set; widened to sessions on 2026-11-05, from the session mocks (section 4). Since 2026-12-22 it is one step of a text's page (3.11) and has no plan, length setting or stage switches of its own. The reader stays clean; the drills come after it, on their own screens. Every drill uses the text's own sentences.
 
 - **Where.** Practise opens from a text's page, from the button at the end of the text, and from Today's Review (3.10). A text opened from elsewhere (a dictionary example, a grammar page, "Show in text") opens the reader, whose last button leads to Practise too.
-- **Flow.** The parts run in order and start at the first one not done yet. The part's name is the heading, a bar at the top shows all the parts, Skip moves to the next part, and closing keeps what was done. A skipped part isn't counted as done. A part the text has nothing for is left out. The first time through uses each part's `core` drills, or its first two; "Practise again" uses every drill.
+- **Flow.** The parts run in order and start at the first one neither finished nor skipped. The part's name is the heading, a bar at the top shows all the parts, Skip moves to the next part, and closing keeps what was done. Practise is done once every part was finished or skipped; a skipped part gets no check and isn't counted in "3 of 5 parts done". A part the text has nothing for is left out. The first time through uses each part's `core` drills, or its first two; "Practise again" is offered from then on. It runs every part with every drill.
 - **Parts,** in this order: Questions (the comprehension questions, section 3.7), Words (up to six new words: their sense in context, matching to English, recall from an English cue, dictation), Grammar (the point the text introduces, then up to two earlier points marked Review), Verbs (find the verbs of a tense, fill a tense's row, switch the person, recall the infinitive), Say it (dialogue texts: pick or type what to say for a communicative function, then a role-play). Drills from earlier texts come back in Today's Review (3.10). Each part opens with a short intro: the Grammar part's shows the point's summary and the text's sentences that carry it.
 - **Grammar comes first.** No drill on the introduced point comes before its intro. Such a drill in the Words part moves to Verbs, and when Grammar is skipped, the next part that drills the point opens with the point's intro instead.
 - **Formats.** `choice` (2 to 4 options, keys 1 to 4 on a keyboard; English options for meanings), `gap` (typed, with accent keys à è é ì ò ù), `listen` (hear a word and type it, with a slower replay), `match` (2 to 4 pairs), `build` (word tiles in order, one distractor at most), `find` (tap every token of a kind in a few lines), `row` (type the missing cells of a tense's row), `say` (an open answer to an English cue), `roleplay` (the learner takes one speaker's turns, picking a reply chip or typing one, with the turns' goals ticked off). Options appear in a seeded shuffle (FNV-1a 64 + SplitMix64 over text, drill and round) of an order the build makes independent of the answer. Word tiles and match pairs are given in answer order, so they never appear in that order.
@@ -169,13 +169,18 @@ Decided 2026-11-02 as a grammar practice set; widened to sessions on 2026-11-05,
 
 The app opens here. The page has two parts and stays short on purpose.
 
-- **Next lesson.** One card: the text's first sentence, title, level and about how long it takes, with Start. A text the learner has begun but not finished reading comes first, and the button says Continue. Otherwise it is an unread text at the learner's level that is a good fit (90 to 97% known words), from a collection in season when there is one. The card opens the text's page (3.11).
+- **Next lesson.** One card: the text's first sentence, title, level and about how long it takes, with Start. The card opens the text's page (3.11). It picks the first of these that exists, so it is never empty:
+  1. A text begun but not finished; the button says Continue.
+  2. An unread text at the learner's level that is a good fit (90 to 97% known words), one in season first.
+  3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the collection's own order.
+  4. The same two picks one level up, then further up, then down.
+  5. With every text read, the one read longest ago, with "Read again".
 - **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due.
 
 | Row | What it holds | When it shows |
 | --- | --- | --- |
 | Vocabulary | The Remember cards due, of all three kinds (3.4) | A card is due |
-| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | A text was read at least five days ago and its questions haven't been answered since; the one left longest comes first |
+| Comprehension | The questions of one text read earlier (3.7). After an answer it shows the sentence that proves it | Five days after a text's questions were last answered (or after it was read, if they never were), and once more 30 days after that; the one left longest comes first |
 | Conversation | Talk about one text read earlier (3.11) | A read text hasn't been talked about, on a device that has Talk |
 | Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`) |
 
@@ -195,7 +200,7 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 
 - A finished step has a check. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
-- **Talk** is designed separately (the proposal: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). Until it ships, and on a device that can't run it, its step and Today's Conversation row are absent. The scripted role-play stays in Practise, on every device.
+- **Talk** is designed separately (the proposal: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). Until it ships, and on a device that can't run it, its step and Today's Conversation row are absent. Where its model runs is part of that design: until it is decided and written here, offline first and the rule that no LLM runs in the app (6.3) both stand. The scripted role-play stays in Practise, on every device.
 - What was done is kept in `StepLog` (section 5.1).
 
 ## 4. Screen inventory (mocks)
@@ -353,14 +358,15 @@ What the learner did with a text (section 3.11) is a log in the local store too,
     var id: UUID = UUID()
     var textID: String = ""
     var step: String = ""               // read, listen, questions, words, grammar, verbs, say, talk
-    var at: Date = Date.now             // when it was finished; a skipped part writes nothing
+    var skipped: Bool = false           // a part of Practise passed over with Skip
+    var at: Date = Date.now             // when it was finished or skipped
     var tzOffsetMinutes: Int = 0
     var deviceID: String = ""
     var language: String = "it"
 }
 ```
 
-That a text was read, and its answers, still sync through `TextProgress`, so a text read on another device has its check here. How often it was read, and its other steps, are per device for now.
+That a text was read, and its answers, still sync through `TextProgress`, so a text read on another device has its check here. The synced answers also decide whether Practise's Questions part is done; its `StepLog` entries only say whether it was skipped, and how often Today's Comprehension brought it back. How often a text was read, and its other steps, are per device for now.
 
 Preferences (level, text size, new items per day, reminder) and the FSRS parameters go in `NSUbiquitousKeyValueStore`. The new structure no longer reads `sessionShort` and `sessionOff`; their keys stay reserved.
 
@@ -426,8 +432,8 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 - Free text on a token is limited to `gloss` (meaning in this context) and `note` (a remark for the learner).
 - **Units** (`units[]`) cover multi-token forms and phrases: `tokens` are 0-based token indices and need not be adjacent (*non l'**ho** mai **visto***). A token belongs to at most one unit; tapping any token in a unit opens the unit's help.
 - Each sentence has an English translation. Each text has questions with `optionsEN` for the English toggle and `answerSentences` (one or more sentence IDs).
-- Each text has `drills` (section 3.9), written by the build: `id` (`d<n>`), `key` (stable across builds), `strand` (`words`, `grammar`, `verbs`, `say`), `core` (used the first time through), `kind` (`choice`, `gap`, `listen`, `match`, `build`, `find`, `row`, `say`, `roleplay`; the app skips kinds it doesn't know), `recipe`, `topic`, `sentence`, `prompt`, and per kind `before`/`after`/`r` (the gap and its UTF-16 range in the sentence), `focus` (the word to look at when there's no gap), `cue`, `options`, `optionLang`, `answers`, `accept` (open-answer patterns), `also` (other ways to say it), `near` (wrong answers keyed by their folded form, each with a hint), `hint`, `rule`, `pairs`, `tiles`, `distractors`, `translation`, `recycled`, `lemma`, `function`, `label`, `speak`, `sentences` and `targets` (a find drill's lines and tokens), `cells` and `tense` (a row), and `speaker`, `other`, `goals` and `turns` (a role-play). Texts also list their `newWords`, `verbs` and `functions` for the stage intros. The build fails when a gap doesn't rebuild its sentence, an answer is missing from the options, a build drill's answer doesn't use exactly its tiles, two drills share a key, or a sentence's `@fn` names an unknown function.
-- Manifest: `id` (the collection, `de:alltag` in German, so IDs are unique across languages), `formatVersion` (the manifest's schema, now 2), `version` (the newest release), `releases` (version, date, note), and per text its lemmas with their counts, `since` (the version that added it), `status` and `format` (the text file format it needs, now 1). Library ranking, "Good fit" and Known % read the lemma counts from the manifests, so a pack needs nothing from the database but its entries.
+- Each text has `drills` (section 3.9), written by the build: `id` (`d<n>`), `key` (stable across builds), `strand` (`words`, `grammar`, `verbs`, `say`), `core` (used the first time through), `kind` (`choice`, `gap`, `listen`, `match`, `build`, `find`, `row`, `say`, `roleplay`; the app skips kinds it doesn't know), `recipe`, `topic`, `sentence`, `prompt`, and per kind `before`/`after`/`r` (the gap and its UTF-16 range in the sentence), `focus` (the word to look at when there's no gap), `cue`, `options`, `optionLang`, `answers`, `accept` (open-answer patterns), `also` (other ways to say it), `near` (wrong answers keyed by their folded form, each with a hint), `hint`, `rule`, `pairs`, `tiles`, `distractors`, `translation`, `recycled`, `lemma`, `function`, `label`, `speak`, `sentences` and `targets` (a find drill's lines and tokens), `cells` and `tense` (a row), and `speaker`, `other`, `goals` and `turns` (a role-play). Texts also list their `newWords`, `verbs` and `functions` for the part intros. The build fails when a gap doesn't rebuild its sentence, an answer is missing from the options, a build drill's answer doesn't use exactly its tiles, two drills share a key, or a sentence's `@fn` names an unknown function.
+- Manifest: `id` (the collection, `de:alltag` in German, so IDs are unique across languages), `formatVersion` (the manifest's schema, now 2), `version` (the newest release), `releases` (version, date, note), and per text its lemmas with their counts, `since` (the version that added it), `status` and `format` (the text file format it needs, now 1). Today's next lesson and Known % read the lemma counts from the manifests, so a pack needs nothing from the database but its entries.
 - **Releases.** `content/<lang>/texts/<collection>/pack.yaml` names the pack and lists its releases, newest first: `version`, `date`, `note`, and the texts it `adds`, `changes` and `drops`. A text ships only once a release adds it; TestFlight archives leave the others out, and fail when a released text was edited or deleted without a new release; other builds warn, and show unreleased texts labeled Unreleased. `make release PACK=inverno` writes the next entry (its texts limited with `TEXTS=`, its note given with `NOTE=`), and refuses a text with a word the dictionary doesn't know unless `ALLOW_UNLINKED=1`. Being released and being reviewed are separate: a draft can go to TestFlight, and a build with `APPSTORE=1` fails while a released text is a draft.
 - **Sources.** The app reads packs through `PackLibrary` from a list of `PackSource`s: the bundle today, downloads later. The highest version of a pack wins, wherever it is. A text this app can't read (a newer `format`, or a grammar topic it has no page for) comes from the newest older copy it can read, and without one Texts lists it under "Needs a newer app". A text the highest version dropped is gone; Remember cards keep their snapshot. The dictionary, grammar pages and functions always ship with the app.
 - **New texts.** Texts shows the ones released after the pack versions the learner started with (kept per device; for someone who used the app before it kept them, the first releases of 2026) as New, until they're opened or their release is 60 days old. What's new, in Settings, lists every release.
@@ -523,7 +529,7 @@ Look: quiet, text first, black on white. Colour says which collection a text bel
 - **Less on a screen.** One main button per screen, no rows of chips that repeat what a list says, and a label on anything the learner could ask "what is this?" about. Levels are plain text.
 - The tokens below are what the app uses today. They change with the new structure, in `design/tokens.json` first.
 - Colour tokens: `design/tokens.json`. Key ones: ink `#17181A`, secondary `#4A4E55`, tertiary `#5B5F66`, hairline `#E4E5E8`, accent `#2251CC`, selection `#DCE5FF`, added `#E7F3EC`/`#1D5A35`, irregular form `#9A4300`.
-- Kind tags: Word gray, Verb form teal, Grammar blue. Level badges: A1 green, A2 teal, B1 blue, B2 purple.
+- Kind tags: Word gray, Verb form teal, Grammar blue. Until the new structure is built, level badges: A1 green, A2 teal, B1 blue, B2 purple.
 - Touch targets ≥ 44 pt on iPhone/iPad. Dynamic Type, VoiceOver labels on every icon button, Italian text marked `it-IT` so VoiceOver pronounces it.
 - Dark mode: Today is mocked (background `#111214`, ink `#F2F2F0`, controls inverted); the other screens follow it.
 
@@ -532,7 +538,7 @@ Look: quiet, text first, black on white. Colour says which collection a text bel
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | 1 Foundations | Content DB pipeline, app shell on 3 platforms, SwiftData model, lookup cascade | Any word form looks up offline on all 3 devices |
-| 2 Core loop | Dictionary + entry, Reference home, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
+| 2 Core loop | Dictionary + entry, Look up, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
 | 3 Read + listen | Pack format + authoring tool, library, reader with tap-for-help, questions, Listen + player, starter texts | TestFlight with native-reviewed texts |
 | New structure | Today, Texts, a text's page, Remember and Look up as in 2.1; Talk follows on its own | Every feature of the old tabs is reachable in the new ones, on all 3 platforms |
 | 4 Launch v1.0 | Apple-hosted packs, onboarding, settings, widgets and App Intents, accessibility | Passes App Review; CloudKit schema in Production |
