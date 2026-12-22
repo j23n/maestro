@@ -58,18 +58,20 @@ struct ReaderView: View {
         .accessibilityIdentifier("reader")
         .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: ScrollReading.self) { geo in
-            let height = geo.contentSize.height - geo.containerSize.height
-            guard height > 0 else { return ScrollReading(fraction: 1, height: 0) }
-            return ScrollReading(fraction: min(1, max(0, (geo.contentOffset.y + geo.contentInsets.top) / height)), height: height)
+            ScrollReading(offset: max(0, geo.contentOffset.y + geo.contentInsets.top),
+                          height: max(0, geo.contentSize.height - geo.containerSize.height),
+                          isLaidOut: geo.contentSize.height > 0)
         } action: { _, new in
+            guard new.isLaidOut else { return }
             if let start = resumeAt, !new.fitsScreen {
                 resumeAt = nil
                 scrollPosition.scrollTo(y: start * new.height)
                 return
             }
             scrolled = new
-            // While the text is laid out it can seem to fit the screen, so that only counts on leaving.
-            if !new.fitsScreen && new.fraction >= 0.98 { scrolledToEnd = true }
+            // While the text is laid out its end can seem to be on the screen, so before any scrolling that only
+            // counts on leaving.
+            if new.offset > 0 && new.isAtEnd { scrolledToEnd = true }
         }
         .environment(\.openURL, OpenURLAction { url in
             open(url, in: text)
@@ -177,7 +179,7 @@ struct ReaderView: View {
     private func saveProgress() {
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
         guard let scrolled else { return }
-        if scrolledToEnd || scrolled.fitsScreen {
+        if scrolledToEnd || scrolled.isAtEnd {
             guard !isLogged else { return }
             isLogged = true
             store.finishReading(textID: textID)
@@ -243,11 +245,19 @@ struct ReaderView: View {
 
 /// How far down the text the reader is.
 private struct ScrollReading: Equatable {
-    /// 0 at the top, 1 at the end.
-    let fraction: Double
-    /// How far the text can scroll.
+    /// How far the text is scrolled, in points.
+    let offset: Double
+    /// How far it can scroll; 0 when it fits the screen.
     let height: Double
+    /// False before the text has a size. A text that fits the screen would otherwise read the same before and
+    /// after, and never be reported.
+    let isLaidOut: Bool
+
     var fitsScreen: Bool { height <= 0 }
+    /// 0 at the top, 1 at the end.
+    var fraction: Double { fitsScreen ? 1 : min(1, offset / height) }
+    /// Whether only the button after the text can still be below the screen's edge.
+    var isAtEnd: Bool { height - offset <= 60 }
 }
 
 /// Where tapped-word help appears, in the reader and on the reference pages: a sheet on the iPhone (and the iPad in compact width), an
