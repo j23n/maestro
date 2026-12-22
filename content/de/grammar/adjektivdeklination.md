@@ -5,7 +5,7 @@ order: 180
 ---
 ## When it's used
 
-After *sein*, *werden* or *bleiben*, adjectives take no ending: *Der Wein ist gut.* Before a noun they always do: *der gute Wein, ein guter Wein, guter Wein.*
+After *sein*, *werden* or *bleiben*, adjectives take no ending: *Der Wein ist gut.* (The wine is good.) Before a noun they always do: *der gute Wein, ein guter Wein, guter Wein.* (the good wine, a good wine, good wine.)
 
 ## How it's formed
 

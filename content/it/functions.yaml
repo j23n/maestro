@@ -7,251 +7,323 @@
 # name     what the learner does, in English, as drills show it
 # goal     the same as a role-play goal, an imperative
 # label    the function's name in Italian
+# situation  the heading the Reference tab lists it under (functions.py, SITUATIONS)
 # source   the Profilo's area
 # phrases  a few common ways to say it, separated by " | "
+# english  the phrases in English, in the same order, separated by " | "
 functions:
 - id: greet
   level: A1
   name: Greeting someone
   goal: Say hello
   label: salutare
+  situation: Greetings and thanks
   source: Profilo A1, funzioni sociali
   phrases: Ciao! | Buongiorno! | Buonasera! | Salve!
+  english: Hi! | Good morning! | Good evening! | Hello!
 - id: say-goodbye
   level: A1
   name: Saying goodbye
   goal: Say goodbye
   label: congedarsi
+  situation: Greetings and thanks
   source: Profilo A1, funzioni sociali
   phrases: Ciao, a presto! | Arrivederci! | Buona giornata! | A domani!
+  english: Bye, see you soon! | Goodbye! | Have a nice day! | See you tomorrow!
 - id: thank
   level: A1
   name: Thanking someone
   goal: Say thank you
   label: ringraziare
+  situation: Greetings and thanks
   source: Profilo A1, funzioni sociali
   phrases: Grazie! | Grazie mille! | Grazie, molto gentile.
+  english: Thanks! | Thanks a lot! | Thank you, very kind.
 - id: reply-thanks
   level: A1
   name: Answering thanks
   goal: Answer the thanks
   label: rispondere a un ringraziamento
+  situation: Greetings and thanks
   source: Profilo A1, funzioni sociali
   phrases: Prego! | Di niente. | Figurati!
+  english: You're welcome! | It's nothing. | Don't mention it!
 - id: order
   level: A1
   name: Ordering food or drink
   goal: Order
   label: ordinare
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Un caffè, per favore. | Vorrei un cornetto. | Per me un'acqua, grazie.
+  english: A coffee, please. | I'd like a croissant. | A water for me, thanks.
 - id: offer-service
   level: A1
   name: Asking what someone would like
   goal: Ask what they'd like
   label: offrire un servizio
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Cosa prende? | Desidera? | Posso aiutarla?
+  english: What will you have? | What would you like? | Can I help you?
 - id: ask-price
   level: A1
   name: Asking the price
   goal: Ask the price
   label: chiedere il prezzo
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Quanto costa? | Quanto viene? | Quant'è?
+  english: How much does it cost? | How much is it? | How much is that altogether?
 - id: say-price
   level: A1
   name: Saying the price
   goal: Say the price
   label: dire il prezzo
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Sono tre euro. | Costa dieci euro. | Fa cinque euro e venti.
+  english: It's three euros. | It costs ten euros. | That's five euros twenty.
 - id: give-something
   level: A1
   name: Handing something over
   goal: Hand it over
   label: porgere qualcosa
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Ecco a lei. | Ecco qua. | Tenga.
+  english: Here you are. | Here it is. | Here, take it.
 - id: ask-choice
   level: A1
   name: Offering a choice
   goal: Offer a choice
   label: proporre una scelta
+  situation: In a café or shop
   source: Profilo A1, funzioni pratiche
   phrases: Normale o macchiato? | Rosso o bianco? | Qui o da portare via?
+  english: Plain or with a dash of milk? | Red or white? | For here or to take away?
 - id: state-preference
   level: A1
   name: Saying what you prefer
   goal: Say what you prefer
   label: esprimere una preferenza
+  situation: In a café or shop
   source: Profilo A1, funzioni personali
   phrases: Preferisco il tè. | Per me rosso, grazie. | Meglio di no.
+  english: I prefer tea. | Red for me, thanks. | Better not.
 - id: ask-plans
   level: A1
   name: Asking about someone's plans
   goal: Ask about their plans
   label: chiedere dei programmi
+  situation: Making plans
   source: Profilo A1, funzioni sociali
   phrases: Che cosa fai stasera? | Sei libero domani? | Hai programmi per sabato?
+  english: What are you doing tonight? | Are you free tomorrow? | Do you have plans for Saturday?
 - id: say-unsure
   level: A1
   name: Saying you're not sure
   goal: Say you're not sure
   label: esprimere incertezza
+  situation: Making plans
   source: Profilo A1, funzioni personali
   phrases: Non so ancora. | Forse. | Non lo so.
+  english: I don't know yet. | Maybe. | I don't know.
 - id: invite
   level: A1
   name: Inviting someone
   goal: Invite them
   label: invitare
+  situation: Making plans
   source: Profilo A1, funzioni sociali
   phrases: Vieni con me? | Ti va di venire? | Perché non vieni anche tu? | Vieni alla festa?
+  english: Are you coming with me? | Do you feel like coming? | Why don't you come too? | Are you coming to the party?
 - id: accept
   level: A1
   name: Accepting
   goal: Accept
   label: accettare
+  situation: Making plans
   source: Profilo A1, funzioni sociali
   phrases: Volentieri! | Sì, certo! | Con piacere! | Perché no?
+  english: Gladly! | Yes, of course! | With pleasure! | Why not?
 - id: decline
   level: A1
   name: Saying no politely
   goal: Say no politely
   label: rifiutare
+  situation: Making plans
   source: Profilo A1, funzioni sociali
   phrases: Mi dispiace, non posso. | Grazie, ma sono impegnato. | Purtroppo no.
+  english: I'm sorry, I can't. | Thanks, but I'm busy. | Unfortunately not.
 - id: ask-time
   level: A1
   name: Asking when something happens
   goal: Ask what time
   label: chiedere l'ora
+  situation: Making plans
   source: Profilo A1, funzioni pratiche
   phrases: A che ora comincia? | A che ora ci vediamo? | Quando apre?
+  english: What time does it start? | What time shall we meet? | When does it open?
 - id: say-time
   level: A1
   name: Saying when something happens
   goal: Say what time
   label: dire l'ora
+  situation: Making plans
   source: Profilo A1, funzioni pratiche
   phrases: Alle nove. | Verso le otto. | A mezzanotte.
+  english: At nine. | Around eight. | At midnight.
 - id: ask-why
   level: A1
   name: Asking why
   goal: Ask why
   label: chiedere il perché
+  situation: Help, reasons and opinions
   source: Profilo A1, funzioni personali
   phrases: Perché? | Come mai? | Perché me lo chiedi?
+  english: Why? | How come? | Why do you ask?
 - id: explain
   level: A1
   name: Explaining a reason
   goal: Explain why
   label: spiegare
+  situation: Help, reasons and opinions
   source: Profilo A1, funzioni personali
   phrases: Perché è tradizione. | Porta fortuna. | Perché mi piace.
+  english: Because it's a tradition. | It brings good luck. | Because I like it.
 - id: agree
   level: A1
   name: Agreeing to a plan
   goal: Agree
   label: essere d'accordo
+  situation: Making plans
   source: Profilo A1, funzioni sociali
   phrases: Va bene. | Perfetto! | D'accordo. | Affare fatto!
+  english: All right. | Perfect! | OK, agreed. | It's a deal!
 - id: ask-help
   level: A1
   name: Asking for help or a favour
   goal: Ask for a favour
   label: chiedere un favore
+  situation: Help, reasons and opinions
   source: Profilo A1, funzioni pratiche
   phrases: Puoi portare il dolce? | Mi aiuti? | Mi puoi dare una mano?
+  english: Can you bring the dessert? | Will you help me? | Can you give me a hand?
 - id: offer-help
   level: A1
   name: Offering to bring or do something
   goal: Offer to help
   label: offrire aiuto
+  situation: Help, reasons and opinions
   source: Profilo A1, funzioni sociali
   phrases: Che cosa porto? | Posso portare qualcosa? | Ti aiuto io.
+  english: What shall I bring? | Can I bring something? | I'll help you.
 - id: say-wish
   level: A1
   name: Saying what you'd like
   goal: Say what you'd like
   label: esprimere un desiderio
+  situation: In a café or shop
   source: Profilo A1, funzioni personali
   phrases: Vorrei vedere la sciarpa. | Mi piacerebbe andarci. | Cerco un regalo.
+  english: I'd like to see the scarf. | I'd like to go there. | I'm looking for a present.
 - id: suggest
   level: A2
   name: Suggesting something
   goal: Suggest something
   label: proporre
+  situation: Making plans
   source: Profilo A2, funzioni sociali
   phrases: Ci vediamo prima? | Potremmo andare a piedi. | Che ne dici di una pizza?
+  english: Shall we meet earlier? | We could walk there. | How about a pizza?
 - id: confirm
   level: A2
   name: Confirming a plan
   goal: Confirm the plan
   label: confermare
+  situation: Making plans
   source: Profilo A2, funzioni sociali
   phrases: Allora a venerdì! | Ci vediamo lì. | Allora siamo d'accordo.
+  english: See you on Friday, then! | See you there. | We're agreed, then.
 - id: ask-permission
   level: A2
   name: Checking that it's all right
   goal: Check it's all right
   label: chiedere il permesso
+  situation: Making plans
   source: Profilo A2, funzioni sociali
   phrases: Se va bene. | Posso? | Ti dispiace se vengo anch'io?
+  english: If that's all right. | May I? | Do you mind if I come too?
 - id: ask-what-if
   level: A2
   name: Asking what happens if
   goal: Ask what happens if
   label: chiedere un'ipotesi
+  situation: Making plans
   source: Profilo A2, funzioni personali
   phrases: Se piove, cosa facciamo? | E se è chiuso? | E se non c'è posto?
+  english: If it rains, what do we do? | And if it's closed? | And if there's no room?
 - id: reassure
   level: A2
   name: Reassuring someone
   goal: Reassure them
   label: rassicurare
+  situation: Help, reasons and opinions
   source: Profilo A2, funzioni sociali
   phrases: Non ti preoccupare. | Si farà comunque. | Tranquillo, c'è tempo.
+  english: Don't worry. | It will go ahead anyway. | Relax, there's time.
 - id: describe-wish
   level: A2
   name: Saying what someone likes
   goal: Say what they like
   label: descrivere i gusti
+  situation: Help, reasons and opinions
   source: Profilo A2, funzioni personali
   phrases: Gli piace camminare. | Le piace leggere. | Ama la musica.
+  english: He likes walking. | She likes reading. | He loves music.
 - id: give-opinion
   level: A2
   name: Giving an opinion
   goal: Give your opinion
   label: esprimere un'opinione
+  situation: Help, reasons and opinions
   source: Profilo A2, funzioni personali
   phrases: È morbida, ma il colore non mi convince. | Secondo me è troppo caro. | Mi sembra bello.
+  english: It's soft, but I'm not sure about the color. | I think it's too expensive. | It looks nice to me.
 - id: wish-well
   level: A2
   name: Wishing someone well
   goal: Wish them well
   label: fare gli auguri
+  situation: Greetings and thanks
   source: Profilo A2, funzioni sociali
   phrases: Buone feste! | Buon anno! | Buon viaggio!
+  english: Happy holidays! | Happy New Year! | Have a good trip!
 - id: ask-availability
   level: A2
   name: Asking if something is available
   goal: Ask if they have it
   label: chiedere la disponibilità
+  situation: In a café or shop
   source: Profilo A2, funzioni pratiche
   phrases: Ce l'avete in blu? | C'è anche più grande? | Avete un tavolo per tre?
+  english: Do you have it in blue? | Is there a bigger one? | Do you have a table for three?
 - id: propose-politely
   level: B1
   name: Proposing politely
   goal: Propose it politely
   label: proporre con cortesia
+  situation: Making plans
   source: Profilo B1, funzioni sociali
   phrases: Ti andrebbe di venire? | Che ne diresti di partire venerdì? | Potremmo dormire da mia cugina.
+  english: Would you like to come? | What would you say to leaving on Friday? | We could stay at my cousin's.
 - id: express-doubt
   level: B1
   name: Raising a doubt
   goal: Raise a doubt
   label: esprimere un dubbio
+  situation: Help, reasons and opinions
   source: Profilo B1, funzioni personali
   phrases: Mi piacerebbe, ma costerà troppo. | Non so se ce la faccio. | Sarà difficile trovare posto.
+  english: I'd like to, but it will cost too much. | I don't know if I can manage. | It will be hard to find a place.

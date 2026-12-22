@@ -1,0 +1,195 @@
+import SwiftUI
+import LanguageCore
+import PackKit
+
+/// Opens help for a tapped word; `selection` names the word, so its text can mark it.
+struct OpenHelpAction {
+    let action: @MainActor (_ help: HelpContent, _ selection: String) -> Void
+    @MainActor func callAsFunction(_ help: HelpContent, selection: String) { action(help, selection) }
+}
+
+extension EnvironmentValues {
+    @Entry var openHelp = OpenHelpAction { _, _ in }
+    /// The word help is open for (`OpenHelpAction`).
+    @Entry var helpSelection: String? = nil
+}
+
+extension View {
+    /// Tap-for-help on a Reference page's examples, in the reader's sheet or inspector (HANDOFF.md 3.3).
+    func wordHelp() -> some View { modifier(WordHelp()) }
+}
+
+private struct WordHelp: ViewModifier {
+    @State private var help: HelpContent?
+    @State private var selection: String?
+    @State private var isPresented = false
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.openHelp, OpenHelpAction { help, selection in
+                self.help = help
+                self.selection = selection
+                isPresented = true
+            })
+            .environment(\.helpSelection, selection)
+            .modifier(HelpPresentation(isPresented: $isPresented, help: help))
+            .onChange(of: isPresented) { _, shown in
+                if !shown {
+                    selection = nil
+                    help = nil
+                }
+            }
+    }
+}
+
+extension TextExample {
+    /// The sentence with its marked words in bold.
+    var attributed: AttributedString {
+        var a = AttributedString(target: sentence.text)
+        for r in ranges {
+            if let range = Range(NSRange(location: r.start, length: r.length), in: a) {
+                a[range].inlinePresentationIntent = .stronglyEmphasized
+            }
+        }
+        return a
+    }
+}
+
+/// A text's sentence on a Reference page: every word opens the help the reader has for it.
+struct ExampleText: View {
+    let example: TextExample
+    @Environment(AppModel.self) private var model
+    @Environment(Preferences.self) private var prefs
+    @Environment(\.openHelp) private var openHelp
+    @Environment(\.helpSelection) private var helpSelection
+
+    var body: some View {
+        Text(linked)
+            .font(Theme.readingFont(size: 19 * prefs.textScale))
+            .tint(Theme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .environment(\.openURL, OpenURLAction { url in
+                if let k = WordLink.index(url), let text = model.text(example.textID), example.sentence.tokens.indices.contains(k) {
+                    openHelp(HelpContent(text: text, sentence: example.sentence, tokenIndex: k, content: model.content),
+                             selection: selection(k))
+                }
+                return .handled
+            })
+    }
+
+    private func selection(_ token: Int) -> String { "\(example.id)#\(token)" }
+
+    private var linked: AttributedString {
+        var a = example.attributed
+        for (k, token) in example.sentence.tokens.enumerated() where token.isWord {
+            guard let range = Range(NSRange(location: token.r.start, length: token.r.length), in: a) else { continue }
+            a[range].link = WordLink.url(k)
+            if helpSelection == selection(k) { a[range].backgroundColor = Theme.selectionFill }
+        }
+        return a
+    }
+}
+
+/// Inline Markdown of a Reference page, whose words in the target language open help. The pages write those
+/// in italics; in an example of its own (`english` given) every word is one.
+struct ReferenceText: View {
+    let markdown: String
+    var english: String? = nil
+    @Environment(AppModel.self) private var model
+    @Environment(\.openHelp) private var openHelp
+    @Environment(\.helpSelection) private var helpSelection
+
+    private struct Word {
+        let text: String
+        /// Character offsets in the whole text.
+        let start: Int
+        let end: Int
+    }
+
+    var body: some View {
+        let plain = Self.parse(markdown)
+        let words = tappableWords(in: plain)
+        Text(linked(plain, words))
+            .tint(Theme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .environment(\.openURL, OpenURLAction { url in
+                if let n = WordLink.index(url), words.indices.contains(n) { open(words[n], n, in: String(plain.characters)) }
+                return .handled
+            })
+    }
+
+    private static func parse(_ markdown: String) -> AttributedString {
+        (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(markdown)
+    }
+
+    private func tappableWords(in text: AttributedString) -> [Word] {
+        text.runs.flatMap { run -> [Word] in
+            guard english != nil || run.inlinePresentationIntent?.contains(.emphasized) == true else { return [] }
+            let piece = String(text[run.range].characters)
+            let start = text.characters.distance(from: text.startIndex, to: run.range.lowerBound)
+            return piece.words.map { range in
+                Word(text: String(piece[range]),
+                     start: start + piece.distance(from: piece.startIndex, to: range.lowerBound),
+                     end: start + piece.distance(from: piece.startIndex, to: range.upperBound))
+            }
+        }
+    }
+
+    private func linked(_ text: AttributedString, _ words: [Word]) -> AttributedString {
+        var a = text
+        for (n, word) in words.enumerated() {
+            let range = a.characters.index(a.startIndex, offsetBy: word.start)..<a.characters.index(a.startIndex, offsetBy: word.end)
+            a[range].link = WordLink.url(n)
+            a[range].languageIdentifier = TargetLanguage.current.bcp47
+            if helpSelection == selection(n) { a[range].backgroundColor = Theme.selectionFill }
+        }
+        return a
+    }
+
+    private func selection(_ n: Int) -> String { "\(markdown)#\(n)" }
+
+    private func open(_ word: Word, _ n: Int, in text: String) {
+        let start = text.index(text.startIndex, offsetBy: word.start), end = text.index(text.startIndex, offsetBy: word.end)
+        let range = UTF16Range(start: text.utf16Offset(of: start),
+                               length: text.utf16Offset(of: end) - text.utf16Offset(of: start))
+        openHelp(HelpContent(word: word.text, in: english.map { (text: text, translation: $0, range: range) }, model: model), selection: selection(n))
+    }
+}
+
+/// The links that make a text's words tappable: `maestro-word://w/<n>`.
+private enum WordLink {
+    static func url(_ n: Int) -> URL? { URL(string: "maestro-word://w/\(n)") }
+
+    static func index(_ url: URL) -> Int? {
+        url.scheme == "maestro-word" ? Int(url.lastPathComponent) : nil
+    }
+}
+
+/// A sentence from the learner's texts on a Reference page: its translation, and a way to open its text.
+struct TextExampleRow: View {
+    let example: TextExample
+    var speaker: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let speaker {
+                Text(target: speaker).font(.footnote).foregroundStyle(.secondary)
+            }
+            ExampleText(example: example)
+            Text(example.sentence.translation).font(.subheadline).foregroundStyle(.secondary)
+            NavigationLink(value: Route.text(example.textID)) {
+                Text(target: example.textTitle)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open \(example.textTitle)")
+        }
+        .padding(.top, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+    }
+}

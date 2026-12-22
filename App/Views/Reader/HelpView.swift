@@ -38,7 +38,7 @@ struct HelpView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.info.background, in: RoundedRectangle(cornerRadius: 12))
                 }
-                if showsTranslation {
+                if showsTranslation, !help.sentenceTranslation.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
                         SectionLabel("Sentence")
                         Text(help.sentenceTranslation).font(.subheadline).foregroundStyle(.secondary)
@@ -53,6 +53,7 @@ struct HelpView: View {
                         }
                     }
                 }
+                otherReadings
                 links
             }
             .padding(20)
@@ -98,6 +99,26 @@ struct HelpView: View {
                 Text("\(Text(target: headword).bold())\(help.analysis.map { " · \($0)" } ?? "")")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder private var otherReadings: some View {
+        if !help.otherReadings.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionLabel("It can also be")
+                ForEach(help.otherReadings) { reading in
+                    NavigationLink(value: Route.entry(reading.lemma.id)) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("\(Text(target: reading.lemma.headword).font(.system(.body, design: .serif).weight(.semibold)))  \(Text(reading.lemma.posLabel).font(.footnote).foregroundStyle(.secondary))")
+                            Text(reading.lemma.firstGloss).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }

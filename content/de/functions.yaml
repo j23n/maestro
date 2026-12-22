@@ -8,153 +8,197 @@
 # name     what the learner does, in English, as drills show it
 # goal     the same as a role-play goal, an imperative
 # label    the function's name in German
+# situation  the heading the Reference tab lists it under (functions.py, SITUATIONS)
 # source   the Profile deutsch area
 # phrases  a few common ways to say it, separated by " | "
+# english  the phrases in English, in the same order, separated by " | "
 functions:
 - id: greet
   level: A1
   name: Greeting someone
   goal: Say hello
   label: begrüßen
+  situation: Greetings and thanks
   source: Profile deutsch A1, Soziale Kontakte
   phrases: Hallo! | Guten Tag! | Guten Morgen! | Grüß dich!
+  english: Hi! | Hello! | Good morning! | Hi there!
 - id: say-goodbye
   level: A1
   name: Saying goodbye
   goal: Say goodbye
   label: sich verabschieden
+  situation: Greetings and thanks
   source: Profile deutsch A1, Soziale Kontakte
   phrases: Tschüss! | Auf Wiedersehen! | Bis morgen! | Schönen Tag noch!
+  english: Bye! | Goodbye! | See you tomorrow! | Have a nice day!
 - id: thank
   level: A1
   name: Thanking someone
   goal: Say thank you
   label: sich bedanken
+  situation: Greetings and thanks
   source: Profile deutsch A1, Soziale Kontakte
   phrases: Danke! | Vielen Dank! | Danke schön!
+  english: Thanks! | Many thanks! | Thank you very much!
 - id: introduce
   level: A1
   name: Introducing yourself
   goal: Introduce yourself
   label: sich vorstellen
+  situation: Meeting people
   source: Profile deutsch A1, Soziale Kontakte
   phrases: Ich bin Tom. | Ich heiße Lena. | Mein Name ist Max.
+  english: I'm Tom. | I'm called Lena. | My name is Max.
 - id: ask-origin
   level: A1
   name: Asking where someone is from
   goal: Ask where they're from
   label: nach der Herkunft fragen
+  situation: Meeting people
   source: Profile deutsch A1, Informationsaustausch
   phrases: Woher kommst du? | Woher kommen Sie? | Wo wohnst du?
+  english: Where are you from? | Where are you from? (formal) | Where do you live?
 - id: say-origin
   level: A1
   name: Saying where you're from
   goal: Say where you're from
   label: die Herkunft angeben
+  situation: Meeting people
   source: Profile deutsch A1, Informationsaustausch
   phrases: Ich komme aus Bremen. | Ich bin aus Wien. | Ich wohne in Berlin.
+  english: I'm from Bremen. | I come from Vienna. | I live in Berlin.
 - id: ask-about
   level: A1
   name: Asking about someone
   goal: Ask about them
   label: nach Personen fragen
+  situation: Meeting people
   source: Profile deutsch A1, Informationsaustausch
   phrases: Hast du Geschwister? | Wie heißt dein Bruder? | Wie alt bist du?
+  english: Do you have brothers or sisters? | What's your brother's name? | How old are you?
 - id: tell-about
   level: A1
   name: Telling about yourself or others
   goal: Tell about yourself
   label: über Personen berichten
+  situation: Meeting people
   source: Profile deutsch A1, Informationsaustausch
   phrases: Ich habe einen Bruder. | Er ist zwölf Jahre alt. | Ich habe einen Hund.
+  english: I have a brother. | He's twelve years old. | I have a dog.
 - id: ask-where
   level: A1
   name: Asking where something is
   goal: Ask where it is
   label: nach dem Ort fragen
+  situation: Finding your way
   source: Profile deutsch A1, Informationsaustausch
   phrases: Wo ist das Bad? | Wo ist der Bahnhof? | Wo finde ich die Küche?
+  english: Where is the bathroom? | Where is the train station? | Where do I find the kitchen?
 - id: say-where
   level: A1
   name: Saying where something is
   goal: Say where it is
   label: den Ort angeben
+  situation: Finding your way
   source: Profile deutsch A1, Informationsaustausch
   phrases: Das Bad ist dort. | Hier ist die Küche. | Es ist im Auto.
+  english: The bathroom is over there. | Here is the kitchen. | It's in the car.
 - id: order
   level: A1
   name: Ordering food or drink
   goal: Order
   label: bestellen
+  situation: In a café or shop
   source: Profile deutsch A1, Einkaufen und Essen
   phrases: Einen Kaffee, bitte. | Ich nehme einen Tee. | Ich möchte ein Wasser.
+  english: A coffee, please. | I'll have a tea. | I'd like a water.
 - id: offer-service
   level: A1
   name: Asking what someone would like
   goal: Ask what they'd like
   label: etwas anbieten
+  situation: In a café or shop
   source: Profile deutsch A1, Einkaufen und Essen
   phrases: Was trinken Sie? | Was möchten Sie? | Kann ich Ihnen helfen?
+  english: What will you have to drink? | What would you like? | Can I help you?
 - id: ask-price
   level: A1
   name: Asking the price
   goal: Ask the price
   label: nach dem Preis fragen
+  situation: In a café or shop
   source: Profile deutsch A1, Einkaufen und Essen
   phrases: Was kostet das? | Wie viel kostet das? | Was macht das?
+  english: What does it cost? | How much does it cost? | How much is that altogether?
 - id: say-price
   level: A1
   name: Saying the price
   goal: Say the price
   label: den Preis nennen
+  situation: In a café or shop
   source: Profile deutsch A1, Einkaufen und Essen
   phrases: Das kostet drei Euro. | Das macht zehn Euro. | Fünf Euro, bitte.
+  english: It costs three euros. | That's ten euros. | Five euros, please.
 - id: decline
   level: A1
   name: Saying no politely
   goal: Say no politely
   label: ablehnen
+  situation: Making plans
   source: Profile deutsch A1, Soziale Kontakte
   phrases: Nein, danke. | Leider kann ich nicht. | Ich esse nichts, danke.
+  english: No, thank you. | Unfortunately I can't. | I won't eat anything, thanks.
 - id: confirm
   level: A1
   name: Confirming
   goal: Confirm
   label: bestätigen
+  situation: Making plans
   source: Profile deutsch A1, Informationsaustausch
   phrases: Ja, genau. | Ja, das ist richtig. | Ja, das stimmt.
+  english: Yes, exactly. | Yes, that's correct. | Yes, that's right.
 - id: praise
   level: A1
   name: Saying you like something
   goal: Say you like it
   label: Gefallen ausdrücken
+  situation: Help, reasons and opinions
   source: Profile deutsch A1, Gefühle
   phrases: Das ist wirklich schön. | Die Idee gefällt mir! | Toll!
+  english: That's really nice. | I like the idea! | Great!
 - id: suggest
   level: A2
   name: Suggesting something
   goal: Suggest something
   label: einen Vorschlag machen
+  situation: Making plans
   source: Profile deutsch A2, Handlungsregulierung
   phrases: Schenk ihr doch ein Buch! | Wie wäre es mit einem Kochkurs? | Wir können ins Kino gehen.
+  english: Why don't you give her a book? | How about a cooking class? | We can go to the movies.
 - id: object
   level: A2
   name: Objecting to an idea
   goal: Object to the idea
   label: einen Einwand machen
+  situation: Help, reasons and opinions
   source: Profile deutsch A2, Meinungen
   phrases: Das ist langweilig. | Sie hat schon so viele Bücher. | Das ist zu teuer.
+  english: That's boring. | She already has so many books. | That's too expensive.
 - id: ask-help
   level: A1
   name: Asking someone to do something
   goal: Ask them to do it
   label: um etwas bitten
+  situation: Help, reasons and opinions
   source: Profile deutsch A1, Handlungsregulierung
   phrases: Stellt den Tisch bitte in die Küche. | Kannst du mir helfen? | Hilf mir bitte!
+  english: Please put the table in the kitchen. | Can you help me? | Please help me!
 - id: offer-help
   level: A1
   name: Offering to do something
   goal: Offer to do it
   label: Hilfe anbieten
+  situation: Help, reasons and opinions
   source: Profile deutsch A1, Handlungsregulierung
   phrases: Ich hole ihn. | Ich mache das. | Soll ich dir helfen?
+  english: I'll get him. | I'll do that. | Shall I help you?

@@ -67,7 +67,26 @@ CREATE TABLE grammar_topic (
     level   TEXT NOT NULL,
     summary TEXT NOT NULL,
     body    TEXT NOT NULL,                -- Markdown
-    ord     INTEGER NOT NULL
+    ord     INTEGER NOT NULL,
+    forms   TEXT NOT NULL DEFAULT ''      -- the verb forms it teaches, as space-separated mood.tense (ind.impf)
+);
+
+-- Communicative functions (content/<lang>/functions.yaml), the Reference tab's useful phrases.
+CREATE TABLE phrase_function (
+    id        TEXT PRIMARY KEY,           -- the ID the packs' `fn` tags and Say it drills use
+    level     TEXT NOT NULL,
+    name      TEXT NOT NULL,              -- "Asking the price"
+    label     TEXT NOT NULL,              -- its name in the target language
+    situation TEXT NOT NULL,              -- the heading it is listed under
+    ord       INTEGER NOT NULL
+);
+
+CREATE TABLE phrase (
+    function_id TEXT NOT NULL,
+    ord         INTEGER NOT NULL,
+    text        TEXT NOT NULL,
+    english     TEXT NOT NULL,
+    PRIMARY KEY (function_id, ord)
 );
 
 CREATE VIRTUAL TABLE lemma_fts USING fts5 (

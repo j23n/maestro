@@ -5,7 +5,7 @@ order: 50
 ---
 ## When it's used
 
-For the direct object of most verbs: *Ich kaufe einen Tisch.* (I'm buying a table.) *Siehst du den Bus?* After *es gibt*: *Es gibt hier keinen Supermarkt.* And after the prepositions *für, ohne, durch, gegen, um*: *ein Geschenk für meinen Bruder*.
+For the direct object of most verbs: *Ich kaufe einen Tisch.* (I'm buying a table.) *Siehst du den Bus?* (Can you see the bus?) After *es gibt*: *Es gibt hier keinen Supermarkt.* (There's no supermarket here.) And after the prepositions *für, ohne, durch, gegen, um*: *ein Geschenk für meinen Bruder*.
 
 ## How it's formed
 

@@ -7,8 +7,8 @@ order: 140
 
 Nine prepositions of place take either case. Ask the question the verb answers:
 
-- **Wo?** (where, a location) → **Dativ**: *Das Buch liegt auf dem Tisch.*
-- **Wohin?** (where to, a movement towards) → **Akkusativ**: *Ich lege das Buch auf den Tisch.*
+- **Wo?** (where, a location) → **Dativ**: *Das Buch liegt auf dem Tisch.* (The book is on the table.)
+- **Wohin?** (where to, a movement towards) → **Akkusativ**: *Ich lege das Buch auf den Tisch.* (I'm putting the book on the table.)
 
 ## How it's formed
 

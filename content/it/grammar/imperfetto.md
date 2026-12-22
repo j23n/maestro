@@ -6,8 +6,8 @@ order: 50
 ## When it's used
 
 - Repeated habits: *Andavamo ogni estate dai nonni.* (We used to go to our grandparents' every summer.)
-- Description and background: *Era tardi e pioveva.*
-- An action in progress when something else happened: *Leggevo quando è arrivato Paolo.*
+- Description and background: *Era tardi e pioveva.* (It was late and it was raining.)
+- An action in progress when something else happened: *Leggevo quando è arrivato Paolo.* (I was reading when Paolo arrived.)
 
 Compare the passato prossimo, which tells what happened; the imperfetto sets the scene.
 

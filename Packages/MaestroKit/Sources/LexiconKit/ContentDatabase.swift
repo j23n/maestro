@@ -66,6 +66,11 @@ public final class ContentDatabase: Sendable {
         return rows?.first.flatMap(summary)
     }
 
+    /// The lemma's place in the frequency list, 1 for the most frequent; nil when it isn't in it.
+    public func frequencyRank(_ id: String) -> Int? {
+        (try? db.query("SELECT freq_rank FROM lemma WHERE id = ?", [.text(resolve(id))]))?.first?.int("freq_rank")
+    }
+
     public func lemmas(headword: String) -> [LemmaSummary] {
         let rows = (try? db.query(
             "SELECT \(Self.summaryColumns) FROM lemma l WHERE l.headword = ? AND l.retired = 0 ORDER BY length(l.id), l.id",
@@ -155,14 +160,30 @@ public final class ContentDatabase: Sendable {
     // MARK: Grammar
 
     public func grammarTopics() -> [GrammarTopicRow] {
-        let rows = (try? db.query("SELECT id, title, level, summary, body FROM grammar_topic ORDER BY ord, id")) ?? []
+        let rows = (try? db.query("SELECT * FROM grammar_topic ORDER BY ord, id")) ?? []
         return rows.compactMap(GrammarTopicRow.init)
     }
 
     public func grammarTopic(_ id: String) -> GrammarTopicRow? {
-        let rows = try? db.query("SELECT id, title, level, summary, body FROM grammar_topic WHERE id = ?",
-                                 [.text(resolve(id))])
+        let rows = try? db.query("SELECT * FROM grammar_topic WHERE id = ?", [.text(resolve(id))])
         return rows?.first.flatMap(GrammarTopicRow.init)
+    }
+
+    /// The communicative functions and ways to say them, by situation (HANDOFF.md 3.3). Empty for a
+    /// database built before it had them.
+    public func phraseFunctions() -> [PhraseFunction] {
+        let rows = (try? db.query("SELECT id, level, name, label, situation FROM phrase_function ORDER BY ord")) ?? []
+        let phrases = (try? db.query("SELECT function_id, text, english FROM phrase ORDER BY function_id, ord")) ?? []
+        var byFunction: [String: [PhraseFunction.Phrase]] = [:]
+        for row in phrases {
+            guard let id = row.string("function_id"), let text = row.string("text") else { continue }
+            byFunction[id, default: []].append(.init(text: text, english: row.string("english") ?? ""))
+        }
+        return rows.compactMap { row in
+            guard let id = row.string("id"), let name = row.string("name") else { return nil }
+            return PhraseFunction(id: id, level: row.string("level") ?? "", name: name, label: row.string("label") ?? "",
+                                  situation: row.string("situation") ?? "", phrases: byFunction[id] ?? [])
+        }
     }
 }
 
@@ -172,6 +193,8 @@ public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
     public let level: String
     public let summary: String
     public let body: String
+    /// The verb forms the topic teaches, as mood.tense (`ind.impf`).
+    public let forms: Set<String>
 
     init?(_ row: Row) {
         guard let id = row.string("id"), let title = row.string("title") else { return nil }
@@ -180,5 +203,44 @@ public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
         level = row.string("level") ?? ""
         summary = row.string("summary") ?? ""
         body = row.string("body") ?? ""
+        forms = Set((row.string("forms") ?? "").split(separator: " ").map(String.init))
+    }
+
+    /// Whether the topic teaches this mood and tense.
+    public func teaches(_ mood: Mood, _ tense: Tense) -> Bool {
+        forms.contains(FormTag(mood: mood, tense: tense).tenseKey)
+    }
+}
+
+/// Something people do with language, such as asking the price, and a few ways to say it: one page of
+/// the Reference tab's useful phrases (content/<lang>/functions.yaml).
+public struct PhraseFunction: Sendable, Hashable, Identifiable {
+    public struct Phrase: Sendable, Hashable {
+        public let text: String
+        public let english: String
+
+        public init(text: String, english: String) {
+            self.text = text
+            self.english = english
+        }
+    }
+
+    public let id: String
+    public let level: String
+    /// "Asking the price".
+    public let name: String
+    /// Its name in the target language: "chiedere il prezzo".
+    public let label: String
+    /// The heading it is listed under: "In a café or shop".
+    public let situation: String
+    public let phrases: [Phrase]
+
+    public init(id: String, level: String, name: String, label: String, situation: String, phrases: [Phrase]) {
+        self.id = id
+        self.level = level
+        self.name = name
+        self.label = label
+        self.situation = situation
+        self.phrases = phrases
     }
 }

@@ -146,3 +146,17 @@ import Testing
         #expect(Normalizer.umlauts("haeuser") == "häuser")
     }
 }
+
+@Suite struct WordsTests {
+    private func words(_ s: String) -> [String] { s.words.map { String(s[$0]) } }
+
+    @Test func splitsASentence() {
+        #expect(words("Era tardi e pioveva.") == ["Era", "tardi", "e", "pioveva"])
+        #expect(words("Sì, l'ho visto: un po' tardi!") == ["Sì", "l'", "ho", "visto", "un", "po'", "tardi"])
+    }
+
+    @Test func piecesOfWordsAreNotWords() {
+        #expect(words("-ung, ge- und Haus") == ["und", "Haus"])
+        #expect(words("").isEmpty && words("…").isEmpty)
+    }
+}

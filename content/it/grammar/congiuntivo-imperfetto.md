@@ -5,8 +5,8 @@ order: 200
 ---
 ## When it's used
 
-- After a past or conditional main verb that needs the subjunctive: *Volevo che tu venissi.* *Vorrei che fosse vero.*
-- In hypothetical *se* clauses with the conditional: *Se avessi tempo, leggerei di più.*
+- After a past or conditional main verb that needs the subjunctive: *Volevo che tu venissi.* (I wanted you to come.) *Vorrei che fosse vero.* (I wish it were true.)
+- In hypothetical *se* clauses with the conditional: *Se avessi tempo, leggerei di più.* (If I had time, I'd read more.)
 
 ## How it's formed
 

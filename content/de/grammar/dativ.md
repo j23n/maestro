@@ -7,7 +7,7 @@ order: 130
 
 - For the indirect object, the person something is given to, shown or told: *Ich gebe dem Kind einen Apfel.* (I give the child an apple.)
 - After *aus, bei, mit, nach, seit, von, zu, gegenüber, ab*: *mit dem Bus*, *seit einer Woche*, *von meiner Mutter*.
-- After verbs like *helfen, danken, gefallen, gehören, schmecken, passen, antworten*: *Kannst du mir helfen? Das Kleid gefällt ihr.*
+- After verbs like *helfen, danken, gefallen, gehören, schmecken, passen, antworten*: *Kannst du mir helfen? Das Kleid gefällt ihr.* (Can you help me? She likes the dress.)
 
 ## How it's formed
 
@@ -22,4 +22,4 @@ Pronouns: *mir, dir, ihm, ihr, ihm, uns, euch, ihnen, Ihnen*.
 
 ## Word order
 
-With two objects, the dative noun usually comes before the accusative noun: *Ich zeige dem Gast das Zimmer.* A pronoun comes before a noun, and an accusative pronoun before a dative one: *Ich zeige es ihm.*
+With two objects, the dative noun usually comes before the accusative noun: *Ich zeige dem Gast das Zimmer.* (I'm showing the guest the room.) A pronoun comes before a noun, and an accusative pronoun before a dative one: *Ich zeige es ihm.* (I'm showing it to him.)

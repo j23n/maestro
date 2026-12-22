@@ -101,6 +101,17 @@ public struct Lookup: Sendable {
         }
     }
 
+    /// The readings of a word met in running text, the most frequent lemma first: "era" is a form of essere
+    /// before it is the noun. A lemma without a rank comes last; otherwise the order stays.
+    public func readingsInText(of word: String) -> [Reading] {
+        guard case .readings(let found) = lookup(word) else { return [] }
+        var ranks: [String: Int] = [:]
+        for reading in found { ranks[reading.lemma.id] = content.frequencyRank(reading.lemma.id) }
+        return found.enumerated().sorted { a, b in
+            (ranks[a.element.lemma.id] ?? .max, a.offset) < (ranks[b.element.lemma.id] ?? .max, b.offset)
+        }.map(\.element)
+    }
+
     /// German nouns, articles and pronouns spell several cases alike (Haus is nominative, accusative and
     /// dative). Where one of them is the nominative, the dictionary shows the form once, as the nominative,
     /// and not at all when it is the headword's own nominative singular, which the plain headword reading

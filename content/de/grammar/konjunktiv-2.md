@@ -5,10 +5,10 @@ order: 200
 ---
 ## When it's used
 
-- Polite requests: *Könnten Sie mir helfen? Ich hätte gern ein Glas Wasser.*
+- Polite requests: *Könnten Sie mir helfen? Ich hätte gern ein Glas Wasser.* (Could you help me? I'd like a glass of water.)
 - Wishes: *Ich würde gern nach Japan reisen.* (I'd like to travel to Japan.)
-- Advice: *Du solltest mehr schlafen. An deiner Stelle würde ich das Angebot annehmen.*
-- Unreal conditions (B1): *Wenn ich mehr Zeit hätte, würde ich Spanisch lernen.*
+- Advice: *Du solltest mehr schlafen. An deiner Stelle würde ich das Angebot annehmen.* (You should sleep more. In your place I'd accept the offer.)
+- Unreal conditions (B1): *Wenn ich mehr Zeit hätte, würde ich Spanisch lernen.* (If I had more time, I'd learn Spanish.)
 
 ## How it's formed
 

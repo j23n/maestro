@@ -225,14 +225,14 @@ struct ReaderView: View {
     }
 }
 
-/// Where tapped-word help appears: a sheet on the iPhone (and the iPad in compact width), an
+/// Where tapped-word help appears, in the reader and on the Reference pages: a sheet on the iPhone (and the iPad in compact width), an
 /// inspector beside the text on the iPad and the Mac, so the learner can keep tapping words.
 ///
 /// The reader is a NavigationStack destination. An inspector there that held a NavigationStack of its
 /// own froze iOS as soon as the reader was pushed, and the stack then fell back to its root. So the
 /// inspector has no stack: help's links push onto the reader's stack. The sheet is a separate
 /// presentation, so it has a stack of its own.
-private struct HelpPresentation: ViewModifier {
+struct HelpPresentation: ViewModifier {
     @Binding var isPresented: Bool
     let help: HelpContent?
     #if os(iOS)
