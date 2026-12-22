@@ -200,7 +200,7 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 
 - A finished step has a check. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
-- **Talk** is designed separately (the proposal: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). Until it ships, and on a device that can't run it, its step and Today's Conversation row are absent. Where its model runs is part of that design: until it is decided and written here, offline first and the rule that no LLM runs in the app (6.3) both stand. The scripted role-play stays in Practise, on every device.
+- **Talk** is designed separately (the proposal: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). It will run on Apple's cloud model only (decided 2026-12-22), so it needs iOS or macOS 27 and a connection. Until it ships, and on a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. That design will write its exception to offline first and to the rule that no LLM runs in the app (6.3); until then both stand. The scripted role-play stays in Practise, on every device.
 - What was done is kept in `StepLog` (section 5.1).
 
 ## 4. Screen inventory (mocks)
