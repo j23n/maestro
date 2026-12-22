@@ -11,7 +11,7 @@ window: 2026-12-22..2027-01-31
 Nel 2027 l'Italia avrà un nuovo Parlamento, e da poco ha anche una nuova legge per votare. || In 2027 Italy will have a new Parliament, and it recently got a new law for voting too.
 @unit da poco | gloss=recently
 Molti parlano di una sola{solo:adj} regola: il «premio di maggioranza». || Many people are talking about just one rule: the "majority bonus".
-Funziona così: chi arriva primo con almeno il 42 per cento dei voti riceve 105 posti in più. || It works like this: whoever comes first with at least 42 percent of the votes gets 105 extra seats.
+Funziona così: chi arriva primo con almeno il 42 per cento dei voti riceve posti in più, 70 alla Camera e 35 al Senato. || It works like this: whoever comes first with at least 42 percent of the votes gets extra seats, 70 in the Chamber and 35 in the Senate.
 @unit per cento | gloss=percent
 @unit in più | gloss=extra, more
 Se nessuno arriva al 42 per cento, il premio non c'è. || If nobody reaches 42 percent, there's no bonus.
@@ -23,7 +23,7 @@ Altri credono che il premio sia troppo grande{grande:adj}. || Others believe the
 Hanno paura che chi vince possa scegliere da solo anche il Presidente della Repubblica. || They're afraid that whoever wins could also choose the President of the Republic alone.
 @unit da solo | gloss=alone, on one's own
 
-Per questo diciotto cittadini del Piemonte sono andati in tribunale. || That's why eighteen citizens from Piedmont went to court.
+Diciotto cittadini del Piemonte sono andati in tribunale contro la legge. || Eighteen citizens from Piedmont went to court against the law.
 Il 21 dicembre un giudice di Torino ha mandato la legge alla Corte costituzionale. || On 21 December a judge in Turin sent the law to the Constitutional Court.
 Il giudice non ha detto che la legge è sbagliata: vuole che la Corte controlli quattro punti. || The judge didn't say the law is wrong, but wants the Court to check four points.
 È possibile che la Corte risponda già a febbraio, ma non c'è ancora una data. || It's possible that the Court will answer as early as February, but there's no date yet.

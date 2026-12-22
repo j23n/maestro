@@ -11,7 +11,7 @@ Checked 2026-12-22. The texts are written from this list, not from an article.
 - The government says the bonus brings stable majorities and longer governments. [4]
 - Critics say the bonus is too large. [5] Some fear that it lets the winner choose the President of the Republic without the other parties. [7]
 - Italians vote for both chambers from the age of 18. [8]
-- 21 December 2026: a judge in Turin sent the law to the Constitutional Court, after an appeal by 18 citizens of Piedmont. [5] [6]
+- 21 December 2026: a judge in Turin sent the law to the Constitutional Court, after an appeal by 18 citizens of Piedmont. They argue that the bonus is too large, among other points. [5] [6]
 - The judge raised four points: the bonus, gender balance among the leaders of the lists, naming a candidate for prime minister, and the signatures a list needs. This is not a ruling against the law, and the law stays in force. [2] [6]
 - The groups behind the appeal expect a decision as early as February 2027. The Court has set no date. [2] [5]
 

@@ -5,6 +5,7 @@ Texts: nachrichten-02 (A1), nachrichten-03 (A2), nachrichten-01 (B1), nachrichte
 Checked 2026-12-22. The texts are written from this list, not from an article. Nothing in the reform is law yet.
 
 - 23 June 2026: the government's pension commission presented 33 proposals. One was to abolish the early pension after 45 years of contributions. [1] [7]
+- People in Germany live longer, and so get a pension for longer: 20.7 years on average for pensions that ended in 2025, against 15.8 in 1995. This is the commission's main argument. [8] It recommended tying the retirement age to life expectancy after 2031, and the labor ministry's draft from late November does so. [8] [9]
 - Today, people with 45 years of contributions can retire two years before the regular age without deductions. [2]
 - Early December 2026: the governing parties agreed in principle to cut that to one year, in steps until 2047. [1] [2]
 - A ZDF Politbarometer poll published on 27 November 2026: 69% are against abolishing this early pension, 26% for it. [3]
@@ -22,5 +23,7 @@ Sources:
 5. https://www.tagesspiegel.de/politik/dpa-grossreform-zeitplan-gekippt-rentenpaket-erst-nachstes-jahr-16379595.html
 6. https://www.cash-online.de/a/union-macht-kapitalrente-zur-bedingung-fuer-rentenreform-733492/
 7. https://brutto-zu-netto.de/nachrichten/rentenreform-verschoben.html
+8. https://www.buerger-geld.org/news/rente/205-jahre-rente-im-schnitt-neue-zahlen-befeuern-den-streit-um-das-rentenalter
+9. https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Rentenreform-2025/Rentenkommission-2026/rentenkommission-2026.html
 
 Out of date when: the cabinet decides on the reform, or the plans for the 45-year rule or the Kapitalrente change.

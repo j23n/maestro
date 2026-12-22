@@ -19,7 +19,7 @@ Anna parla con il papà. || Anna is talking with her dad.
 > Papà: Ma tu no: hai dodici anni! || But not you: you're twelve!
 > Papà: In Italia votiamo a diciotto anni. || In Italy we vote at eighteen.
 > Anna: E cosa fa la nuova legge? || And what does the new law do?
-> Papà: Chi arriva primo con il 42 per cento ha un premio. || Whoever comes first with 42 percent gets a bonus.
+> Papà: Chi arriva primo con il 42 per cento o più ha un premio. || Whoever comes first with 42 percent or more gets a bonus.
 @unit per cento | gloss=percent
 > Anna: Un premio? Soldi? || A prize? Money?
 > Papà: No, più posti in Parlamento! || No, more seats in Parliament!
