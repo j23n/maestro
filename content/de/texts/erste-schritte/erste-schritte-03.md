@@ -14,10 +14,10 @@ speakers: Tom m, Lena f
 > Lena: Ja, ich bin Lena. || Yes, I'm Lena.
 @fn introduce
 @accept Ja, ich {bin|heiße} Lena.
-> Lena: Woher kommst du? || Where are you from?
+> Lena: Woher kommst{=to come from} du? || Where are you from?
 @fn ask-origin
 @accept Woher kommst du (denn)?
-> Tom: Ich komme aus Bremen. || I'm from Bremen.
+> Tom: Ich komme{=to come from} aus Bremen. || I'm from Bremen.
 @fn say-origin
 > Tom: Hast du Geschwister? || Do you have any brothers or sisters?
 @fn ask-about

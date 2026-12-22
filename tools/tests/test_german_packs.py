@@ -11,20 +11,32 @@ from maestro_content.registry import Registry
 HERE = os.path.dirname(__file__)
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 SAMPLE = os.path.join(HERE, "fixtures", "kaikki-sample-de.jsonl")
+# Real records whose homographs or senses are easy to confuse, with most of their forms left out.
+LINKING = os.path.join(HERE, "fixtures", "kaikki-linking-de.jsonl")
 
 
-@pytest.fixture(scope="module")
-def lex(tmp_path_factory):
+def _lexicon(tmp_path_factory, source):
     path = tmp_path_factory.mktemp("de") / "content.sqlite"
     conn = build_db.create(str(path), os.path.join(ROOT, "content", "schema", "content.sql"))
-    entries, form_of = kaikki.read(kaikki.open_jsonl(SAMPLE), "de")
+    entries, form_of = kaikki.read(kaikki.open_jsonl(source), "de")
     build_db.build(conn, entries, form_of, Registry(language="de"))
     return packs.Lexicon(conn)
 
 
-def link(lex, text):
+@pytest.fixture(scope="module")
+def lex(tmp_path_factory):
+    return _lexicon(tmp_path_factory, SAMPLE)
+
+
+@pytest.fixture(scope="module")
+def homographs(tmp_path_factory):
+    return _lexicon(tmp_path_factory, LINKING)
+
+
+def link(lex, text, translation=""):
     clean, hints = packs._strip_hints(text)
-    tokens, units, warnings = packs_de.link_sentence(lex, packs.SourceSentence(text=clean, translation="", hints=hints))
+    tokens, units, warnings = packs_de.link_sentence(
+        lex, packs.SourceSentence(text=clean, translation=translation, hints=hints))
     return {t["t"]: t for t in tokens}, units, warnings
 
 
@@ -319,3 +331,112 @@ def test_every_german_dialogue_speaker_has_a_gender():
             src = packs.parse_source(os.path.join(folder, name))
             missing += [f"{src.id}: {b.speaker}" for b in src.blocks if b.speaker and b.speaker not in src.speakers]
     assert missing == []
+
+
+def meaning(lex, token):
+    """What a word shows: its gloss, or its sense's."""
+    return token.get("gloss") or next(g for sid, g, _ in lex.senses(token["lemmaID"]) if sid == token["senseID"])
+
+
+@pytest.mark.parametrize("text, translation, word, lemma, gloss", [
+    # The common word, not a rare homograph.
+    ("Ich glaube, dass die Stadt sehr schön ist.", "I think the city is very beautiful.", "schön",
+     "de:schön:adj", "beautiful"),
+    ("Ich weiß das nicht.", "I don't know that.", "weiß", "de:wissen:v", "to know"),
+    ("Das Zimmer ist weiß.", "The room is white.", "weiß", "de:weiß:adj", "white"),
+    ("Heute gehen wir ins Kino.", "Today we're going to the cinema.", "Heute", "de:heute:adv", "today"),
+    ("Das Buch ist schön.", "The book is nice.", "Buch", "de:Buch:n", "book"),
+    # A sentence's first word, capitalized like a noun.
+    ("Wollen Sie ein Zimmer?", "Do you want a room?", "Wollen", "de:wollen:v", "to want"),
+    ("Kauf ihr Blumen!", "Buy her flowers!", "Kauf", "de:kaufen:v", "to buy"),
+    # An ordinal's full stop doesn't end the sentence.
+    ("Das Zimmer ist im 2. Stock.", "The room is on the 2nd floor.", "Stock", "de:Stock:n", "floor"),
+    # Pronouns and possessives.
+    ("Schenk ihr doch ein Buch!", "Why don't you give her a book?", "ihr", "de:sie:pron", "(to) her"),
+    ("Ich besuche sie.", "I visit them.", "sie", "de:sie:pron:2", "they"),
+    ("Ich besuche sie.", "I visit her.", "sie", "de:sie:pron", "she; her"),
+    ("Ich hole ihn.", "I'll get it.", "ihn", "de:er:pron", "it"),
+    ("Ihr Zimmer ist klein.", "Your room is small.", "Ihr", "de:Ihr:det", "your"),
+    ("Die Eltern lieben ihre Kinder.", "The parents love their children.", "ihre", "de:ihr:det:2", "their"),
+    ("Lenas Zimmer ist klein.", "Lena's room is small.", "Lenas", "de:Lena:propn", "Lena's"),
+    ("Alle spielen gern.", "Everyone likes playing.", "Alle", "de:all:det", "all"),
+    # A name or a noun, not a homograph the translation doesn't have.
+    ("Wir gehen nach Polen.", "We're going to Poland.", "Polen", "de:Polen:propn", "Poland"),
+    ("Rosa und Lena spielen.", "Rosa and Lena are playing.", "Rosa", "de:Rosa:propn", "a female given name"),
+    ("Frau Lena ist schön.", "Ms Lena is beautiful.", "Frau", "de:Frau:n", ""),
+    ("Zeit haben wir nicht.", "We don't have time.", "Zeit", "de:Zeit:n", "time"),
+    ("Die Leute spielen.", "The people are playing.", "Leute", "de:Leute:n", "people"),
+    ("Die beiden Kinder spielen.", "The two children are playing.", "Die", "de:der:art", "the"),
+    ("Ich wollte schön sein.", "I wanted to be beautiful.", "sein", "de:sein:v", "to be"),
+    ("Wer kommt?", "Who's coming?", "Wer", "de:wer:pron", "who"),
+    # An adverb, not the adjective or the conjunction spelled the same.
+    ("Der Bus kommt gleich.", "The bus is coming soon.", "gleich", "de:gleich:adv", ""),
+    ("Die Eltern spielen doch gern.", "The parents like playing, after all.", "doch", "de:doch:adv:2", "after all"),
+    ("Das Buch, das ich hole, ist schön.", "The book that I'm getting is nice.", "das", "de:das:pron", "who, that, which"),
+    # The sense the translation has.
+    ("Das Zimmer ist zu klein.", "The room is too small.", "zu", "de:zu:adv:2", "too"),
+    ("Ich gehe zu gern ins Kino.", "I like going to the cinema too much.", "zu", "de:zu:adv:2", "too"),
+    ("Die Kinder essen gern Eis.", "The children like eating ice cream.", "Eis", "de:Eis:n", "ice cream"),
+    ("Das Zimmer ist schön.", "The room is nice.", "schön", "de:schön:adj", "nice"),
+    ("Wie geht es dir?", "How are you?", "geht", "de:gehen:v", "to be going; to be all right"),
+    ("Wir gehen ins Kino.", "We're going to the cinema.", "gehen", "de:gehen:v", "to go, to walk"),
+    ("Nur ein bisschen.", "Just a little.", "bisschen", "de:bisschen:adv", "(a) bit"),
+])
+def test_a_word_gets_the_lemma_and_sense_it_has_in_its_sentence(homographs, text, translation, word, lemma, gloss):
+    tokens, _, _ = link(homographs, text, translation)
+    assert tokens[word]["lemmaID"] == lemma
+    assert meaning(homographs, tokens[word]).startswith(gloss)
+
+
+def test_an_adjective_is_no_imperative(homographs):
+    tokens, _, _ = link(homographs, "Ich glaube, dass die Stadt sehr schön ist.", "I think the city is very beautiful.")
+    assert "form" not in tokens["schön"], "schön is also schönen's imperative, which a drill would ask for"
+    assert tokens["ist"]["form"] == "ind.pres.3s"
+
+
+def test_a_first_person_verb_without_its_ending(homographs):
+    tokens, _, _ = link(homographs, "Mach ich!", "Will do!")
+    assert (tokens["Mach"]["lemmaID"], tokens["Mach"]["form"]) == ("de:machen:v", "ind.pres.1s")
+
+
+def test_ein_before_bisschen_is_the_article(homographs):
+    tokens, _, _ = link(homographs, "Nur ein bisschen.", "Just a little.")
+    assert (tokens["ein"]["lemmaID"], tokens["ein"]["pos"]) == ("de:ein:art", "DET")
+
+
+def test_a_contraction_shows_time_only_before_a_time(homographs):
+    tokens, _, _ = link(homographs, "Im Mai ist die Stadt schön.", "The city is beautiful in May.")
+    assert "period of time" in tokens["Im"]["gloss"]
+    tokens, _, _ = link(homographs, "Er ist im Büro.", "He's at the office.")
+    assert "gloss" not in tokens["im"], "the preposition's first sense, in or at a place"
+
+
+def test_a_sense_hint_picks_a_sense_or_a_homograph(homographs):
+    tokens, _, warnings = link(homographs, "Die Band{=modern music} spielen gern.")
+    assert tokens["Band"]["lemmaID"].startswith("de:Band:n:") and warnings == []
+    assert meaning(homographs, tokens["Band"]) == "modern music band"
+    tokens, _, warnings = link(homographs, "Das Eis{Eis:n=ice cream} ist gern hier.")
+    assert meaning(homographs, tokens["Eis"]) == "ice cream"
+    _, _, warnings = link(homographs, "Das Eis{=snow} ist klein.")
+    assert any("sense hint 'snow' on 'Eis' matches no sense" in w for w in warnings)
+
+
+def test_a_noun_agrees_with_its_determiner_and_its_hint(homographs):
+    tokens, _, _ = link(homographs, "Die Band ist gern im Kino.", "The band likes being at the cinema.")
+    assert meaning(homographs, tokens["Band"]) == "modern music band", "die: not das Band, the ribbon"
+    assert (tokens["Band"]["case"], tokens["Band"]["gn"], tokens["Die"]["gn"]) == ("nom", "fs", "fs")
+    tokens, _, _ = link(homographs, "Er ist in dem Band{=volume}.")
+    assert tokens["Band"]["gn"] == tokens["dem"]["gn"] == "ms", "der Band, the volume"
+
+
+def test_am_before_an_ordinal_is_no_superlative(homographs):
+    tokens, _, _ = link(homographs, "Das ist am schönsten.")
+    assert "superlative" in tokens["am"]["gloss"]
+    tokens, _, _ = link(homographs, "Das ist am ersten Mai.")
+    assert "superlative" not in tokens["am"].get("gloss", "")
+
+
+def test_a_noun_listed_only_as_a_derived_form_is_an_entry(homographs):
+    tokens, _, warnings = link(homographs, "Er ist Lehrer.", "He's a teacher.")
+    assert tokens["Lehrer"]["lemmaID"] == "de:Lehrer:n" and warnings == []
+    assert meaning(homographs, tokens["Lehrer"]).startswith("one who teaches")

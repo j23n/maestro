@@ -28,7 +28,8 @@ One line is one sentence, written as Italian || English. Consecutive lines form 
 blank line ends it. A line starting with "> Speaker:" is its own dialogue block. "speakers:" gives each
 speaker's gender, m or f, so that text to speech reads the line in a matching voice. A word can carry a
 hint for the linker: la{pron}, estate{estate:n}; in German also a case, Frau{acc} or Haus{dat.ns}.
-Hints are removed from the text.
+After an =, a hint picks the word's sense by words from its gloss, alone or after a lemma hint:
+Kurs{=class}, Platz{Platz:n=seat}. Hints are removed from the text.
 
 `@fn` names what a sentence does, from the language's functions.yaml (functions.py), and `@accept` adds
 more ways to say it for the Say it strand's open answers, as a pattern with `(optional)` words and
@@ -122,6 +123,19 @@ class SourceSentence:
     glosses: dict[str, str] = field(default_factory=dict)
     functions: list[str] = field(default_factory=list)  # @fn: what the sentence does (functions.yaml)
     accept: list[str] = field(default_factory=list)     # @accept: other ways to say it, as patterns
+    senses: dict[int, str] = field(default_factory=dict)  # char offset of the word -> words from its sense's gloss
+
+    def __post_init__(self) -> None:
+        # Kurs{=class}, Platz{Platz:n=seat}: what follows = picks the sense; what comes before is the lemma hint.
+        for offset, hint in list(self.hints.items()):
+            if "=" not in hint:
+                continue
+            lemma_hint, sense = (x.strip() for x in hint.split("=", 1))
+            self.senses[offset] = sense
+            if lemma_hint:
+                self.hints[offset] = lemma_hint
+            else:
+                del self.hints[offset]
 
 
 @dataclass
@@ -322,12 +336,20 @@ class Lexicon:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
         self._sense: dict[str, str | None] = {}
+        self._senses: dict[str, list[tuple[str, str, str]]] = {}
 
     def lemma(self, headword: str, pos: str) -> str | None:
         row = self.conn.execute(
             "SELECT id FROM lemma WHERE headword = ? AND pos = ? AND retired = 0 ORDER BY length(id) LIMIT 1",
             (headword, pos)).fetchone()
         return row[0] if row else None
+
+    def senses(self, lemma_id: str) -> list[tuple[str, str, str]]:
+        """(sense ID, gloss, tags) of a lemma's senses, in order."""
+        if lemma_id not in self._senses:
+            self._senses[lemma_id] = self.conn.execute(
+                "SELECT id, gloss, tags FROM sense WHERE lemma_id = ? AND retired = 0 ORDER BY ord", (lemma_id,)).fetchall()
+        return self._senses[lemma_id]
 
     def first_sense(self, lemma_id: str) -> str | None:
         if lemma_id not in self._sense:
@@ -407,6 +429,62 @@ def _lemma_for_hint(lex: Lexicon, hint: str, surface: str) -> tuple[str | None, 
         if pos == hint:
             return lemma_id, pos
     return None, hint
+
+
+def _matches(lex: Lexicon, lemma_id: str, words: str) -> list[tuple[bool, bool, int, str]]:
+    """The senses of a lemma whose gloss has these words, each with its place in the order they're picked."""
+    pattern = re.compile(r"(?<!\w)" + re.escape(words.lower()))
+    return sorted((not gloss.lower().startswith(words.lower()), "colloquial" in tags.split(), n, sid)
+                  for n, (sid, gloss, tags) in enumerate(lex.senses(lemma_id)) if pattern.search(gloss.lower()))
+
+
+def sense_matching(lex: Lexicon, lemma_id: str, words: str) -> str | None:
+    """The sense of a lemma whose gloss has these words, ignoring case: Kurs{=class} picks "course
+    (learning program), class". A gloss that starts with them goes before one that has them later, and
+    any sense before a colloquial one."""
+    found = _matches(lex, lemma_id, words)
+    return found[0][3] if found else None
+
+
+def homographs(lex: Lexicon, lemma_id: str) -> list[str]:
+    """A lemma and the others with its headword and part of speech (die Band, das Band), itself first."""
+    rows = lex.conn.execute("SELECT b.id FROM lemma a JOIN lemma b ON b.headword = a.headword AND b.pos = a.pos "
+                            "WHERE a.id = ? AND b.retired = 0 ORDER BY length(b.id), b.id", (lemma_id,)).fetchall()
+    return [lemma_id] + [r[0] for r in rows if r[0] != lemma_id]
+
+
+def hinted_sense(lex: Lexicon, lemma_id: str, words: str) -> tuple[str, str] | None:
+    """(lemma ID, sense ID) of the sense a hint names, on the lemma or one of its homographs."""
+    found = [(m[:2], n, other, m[3]) for n, other in enumerate(homographs(lex, lemma_id))
+             for m in _matches(lex, other, words)[:1]]
+    return min(found)[2:] if found else None
+
+
+def apply_sense_hints(lex: Lexicon, sentence: SourceSentence, tokens: list[dict], units: list[dict],
+                      warnings: list[str]) -> None:
+    """Sets the sense a hint picks (Kurs{=class}) on its token, and on the unit the token belongs to. The
+    sense can be a homograph's (Band{=modern music}), which then becomes the lemma."""
+    for offset, words in sentence.senses.items():
+        end = utf16_len(sentence.text[:offset])
+        idx = next((i for i, t in enumerate(tokens) if t["r"][0] + t["r"][1] == end), None)
+        if idx is None:
+            warnings.append(f"sense hint {words!r} is not on a word")
+            continue
+        unit = next((u for u in units if idx in u["tokens"] and u.get("lemmaID")), None)
+        linked = (unit or {}).get("lemmaID") or tokens[idx].get("lemmaID")
+        found = hinted_sense(lex, linked, words) if linked else None
+        if found is None:
+            glosses = "; ".join(g for _, g, _ in lex.senses(linked)) if linked else "no lemma"
+            warnings.append(f"sense hint {words!r} on {tokens[idx]['t']!r} matches no sense of {linked} ({glosses})")
+            continue
+        lemma_id, sid = found
+        if unit is not None:
+            unit.update({"lemmaID": lemma_id, "senseID": sid})
+            for i in unit["tokens"]:
+                if tokens[i].get("lemmaID") == linked:
+                    tokens[i].update({"lemmaID": lemma_id, "senseID": sid})
+        else:
+            tokens[idx].update({"lemmaID": lemma_id, "senseID": sid})
 
 
 def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], list[dict], list[str]]:
@@ -512,6 +590,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
 
     units = _compound_units(lex, tokens, meta)
     units = _apply_manual_units(lex, sentence, tokens, units, warnings)
+    apply_sense_hints(lex, sentence, tokens, units, warnings)
     return tokens, units, warnings
 
 

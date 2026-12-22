@@ -18,8 +18,8 @@ Sie hat einen Korb und eine Liste. || She has a basket and a list.
 > Verkäufer: Die Tomaten sind heute sehr gut. || The tomatoes are very good today.
 > Lena: Haben Sie auch Äpfel? || Do you have apples too?
 > Verkäufer: Ja, natürlich. || Yes, of course.
-> Lena: Dann nehme ich sechs Äpfel. || Then I'll take six apples.
-> Verkäufer: Das macht sieben Euro, bitte. || That's seven euros, please.
+> Lena: Dann{=then, in that case} nehme ich sechs Äpfel. || Then I'll take six apples.
+> Verkäufer: Das macht{=to come to, to total} sieben Euro, bitte. || That's seven euros, please.
 > Lena: Hier, bitte. || Here you are.
 
 ?? Was braucht Lena? || What does Lena need? @s2

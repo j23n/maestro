@@ -16,7 +16,7 @@ Sie geht mit Jonas in ein großes Kaufhaus. || She goes to a big department stor
 > Lena: Ja, ich suche einen langen, warmen Mantel. || Yes, I'm looking for a long, warm coat.
 > Verkäuferin: Wie gefällt Ihnen der blaue Mantel hier? || How do you like this blue coat?
 > Lena: Die Farbe ist schön, aber der Mantel ist zu kurz. || The colour is nice, but the coat is too short.
-> Verkäuferin: Dann probieren Sie den grauen Mantel. || Then try the grey coat.
+> Verkäuferin: Dann{=then, in that case} probieren Sie den grauen Mantel. || Then try the grey coat.
 > Jonas: Der graue Mantel steht dir sehr gut! || The grey coat really suits you!
 > Lena: Er ist auch schön warm. || It's nice and warm too.
 

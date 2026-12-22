@@ -10,8 +10,8 @@ speakers: Jonas m, Lena f
 
 Lena und Jonas planen das Wochenende. || Lena and Jonas plan the weekend.
 
-> Jonas: Was wollen wir am Samstag machen? || What do we want to do on Saturday?
-> Lena: Ich möchte schwimmen gehen. || I'd like to go swimming.
+> Jonas: Was wollen wir am Samstag machen{=to do, perform}? || What do we want to do on Saturday?
+> Lena: Ich möchte{=to want to} schwimmen gehen. || I'd like to go swimming.
 > Jonas: Ich kann leider nicht schwimmen. || Unfortunately I can't swim.
 > Lena: Wirklich? || Really?
 > Lena: Du kannst es doch lernen. || But you can learn.
@@ -21,7 +21,7 @@ Lena und Jonas planen das Wochenende. || Lena and Jonas plan the weekend.
 > Jonas: Am Sonntag darf ich lange schlafen. || On Sunday I get to sleep in.
 > Jonas: Danach können wir zusammen wandern. || After that we can go hiking together.
 > Lena: Gute Idee! || Good idea!
-> Lena: Dann bis Sonntag! || See you on Sunday, then!
+> Lena: Dann{=then, in that case} bis Sonntag! || See you on Sunday, then!
 
 ?? Was möchte Lena machen? || What would Lena like to do? @s3
 * Schwimmen gehen || Go swimming
