@@ -10,7 +10,7 @@ recycle: passato-prossimo, futuro-semplice
 Nel 2026 gli italiani hanno votato no in un referendum sulla giustizia. || In 2026 Italians voted no in a referendum on the justice system.
 Nel 2027 torneranno{=start (doing something again)} a votare, questa volta per il nuovo Parlamento. || In 2027 they will vote again, this time for the new Parliament.
 Le regole, però, sono nuove. || The rules, though, are new.
-In autunno la Camera ha approvato{=approve (a bill} una nuova legge elettorale. || In the autumn the Chamber of Deputies passed a new electoral law.
+In autunno la Camera ha approvato{=a bill} una nuova legge elettorale. || In the autumn the Chamber of Deputies passed a new electoral law.
 
 Chi arriva primo con almeno il 42 per cento dei voti riceve seggi in più: 70 alla Camera e 35 al Senato. || Whoever comes first with at least 42 percent of the votes gets extra seats: 70 in the Chamber and 35 in the Senate.
 @unit per cento | gloss=percent
