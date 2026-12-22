@@ -91,15 +91,22 @@ extension TalkConversation {
 
     /// What to do with a reply. A second reply is shown even when it is a little hard, but never with a word
     /// the dictionary lacks, or empty: a line written for the topic takes its place. A reply to somebody in
-    /// distress is in English and is shown whatever its words.
+    /// distress is in English and is shown whatever its words; when it has none, a fixed one takes its place.
     public func verdict(on reply: TalkReply, _ check: ReplyCheck.Result, isSecond: Bool) -> Verdict {
         let isEmpty = Self.isEmpty(reply.reply)
-        if !isEmpty, reply.concern || check.isFine { return .show(reply) }
+        if reply.concern { return .show(isEmpty ? Self.kindAnswer(meaning: reply.meaning) : reply) }
+        if !isEmpty, check.isFine { return .show(reply) }
         if !isSecond { return .askAgain(avoiding: check.unknown + check.hard) }
         if !isEmpty, check.unknown.isEmpty { return .show(reply) }
-        // Somebody in distress never gets a cheerful question instead.
-        if reply.concern { return .end }
         return fallback(for: reply).map(Verdict.show) ?? .end
+    }
+
+    /// What somebody in distress reads when the model wrote nothing.
+    private static func kindAnswer(meaning: String) -> TalkReply {
+        TalkReply(meaning: meaning, concern: true, needsHelp: false, point: "", reply: """
+            I'm sorry, that sounds hard. Let's stop here. Please talk to someone you trust, and if you are in \
+            danger, call your local emergency number.
+            """)
     }
 
     /// The model wrote no words.

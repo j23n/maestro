@@ -95,6 +95,14 @@ final class ScriptedModel: TalkModel {
         #expect(session.talk.isOver && session.tips.isEmpty)
     }
 
+    @Test func somebodyInDistressIsNeverLeftWithoutAnAnswer() async throws {
+        let model = ScriptedModel([.success(TalkReply(meaning: "", concern: true, needsHelp: false, point: "", reply: " "))])
+        let session = try session(model)
+        await session.say("Sto molto male.")
+        #expect(session.talk.lines.last?.text.contains("someone you trust") == true)
+        #expect(session.talk.isOver && model.prompts.count == 1)
+    }
+
     @Test func nothingFollowsAnEmptyLineOrTheEnd() async throws {
         let model = ScriptedModel([.success(answer("A"))])
         let session = try session(model)
