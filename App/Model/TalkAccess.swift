@@ -145,7 +145,10 @@ private struct ScriptedTalkModel: TalkModel {
         let point = prompt.components(separatedBy: "POINTS LEFT\n").dropFirst().first?
             .split(separator: "\n").first.map(String.init) ?? ""
         guard let colon = point.firstIndex(of: ":") else {
-            return TalkReply(meaning: "", needsHelp: false, point: "", reply: "Ciao!")
+            // No points: it's the end, or a request for help, which gets the last question again.
+            let question = prompt.components(separatedBy: "\n").last { $0.hasPrefix("You: ") }?.dropFirst(5)
+            let isTheEnd = prompt.contains("This is the end")
+            return TalkReply(meaning: "", needsHelp: !isTheEnd, point: "", reply: isTheEnd ? "Ciao!" : String(question ?? ""))
         }
         let line = point[point.index(after: colon)...].trimmingCharacters(in: .whitespaces)
         return TalkReply(meaning: "", needsHelp: false, point: String(point[..<colon]), reply: line)
