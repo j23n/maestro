@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}: pack proof</title>
+<meta name="claude:search" content="A proof of a pack of graded reading texts, for review before release. Each text stands beside its English translation; tapping a word shows its dictionary help. Questions, checker findings, sources, words and drills follow. Also called a proof sheet or review copy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFBF4,#1E1716);--card:light-dark(#FCEFE1,#2E2422);--main:light-dark(#FBDCC6,#5A3F35);--ink:light-dark(#4A3135,#F9EDE2);--sec:light-dark(#6A5050,#CDB9B0);--line:light-dark(#EFE4D8,#43363A);--ring:light-dark(#8A6A66,#A58B87);--bad:light-dark(#A12A1E,#FFB3A6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body>*{padding-inline:max(5vw,16px)}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(27px,4vw,36px)}h3{font-size:17px;margin:36px 0 10px}
+p{margin:0}small,.en{color:var(--sec)}small{font-size:13px}
+ul,ol{margin:0;padding:0;list-style:none}ol{list-style:decimal;padding-left:1.6em}
+a{color:inherit}a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#top{background:var(--main);padding-block:clamp(28px,5vw,56px)}
+#top>p{margin:12px 0 28px;max-width:62ch}
+#top ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 24px}
+#top a{display:flex;gap:10px;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
+#top a:hover span+span{text-decoration:underline}#top small{margin-left:auto;font-weight:400;white-space:nowrap;color:inherit}
+.level{flex:none;font:600 13px/1 Figtree,sans-serif;padding:5px 7px;border-radius:6px}
+.A1{background:#E4F2D8;color:#2F5A12}.A2{background:#CDEBE3;color:#1F5F52}.B1{background:#DCE5FF;color:#1E3F99}.B2{background:#E2D6FF;color:#4B2A9B}
+section{padding-block:clamp(32px,5vw,60px);border-bottom:1px solid var(--line);max-width:1240px;margin-inline:auto}
+header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-bottom:26px}header p{grid-column:1/-1;color:var(--sec)}
+.s{display:grid;grid-template-columns:34px minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;padding-block:3px;align-items:baseline}
+.s.first{margin-top:12px}.s [lang]{font:400 20px/1.6 "Source Serif 4",Georgia,serif}.s small{white-space:nowrap}
+.who{display:block;font-size:14px;line-height:1.3}
+.w{cursor:pointer;border-radius:3px}.w:hover{background:var(--card)}.w.on{background:var(--main);box-shadow:0 2px 0 var(--ink)}
+.missing{text-decoration:underline wavy var(--bad) 1px;text-underline-offset:5px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 32px}
+.q>p{font-weight:600}.q .en{font-weight:400}.q ul{margin-top:6px}.q li{padding:3px 10px}
+.key{background:var(--card);border-radius:8px}.key b{float:right;font-size:13px;line-height:24px}
+.new{display:flex;flex-wrap:wrap;gap:4px 24px}
+.checks li{padding:5px 0;max-width:80ch}.error b{color:var(--bad)}
+details{border-top:1px solid var(--line);margin-top:20px}details+details{margin-top:0}
+summary{cursor:pointer;font-weight:600;padding:11px 0}details>div{padding-bottom:18px;overflow-wrap:anywhere}details p,details li{margin-bottom:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;overflow-wrap:normal}
+th,td{text-align:left;vertical-align:top;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}th{color:var(--sec);font-weight:600;font-size:13px}
+#help{position:fixed;inset:auto 0 0;margin:auto;padding:16px 52px 18px 20px;width:min(100%,560px);max-height:46vh;overflow:auto;background:var(--card);border:1px solid var(--ring);border-bottom:0;border-radius:18px 18px 0 0}
+#help[hidden]{display:none}#help div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#help b{font:600 20px/1.3 "Source Serif 4",Georgia,serif;margin-right:8px}
+#help button{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
+@media(max-width:700px){.s{grid-template-columns:30px minmax(0,1fr);gap:0 8px}.s .en{grid-column:2;padding-bottom:8px}.s [lang]{line-height:1.45}}
+</style>
+</head>
+<body>
+<div id="top">
+<h1>{{TITLE}}</h1>
+<p>{{SUMMARY}} Tap a word to see the help a learner gets. To ask for a change, name the text and the sentence, such as s4.</p>
+<ul>{{NAV}}</ul>
+</div>
+{{TEXTS}}
+<aside id="help" aria-live="polite" hidden></aside>
+<script>
+{
+  const help = document.getElementById('help');
+  let on = null;
+  const add = (parent, tag, text) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+  const close = () => { help.hidden = true; on?.classList.remove('on'); on = null; };
+  addEventListener('keydown', e => e.key === 'Escape' && close());
+  addEventListener('click', e => {
+    if (help.contains(e.target)) return;
+    const word = e.target.closest('.w');
+    if (!word || word === on || String(getSelection())) return word === on ? close() : word ? undefined : close();
+    close();
+    on = word;
+    word.classList.add('on');
+    help.replaceChildren();
+    for (const w of JSON.parse(word.dataset.w)) {
+      const row = add(help, 'div', '');
+      add(row, 'b', w.surface);
+      add(row, 'small', [w.headword, w.pos, w.form].filter(Boolean).join(' · '));
+      add(row, 'p', w.gloss || 'No meaning: the dictionary has no entry for this word.');
+      if (w.note) add(row, 'p', w.note).className = 'en';
+      if (w.grammar) add(row, 'small', w.grammar);
+    }
+    const x = add(help, 'button', '×');
+    x.setAttribute('aria-label', 'Close');
+    x.onclick = close;
+    help.hidden = false;
+  });
+}
+</script>
+</body>
+</html>
