@@ -9,9 +9,11 @@ final class ScreenshotTests: XCTestCase {
     private let screens: [(name: String, arguments: [String])] = [
         ("01-onboarding", ["-onboarded", "NO"]),
         ("02-library", ["-uiTab", "read"]),
+        ("02b-text-page", ["-uiTab", "read", "-uiRoute", "page:racconti-brevi-03"]),
         ("03-reader", ["-uiTab", "read", "-uiRoute", "text:racconti-brevi-03"]),
         ("04-reader-help", ["-uiTab", "read", "-uiRoute", "text:racconti-brevi-03", "-uiToken", "auto"]),
-        ("05-questions", ["-uiTab", "read", "-uiRoute", "questions:racconti-brevi-03"]),
+        ("05-practise", ["-uiTab", "read", "-uiRoute", "practice:racconti-brevi-03"]),
+        ("05b-listen-text", ["-uiTab", "read", "-uiRoute", "listen:racconti-brevi-03"]),
         ("06-dictionary", ["-uiTab", "dictionary"]),
         ("07-dictionary-lookup", ["-uiTab", "dictionary", "-uiQuery", "andavamo"]),
         ("08-entry", ["-uiTab", "dictionary", "-uiRoute", "entry:it:andare:v"]),
