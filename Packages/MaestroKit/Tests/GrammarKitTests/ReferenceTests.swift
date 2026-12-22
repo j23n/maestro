@@ -75,6 +75,10 @@ import LexiconKit
         let lookup = Lookup(content: ContentDatabase(database: db))
         #expect(lookup.readingsInText(of: "di").map(\.lemma.id) == ["it:di:prep", "it:dovere:v"])
         #expect(lookup.readingsInText(of: "agli").map(\.lemma.id) == ["it:a:prep", "it:il:art", "it:aglio:n"])
+        // Unless their place in the sentence says otherwise.
+        #expect(lookup.readingsInText(of: "di", pos: ["v"]).map(\.lemma.id) == ["it:dovere:v", "it:di:prep"])
+        #expect(lookup.readingsInText(of: "agli", pos: ["n"]).map(\.lemma.id) == ["it:aglio:n", "it:a:prep", "it:il:art"])
+        #expect(lookup.readingsInText(of: "agli", pos: ["prep"]).map(\.lemma.id) == ["it:a:prep", "it:il:art", "it:aglio:n"])
     }
 }
 

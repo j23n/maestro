@@ -2,8 +2,9 @@ import LanguageCore
 
 /// Small words the dictionary alone reads wrongly. Its Italian entries lack most articulated prepositions
 /// (nella, dell') and take others for nouns (agli for aglio), and the most frequent entry that shares a
-/// small word's spelling is often a verb (di for dovere, con for come). The pack build has the same tables
-/// for the texts (tools/maestro_content/packs.py and packs_de.py); these serve text no pack holds.
+/// small word's spelling is often a verb (di for dovere, con for come). The pack build has
+/// tables of its own for the texts (tools/maestro_content/packs.py and packs_de.py), which also carry what
+/// its linker needs; these serve text no pack holds.
 enum FunctionWords {
     /// An entry by its headword and part of speech.
     struct Entry: Hashable {

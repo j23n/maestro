@@ -112,11 +112,11 @@ public struct Lookup: Sendable {
         }
     }
 
-    /// The readings of a word met in running text, the likeliest first: a contraction's preposition and
-    /// article, then what a small word usually is ("con" is the preposition, not a form of come), then the
-    /// parts of speech in `pos` when the caller knows the word's place in its sentence, then the most
-    /// frequent lemma ("era" is a form of essere before it is the noun). A lemma without a rank comes last;
-    /// otherwise the order stays.
+    /// The readings of a word met in running text, the likeliest first. When the caller knows the word's
+    /// place in its sentence, the parts of speech in `pos` come first ("la" in "la vedo" is the pronoun).
+    /// Then come a contraction's preposition and article, what a small word usually is ("con" is the
+    /// preposition, not a form of come), and the most frequent lemma ("era" is a form of essere before it is
+    /// the noun). A lemma without a rank comes last; otherwise the order stays.
     public func readingsInText(of word: String, pos: Set<String> = []) -> [Reading] {
         guard case .readings(let found) = lookup(word) else { return [] }
         let usual = FunctionWords.usual(Normalizer.query(word), in: content.language)
@@ -128,9 +128,11 @@ public struct Lookup: Sendable {
             return ranks[reading.lemma.id] ?? .max
         }
         func order(_ reading: Reading) -> Int {
-            if case .contraction = reading.via { return 0 }
-            if let usual, reading.lemma.headword == usual.headword, reading.lemma.pos == usual.pos { return 1 }
-            return pos.contains(reading.lemma.pos) ? 2 : 3
+            // A tagger calls nella a preposition, article included.
+            if case .contraction = reading.via { return pos.isEmpty || pos.contains("prep") ? 0 : 3 }
+            let other = pos.isEmpty || pos.contains(reading.lemma.pos) ? 0 : 3
+            let isUsual = reading.lemma.headword == usual?.headword && reading.lemma.pos == usual?.pos
+            return other + (isUsual ? 1 : 2)
         }
         return found.enumerated().sorted { a, b in
             (order(a.element), rank(a.element), a.offset) < (order(b.element), rank(b.element), b.offset)
