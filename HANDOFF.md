@@ -184,12 +184,12 @@ The app opens here. The page has three parts and stays short on purpose.
 | Conversation | Talk about one text read earlier (3.11) | A read text hasn't been talked about, on a device that has Talk |
 | Grammar | Up to three drills on one topic from texts already practised, never a role-play | A drill's latest outcome needed help (`DrillLog`) |
 
-- **One card from the library**, under Review: a moment of the year, a story from the news, or texts the learner hasn't met. Decided 2026-12-22, from the look's mocks (https://claude.ai/artifact/CAqjt6vRKxJgGrL5X8k168, "Collections and new texts"). It shows a title, an English line about it and how many texts it has, or the level when it is one text. PackKit's `todayCard` picks the first of these that exists:
+- **One card from the library**, under Review: a moment of the year, a story from the news, or texts the learner hasn't met. Decided 2026-12-22, from the look's mocks (https://claude.ai/artifact/CAqjt6vRKxJgGrL5X8k168, "Collections and new texts"). It shows a title, an English line about it when the pack has one, and how many texts it has, or the level when it is one text. PackKit's `todayCard` picks the first of these that exists:
   1. Texts whose window holds the day (6.3). The ones whose window closes first win; among those that close the same day, new ones do. The heading is "From the news" in a news pack, else "New texts" when one of them is new (3.5), else "In season".
   2. New texts without a window, under "New texts", the newest release first.
-  3. A collection the learner hasn't opened, under "More to read", one with a text at their level first.
+  3. A collection the learner hasn't opened, under "More to read": the one with a text nearest to their level, at it first, then one above, then below.
   - A text with a window is put forward only inside it, even when it is new, so a pack can ship long before its time. Opened texts leave the card.
-  - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out. The count takes in the rest too: the next lesson and harder texts are part of the collection the card opens.
+  - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out. Only such texts decide which card comes first, but the count takes in the rest too: the next lesson and harder texts are part of the collection the card opens.
 - Settings opens from a button beside the title.
 - No streaks, scores or goals.
 

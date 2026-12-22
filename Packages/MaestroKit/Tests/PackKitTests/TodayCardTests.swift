@@ -88,12 +88,13 @@ import Testing
 
     @Test func newTextsWithoutDatesComeAfterTheOnesWithThem() throws {
         let stories = try pack("racconti", [Text(), Text(since: 2), Text(since: 3)], released: ["2026-10-31", "2027-01-10", "2027-01-25"])
-        let other = try pack("vita", [Text(), Text(since: 2)], released: ["2026-10-31", "2027-01-20"])
+        let other = try pack("vita", [Text(), Text(since: 2)], released: ["2026-10-31", "2027-01-30"])
         let carnival = try pack("inverno", [Text(window: "easter-60..easter-47")])
         let known = ["racconti", "vita", "inverno"]
         #expect(try card([stories, other, carnival], 2, 1, known: known)?.pack.id == "inverno")
-        let after = try #require(try card([stories, other, carnival], 2, 20, known: known))
-        #expect(after.pack.id == "racconti" && after.reason == .new && after.line == "Release 3", "the newest release first")
+        #expect(try card([stories, other, carnival], 2, 20, known: known)?.pack.id == "vita", "the newest release first")
+        let after = try #require(try card([stories, other, carnival], 2, 20, known: known, opened: ["vita-2"]))
+        #expect(after.pack.id == "racconti" && after.reason == .new && after.line == "Release 3")
         #expect(after.texts.map(\.id) == ["racconti-2", "racconti-3"])
     }
 
@@ -114,6 +115,22 @@ import Testing
         #expect(try card([hard], 2, 1, known: ["inverno"], level: .a1) == nil)
         #expect(try card([hard], 2, 1, known: ["inverno"], level: .a2)?.texts.count == 2)
         #expect(try card([hard], 2, 1, known: ["inverno"], level: .b2) != nil, "easier texts are always within reach")
+    }
+
+    @Test func onlyTextsWithinReachRankACard() throws {
+        let hard = try pack("inverno", [Text(window: "12-26..01-05"), Text(level: "B1", window: "12-15..12-26")])
+        let easy = try pack("natale", [Text(level: "A2", window: "12-01..12-28")])
+        let known = ["inverno", "natale"]
+        #expect(try card([hard, easy], 12, 26, known: known, level: .a1)?.pack.id == "natale", "inverno's B1 text closes today")
+        let inverno = try #require(try card([hard, easy], 12, 26, known: known, level: .b1))
+        #expect(inverno.pack.id == "inverno" && inverno.texts.count == 2)
+    }
+
+    @Test func theNearestUnopenedCollectionComesFirst() throws {
+        let packs = [try pack("primi", [Text()]), try pack("racconti", [Text(level: "B1")]), try pack("vita", [Text(level: "A2")])]
+        let known = ["primi", "racconti", "vita"]
+        #expect(try card(packs, 6, 1, known: known, level: .b2)?.pack.id == "racconti", "the nearest below")
+        #expect(try card(packs, 6, 1, known: known, opened: ["vita-1"], level: .a2)?.pack.id == "racconti", "one above before one below")
     }
 
     @Test func withNothingDatedOrNewItSuggestsAnUnopenedCollection() throws {
