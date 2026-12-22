@@ -23,7 +23,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Area | Decision |
 | --- | --- |
 | Platforms | iPhone, iPad, Mac. One SwiftUI codebase with a native macOS target (not Mac Catalyst). |
-| Offline | Every feature works in airplane mode. The network is used only for iCloud sync and optional text-pack downloads. |
+| Offline | Every feature but Talk (3.12) works in airplane mode. The network is used only for iCloud sync, optional text-pack downloads and Talk. |
 | Backend | None. The learner's Apple ID is the identity; CloudKit private database is the only cloud. |
 | Reading | Text first. The reader shows clean text with no highlighting, colour coding or grammar layers. Help appears only on tap: in a sheet (iPhone) or in an inspector panel beside the text (iPad and Mac). |
 | Grammar | Reference (lookup, verb tables, grammar pages), plus optional practice after each text: its questions, new words, grammar point, verbs and, for dialogues, what its people say, all in the text's own sentences, with stepped hints and no scores (3.9). Today brings some of it back later, from texts already read (3.10). No standalone drills or quizzes. The grammar base lists every A0 to B2 point and the page that covers it. |
@@ -70,7 +70,7 @@ Decided 2026-12-22, from the structure mocks. **Not built yet:** until it is, th
 The dictionary is reached through Look up's search (3.3), a tap in a text, or a link from another page.
 
 Lookup cascade, stopping at the first hit:
-1. Normalise input (lowercase, trim, split elisions: `dall'Italia` → `dall'` + `Italia`).
+1. Normalise input (lowercase, trim, split elisions: `dall'Italia` → `dall'` + `Italia`). An articulated preposition is its preposition and its article (`nella` → `in` + `la`), before anything else spelled like it (`agli`, also the plural of *aglio*).
 2. Exact headword.
 3. Inflected form → lemma (`andavamo` → `andare`, imperfetto, noi). Show the parse.
 4. Clitic split for verb + pronoun forms (`dammelo`).
@@ -202,6 +202,19 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
 - **Talk** is designed separately (the proposal: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). Until it ships, and on a device that can't run it, its step and Today's Conversation row are absent. Where its model runs is part of that design: until it is decided and written here, offline first and the rule that no LLM runs in the app (6.3) both stand. The scripted role-play stays in Practise, on every device.
 - What was done is kept in `StepLog` (section 5.1).
+
+### 3.12 Talk
+
+Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Not built yet:** TalkKit has the logic; the topics, the model and the screens follow.
+
+After a text, the learner talks about it with a partner played by an AI, by typing or by voice, for about six answers. There is no score.
+
+- **Model.** Only Apple's cloud model (`PrivateCloudComputeLanguageModel`), so Talk needs a connection and iOS or macOS 27. On 60 test answers it corrected every mistake; the model on the device changed what learners said and wrote wrong German. The app needs Apple's entitlement for it.
+- **Topics** are written and reviewed with the text: a partner with a life of their own to talk from (somebody in the text, or a friend who missed it), their first line, and at least six questions, the points. Without them the model only praises and drifts into vague questions.
+- **Turns.** For each answer the model fills in what the learner means (in English), whether the learner needs help, which point it brings up, and its reply. The app offers only the points left, and allows one question of the model's own between two points. Asking back costs no answer. A learner who seems to be in distress gets a kind answer in English, and the conversation ends.
+- **Every word is in the dictionary.** The app looks up each word of a reply itself, with the lookup a tap uses; the model never names entries. A reply with a word the dictionary lacks, or with more than one word above the level's core vocabulary (`coreRank`) that neither the text nor the learner used, is asked for once more without those words. If the second one still has an unknown word, a line written for the topic takes its place.
+- **Which entry a tap opens.** Most words fit several entries (*gioco* is a noun and a form of *giocare*). The part of speech in the sentence, from NaturalLanguage's tagger, decides first, then how frequent the entry is; the others stay listed. How well the tagger does this isn't measured yet.
+- **Tips.** The model corrects the learner's line in one request and judges the correction in a second one. A tip shows only if both agree and it changes more than capitals, punctuation and accents.
 
 ## 4. Screen inventory (mocks)
 
@@ -438,7 +451,7 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 - **Sources.** The app reads packs through `PackLibrary` from a list of `PackSource`s: the bundle today, downloads later. The highest version of a pack wins, wherever it is. A text this app can't read (a newer `format`, or a grammar topic it has no page for) comes from the newest older copy it can read, and without one Texts lists it under "Needs a newer app". A text the highest version dropped is gone; Remember cards keep their snapshot. The dictionary, grammar pages and functions always ship with the app.
 - **New texts.** Texts shows the ones released after the pack versions the learner started with (kept per device; for someone who used the app before it kept them, the first releases of 2026) as New, until they're opened or their release is 60 days old. What's new, in Settings, lists every release.
 - Pack builds fail when an ID doesn't resolve, a range doesn't match, text isn't NFC, or units overlap.
-- Authoring: brief → draft → check → native-speaker review → pack. A brief is the front matter of a new text file (`make brief`, aimed at the gaps in the coverage report); `make draft` has Claude write the text and sends checker findings back for up to three rounds; `make check-texts` checks known words, new words, grammar above the level and the brief's targets against the level plans in `content/it/curriculum/`. Texts carry `status: brief | draft | reviewed`: briefs stay out of packs, and drafts are marked in the manifest and labelled Draft in the library until a native speaker has reviewed them. The LLM runs only on the author's machine, never in the app. Sentence IDs (`s<n>`) are assigned once and never renumbered when a text is edited after release.
+- Authoring: brief → draft → check → native-speaker review → pack. A brief is the front matter of a new text file (`make brief`, aimed at the gaps in the coverage report); `make draft` has Claude write the text and sends checker findings back for up to three rounds; `make check-texts` checks known words, new words, grammar above the level and the brief's targets against the level plans in `content/it/curriculum/`. Texts carry `status: brief | draft | reviewed`: briefs stay out of packs, and drafts are marked in the manifest and labelled Draft in the library until a native speaker has reviewed them. That LLM runs only on the author's machine; the only model the app itself uses is Talk's (3.12). Sentence IDs (`s<n>`) are assigned once and never renumbered when a text is edited after release.
 - Feature windows: a text's `window:` (`12-01..01-06`, or days from Easter such as `easter-60..easter-47`) puts it in season, so its collection comes first in Texts and Today prefers it (3.5, 3.10). Season collections (`inverno`, then `primavera`, `estate`, `autunno`) gain texts each year; a holiday can have a collection of its own beside them (`natale`, `weihnachten`); a monthly `cronache` drop covers news-inspired stories that stay true for months.
 - Delivery: starter texts bundled; others as Apple-hosted asset packs (up to 200 packs, 200 GB per app; reviewed separately from builds). Packs stay on disk until `remove(assetPackWithID:)`. Use only the current `AssetPackManager` API; several methods were deprecated in 26.4 and 27.0. 26.4–26.6 had download failures, so downloads are offered only on 26.7 and later (`#available`); earlier 26.x devices read the bundled texts. Bundle enough to never block the first session; add retry and "not downloaded" states. Don't use On-Demand Resources (deprecated in iOS 27).
 
@@ -546,7 +559,7 @@ Look: quiet, text first, black on white. Colour says which collection a text bel
 
 ## 9. Open questions
 
-- [ ] Speaking and writing: in scope?
+- [x] Speaking and writing: in scope? **Yes, as Talk** (decided 2026-12-22; section 3.12)
 - [ ] Phrase as a fourth Remember kind?
 - [ ] Sentence translation in the iPad and Mac inspector: keep or remove (removed on iPhone)?
 - [x] Minimum OS 26 or 27? **26.0** (decided 2026-10-31, replacing an earlier choice of 27; see section 5).
