@@ -113,8 +113,8 @@ def test_ids_keep_capitals_and_the_prefix():
     assert base_lemma_id("essen", "v", "de") == "de:essen:v"
     assert base_lemma_id("Haus", "n") == "it:haus:n", "Italian lowercases as before"
     reg = Registry(language="de")
-    assert reg.lemma_id("Essen", "n", "Essen|n|food") == "de:Essen:n"
-    assert reg.lemma_id("essen", "v", "essen|v|to eat") == "de:essen:v"
+    assert reg.lemma_ids("Essen", "n", [["food"]]) == ["de:Essen:n"]
+    assert reg.lemma_ids("essen", "v", [["to eat"]]) == ["de:essen:v"]
 
 
 def test_database(db):
