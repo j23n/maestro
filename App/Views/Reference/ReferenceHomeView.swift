@@ -3,6 +3,7 @@ import SwiftUI
 import LanguageCore
 import GrammarKit
 import LexiconKit
+import PackKit
 import PracticeKit
 
 /// The Reference tab's one page (HANDOFF.md 3.3): a search over verbs, grammar and useful phrases, what
