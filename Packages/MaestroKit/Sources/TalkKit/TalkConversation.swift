@@ -77,6 +77,12 @@ public struct TalkConversation: Sendable, Hashable {
         }
     }
 
+    /// Removes the learner's line while it has no answer, and returns it.
+    public mutating func takeBack() -> String? {
+        guard !isOver, isWaiting else { return nil }
+        return lines.removeLast().text
+    }
+
     /// The learner stops early.
     public mutating func end() { isOver = true }
 
