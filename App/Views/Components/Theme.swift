@@ -1,28 +1,38 @@
 import SwiftUI
 import LanguageCore
 
-/// Colours and type from design/tokens.json. Controls are ink; colour says which collection a text belongs to.
+/// Colors and type from design/tokens.json: ink on a ricotta page, pale peach cards, peach buttons (HANDOFF.md 7).
+/// Text reaches a contrast of 4.5 to 1 and the edges of controls 3 to 1; cards may blend into the page.
 enum Theme {
-    static let accent = Color.accentColor
-    static let ink = dynamic(0x17181A, 0xF2F2F0)
-    static let secondary = Color.secondary
-    static let background = dynamic(0xFFFFFF, 0x111214)
-    static let hairline = dynamic(0xE4E5E8, 0x2E3136)
-    static let borderControl = dynamic(0x8E9299, 0x6A6E75)
-    static let borderInput = dynamic(0xC3C6CC, 0x4A4E55)
-    static let addedBorder = dynamic(0x8CC3A0, 0x2F6B45)
-    static let surface = dynamic(0xF4F4F5, 0x1F2023)
-    static let chip = dynamic(0xF1F2F4, 0x2A2B2F)
-    /// A button that isn't the screen's main one.
-    static let controlSecondary = dynamic(0xF3F3F4, 0x1E2024)
-    static let selectionFill = dynamic(0xE3E5E9, 0x3A3D44)
-    static let toggleOn = dynamic(0x2F8F57, 0x2F8F57)
-    static let info = Pair(surface, ink)
-    static let added = Pair(dynamic(0xE7F3EC, 0x163222), dynamic(0x1D5A35, 0x9CD8B1))
-    static let error = Pair(dynamic(0xFDECEA, 0x3A1715), dynamic(0x8E1B1B, 0xFFB4AB))
-    static let warning = Pair(dynamic(0xFFF4E5, 0x3A2A10), dynamic(0x6B3A00, 0xFFCF8A))
+    static let ink = dynamic(0x4A3135, 0xF9EDE2)
+    static let secondary = dynamic(0x6A5050, 0xCDB9B0)
+    static let background = dynamic(0xFFFBF4, 0x1E1716)
+    static let card = dynamic(0xFCEFE1, 0x2E2422)
+    static let hairline = dynamic(0xEFE4D8, 0x43363A)
+    /// The edge of a control that isn't picked.
+    static let outline = dynamic(0x8A6A66, 0xA58B87)
+
+    /// The main button and whatever is picked.
+    static let button = dynamic(0xF9C9AB, 0xF9C9AB)
+    /// Its edge. On a dark page the peach stands out by itself.
+    static let buttonEdge = dynamic(0x4A3135, 0xF9C9AB)
+    /// Behind a selected word.
+    static let highlight = dynamic(0xFBDCC6, 0xFBDCC6)
+    /// Text on `button`, `highlight` and the collections' colors, which are the same in the dark.
+    static let inkOnPeach = dynamic(0x4A3135, 0x4A3135)
+
+    /// Behind the sentence being read aloud, whose words keep the page's ink.
+    static let spoken = dynamic(0xFBDCC6, 0x5A413A)
+    static let selectionFill = dynamic(0xFBDCC6, 0x5A413A)
+    static let toggleOn = dynamic(0x4A3135, 0xA58B87)
+    static let right = Pair(dynamic(0xFBE6AE, 0xFBE6AE), inkOnPeach)
+    static let wrong = Pair(highlight, inkOnPeach)
+    /// The edge of a wrong answer, and text about one.
+    static let wrongInk = dynamic(0xA33B2E, 0xFFB4A0)
+    static let hint = Pair(card, ink)
+    static let tag = Pair(card, ink)
     static let irregularForm = dynamic(0x9A4300, 0xFFA05C)
-    static let irregularBadge = Pair(dynamic(0xFFF0E3, 0x3A2412), dynamic(0x8A3D00, 0xFFB57A))
+    static let irregularBadge = Pair(highlight, inkOnPeach)
 
     struct Pair {
         let background: Color
@@ -30,14 +40,6 @@ enum Theme {
         init(_ background: Color, _ foreground: Color) {
             self.background = background
             self.foreground = foreground
-        }
-    }
-
-    static func kind(_ kind: ItemKind) -> Pair {
-        switch kind {
-        case .word: Pair(dynamic(0xF1F2F4, 0x2A2B2F), dynamic(0x2B2E33, 0xE2E3E6))
-        case .verbForm: Pair(dynamic(0xDDF1EB, 0x15302A), dynamic(0x1F5F52, 0x8FD6C3))
-        case .grammar: Pair(dynamic(0xE3EAFF, 0x1B2440), dynamic(0x1E3F99, 0xA9BEFF))
         }
     }
 
@@ -83,41 +85,44 @@ extension UIColor {
 }
 #endif
 
-/// Small rounded label: level, kind, "irregular".
+/// A small label, such as "irregular".
 struct Tag: View {
     let text: String
     let colors: Theme.Pair
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .semibold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
+            .font(.ui(.caption, .semibold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
             .foregroundStyle(colors.foreground)
-            .background(colors.background, in: RoundedRectangle(cornerRadius: 5))
+            .background(colors.background, in: Capsule())
     }
 }
 
 /// A text's or a topic's level, as plain text.
 struct LevelTag: View {
     let level: String
-    var body: some View { Text(level).font(.footnote).foregroundStyle(.secondary) }
+    var body: some View { Text(level).font(.ui(.footnote)).foregroundStyle(Theme.secondary) }
 }
 
-struct KindTag: View {
-    let kind: ItemKind
-    var body: some View { Tag(text: kind.label, colors: Theme.kind(kind)) }
-}
-
-/// Section label: 12 pt semibold uppercase.
+/// A small label above something, such as "In this text".
 struct SectionLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text.uppercased())
-            .font(.system(size: 12, weight: .semibold))
-            .tracking(0.7)
-            .foregroundStyle(.secondary)
+        Text(text).font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+    }
+}
+
+/// The title of a part of a page.
+struct SectionTitle: View {
+    let text: Text
+    init(_ title: String) { text = Text(title) }
+    init(target title: String) { text = Text(target: title) }
+
+    var body: some View {
+        text.font(.display(.title3)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -136,6 +141,13 @@ extension Text {
 }
 
 extension AttributedString {
+    /// Marks a word: ink on peach, and underlined, so that it doesn't rely on the color.
+    mutating func highlight(_ range: Range<AttributedString.Index>) {
+        self[range].backgroundColor = Theme.highlight
+        self[range].foregroundColor = Theme.inkOnPeach
+        self[range].underlineStyle = Text.LineStyle(pattern: .solid, color: Theme.inkOnPeach)
+    }
+
     /// A string in the target language, marked so VoiceOver reads it with that language's voice.
     init(target string: String) {
         var marked = AttributedString(string)
@@ -144,7 +156,7 @@ extension AttributedString {
     }
 }
 
-/// The mocks' page look: plain white lists with hairline rows, not iOS's grey grouped cards.
+/// The mocks' page look: plain lists with hairline rows, not iOS's grey grouped cards.
 extension View {
     func plainPage() -> some View {
         listStyle(.plain)
@@ -153,7 +165,7 @@ extension View {
     }
 }
 
-/// A list section whose header is a small uppercase label, as in the mocks.
+/// A list section under its title.
 struct LabeledSection<Content: View>: View {
     let title: String
     let content: Content
@@ -167,12 +179,27 @@ struct LabeledSection<Content: View>: View {
         Section {
             content
         } header: {
-            SectionLabel(title)
+            SectionTitle(title).textCase(nil)
         }
     }
 }
 
-/// The screen's main action: a full-width ink button (Review, Show answer, Start reading).
+extension View {
+    /// A control's look: peach with an ink edge for the main one or a picked one, else outlined on the page.
+    func control(_ shape: some InsettableShape = Capsule(), isFilled: Bool = false) -> some View {
+        foregroundStyle(isFilled ? Theme.inkOnPeach : Theme.ink)
+            .background(isFilled ? Theme.button : Theme.background, in: shape)
+            .overlay { shape.strokeBorder(isFilled ? Theme.buttonEdge : Theme.outline, lineWidth: 1.5).allowsHitTesting(false) }
+            .contentShape(shape)
+    }
+
+    /// The app's type and ink, for a window's or a sheet's root.
+    func appType() -> some View {
+        font(.ui(.body)).foregroundStyle(Theme.ink).tint(Theme.ink)
+    }
+}
+
+/// The screen's main action: a full-width peach button (Review, Show answer, Start reading).
 struct PrimaryButtonStyle: ButtonStyle {
     let fullWidth: Bool
     @Environment(\.isEnabled) private var isEnabled
@@ -181,29 +208,39 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(.ui(.body, .semibold))
             .padding(.horizontal, 20)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 50 : 44)
-            .foregroundStyle(Theme.background)
-            .background(Theme.ink.opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.3), in: Capsule())
-            .contentShape(Capsule())
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 52 : 44)
+            .control(isFilled: true)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
     }
 }
 
-/// A secondary action: a light gray button.
+/// A secondary action: an outlined button.
 struct SecondaryButtonStyle: ButtonStyle {
     var fullWidth = true
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(.ui(.body, .semibold))
             .padding(.horizontal, 18)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
-            .foregroundStyle(Theme.ink)
-            .background(Theme.controlSecondary, in: Capsule())
-            .contentShape(Capsule())
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
+            .control()
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+    }
+}
+
+/// A round button with an icon, such as Play.
+struct RoundButtonStyle: ButtonStyle {
+    var isFilled = false
+    var size: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: size, height: size)
+            .control(.circle, isFilled: isFilled)
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

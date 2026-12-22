@@ -83,8 +83,7 @@ struct ExampleText: View {
         var a = example.attributed
         for (k, token) in example.sentence.tokens.enumerated() where token.isWord {
             guard let range = Range(NSRange(location: token.r.start, length: token.r.length), in: a) else { continue }
-            a[range].link = WordLink.url(k)
-            if helpSelection == selection(k) { a[range].backgroundColor = Theme.selectionFill }
+            if helpSelection == selection(k) { a.highlight(range) } else { a[range].link = WordLink.url(k) }
         }
         return a
     }
@@ -140,9 +139,8 @@ struct ReferenceText: View {
         var a = text
         for (n, word) in words.enumerated() {
             let range = a.characters.index(a.startIndex, offsetBy: word.start)..<a.characters.index(a.startIndex, offsetBy: word.end)
-            a[range].link = WordLink.url(n)
             a[range].languageIdentifier = TargetLanguage.current.bcp47
-            if helpSelection == selection(n) { a[range].backgroundColor = Theme.selectionFill }
+            if helpSelection == selection(n) { a.highlight(range) } else { a[range].link = WordLink.url(n) }
         }
         return a
     }
@@ -174,14 +172,14 @@ struct TextExampleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let speaker {
-                Text(target: speaker).font(.footnote).foregroundStyle(.secondary)
+                Text(target: speaker).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
             }
             ExampleText(example: example)
-            Text(example.sentence.translation).font(.subheadline).foregroundStyle(.secondary)
+            Text(example.sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             NavigationLink(value: Route.text(example.textID)) {
                 Text(target: example.textTitle)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.accent)
+                    .font(.ui(.footnote))
+                    .foregroundStyle(Theme.ink)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }

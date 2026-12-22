@@ -18,6 +18,7 @@ struct RoleplayView: View {
     @State private var state: RoleplayState
     @State private var typed = ""
     @State private var reported = false
+    private let faces: [String: Face]
     @FocusState private var fieldFocused: Bool
 
     init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onDone: @escaping (Outcome) -> Void) {
@@ -26,6 +27,7 @@ struct RoleplayView: View {
         self.seed = seed
         self.revealAll = revealAll
         self.onDone = onDone
+        faces = FaceCasting.cast(text.speakers)
         let lines: @Sendable ([String]) -> String = { ids in
             ids.compactMap { text.sentence($0)?.text }.joined(separator: " ")
         }
@@ -36,8 +38,8 @@ struct RoleplayView: View {
         VStack(alignment: .leading, spacing: 14) {
             if let speaker = drill.speaker {
                 Text("You're \(speaker)\(drill.other.map { ", talking to \($0)" } ?? "").")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.callout))
+                    .foregroundStyle(Theme.secondary)
             }
             goals
             VStack(alignment: .leading, spacing: 8) {
@@ -76,23 +78,23 @@ struct RoleplayView: View {
         let goals = drill.goals ?? []
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Your goals").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Your goals").font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
                 ForEach(goals) { goal in
                     let done = state.reached.contains(goal.id)
                     Label {
                         Text(goal.label).strikethrough(done)
                     } icon: {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(done ? Theme.added.foreground : Theme.borderControl)
+                            .foregroundStyle(done ? Theme.ink : Theme.outline)
                     }
-                    .font(.subheadline)
+                    .font(.ui(.subheadline))
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(done ? "Done" : "Not yet")
                 }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
         }
     }
 
@@ -100,14 +102,14 @@ struct RoleplayView: View {
 
     private func bubble(_ line: RoleplayState.Line) -> some View {
         HStack(alignment: .bottom) {
-            if line.isLearner { Spacer(minLength: 40) }
+            if line.isLearner { Spacer(minLength: 40) } else if let face = faces[line.who] { ArtTile(face, size: 32) }
             VStack(alignment: line.isLearner ? .trailing : .leading, spacing: 3) {
                 Text(line.isLearner ? "You" : line.who)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.ui(.caption, .semibold))
+                    .foregroundStyle(line.isLearner ? Theme.inkOnPeach : Theme.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(target: line.text)
-                        .font(.system(.body, design: .serif))
+                        .font(.reading(.body))
                         .fixedSize(horizontal: false, vertical: true)
                     if !line.isLearner {
                         Button {
@@ -121,14 +123,14 @@ struct RoleplayView: View {
                     }
                 }
                 if line.shown {
-                    Text("You could say this").font(.caption).foregroundStyle(Theme.error.foreground)
+                    Text("You could say this").font(.ui(.caption))
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, line.isLearner ? 10 : 2)
-            .foregroundStyle(line.isLearner ? (line.shown ? Theme.error.foreground : Theme.added.foreground) : Theme.ink)
-            .background(RoundedRectangle(cornerRadius: 14)
-                .fill(line.isLearner ? (line.shown ? Theme.error.background : Theme.added.background) : Theme.surface))
+            .foregroundStyle(line.isLearner ? Theme.inkOnPeach : Theme.ink)
+            .background(RoundedRectangle(cornerRadius: 20)
+                .fill(line.isLearner ? (line.shown ? Theme.wrong.background : Theme.right.background) : Theme.card))
             if !line.isLearner { Spacer(minLength: 40) }
         }
     }
@@ -137,7 +139,7 @@ struct RoleplayView: View {
 
     private var reply: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your turn").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Your turn").font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
             let chips = state.chips(seed: seed)
             FlowLayout(spacing: 8) {
                 ForEach(Array(chips.enumerated()), id: \.offset) { n, chip in
@@ -147,14 +149,11 @@ struct RoleplayView: View {
                         typed = ""
                     } label: {
                         Text(target: chip)
-                            .font(.system(.body, design: .serif))
+                            .font(.reading(.body))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
-                            .foregroundStyle(wrong ? Theme.error.foreground : Theme.ink)
-                            .background(RoundedRectangle(cornerRadius: 22)
-                                .fill(wrong ? Theme.error.background : Theme.background))
-                            .overlay(RoundedRectangle(cornerRadius: 22)
-                                .stroke(wrong ? Theme.error.foreground : Theme.hairline, lineWidth: 1.5))
+                            .strikethrough(wrong)
+                            .answerLook(wrong ? .wrong : .open, cornerRadius: 22)
                     }
                     .buttonStyle(.plain)
                     .disabled(wrong)
@@ -163,12 +162,12 @@ struct RoleplayView: View {
             }
             HStack(spacing: 8) {
                 TextField("Or type your reply", text: $typed)
-                    .font(.system(.body, design: .serif))
+                    .font(.reading(.body))
                     .autocorrectionDisabled()
                     .focused($fieldFocused)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 12).stroke(Theme.borderInput, lineWidth: 1.5))
+                    .background(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.outline, lineWidth: 1.5))
                     .onSubmit(send)
                     .targetLanguage()
                     .accessibilityIdentifier("roleplay.reply")
@@ -183,11 +182,11 @@ struct RoleplayView: View {
             }
             if let hint = state.hint {
                 Text(hint)
-                    .font(.callout)
-                    .foregroundStyle(Theme.warning.foreground)
+                    .font(.ui(.callout))
+                    .foregroundStyle(Theme.hint.foreground)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.warning.background, in: RoundedRectangle(cornerRadius: 10))
+                    .background(Theme.hint.background, in: RoundedRectangle(cornerRadius: 16))
             }
             Button("Show me this line") {
                 state.reveal()
@@ -197,7 +196,7 @@ struct RoleplayView: View {
             .accessibilityIdentifier("roleplay.showLine")
         }
         .padding(12)
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.hairline))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.hairline))
     }
 
     private func send() {

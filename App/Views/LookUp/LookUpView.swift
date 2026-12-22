@@ -70,7 +70,7 @@ struct LookUpView: View {
 
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary).accessibilityHidden(true)
             TextField(Self.prompt, text: $query)
                 .textFieldStyle(.plain)
                 .accessibilityIdentifier("lookUp.search")
@@ -78,7 +78,7 @@ struct LookUpView: View {
                 Button {
                     query = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -89,7 +89,7 @@ struct LookUpView: View {
         .padding(.leading, 14)
         .padding(.trailing, query.isEmpty ? 14 : 0)
         .frame(minHeight: 44)
-        .background(Theme.controlSecondary, in: Capsule())
+        .control()
     }
 
     private var list: some View {
@@ -118,13 +118,11 @@ struct LookUpView: View {
                             openRoute(.entry(lemma.id))
                         } label: {
                             Text(target: lemma.headword)
-                                .font(.system(.body, design: .serif))
-                                .foregroundStyle(Theme.ink)
+                                .font(.reading(.body))
                                 .lineLimit(1)
                                 .padding(.horizontal, 16)
                                 .frame(minHeight: 44)
-                                .background(Theme.controlSecondary, in: Capsule())
-                                .contentShape(Capsule())
+                                .control()
                         }
                         .buttonStyle(.plain)
                     }
@@ -147,12 +145,12 @@ struct LookUpView: View {
                     row(item.route) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(item.example.attributed)
-                                .font(.system(.body, design: .serif))
+                                .font(.reading(.body))
                                 .foregroundStyle(Theme.ink)
                                 .multilineTextAlignment(.leading)
                             Text("\(Text(item.title(in: model))), \(item.reason())")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.secondary)
+                                .font(.ui(.subheadline))
+                                .foregroundStyle(Theme.secondary)
                                 .multilineTextAlignment(.leading)
                         }
                         .padding(.vertical, 6)
@@ -161,7 +159,7 @@ struct LookUpView: View {
                 if items.count > Self.revisitLimit && !showsAllRevisits {
                     Button("All \(items.count) to revisit") { showsAllRevisits = true }
                         .buttonStyle(.plain)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.ui(.subheadline, .semibold))
                         .frame(minHeight: 44)
                         .listRowSeparator(.hidden)
                 }
@@ -174,13 +172,13 @@ struct LookUpView: View {
             if model.hasDictionary {
                 let verbs = history.lemmas(in: model, pos: "v", limit: 3)
                 let examples = (verbs.isEmpty ? Array(model.commonIrregularVerbs.prefix(3)) : verbs).map(\.headword)
-                link(.verbIndex, Text("Verbs"), Text(target: examples.joined(separator: ", ")).font(.system(.subheadline, design: .serif)))
+                link(.verbIndex, Text("Verbs"), Text(target: examples.joined(separator: ", ")).font(.reading(.subheadline)))
                 link(.grammarIndex, Text("Grammar"), Text("\(model.grammarTopics.count) topics"))
                 if !model.phraseFunctions.isEmpty {
                     link(.phraseIndex, Text("Useful phrases"), Text("\(model.phraseFunctions.count) things to say"))
                 }
             } else {
-                Text("The dictionary isn't in this build. Run make content to build it.").foregroundStyle(.secondary)
+                Text("The dictionary isn't in this build. Run make content to build it.").foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -227,7 +225,7 @@ struct LookUpView: View {
         if !results.texts.isEmpty {
             LabeledSection("Texts") {
                 ForEach(results.texts) { entry in
-                    link(.page(entry.id), Text(target: entry.text.title).font(.system(.body, design: .serif)), Text(entry.level))
+                    link(.page(entry.id), Text(target: entry.text.title).font(.reading(.body)), Text(entry.level))
                 }
             }
         }
@@ -245,7 +243,7 @@ struct LookUpView: View {
             .buttonStyle(.plain)
             .listRowSeparator(.hidden)
         } else if results.isEmpty {
-            Text("Nothing found for “\(query)”.").foregroundStyle(.secondary).listRowSeparator(.hidden)
+            Text("Nothing found for “\(query)”.").foregroundStyle(Theme.secondary).listRowSeparator(.hidden)
         }
     }
 
@@ -255,25 +253,21 @@ struct LookUpView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center) {
                     Text(target: reading.surface)
-                        .font(.system(.largeTitle, design: .serif).weight(.semibold))
+                        .font(.reading(.largeTitle, .semibold))
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Button {
                         model.speech.say(reading.surface)
                     } label: {
                         Image(systemName: "play.fill")
-                            .foregroundStyle(Theme.ink)
-                            .frame(width: 44, height: 44)
-                            .background(Theme.controlSecondary, in: Circle())
-                            .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(RoundButtonStyle())
                     .accessibilityLabel("Play \(reading.surface)")
                 }
-                if !reading.lemma.firstGloss.isEmpty { Text(reading.lemma.firstGloss).font(.title3) }
-                Text(target: reading.line).font(.subheadline).foregroundStyle(.secondary)
+                if !reading.lemma.firstGloss.isEmpty { Text(reading.lemma.firstGloss).font(.ui(.title3)) }
+                Text(target: reading.line).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                 if let composition = reading.composition {
-                    Text(target: composition).font(.subheadline).foregroundStyle(.secondary)
+                    Text(target: composition).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                 }
                 if let item = reading.rememberItem(in: model) {
                     RememberButton(item: item, title: item.rowText(model: model).title,
@@ -297,9 +291,9 @@ struct LookUpView: View {
         HStack(alignment: .top, spacing: 8) {
             row(reading.route, lemmaID: reading.lemma.id, hasChevron: false) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(target: reading.lemma.headword).font(.system(.body, design: .serif).weight(.semibold))
-                    Text(reading.lemma.firstGloss).font(.subheadline).lineLimit(2)
-                    Text(target: reading.line).font(.subheadline).foregroundStyle(Color.secondary)
+                    Text(target: reading.lemma.headword).font(.reading(.body, .semibold))
+                    Text(reading.lemma.firstGloss).font(.ui(.subheadline)).lineLimit(2)
+                    Text(target: reading.line).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                 }
                 .multilineTextAlignment(.leading)
             }
@@ -321,7 +315,7 @@ struct LookUpView: View {
             HStack(spacing: 10) {
                 title.fontWeight(.semibold).foregroundStyle(Theme.ink)
                 Spacer(minLength: 0)
-                detail.font(.subheadline).foregroundStyle(Color.secondary).lineLimit(1)
+                detail.font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(1)
             }
         }
     }
@@ -388,10 +382,10 @@ private struct ExampleRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            CollectionSwatch(textID: example.textID).padding(.top, 2)
+            SourceTile(textID: example.textID).padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
-                Text(example.attributed).font(.system(.body, design: .serif)).foregroundStyle(Theme.ink)
-                Text(example.sentence.translation).font(.subheadline).foregroundStyle(Color.secondary)
+                Text(example.attributed).font(.reading(.body)).foregroundStyle(Theme.ink)
+                Text(example.sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             }
             .multilineTextAlignment(.leading)
         }

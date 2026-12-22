@@ -48,7 +48,11 @@ struct RootView: View {
                         Tab(value: AppTab.collection(shelf.id)) {
                             stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
                         } label: {
-                            Label { Text(target: shelf.pack.title) } icon: { Image(systemName: "books.vertical") }
+                            Label {
+                                Text(target: shelf.pack.title)
+                            } icon: {
+                                Image("Sidebar/\(CollectionArt.of(shelf.id).image)")
+                            }
                         }
                     }
                 }
@@ -56,6 +60,7 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .appType()
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
         .onChange(of: showsCollections) { _, shown in
             // A window made narrow loses the sidebar's collections.
@@ -67,6 +72,7 @@ struct RootView: View {
         }
         .sheet(isPresented: $showOnboarding) {
             OnboardingView { showOnboarding = false }
+                .appType()
                 .interactiveDismissDisabled()
         }
         .task {
