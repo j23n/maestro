@@ -655,7 +655,7 @@ def link_sentence(lex: packs.Lexicon, sentence: packs.SourceSentence) -> tuple[l
             a_id, _ = _lemma(lex, "der", "art")
             tok["parts"] = [{"t": prep if surface[0].islower() else prep.capitalize(), "pos": "ADP",
                              **({"lemmaID": p_id} if p_id else {})},
-                            {"t": art, "pos": "DET", **({"lemmaID": a_id} if a_id else {}), "gloss": "the"}]
+                            {"t": art, "pos": "DET", **({"lemmaID": a_id} if a_id else {})}]
             info.pos, info.det, info.prep = "contr", "der", set(PREP_CASES[prep])
             info.slots = frozenset(s for s in DEFINITE[art] if s[0] in PREP_CASES[prep])
             if prep in TWO_WAY:
@@ -1148,7 +1148,7 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
                     imperative = [t for t in finite if t.startswith("imp.")]
                     if imperative and pos_in == 0 and not clause.subordinate:
                         pool = imperative
-                if infos[i].headword == "sollen" and english & {"should", "ought"}:
+                if infos[i].headword == "sollen" and english & {"should", "shouldn", "ought", "oughtn"}:
                     pool = [t for t in pool if t.startswith("k2.")] or pool
                 chosen = min(pool or finite, key=_rank)
                 if persons == {"1s"} and chosen == "imp.pres.2s":

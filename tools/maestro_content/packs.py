@@ -578,9 +578,9 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
         plain = packs_it.PLAIN_GLOSS.get((info.get("headword"), info["pos"]))
         if plain:
             tok["gloss"] = plain
-        for part in tok.get("parts", []):
-            if plain := packs_it.PLAIN_GLOSS.get((part["t"].lower(), "prep")):
-                part["gloss"] = plain
+        if "parts" in tok:  # a tap on della shows its preposition's meaning
+            if plain := packs_it.PLAIN_GLOSS.get((tok["parts"][0]["t"].lower(), "prep")):
+                tok["gloss"] = plain
         gloss = sentence.glosses.get(surface)
         if gloss:
             tok["gloss"] = gloss

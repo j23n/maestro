@@ -179,3 +179,9 @@ def test_function_words_link_to_entries_the_dictionary_has():
         known = {line.split("\t", 1)[0] for line in fh}
     missing = {w for w, (headword, pos, _) in packs.FUNCTION.items() if f"it:{headword}:{pos}" not in known}
     assert missing == set()
+
+
+def test_a_contraction_shows_a_plain_meaning(lex):
+    # The app reads the gloss of the contraction itself, not of its parts.
+    tokens, _ = link(lex, "La sciarpa della nonna.", "Grandma's scarf.")
+    assert tokens["della"]["gloss"] == "of; from"

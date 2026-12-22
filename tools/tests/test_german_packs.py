@@ -470,6 +470,7 @@ def modals(tmp_path_factory):
 
 @pytest.mark.parametrize("text, translation, word, form", [
     ("Wir sollten fragen.", "We should ask.", "sollten", "k2.prat.1p"),
+    ("Wir sollten nicht fragen.", "We shouldn't ask.", "sollten", "k2.prat.1p"),
     ("Wir sollten fragen.", "We were supposed to ask.", "sollten", "ind.prat.1p"),
     ("Wir Jungen müssen fragen.", "We young people have to ask.", "müssen", "ind.pres.1p"),
 ])
@@ -482,8 +483,3 @@ def test_a_colloquial_form_is_no_drill_answer(modals):
     forms = drills.Forms(modals.conn)
     assert ("fragst", "ind.pres.2s") in forms.standard("de:fragen:v")
     assert ("frägst", "ind.pres.2s") not in forms.standard("de:fragen:v")
-
-
-def test_a_contractions_article_means_the(lex):
-    tokens, _, _ = link(lex, "Er fährt zum Haus.", "He drives to the house.")
-    assert tokens["zum"]["parts"][1]["gloss"] == "the"

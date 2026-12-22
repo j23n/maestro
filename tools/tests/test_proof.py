@@ -181,3 +181,10 @@ def test_a_separable_particle_shows_its_verb_only():
     words = proof.sentence_words(sentence, proof.Meanings(None, "de"))
     assert [w["surface"] for w in words[0]] == ["mache auf", "mache"]
     assert [w["surface"] for w in words[1]] == ["mache auf"]
+
+
+def test_a_contraction_shows_its_prepositions_meaning():
+    sentence = {"tokens": [{"t": "zum", "pos": "ADP", "parts": [
+        {"t": "zu", "lemmaID": "de:zu:prep", "gloss": "to"}, {"t": "dem", "lemmaID": "de:der:art", "case": "dat", "gn": "ns"}]}]}
+    [word] = proof.sentence_words(sentence, proof.Meanings(None, "de"))[0]
+    assert (word["surface"], word["headword"], word["gloss"]) == ("zum", "zu + dem", "to") and "dat" in word["form"]
