@@ -3,10 +3,10 @@
 
     python3 tools/build_site.py
 
-Copies site/'s files into .build/site and fills the {{…}} fields of index.html: the released texts' titles, counts and
-levels (content/<lang>/texts/*/pack.yaml), the sentences a visitor can tap (site/passages.json) and the
-links (site/links.json). Without a waitlist link the page has no waitlist. The build stops when a sentence
-to tap isn't in a released text.
+Copies site/'s files into .build/site and fills the {{…}} fields of index.html: the released texts, by
+collection, with their counts and levels (content/<lang>/texts/*/pack.yaml), the sentences a visitor can
+tap (site/passages.json) and the links (site/links.json). Without a waitlist link the page has no waitlist.
+The build stops when a sentence to tap isn't in a released text.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ SITE = os.path.join(ROOT, "site")
 OUT = os.path.join(ROOT, ".build", "site")
 LANGUAGES = ("it", "de")
 FIRST_LEVEL = "A2"  # the text the page opens with
-ASSETS = ("style.css", "script.js", "logo.svg", "logo.png", "faces", "fonts")
+ASSETS = ("style.css", "script.js", "logo.svg", "logo.png", "collections", "faces", "fonts")
 
 
 class SiteError(ValueError):
@@ -55,13 +55,26 @@ def level_range(names: list[str]) -> str:
     return f"from {names[0]} to {names[-1]}"
 
 
-def titles(texts: dict[str, packs.SourceText], language: str) -> str:
+def collections(texts: dict[str, packs.SourceText], language: str) -> str:
+    """Each collection with its icon and its texts, the easiest first."""
+    by_folder: dict[str, list[packs.SourceText]] = {}
+    for text in texts.values():
+        by_folder.setdefault(text.collection, []).append(text)
+
+    def difficulty(item: tuple[str, list[packs.SourceText]]) -> tuple[str, str, str]:
+        found = [t.level for t in item[1]]
+        return min(found), max(found), item[0]
+
     parts = []
-    for level in levels(texts):
-        items = "".join(f"<li>{escape(t.title)}</li>" for t in texts.values() if t.level == level)
-        parts.append(f'<div><h3>{level}</h3><ul lang="{language}">{items}</ul></div>')
-    few = " few" if len(parts) < 3 else ""
-    return f'<div class="titles{few}">{"".join(parts)}</div>'
+    for folder, members in sorted(by_folder.items(), key=difficulty):
+        title = releases.load(os.path.join(ROOT, "content", language, "texts", folder), language).title
+        icon = f"collections/{folder}.svg"
+        # A new collection can ship before its icon is drawn.
+        image = f'<img src="{icon}" alt="" width="64" height="64">' if os.path.exists(os.path.join(SITE, icon)) else ""
+        items = "".join(f'<li><span lang="{language}">{escape(t.title)}</span> <small>{t.level}</small></li>'
+                        for t in members)
+        parts.append(f'<section>{image}<h3 lang="{language}">{escape(title)}</h3><ul>{items}</ul></section>')
+    return "\n".join(parts)
 
 
 def _word(entry: dict[str, str], pressed: bool) -> str:
@@ -123,7 +136,7 @@ def fields(passages: dict[str, list[dict]], links: dict[str, str]) -> dict[str, 
         out.update({
             f"{language}.count": str(len(texts)),
             f"{language}.levels": level_range(levels(texts)),
-            f"{language}.titles": titles(texts, language),
+            f"{language}.collections": collections(texts, language),
             f"{language}.buttons": "".join(level_button(t, language) for _, t in chosen),
             f"{language}.passages": "\n".join(passage(s, t, language) for s, t in chosen),
         })

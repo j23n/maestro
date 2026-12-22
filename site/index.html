@@ -44,8 +44,8 @@
 </div>
 
 <main>
-<section class="try" aria-label="Try it">
-  <div class="wrap">
+<section class="try wrap" aria-label="Try it">
+  <div class="panel">
     <div class="try-bar needs-script">
       <p>Tap a word to see its meaning.</p>
       <div class="levels" role="group" aria-label="Level" data-for="it">{{it.buttons}}</div>
@@ -57,13 +57,12 @@
 {{de.passages}}
       </div>
       <aside class="help needs-script" aria-label="Help" aria-live="polite">
-        <span class="peek" aria-hidden="true"></span>
         <div>
           <p class="help-word target"></p>
           <p class="help-meaning"></p>
           <p class="help-form"></p>
         </div>
-        <p class="help-note"></p>
+        <div class="help-note"><img src="faces/maestro.svg" alt="" width="46" height="41"><p></p></div>
         <div class="help-cards"></div>
       </aside>
     </div>
@@ -80,12 +79,12 @@
     </div>
     <div>
       <div data-for="it" data-text="natale-04">
-        <img class="face big" src="faces/giulia.svg" alt="" width="148" height="148">
+        <img class="face big" src="faces/giulia.svg" alt="" width="120" height="120">
         <p class="speaker" lang="it">Giulia</p>
         <p class="caption">is speaking. Sentence 4 of 18.</p>
       </div>
       <div data-for="de" data-text="alltag-02">
-        <img class="face big" src="faces/jonas.svg" alt="" width="148" height="148">
+        <img class="face big" src="faces/jonas.svg" alt="" width="120" height="120">
         <p class="speaker" lang="de">Jonas</p>
         <p class="caption">is speaking. Sentence 4 of 13.</p>
       </div>
@@ -99,24 +98,24 @@
     </div>
     <div>
       <div class="drill" data-for="it">
-        <p class="says" lang="it"><img class="face" src="faces/nonno.svg" alt="" width="64" height="64">Nonno</p>
+        <p class="says" lang="it"><img class="face" src="faces/nonno.svg" alt="" width="52" height="52">Nonno</p>
         <p class="sentence target" lang="it">Ragazzi, <span class="gap" data-answer="prendete" style="min-width: 4.2em"></span> una cartella!</p>
         <div class="options target needs-script" lang="it">
           <button type="button" aria-pressed="false" data-hint="Prendi is for one person. Grandpa is talking to all the children.">prendi</button>
           <button type="button" aria-pressed="false" data-hint="Right. Voi is for several people: prendete, ascoltate, sentite.">prendete</button>
           <button type="button" aria-pressed="false" data-hint="Prendono means “they take”. Grandpa is giving an instruction.">prendono</button>
         </div>
-        <div class="feedback"><img src="faces/maestro.svg" alt="" width="66" height="53"><p class="hint" aria-live="polite">Tell the children to take a card. The verb is prendere.</p></div>
+        <div class="feedback"><img src="faces/maestro.svg" alt="" width="60" height="53"><p class="hint" aria-live="polite">Tell the children to take a card. The verb is prendere.</p></div>
       </div>
       <div class="drill" data-for="de">
-        <p class="says" lang="de"><img class="face" src="faces/tom.svg" alt="" width="64" height="64">Tom</p>
+        <p class="says" lang="de"><img class="face" src="faces/tom.svg" alt="" width="52" height="52">Tom</p>
         <p class="sentence target" lang="de">Häng es bitte an <span class="gap" data-answer="die" style="min-width: 2.2em"></span> Wand über dem Sofa.</p>
         <div class="options target needs-script" lang="de">
           <button type="button" aria-pressed="false" data-hint="Der Wand is the Dativ, for where something already is. Here the picture still has to get there.">der</button>
           <button type="button" aria-pressed="false" data-hint="Right. Moving something to a place takes the Akkusativ: an die Wand.">die</button>
           <button type="button" aria-pressed="false" data-hint="Den is for masculine nouns. Wand is feminine: die Wand.">den</button>
         </div>
-        <div class="feedback"><img src="faces/maestro.svg" alt="" width="66" height="53"><p class="hint" aria-live="polite">Ask your friend to hang the picture on the wall. The noun is die Wand.</p></div>
+        <div class="feedback"><img src="faces/maestro.svg" alt="" width="60" height="53"><p class="hint" aria-live="polite">Ask your friend to hang the picture on the wall. The noun is die Wand.</p></div>
       </div>
     </div>
   </section>
@@ -158,6 +157,7 @@
 
 <section class="offline">
   <div class="wrap">
+    <img src="faces/maestro.svg" alt="" width="88" height="78">
     <p>Maestro works offline and doesn't need an account. Your cards sync through iCloud.</p>
   </div>
 </section>
@@ -166,17 +166,21 @@
   <div data-for="it">
     <h2>{{it.count}} Italian texts so far</h2>
     <p>Stories, dialogues and letters. The app also has {{de.count}} German texts {{de.levels}}.</p>
-    {{it.titles}}
+    <div class="collections">
+{{it.collections}}
+    </div>
   </div>
   <div data-for="de">
     <h2>{{de.count}} German texts so far</h2>
     <p>Stories and dialogues. The app also has {{it.count}} Italian texts {{it.levels}}.</p>
-    {{de.titles}}
+    <div class="collections">
+{{de.collections}}
+    </div>
   </div>
 </section>
 
-<section class="join" id="join">
-  <div class="wrap">
+<section class="join wrap" id="join">
+  <div class="panel">
     <div class="beta">
       <h2>Maestro is in beta</h2>
       <p>You need an iPhone, iPad or Mac with iOS, iPadOS or macOS 26 or later. Some texts are still drafts, so please report mistakes through TestFlight.</p>

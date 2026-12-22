@@ -10,9 +10,10 @@ The page at https://j23n.github.io/maestro/. `make site` builds it into `.build/
   released text, or the build stops.
 - `links.json` holds the links that change (below).
 - `style.css` starts with the colors and fonts.
-- `logo.svg` and `logo.png` (512 px) are the logo. Replace both when it changes. `faces/` holds the people
-  and the maestro, who blinks and smiles at a right answer.
-- `fonts/` holds Caprasimo for titles, Figtree for the interface and Source Serif 4 for reading, with their
+- `logo.svg` and `logo.png` (512 px) are the logo. Replace both when it changes.
+- `faces/` holds the people and the maestro, who smiles at a right answer. `collections/` holds an icon per
+  collection, named after its folder; a collection without one shows only its name.
+- `fonts/` holds Young Serif for titles, Figtree for the interface and Source Serif 4 for reading, with their
   licenses. Apple devices read in New York instead.
 
 The text lists and their counts come from each collection's `pack.yaml`, so a release updates the page.

@@ -49,7 +49,8 @@ function showHelp(word) {
   head.lang = passage.lang;
   one(".help-meaning").textContent = meaning;
   one(".help-form").textContent = form;
-  one(".help-note").textContent = note ?? "";
+  one(".help-note p").textContent = note ?? "";
+  one(".help-note").hidden = !note;
   const rows = [];
   if (card) rows.push(cardRow("Word", front, passage.lang));
   if (card === "verb") rows.push(cardRow("Verb form", word.textContent, passage.lang));
@@ -96,7 +97,7 @@ for (const drill of all(".drill")) {
       for (const o of options) o.classList.toggle("right", right && o === option);
       gap.textContent = right ? option.textContent : "";
       one(".hint", drill).textContent = option.dataset.hint;
-      one(".feedback img", drill).src = right ? "faces/maestro-happy.svg" : "faces/maestro.svg";
+      one(".feedback img", drill).src = right ? "faces/maestro-happy.svg" : "faces/maestro-doubtful.svg";
     });
   }
 }

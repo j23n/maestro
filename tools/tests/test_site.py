@@ -32,8 +32,7 @@ def test_page_lists_every_released_text(page):
     for language, name in (("it", "Italian"), ("de", "German")):
         texts = build_site.released_texts(language)
         assert f"{len(texts)} {name} texts so far" in page
-        listed = "".join(re.findall(rf'<ul lang="{language}">(.*?)</ul>', page))
-        assert listed.count("<li>") == len(texts)
+        assert page.count(f'<li><span lang="{language}">') == len(texts)
 
 
 def test_level_range():
