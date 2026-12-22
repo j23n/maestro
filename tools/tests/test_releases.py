@@ -191,6 +191,18 @@ def test_features_are_checked(tmp_path, body, message):
         releases.load(str(tmp_path))
 
 
+def test_a_dropped_text_leaves_its_feature(world):
+    world.release()
+    path = world.folder / releases.FILE
+    path.write_text(path.read_text(encoding="utf-8") + (
+        "features:\n  - title: A\n    line: a\n    texts: [viaggi-01]\n"
+        "  - title: B\n    line: b\n    texts: [viaggi-02]\n"), encoding="utf-8")
+    os.remove(world.folder / "viaggi-02.md")
+    assert world.release().drops == ["viaggi-02"]
+    manifest, _, errors = world.build(released_only=True)
+    assert errors == [] and [f["title"] for f in manifest["features"]] == ["A"]
+
+
 def test_features_ship_with_their_released_texts(world):
     world.release(texts=["viaggi-01"])
     path = world.folder / releases.FILE
@@ -226,7 +238,8 @@ def test_the_repositorys_releases_match_its_texts(language):
             known = {s.id for s in saved[text_id]}
             refs = {ref for q in src.questions for ref in q["answerSentences"]}
             assert refs <= known | set(sentence_ids.assign(saved[text_id], src.sentence_texts()))
-        assert {t for f in pack.features for t in f.texts} <= set(pack.released())
+        texts_here = {f.removesuffix(".md") for f in os.listdir(os.path.join(texts, collection))}
+        assert {t.removeprefix("de:") for f in pack.features for t in f.texts} <= texts_here
 
 
 def test_the_pinned_dumps_have_one_copy_each():

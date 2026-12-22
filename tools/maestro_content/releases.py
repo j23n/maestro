@@ -277,6 +277,9 @@ def run(conn, texts_dir: str, ids_dir: str, collection: str, language: str = "it
         raise ReleaseError("not released:\n  " + "\n  ".join(problems))
     for text_id in drops:
         hashes.pop(text_id, None)
+    for feature in pack.features:
+        feature.texts = [t for t in feature.texts if t not in drops]
+    pack.features = [f for f in pack.features if f.texts]
 
     if not note:
         note = f"{len(adds)} new text{'s' if len(adds) > 1 else ''}" if adds else "Corrections"
