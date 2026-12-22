@@ -28,13 +28,16 @@ ENTRIES = [
     entry("Certo", "name", "a surname"), entry("certo", "adj", "certain, sure"), entry("certo", "adv", "certainly, of course"),
     entry("Pasqua", "name", "a surname"), entry("Pasqua", "noun", "Easter"),
     entry("allora", "adv", "then (at that time)"), entry("allora", "conj", "then, in that case"),
+    entry("ero", "noun", "heroin"), entry("no", "adv", "no"), entry("no", "noun", "Noh (a type of Japanese drama)"),
+    entry("non", "adv", "not", "un-", "don't"),
     entry("uno", "num", "one"), entry("uno", "article", "an; a"),
     entry("avere", "verb", "to have", forms=[
         ("hò", IND + "first-person singular", "ho#Italian"), ("hà", IND + "third-person singular", "ha#Italian"),
         ("hànno", IND + "third-person plural", "hanno#Italian"), ("avrò", "indicative future first-person singular", None)]),
     entry("essere", "verb", "to be", forms=[
         ("è", IND + "third-person singular", None), ("sóno", IND + "first-person singular", "sono#Italian"),
-        ("sóno", IND + "third-person plural", "sono#Italian"), ("sìa", "subjunctive present third-person singular", "sia#Italian")]),
+        ("sóno", IND + "third-person plural", "sono#Italian"), ("sìa", "subjunctive present third-person singular", "sia#Italian"),
+        ("èro", "indicative imperfect first-person singular", "ero#Italian")]),
     entry("andare", "verb", "to go", forms=[("andàto", "participle past", "andato#Italian")],
           head_templates=[{"name": "it-verb", "args": {"1": "e"}}]),
     form_of("andati", "verb", "andato", "participle masculine plural"),
@@ -113,7 +116,10 @@ def test_a_word_gets_the_entry_and_form_it_has_in_its_sentence(lex, text, transl
     ("Certo guarda la nonna.", "Certo looks at Grandma.", "Certo", "it:Certo:propn"),
     ("Allora guarda la camera.", "Then look at the room.", "Allora", "it:allora:conj"),
     ("Da allora guarda la camera.", "Since then she has looked at the room.", "allora", "it:allora:adv"),
+    ("Quando ero a casa, no.", "When I was at home, no.", "ero", "it:essere:v"),
+    ("Quando ero a casa, no.", "When I was at home, no.", "no", "it:no:adv"),
     ("Allora, a che ora andiamo?", "So, what time do we go?", "Allora", "it:allora:conj"),
+    ("Allora la nonna era a casa.", "At the time, Grandma was at home.", "Allora", "it:allora:adv"),
     ("Allora la nonna era a casa.", "At that time Grandma was at home.", "Allora", "it:allora:adv"),
     ("La nonna è certa. Il nonno è certo.", "Grandma is sure. Grandpa is sure.", "certo", "it:certo:adj"),
     ("La nonna guarda uno di loro.", "Grandma looks at one of them.", "uno", "it:uno:num"),
@@ -130,6 +136,11 @@ def test_common_words_get_a_plain_meaning(lex):
     assert tokens["è"]["gloss"] == "to be"
     assert tokens["a"]["gloss"] == "to; at, in"
     assert tokens["di"]["gloss"] == "of; from"
+
+
+def test_non_means_not_even_where_the_translation_has_dont(lex):
+    tokens, _ = link(lex, "Non guarda la camera.", "Don't look at the room.")
+    assert lex.conn.execute("SELECT gloss FROM sense WHERE id = ?", (tokens["Non"]["senseID"],)).fetchone()[0] == "not"
 
 
 def test_the_translation_picks_the_sense(lex):
@@ -168,3 +179,9 @@ def test_function_words_link_to_entries_the_dictionary_has():
         known = {line.split("\t", 1)[0] for line in fh}
     missing = {w for w, (headword, pos, _) in packs.FUNCTION.items() if f"it:{headword}:{pos}" not in known}
     assert missing == set()
+
+
+def test_a_contraction_shows_a_plain_meaning(lex):
+    # The app reads the gloss of the contraction itself, not of its parts.
+    tokens, _ = link(lex, "La sciarpa della nonna.", "Grandma's scarf.")
+    assert tokens["della"]["gloss"] == "of; from"

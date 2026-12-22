@@ -109,6 +109,11 @@ def test_sense_choice_offers_the_meaning_here(db, tmp_path):
     assert s["text"][start:start + length] == choice["cue"]
 
 
+def test_a_short_gloss_has_no_notes():
+    assert strands.short_gloss("to vote [with per ‘for’; or with contro ‘against’]") == "to vote"
+    assert strands.short_gloss("dear (beloved), expensive; costly") == "dear, expensive"
+
+
 class SenseLexicon:
     """A word whose senses share a meaning: dear, and dear or expensive."""
 

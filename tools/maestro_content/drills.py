@@ -189,10 +189,11 @@ class Forms:
     def __init__(self, conn: sqlite3.Connection | None):
         self.conn = conn
         self.cache: dict[str, list[tuple[str, str]]] = {}
+        self.standard_cache: dict[str, list[tuple[str, str]]] = {}
         self.current_cache: dict[str, list[tuple[str, str]]] = {}
 
     def of(self, lemma_id: str) -> list[tuple[str, str]]:
-        """Every form, old ones too: what an answer may be."""
+        """Every form, old ones too: a word that is one of them is never called another tense's."""
         if self.conn is None or not lemma_id:
             return []
         if lemma_id not in self.cache:
@@ -200,6 +201,28 @@ class Forms:
                                      (lemma_id,)).fetchall()
             self.cache[lemma_id] = sorted({(f, t) for f, t in rows})
         return self.cache[lemma_id]
+
+    def standard(self, lemma_id: str) -> list[tuple[str, str]]:
+        """The forms an answer may be: of each tag, the first ones that stand together. build_db stores a
+        verb's head line first (devo, debbo; dovetti), then its tables, today's before the archaic ones
+        (deggio), then the entries that only name a form (devon). So an old form comes after another tag has
+        ended its group. A German separable verb has two groups, aufwache and wache auf."""
+        if self.conn is None or not lemma_id or lemma_id.split(":")[-1] != "v" and ":v:" not in lemma_id:
+            return self.of(lemma_id)
+        if lemma_id not in self.standard_cache:
+            found: dict[tuple[str, str], None] = {}
+            ended: set[tuple[str, bool]] = set()
+            previous = None
+            for form, tag in self.conn.execute(
+                    "SELECT form, tag FROM form WHERE lemma_id = ? AND tag != '' ORDER BY rowid", (lemma_id,)):
+                group = (tag, " " in form)
+                if previous is not None and group != previous:
+                    ended.add(previous)
+                if group not in ended:
+                    found[(form, tag)] = None
+                previous = group
+            self.standard_cache[lemma_id] = sorted(found)
+        return self.standard_cache[lemma_id]
 
     def current(self, lemma_id: str) -> list[tuple[str, str]]:
         """The forms to show: for an Italian verb the first of each tag, which is today's. The dictionary
@@ -452,6 +475,11 @@ def movable(sentence: dict, marks: str = ",;:-—–()«»\"“”„") -> bool:
     return any(t.get("pos") == "PUNCT" and t["t"] in marks for t in sentence["tokens"])
 
 
+def order_prompt(tiles: list[str]) -> str:
+    """Names the first word, since another part can often go first (Morgen will Karin … / Karin will morgen …)."""
+    return f"Put the words in order, starting with “{tiles[0]}”."
+
+
 def order_candidate(sentence: dict, topic: str) -> Candidate | None:
     words = [t for t in sentence["tokens"] if t.get("pos") != "PUNCT"]
     if not (BUILD_WORDS[0] <= len(words) <= BUILD_WORDS[1]):
@@ -476,7 +504,7 @@ def order_candidate(sentence: dict, topic: str) -> Candidate | None:
                     distractors = [wrong]
             break
     return Candidate("order", topic, sentence["id"], {
-        "kind": "build", "prompt": "Put the words in order.", "translation": sentence["translation"],
+        "kind": "build", "prompt": order_prompt(tiles), "translation": sentence["translation"],
         "tiles": tiles, "distractors": distractors, "answers": [" ".join(tiles)],
         "rule": sentence["text"]})
 

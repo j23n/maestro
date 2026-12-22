@@ -92,7 +92,8 @@ class Meanings:
 
 
 def sentence_words(sentence: dict, meanings: Meanings) -> dict[int, list[dict]]:
-    """What a tap on each token opens: its unit first when it is in one, then its own entry or its parts'."""
+    """What a tap on each token opens: its unit first when it is in one, then its own entry.
+    A contraction shows its preposition's meaning, as in the app's HelpContent."""
     out: dict[int, list[dict]] = {}
     units = {i: u for u in sentence.get("units", []) for i in u["tokens"]}
     for i, tok in enumerate(sentence["tokens"]):
@@ -102,9 +103,11 @@ def sentence_words(sentence: dict, meanings: Meanings) -> dict[int, list[dict]]:
         if found and not tok.get("lemmaID") and not tok.get("parts"):
             out[i] = found  # a separable verb's particle has no entry of its own
             continue
-        if tok.get("parts"):
-            whole = [meanings.of(tok, tok["t"])] if tok.get("gloss") else []
-            found += whole + [meanings.of(p, p["t"]) for p in tok["parts"]]
+        if tok.get("parts"):  # zum shows zu, with the article's case
+            parts = tok["parts"]
+            shown = {**parts[0], **{k: v for k, v in parts[-1].items() if k in ("case", "gn")},
+                     **{k: tok[k] for k in ("gloss", "note", "grammar") if tok.get(k)}}
+            found.append(meanings.of(shown, tok["t"]) | {"headword": " + ".join(p["t"].lower() for p in parts)})
         else:
             found.append(meanings.of(tok, tok["t"]))
         out[i] = found

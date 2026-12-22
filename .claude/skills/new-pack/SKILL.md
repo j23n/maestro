@@ -69,8 +69,8 @@ Write the texts yourself, in `content/<lang>/texts/<collection>/<collection>-<nn
 
 Run these and fix what they find, for up to three rounds:
 
-1. `make check-texts LANGUAGE=… TEXTS="content/…/a-01.md content/…/a-02.md"`. Errors are the level plan's limits. Change the text, or its level when the topic needs harder words. Edit the file in place: a copy elsewhere counts the original's words as known. What is left after three rounds goes to the owner as it is, with your reason.
-2. `make proof PACK=… LANGUAGE=…`, with `TEXTS=` when you only added some to an older collection. It builds the pack and writes, into `.build/proof/`, the proof page, a reader's view without answers, and lists of every word and every drill.
+1. `make check-texts LANGUAGE=… TEXTS=a-01,a-02`. Errors are the level plan's limits. Change the text, or its level when the topic needs harder words. Edit the file in place: a copy elsewhere counts the original's words as known. What is left after three rounds goes to the owner as it is, with your reason.
+2. `make proof PACK=… LANGUAGE=…`, with `TEXTS=a-01,a-02` when you only added some to an older collection. It builds the pack and writes, into `.build/proof/`, the proof page, a reader's view without answers, and lists of every word and every drill.
 3. Read the whole word list against the sentences. A build without warnings still links wrong senses (*comune* as "majority" in a story about a town hall) and wrong forms (*sono cambiate* as *voi*). Fix one with a hint (`comune{comune:n=municipality}`), `@gloss` or simpler wording. A word marked MISSING has no help at all.
 4. Read the whole drill list. Look for a wrong option that is also right, a gap that several words fit, and a cue that gives the answer away. Reword the sentence; drills are generated and can't be edited.
 
@@ -96,6 +96,7 @@ Fix every finding marked `must`, after you've checked that it is right: a hint o
 ## 9. After the review
 
 - **Changes:** the owner names a text and a sentence, or comments on the page. Fix, repeat step 6 for that text, update the page, and answer with what changed. A comment that asks for one fix often applies to the other texts too; check them.
+- **Rewriting a released text:** small edits keep its file name, and its sentences keep their IDs. A text written anew gets a new file name, the next free number. Delete the old file, and the next release drops it. Under the old name, `@s2` would mean the old text's sentence 2, and the build fails.
 - **"Release it":** run `make release PACK=… LANGUAGE=… NOTE="…"` with a note the learner will read in What's new, commit `pack.yaml` with what changed in `content/<lang>/ids/`, wait for the checks, and tell the owner the pull request is ready to merge. Merge it yourself only when they ask for that too. Praise isn't a release; when you aren't sure, ask.
 - **`status: reviewed`** is only for texts the owner says a native speaker has read. A draft can go to TestFlight, but not to the App Store.
 - **TestFlight** is a step of its own (CLAUDE.md), and never part of a release of texts.
