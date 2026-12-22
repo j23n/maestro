@@ -1,5 +1,6 @@
 """Copies the screenshots a UI test kept in an .xcresult bundle into a folder, named after their
-attachments (`make screenshots`)."""
+attachments, and the screen recordings Xcode kept of failing tests, named after the test
+(`make screenshots`)."""
 
 import json
 import re
@@ -31,6 +32,11 @@ def main(result_bundle: str, out_dir: str) -> int:
                 stem, ext = os.path.splitext(name)
                 parts = stem.rsplit("_", 2)
                 stem = parts[0] if len(parts) == 3 else stem
+                if ext == ".mp4":
+                    bundle = os.path.splitext(os.path.basename(result_bundle))[0]
+                    failed = re.sub(r"\W+", "-", test.get("testIdentifier") or "test").strip("-")
+                    shutil.copy(os.path.join(tmp, exported), os.path.join(out_dir, f"{bundle}-{failed}.mp4"))
+                    continue
                 if ext != ".png" or not re.fullmatch(r"(iPhone|iPad)-[\w-]+", stem):
                     continue
                 shutil.copy(os.path.join(tmp, exported), os.path.join(out_dir, stem + ext))
