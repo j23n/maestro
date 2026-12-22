@@ -44,6 +44,7 @@ class Entry:
     auxiliary: str | None = None
     senses: list[Sense] = field(default_factory=list)
     forms: list[tuple[str, str]] = field(default_factory=list)  # (form, tag)
+    derived: bool = False  # German: its only meaning came from a form-of gloss (_derived_gloss)
 
 
 UNTAGGED = "?"
@@ -249,6 +250,21 @@ def _join_particle(form: str, infinitive: str) -> str:
     return form
 
 
+_DERIVED_RE = re.compile(r"^(?:(?P<named>(?:fe)?male equivalent|diminutive)|(?:agent|verbal) noun) of [^:;]+(?:[:;]\s*(?P<meaning>.+))?$",
+                         re.DOTALL)
+
+
+def _derived_gloss(gloss: str, word: str, base: str) -> str | None:
+    """What a noun derived from another word means, from a gloss that Wiktionary marks as a form of that
+    word: "agent noun of lehren: one who teaches, teacher" is the noun Lehrer, not a form of lehren.
+    None for an agent or verbal noun without a meaning of its own (Bilder, "agent noun of bilden"), and
+    for a nominalised adjective's feminine (Kleine), which is a form of the masculine's entry (Kleiner)."""
+    m = _DERIVED_RE.match(gloss.strip())
+    if not m or base == word + "r":
+        return None
+    return m["meaning"] or (gloss.strip() if m["named"] else None)
+
+
 def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
     if raw.get("lang_code") != "de":
         return None, []
@@ -261,10 +277,15 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
 
     senses: list[Sense] = []
     form_of: list[FormOf] = []
+    derived: list[Sense] = []
     for s in raw.get("senses", []):
         stags = s.get("tags", [])
         targets = s.get("form_of") or s.get("alt_of")
         if targets and ("form-of" in stags or "alt-of" in stags or s.get("form_of")):
+            meaning = (_derived_gloss((s.get("glosses") or [""])[-1], word, targets[0].get("word") or "")
+                       if pos == "n" else None)
+            if meaning:
+                derived.append(Sense(gloss=meaning, tags=[t for t in stags if t != "form-of"]))
             lemma = targets[0].get("word")
             if lemma:
                 # The lemma's gender isn't known here: "?" leaves it to build_db (gen.s becomes gen.ns).
@@ -286,11 +307,14 @@ def parse_de(raw: dict) -> tuple[Entry | None, list[FormOf]]:
         senses.append(Sense(gloss=glosses[-1].strip(), tags=[t for t in stags if t != "form-of"],
                             examples=examples, senseid=(s.get("senseid") or [None])[0],
                             wikidata=(s.get("wikidata") or [None])[0]))
+    is_derived = not senses and bool(derived)
+    if is_derived:
+        senses, form_of = derived, []  # Lehrer: a noun of its own, with no other meaning listed
     if not senses:
         return None, form_of
 
     entry = Entry(headword=word, pos=pos, etymology=str(raw.get("etymology_number", "") or ""),
-                  gender=gender, ipa=_ipa(raw), senses=senses)
+                  gender=gender, ipa=_ipa(raw), senses=senses, derived=is_derived)
     if pos == "v":
         entry.auxiliary = _auxiliary_de(raw)
     seen: set[tuple[str, str]] = set()
@@ -323,4 +347,6 @@ def read(lines: Iterable[dict], language: str = "it") -> tuple[list[Entry], list
         if entry:
             entries.append(entry)
         forms.extend(fo)
+    # Derived entries go last, so that a homograph with meanings of its own keeps the ID without a number.
+    entries.sort(key=lambda e: e.derived)
     return entries, forms
