@@ -47,6 +47,7 @@ struct LanguageContent {
 @MainActor @Observable final class AppModel {
     let prefs: Preferences
     let speech = SpeechPlayer()
+    let talk = TalkAccess()
     /// Languages whose content is in the bundle, in Language order. The language choice only
     /// appears when there is more than one.
     let languages: [Language]
@@ -219,6 +220,8 @@ enum Route: Hashable {
     case text(String)
     case listen(String)
     case practice(String)
+    /// The conversations about a text.
+    case talk(String)
     /// A collection, by its pack's ID.
     case collection(String)
     case entry(String)

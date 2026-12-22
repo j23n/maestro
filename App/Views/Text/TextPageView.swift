@@ -35,7 +35,8 @@ struct TextPageView: View {
 
     private func page(_ text: ReadingText) -> some View {
         let introduces = model.introduces(text.id)
-        let steps = TextSteps(text: text, introduces: introduces, progress: progress.first, logs: logs)
+        let steps = TextSteps(text: text, introduces: introduces, progress: progress.first, logs: logs,
+                              canTalk: model.talk.status == .ready)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(text)
@@ -47,6 +48,9 @@ struct TextPageView: View {
                     if !steps.parts.isEmpty {
                         row("Practise", line: practiseLine(text, introduces: introduces, steps: steps),
                             isDone: steps.isPractised, route: .practice(text.id))
+                    }
+                    if text.talk != nil, model.talk.status != .absent {
+                        row("Talk", line: talkLine(steps), isDone: steps.lastTalked != nil, route: .talk(text.id))
                     }
                     kept
                 }
@@ -133,11 +137,21 @@ struct TextPageView: View {
         return introduces.first.map { "\(model.grammarTitle($0)), \(line)" } ?? line.capitalizedFirst
     }
 
+    private func talkLine(_ steps: TextSteps) -> String {
+        switch model.talk.status {
+        case .ready, .absent: steps.talkLine() ?? time(StepTime.talking)
+        case .offline: "Needs a connection. Practise has a role-play."
+        case .notReady: "Needs Apple Intelligence. Practise has a role-play."
+        }
+    }
+
     private func nextButton(_ next: TextSteps.Next) -> some View {
         let button: (title: String, route: Route) = switch next {
         case .startReading: ("Start reading", .text(textID))
         case .continueReading: ("Continue reading", .text(textID))
         case .practise(let part): (part.action, .practice(textID))
+        case .talk: ("Talk about it", .talk(textID))
+        case .talkAgain: ("Talk again", .talk(textID))
         case .practiseAgain: ("Practise again", .practice(textID))
         case .readAgain: ("Read again", .text(textID))
         }

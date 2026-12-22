@@ -37,7 +37,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 
 ### 2.1 App structure
 
-Decided 2026-12-22, from the structure mocks. All of it is in the app but Talk (3.11), which comes next.
+Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.12) is there for the first five texts.
 
 | Before | Now |
 | --- | --- |
@@ -206,21 +206,21 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 
 - A finished step has a check. Listen is finished once the text was played to its end with at least half of its sentences heard. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
-- **Talk** has a section of its own (3.12). Until it ships, and on a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
+- **Talk** has a section of its own (3.12). On a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
 - What was done is kept in `StepLog` (section 5.1).
 
 ### 3.12 Talk
 
-Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Not built yet:** TalkKit has the logic, and the first five texts have topics; the model and the screens follow.
+Decided 2026-12-22 (the proposal and its test: https://claude.ai/artifact/V3rJUZLLvbQMkir8TUxcTr). **Built so far:** typed conversations about the first five texts, opened from the text's page. **Not yet:** Apple's entitlement, without which the cloud model doesn't answer; speaking; and the last conversation on the text's page.
 
 After a text, the learner talks about it with a partner played by an AI, by typing or by voice, for about six answers. There is no score.
 
-- **Model.** Only Apple's cloud model (`PrivateCloudComputeLanguageModel`), so Talk needs a connection and iOS or macOS 27. On 60 test answers it corrected every mistake; the model on the device changed what learners said and wrote wrong German. The app needs Apple's entitlement for it.
+- **Model.** Only Apple's cloud model (`PrivateCloudComputeLanguageModel`), so Talk needs a connection and iOS or macOS 27. On 60 test answers it corrected every mistake; the model on the device changed what learners said and wrote wrong German. The app needs Apple's entitlement for it, and only a build with Xcode 27 has it: one with an older Xcode has no Talk. The launch argument `-uiTalk` (Debug builds) runs Talk on a scripted stand-in.
 - **Topics** are written and reviewed with the text: a partner with a life of their own to talk from (somebody in the text, or a friend who missed it), their first line, and at least six questions, the points. Without them the model only praises and drifts into vague questions. They are in `content/<lang>/talk/<text>.yaml` (section 6.3), and a text without that file has no Talk.
-- **Turns.** For each answer the model fills in what the learner means (in English), whether the learner needs help, which point it brings up, and its reply. The app offers only the points left, and allows one question of the model's own between two points. Asking back costs no answer. A learner who seems to be in distress gets a kind answer in English, from the model or, when it writes nothing, a fixed one, and the conversation ends. When the model can't answer (no connection, Apple's limit, a refusal), the learner's line stays, to try again or change.
+- **Turns.** For each answer the model fills in what the learner means (in English), whether the learner needs help, which point it brings up, and its reply. The app offers only the points left, and allows one question of the model's own between two points. Asking back costs no answer; the button "Help me answer" does it for the learner. A learner who seems to be in distress gets a kind answer in English, from the model or, when it writes nothing, a fixed one, and the conversation ends. When the model can't answer (no connection, Apple's limit, a refusal), the learner's line stays, to try again or change.
 - **Every word is in the dictionary.** The app looks up each word of a reply itself, with the lookup a tap uses; the model never names entries. A reply with a word the dictionary lacks, or with more than one word above the level's core vocabulary (`coreRank`) that neither the text nor the learner used, is asked for once more without those words. If the second one still has an unknown word, a line written for the topic takes its place. The only exception is a name the learner gave (*Kevin*), which the partner may say back.
 - **Which entry a tap opens.** Most words fit several entries (*gioco* is a noun and a form of *giocare*). The part of speech in the sentence, from NaturalLanguage's tagger, decides first, then what a small word usually is (*di*, *la*), then how frequent the entry is; the others stay listed. How well the tagger does this isn't measured yet.
-- **Tips.** The model corrects the learner's line in one request and judges the correction in a second one. A tip shows only if both agree and it changes more than capitals, punctuation and accents.
+- **Tips.** The model corrects the learner's line in one request and judges the correction in a second one. A tip shows only if both agree and it changes more than capitals, punctuation and accents. At the end, the learner can keep the words that the tips changed in Remember.
 
 ## 4. Screen inventory (mocks)
 
@@ -569,7 +569,7 @@ Decided 2026-12-22: the look is **Peach and ricotta** (https://claude.ai/artifac
 | 1 Foundations | Content DB pipeline, app shell on 3 platforms, SwiftData model, lookup cascade | Any word form looks up offline on all 3 devices |
 | 2 Core loop | Dictionary + entry, Look up, verb pages, grammar pages, Remember (3 kinds), review, FSRS, iCloud sync | Remember on iPhone, review on Mac, no duplicates |
 | 3 Read + listen | Pack format + authoring tool, library, reader with tap-for-help, questions, Listen + player, starter texts | TestFlight with native-reviewed texts |
-| New structure | Today, Texts, a text's page, Remember and Look up as in 2.1; Talk follows on its own | Every feature of the old tabs is reachable in the new ones, on all 3 platforms |
+| New structure | Today, Texts, a text's page, Remember and Look up as in 2.1 | Every feature of the old tabs is reachable in the new ones, on all 3 platforms |
 | 4 Launch v1.0 | Apple-hosted packs, onboarding, settings, widgets and App Intents, accessibility | Passes App Review; CloudKit schema in Production |
 | 5 After launch | Imported texts, AI-drafted questions, recorded audio, EN→IT curation, curriculum additions | Ongoing |
 

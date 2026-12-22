@@ -85,6 +85,15 @@ struct SpeechSegment: Hashable {
 
     // MARK: Playback
 
+    /// Speaks a line once in a voice of the speaker's gender.
+    func say(_ text: String, as speaker: VoiceCasting.Speaker) {
+        stop()
+        oneShot = true
+        let part = VoiceCasting.cast([speaker], voices: Self.voices(for: language).map { VoiceCasting.Voice($0) })[speaker.name]
+        let voice = part.flatMap { AVSpeechSynthesisVoice(identifier: $0.voiceID) }
+        speak(text, voice: voice ?? Self.bestVoice(for: language), pitch: part?.pitch ?? 1)
+    }
+
     /// Speaks a word or phrase once, interrupting whatever is playing; `slow` at the lowest rate.
     func say(_ text: String, slow: Bool = false) {
         stop()

@@ -31,6 +31,14 @@ public struct TalkConversation: Sendable, Hashable {
         public enum Speaker: String, Sendable, Codable { case partner, learner }
         public let speaker: Speaker
         public let text: String
+        /// The answer to somebody in distress, the only line in English.
+        public let isEnglish: Bool
+
+        init(speaker: Speaker, text: String, isEnglish: Bool = false) {
+            self.speaker = speaker
+            self.text = text
+            self.isEnglish = isEnglish
+        }
     }
 
     /// The learner's answers in one conversation, not counting the ones that asked for help.
@@ -58,6 +66,14 @@ public struct TalkConversation: Sendable, Hashable {
     /// The next reply ends the conversation, unless the learner needs help.
     var isLastTurn: Bool { answered + 1 >= Self.answers || pointsLeft.isEmpty }
 
+    /// What the learner says for "Help me". The partner then asks again in easier words, with an example answer.
+    public static func askingForHelp(in language: Language) -> String {
+        switch language {
+        case .it: "Non ho capito. Mi aiuti a rispondere?"
+        case .de: "Das habe ich nicht verstanden. Hilfst du mir bei der Antwort?"
+        }
+    }
+
     public mutating func say(_ text: String) {
         guard !isOver, !isWaiting else { return }
         lines.append(Line(speaker: .learner, text: text))
@@ -68,7 +84,7 @@ public struct TalkConversation: Sendable, Hashable {
     public mutating func receive(_ reply: TalkReply) {
         guard isWaiting else { return }
         let last = (isLastTurn && !reply.needsHelp) || reply.concern
-        lines.append(Line(speaker: .partner, text: reply.reply))
+        lines.append(Line(speaker: .partner, text: reply.reply, isEnglish: reply.concern))
         if last {
             isOver = true
         } else if !reply.needsHelp {
@@ -82,6 +98,9 @@ public struct TalkConversation: Sendable, Hashable {
         guard !isOver, isWaiting else { return nil }
         return lines.removeLast().text
     }
+
+    /// The learner has said something.
+    public var hasAnswers: Bool { lines.contains { $0.speaker == .learner } }
 
     /// The learner stops early.
     public mutating func end() { isOver = true }
