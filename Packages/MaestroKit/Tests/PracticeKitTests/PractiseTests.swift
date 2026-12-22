@@ -131,9 +131,9 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 
     func steps(_ records: [StepRecord] = [], parts: [PracticePart]? = nil, finishedAt: Date? = nil, hasBegun: Bool = false,
-               answeredAt: Date? = nil) -> TextSteps {
+               answeredAt: Date? = nil, canTalk: Bool = false) -> TextSteps {
         TextSteps(textID: "t", records: records, parts: parts ?? self.parts, finishedAt: finishedAt, hasBegun: hasBegun,
-                  answeredAt: answeredAt)
+                  answeredAt: answeredAt, canTalk: canTalk)
     }
 
     @Test func readingComesFirst() {
@@ -150,6 +150,16 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         let done = steps([record(.read), record(.words, skipped: true), record(.grammar)], answeredAt: now)
         #expect(done.next == .practiseAgain && done.isPractised)
         #expect(done.finished == [.questions, .grammar] && done.skipped == [.words])
+    }
+
+    @Test func thenTalkWhereItRuns() {
+        let practised = [record(.read), record(.words), record(.grammar)]
+        #expect(steps([record(.read)], canTalk: true).next == .practise(.questions))
+        #expect(steps(practised, answeredAt: now, canTalk: true).next == .talk)
+        let talked = practised + [record(.talk, daysAgo: 1)]
+        #expect(steps(talked, answeredAt: now, canTalk: true).next == .talkAgain)
+        #expect(steps(talked, answeredAt: now).next == .practiseAgain)
+        #expect(steps(talked).talkLine(now: now, calendar: calendar) == "Yesterday" && steps().talkLine() == nil)
     }
 
     @Test func skippingEveryPartIsNotPractising() {

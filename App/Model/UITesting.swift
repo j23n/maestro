@@ -14,6 +14,7 @@ import PracticeKit
 /// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
 ///   drills of texts read a week ago, so Today has something to review and Look up something to revisit.
 /// - `-uiReview`: open the Remember review.
+/// - `-uiTalk`: Talk runs on a scripted stand-in for the cloud model, on any device.
 enum UITestLaunch {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
 
@@ -36,8 +37,9 @@ enum UITestLaunch {
     static var query: String? { value("uiQuery") }
     static var seed: Bool { arguments.contains("-uiSeed") }
     static var review: Bool { arguments.contains("-uiReview") }
+    static var talk: Bool { arguments.contains("-uiTalk") }
 
-    /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
+    /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
     /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "cards:<kind>",
     /// "reviewQuestions:<id>", "reviewGrammar", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
@@ -48,6 +50,7 @@ enum UITestLaunch {
         case "text": return .text(arg)
         case "listen": return .listen(arg)
         case "practice": return .practice(arg)
+        case "talk": return .talk(arg)
         case "entry": return .entry(arg)
         case "verb":
             let verb = arg.split(separator: "@", maxSplits: 1).map(String.init)

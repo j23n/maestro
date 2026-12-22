@@ -94,16 +94,16 @@ struct GrammarRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(topic.title).foregroundStyle(isDimmed ? Color.secondary : Theme.ink)
+                Text(topic.title).foregroundStyle(isDimmed ? Theme.secondary : Theme.ink)
                 if showsSummary {
-                    Text(markdown: topic.summary).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    Text(markdown: topic.summary).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
                 }
             }
             if let example {
                 Spacer(minLength: 0)
                 Text(target: example.snippet)
-                    .font(.system(.body, design: .serif))
-                    .foregroundStyle(.secondary)
+                    .font(.reading(.body))
+                    .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
             }
         }
@@ -120,8 +120,8 @@ struct PhraseRow: View {
             Text(function.name).foregroundStyle(Theme.ink)
             if let phrase = function.phrases.first {
                 Text(target: phrase.text)
-                    .font(.system(.body, design: .serif))
-                    .foregroundStyle(.secondary)
+                    .font(.reading(.body))
+                    .foregroundStyle(Theme.secondary)
             }
         }
         .padding(.vertical, 2)
@@ -135,11 +135,11 @@ struct LemmaRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                Text(target: lemma.headword).font(.system(.body, design: .serif).weight(.semibold))
-                Text(lemma.posLabel).font(.caption).foregroundStyle(.secondary)
+                Text(target: lemma.headword).font(.reading(.body, .semibold))
+                Text(lemma.posLabel).font(.ui(.caption)).foregroundStyle(Theme.secondary)
             }
             if !lemma.firstGloss.isEmpty {
-                Text(lemma.firstGloss).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                Text(lemma.firstGloss).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
             }
         }
         .padding(.vertical, 2)
@@ -152,8 +152,8 @@ private struct IndexIntro: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .font(.ui(.subheadline))
+            .foregroundStyle(Theme.secondary)
             .listRowSeparator(.hidden)
     }
 }

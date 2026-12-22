@@ -206,6 +206,11 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
         #expect(!TalkTip.changes("Sì", to: "", in: .it))
     }
 
+    @Test func aTipTeachesTheWordsThatChanged() {
+        #expect(TalkTip.newWords(in: "Ieri sono uscito con Marco.", said: "ieri ho uscito con marco", language: .it) == ["sono"])
+        #expect(TalkTip.newWords(in: "Ich trinke Milch und Milch.", said: "Ich trinke milk", language: .de) == ["Milch", "und"])
+    }
+
     @Test func judgingShowsTheConversationAndTheCorrection() {
         var talk = TalkConversation(topic: tombola)
         talk.say("di natale voi dire?")

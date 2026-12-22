@@ -8,6 +8,8 @@ struct MaestroApp: App {
     private let container = LearnerSchema.makeContainer(
         inMemory: ProcessInfo.processInfo.arguments.contains("-uiTesting"))
 
+    init() { AppFonts.register() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -22,6 +24,7 @@ struct MaestroApp: App {
         #if os(macOS)
         Settings {
             NavigationStack { SettingsView().withRoutes() }
+                .appType()
                 .frame(minWidth: 480, minHeight: 520)
                 .environment(model)
                 .environment(model.prefs)

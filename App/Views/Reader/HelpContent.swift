@@ -107,14 +107,15 @@ struct HelpContent {
         self.items = items
     }
 
-    /// Help for a word of a reference page's own example, which no pack has analyzed: the dictionary's most
-    /// frequent reading, and the others it has. `sentence` is what a kept card shows.
-    @MainActor init(word: String, in sentence: (text: String, translation: String, range: UTF16Range)?, model: AppModel) {
+    /// Help for a word no pack has analyzed, in a reference page's own example or a conversation: the
+    /// dictionary's likeliest reading, and the others it has. `pos` is the parts of speech the word can have
+    /// where it stands, when that is known (`WordTagger`). `sentence` is what a kept card shows.
+    @MainActor init(word: String, pos: Set<String> = [], in sentence: (text: String, translation: String, range: UTF16Range)?, model: AppModel) {
         surface = word
         sentenceTranslation = sentence?.translation ?? ""
         splits = []
         tokenIndices = []
-        var readings = model.lookup?.readingsInText(of: word) ?? []
+        var readings = model.lookup?.readingsInText(of: word, pos: pos) ?? []
         guard let reading = readings.first else {
             gloss = nil
             headword = nil

@@ -46,20 +46,20 @@ struct PhraseFunctionView: View {
                 LevelTag(level: function.level)
                 SectionLabel("Useful phrases")
             }
-            Text(function.name).font(.system(size: 30, weight: .semibold, design: .serif))
+            Text(function.name).font(.display(.largeTitle))
                 .accessibilityAddTraits(.isHeader)
         }
     }
 
     private func ways(_ function: PhraseFunction) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel("Ways to say it")
+            SectionTitle("Ways to say it")
             ForEach(function.phrases, id: \.self) { phrase in
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         ReferenceText(markdown: phrase.text, english: phrase.english)
-                            .font(.system(.title3, design: .serif))
-                        Text(phrase.english).font(.subheadline).foregroundStyle(.secondary)
+                            .font(.reading(.title3))
+                        Text(phrase.english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
                     }
                     Spacer(minLength: 0)
                     Button {
@@ -80,7 +80,7 @@ struct PhraseFunctionView: View {
         let examples = model.examples(ofFunction: functionID, read: progress.readTextIDs(in: model.language))
         if !examples.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel("In your texts")
+                SectionTitle("In your texts")
                 ForEach(examples) { example in
                     TextExampleRow(example: example, speaker: speaker(of: example))
                 }
@@ -91,13 +91,13 @@ struct PhraseFunctionView: View {
     @ViewBuilder private var next: some View {
         if !following.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel("What comes next")
+                SectionTitle("What comes next")
                 ForEach(following) { function in
                     NavigationLink(value: Route.phrase(function.id)) {
                         HStack {
                             PhraseRow(function: function)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Theme.secondary)
                         }
                         .padding(.vertical, 10)
                         .contentShape(Rectangle())

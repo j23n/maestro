@@ -15,6 +15,7 @@ final class ScreenshotTests: XCTestCase {
         ("04-reader", ["-uiTab", "texts", "-uiRoute", "text:racconti-brevi-03"]),
         ("04b-reader-help", ["-uiTab", "texts", "-uiRoute", "text:racconti-brevi-03", "-uiToken", "auto"]),
         ("05-practise", ["-uiTab", "texts", "-uiRoute", "practice:racconti-brevi-03"]),
+        ("05a-talk", ["-uiTab", "texts", "-uiTalk", "-uiRoute", "talk:racconti-brevi-03"]),
         ("05b-listen", ["-uiTab", "texts", "-uiRoute", "listen:racconti-brevi-03"]),
         ("06-look-up", ["-uiTab", "lookUp", "-uiSeed"]),
         ("06b-look-up-new", ["-uiTab", "lookUp"]),

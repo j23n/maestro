@@ -49,7 +49,6 @@ struct PractiseView: View {
             }
         }
         .background(Theme.background)
-        .environment(\.collectionColors, model.colors(of: textID))
         .navigationTitle("Practise")
         .navigationBarBackButtonHidden(model.text(textID) != nil)
         #if os(iOS)
@@ -78,7 +77,7 @@ struct PractiseView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(position(of: current, in: run))
                 Button("Skip") { finish(current.part, skipped: true) }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.ui(.subheadline, .semibold))
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityLabel("Skip \(current.part.title)")
                     .accessibilityIdentifier("practice.skip")
@@ -232,16 +231,15 @@ extension [Route] {
 /// One part's share of the bar at the top of Practise.
 private struct PartBar: View {
     let fraction: Double
-    @Environment(\.collectionColors) private var colors
 
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.hairline)
-                Capsule().fill(colors.text).frame(width: geometry.size.width * fraction)
+                Capsule().strokeBorder(Theme.outline, lineWidth: 1)
+                Capsule().fill(Theme.ink).frame(width: geometry.size.width * fraction)
             }
         }
-        .frame(height: 4)
+        .frame(height: 7)
     }
 }
 
@@ -257,7 +255,6 @@ struct PartIntroView: View {
     let start: () -> Void
 
     @Environment(AppModel.self) private var model
-    @Environment(\.collectionColors) private var colors
 
     private var about: String {
         switch section.part {
@@ -281,9 +278,10 @@ struct PartIntroView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                MaestroMark(width: 64)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(section.part.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                    Text(about).foregroundStyle(.secondary)
+                    Text(section.part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
+                    Text(about).foregroundStyle(Theme.secondary)
                 }
                 ForEach(topics, id: \.self) { topic in
                     grammar(topic)
@@ -302,7 +300,7 @@ struct PartIntroView: View {
                     .accessibilityIdentifier("practice.start")
                 if let topic = topics.first {
                     NavigationLink(value: Route.grammar(topic)) {
-                        Text("Open the grammar page").font(.subheadline.weight(.semibold))
+                        Text("Open the grammar page").font(.ui(.subheadline, .semibold))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.plain)
@@ -321,9 +319,9 @@ struct PartIntroView: View {
         var seen: Set<String> = []
         let examples = text.practice.filter { $0.topic == topic && $0.r != nil && seen.insert($0.sentence).inserted }.prefix(3)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(model.grammarTitle(topic)).font(.title3.weight(.semibold))
+            Text(model.grammarTitle(topic)).font(.ui(.title3, .semibold))
             if let summary = model.grammarTopic(topic)?.summary {
-                Text(markdown: summary).foregroundStyle(.secondary)
+                Text(markdown: summary).foregroundStyle(Theme.secondary)
             }
             if !examples.isEmpty {
                 SectionLabel("In this text")
@@ -338,13 +336,13 @@ struct PartIntroView: View {
 
     private func exampleRow(_ sentence: Sentence, range: UTF16Range?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(PracticeText.highlighted(sentence.text, range: range, color: colors.text))
-                .font(.system(.title3, design: .serif))
-            Text(sentence.translation).font(.footnote).foregroundStyle(.secondary)
+            Text(PracticeText.highlighted(sentence.text, range: range))
+                .font(.reading(.title3))
+            Text(sentence.translation).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
     }
 
     /// What the part uses from the text: its new words, its verbs or its functions.
@@ -370,8 +368,8 @@ struct PartIntroView: View {
                 SectionLabel("In this conversation")
                 ForEach(functions, id: \.self) { function in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(function.name).font(.body)
-                        Text(target: function.label).font(.footnote).foregroundStyle(.secondary)
+                        Text(function.name).font(.ui(.body))
+                        Text(target: function.label).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -383,9 +381,9 @@ struct PartIntroView: View {
 
     private func pairRow(_ target: String, _ english: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(target: target).font(.system(.body, design: .serif))
+            Text(target: target).font(.reading(.body))
             Spacer(minLength: 12)
-            Text(english).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+            Text(english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }
@@ -394,24 +392,21 @@ struct PartIntroView: View {
 // MARK: Text helpers
 
 enum PracticeText {
-    /// Target-language text with one range in the collection's colour, semibold.
-    static func highlighted(_ string: String, range: UTF16Range?, color: Color) -> AttributedString {
+    /// Target-language text with one range marked.
+    static func highlighted(_ string: String, range: UTF16Range?) -> AttributedString {
         var a = AttributedString(string)
         a.languageIdentifier = TargetLanguage.current.bcp47
         if let r = range, let span = Range(NSRange(location: r.start, length: r.length), in: a) {
-            a[span].foregroundColor = color
-            a[span].inlinePresentationIntent = .stronglyEmphasized
+            a.highlight(span)
         }
         return a
     }
 
     /// The sentence with its gap: blank while answering, filled once the drill is done.
-    static func gapped(before: String, filled: String?, after: String, color: Color) -> AttributedString {
+    static func gapped(before: String, filled: String?, after: String) -> AttributedString {
         var a = AttributedString(before)
         var gap = AttributedString(filled ?? "\u{2007}\u{2007}\u{2007}\u{2007}\u{2007}\u{2007}")
-        gap.underlineStyle = Text.LineStyle(pattern: .solid)
-        gap.foregroundColor = color
-        gap.inlinePresentationIntent = .stronglyEmphasized
+        gap.highlight(gap.startIndex..<gap.endIndex)
         a += gap
         a += AttributedString(after)
         a.languageIdentifier = TargetLanguage.current.bcp47

@@ -12,17 +12,18 @@ struct WhatsNewView: View {
                         if !item.release.note.isEmpty { Text(item.release.note) }
                         ForEach(item.titles, id: \.self) { title in
                             Text(target: title)
-                                .font(.system(.subheadline, design: .serif))
-                                .foregroundStyle(.secondary)
+                                .font(.reading(.subheadline))
+                                .foregroundStyle(Theme.secondary)
                         }
                     }
                     .padding(.vertical, 4)
                 } header: {
                     HStack {
-                        SectionLabel(item.pack.title)
+                        ArtTile(.of(item.pack.id), size: 30)
+                        SectionTitle(target: item.pack.title).textCase(nil)
                         Spacer()
                         if let day = item.release.day() {
-                            Text(day, format: .dateTime.day().month().year()).font(.caption).foregroundStyle(.secondary)
+                            Text(day, format: .dateTime.day().month().year()).font(.ui(.caption)).foregroundStyle(Theme.secondary)
                         }
                     }
                 }

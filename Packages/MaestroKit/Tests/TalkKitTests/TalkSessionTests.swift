@@ -88,11 +88,22 @@ final class ScriptedModel: TalkModel {
         #expect(session.takeBack() == nil)
     }
 
+    @Test func askingForHelpIsNoAnswerAndGetsNoTip() async throws {
+        let session = try session(ScriptedModel([.success(answer("", help: true, "Nonna vince?")), .failure(.offline),
+                                                 .success(answer("A", "Nonna vince!"))], corrected: "Sì, vince Nonna."))
+        await session.askForHelp()
+        #expect(session.talk.lines.count == 3 && session.tips.isEmpty && !session.talk.hasAnswers)
+        await session.askForHelp()
+        #expect(session.failure == .offline && session.takeBack() == nil && session.failure == nil)
+        await session.say("Sì, vincere Nonna.")
+        #expect(session.talk.lines.count == 5 && session.talk.hasAnswers && session.tips.count == 1)
+    }
+
     @Test func somebodyInDistressGetsNoTip() async throws {
         let kind = TalkReply(meaning: "", concern: true, needsHelp: false, point: "", reply: "I'm sorry to hear that.")
         let session = try session(ScriptedModel([.success(kind)], corrected: "Sto molto male."))
         await session.say("sta molto male")
-        #expect(session.talk.isOver && session.tips.isEmpty)
+        #expect(session.talk.isOver && session.tips.isEmpty && session.talk.lines.map(\.isEnglish) == [false, false, true])
     }
 
     @Test func somebodyInDistressIsNeverLeftWithoutAnAnswer() async throws {
