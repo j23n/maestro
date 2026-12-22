@@ -50,12 +50,21 @@ def assign(saved: list[Saved], texts: list[str]) -> list[str]:
     """The ID of each sentence of a text, given the ones its last release saved."""
     free = list(saved)
     ids: dict[int, str] = {}
-    for i, text in enumerate(texts):
-        same = next((s for s in free if s.text == text), None)
-        if same:
-            ids[i] = same.id
-            free.remove(same)
     place = {s.id: n for n, s in enumerate(saved)}
+
+    def take(i: int, sentence: Saved) -> None:
+        ids[i] = sentence.id
+        free.remove(sentence)
+
+    # Runs of unchanged sentences first, so that a line the text repeats ("Sì.") keeps its own ID.
+    live = [s for s in saved if not s.removed]
+    for start, i, size in SequenceMatcher(None, [s.text for s in live], texts, autojunk=False).get_matching_blocks():
+        for k in range(size):
+            take(i + k, live[start + k])
+    for i, text in enumerate(texts):
+        same = [s for s in free if s.text == text] if i not in ids else []
+        if same:
+            take(i, min(same, key=lambda s: (s.removed, abs(place[s.id] - i))))
     alike = sorted((-ratio, abs(place[s.id] - i), i, place[s.id])
                    for i, text in enumerate(texts) if i not in ids for s in free if not s.removed
                    if (ratio := SequenceMatcher(None, s.text, text, autojunk=False).ratio()) >= REWORDED)

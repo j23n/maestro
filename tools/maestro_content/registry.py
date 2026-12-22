@@ -104,8 +104,8 @@ class Registry:
     def lemma_ids(self, headword: str, pos: str, entries: list[list[str]]) -> list[str]:
         """The IDs of a dump's entries for one headword and part of speech, each given as its glosses.
 
-        An entry keeps the ID of the registered homograph with its first gloss, else of the one it shares
-        most glosses with. A word that has one entry and one registered ID keeps it even when every gloss
+        An entry keeps the ID of the registered homograph with its first gloss, else of any it shares a
+        gloss with. When several fit, the one whose glosses are most alike wins. A word that has one entry and one registered ID keeps it even when every gloss
         was reworded. Anything else is a new homograph and gets the next number, never a used one."""
         base = base_lemma_id(headword, pos, self.language)
         folded = [[fold(g).strip() for g in glosses] for glosses in entries]
@@ -119,14 +119,15 @@ class Registry:
             result[i] = cid
             free.remove(cid)
 
-        for i, glosses in enumerate(folded):
-            cid = next((c for c in free if self.lemmas[c] == glosses[0]), None)
-            if cid:
-                take(i, cid)
-        shared = sorted((-len(self._glosses.get(c, set()) & set(g)), i, n, c)
-                        for i, g in enumerate(folded) if i not in result for n, c in enumerate(free))
-        for score, i, _, cid in shared:
-            if score < 0 and i not in result and cid in free:
+        def alike(i: int, cid: str) -> tuple[int, int]:
+            """Sorts the best match first: most shared glosses, then fewest others."""
+            ours, theirs = set(folded[i]), self._glosses.get(cid, set())
+            return -len(ours & theirs), len(ours ^ theirs)
+
+        pairs = sorted((self.lemmas[c] != g[0], *alike(i, c), i, n, c)
+                       for i, g in enumerate(folded) for n, c in enumerate(free))
+        for other_first, shared, _, i, _, cid in pairs:
+            if (shared < 0 or not other_first) and i not in result and cid in free:
                 take(i, cid)
         if known == 1 and len(entries) == 1 and free:
             take(0, free[0])

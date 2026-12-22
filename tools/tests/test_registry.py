@@ -28,6 +28,13 @@ def test_homograph_numbers_survive_reordering(tmp_path):
     assert mint(saved(reg, tmp_path), "pesca", "n", ["fishing"], ["peach"]) == ["it:pesca:n:2", "it:pesca:n"]
 
 
+def test_homographs_with_the_same_first_gloss_keep_their_ids(tmp_path):
+    reg = Registry()
+    mint(reg, "anglo", "n", ["Angle", "Englishman"], ["Angle"], ["Angle", "English language"])
+    assert mint(saved(reg, tmp_path), "anglo", "n", ["Angle", "English language"], ["Angle"], ["Angle", "Englishman"]) \
+        == ["it:anglo:n:3", "it:anglo:n:2", "it:anglo:n"]
+
+
 def test_a_reworded_entry_keeps_its_id(tmp_path):
     reg = Registry()
     mint(reg, "casa", "n", ["house"])
