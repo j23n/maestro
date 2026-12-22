@@ -40,7 +40,7 @@ FORM_TOPIC = {
     "sub.tpp": "congiuntivo-imperfetto",
 }
 FORM_LEVEL = {"inf.pres": "A1", "ger.pres": "A2", "inf.pass": "B1", "part.pres": "B1", "ger.pass": "B2"}
-ARTICLES = {"it:il:art", "it:un:art"}  # every article counts as a use of the articles topic
+ARTICLES = {"it:il:art", "it:uno:art"}  # every article counts as a use of the articles topic
 
 # German: verb forms by grammar topic; forms without a topic carry a level.
 DE_FORM_LEVEL = {"inf.pres": "A1", "part.pass": "A1", "inf.zu": "A2", "ind.fut1": "A2", "ind.pqp": "B1",

@@ -76,8 +76,8 @@ CONTRACTIONS["coi"] = ("con", "i", "mp")
 FUNCTION: dict[str, tuple[str, str, dict]] = {
     "il": ("il", "art", {"gn": "ms"}), "lo": ("il", "art", {"gn": "ms"}), "la": ("il", "art", {"gn": "fs"}),
     "l'": ("il", "art", {}), "i": ("il", "art", {"gn": "mp"}), "gli": ("il", "art", {"gn": "mp"}),
-    "le": ("il", "art", {"gn": "fp"}), "un": ("un", "art", {"gn": "ms"}), "uno": ("un", "art", {"gn": "ms"}),
-    "una": ("un", "art", {"gn": "fs"}), "un'": ("un", "art", {"gn": "fs"}),
+    "le": ("il", "art", {"gn": "fp"}), "un": ("uno", "art", {"gn": "ms"}), "uno": ("uno", "art", {"gn": "ms"}),
+    "una": ("uno", "art", {"gn": "fs"}), "un'": ("uno", "art", {"gn": "fs"}),
     "di": ("di", "prep", {}), "d'": ("di", "prep", {}), "a": ("a", "prep", {}), "ad": ("a", "prep", {}),
     "da": ("da", "prep", {}), "in": ("in", "prep", {}), "con": ("con", "prep", {}), "su": ("su", "prep", {}),
     "per": ("per", "prep", {}), "tra": ("tra", "prep", {}), "fra": ("fra", "prep", {}),
@@ -86,7 +86,7 @@ FUNCTION: dict[str, tuple[str, str, dict]] = {
     "quando": ("quando", "conj", {}), "come": ("come", "adv", {}), "mentre": ("mentre", "conj", {}),
     "non": ("non", "adv", {}), "io": ("io", "pron", {}), "tu": ("tu", "pron", {}), "lui": ("lui", "pron", {}),
     "lei": ("lei", "pron", {}), "noi": ("noi", "pron", {}), "voi": ("voi", "pron", {}),
-    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("ti", "pron", {}), "si": ("si", "pron", {}),
+    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("tu", "pron", {}), "si": ("si", "pron", {}),
     "ci": ("ci", "pron", {}), "c'": ("ci", "pron", {}), "vi": ("vi", "pron", {}), "ne": ("ne", "pron", {}),
     "po'": ("poco", "adv", {}), "è": ("essere", "v", {"form": "ind.pres.3s"}),
 }

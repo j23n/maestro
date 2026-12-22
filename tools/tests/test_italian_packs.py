@@ -130,3 +130,12 @@ def test_a_drill_shows_todays_verb_forms_and_still_accepts_the_others():
     token = {"t": "diede", "lemmaID": "it:dare:v", "form": "ind.prem.3s"}
     cells = strands._paradigm(token, "ind.prem", drills, forms)
     assert cells["3p"] == ["diedero", "denno", "dettero"]
+
+
+def test_function_words_link_to_entries_the_dictionary_has():
+    # Wiktionary files un and una under uno, and ti under tu; a missing entry means a tap shows no meaning.
+    ids = os.path.join(ROOT, "content", "it", "ids", "lemmas.tsv")
+    with open(ids, encoding="utf-8") as fh:
+        known = {line.split("\t", 1)[0] for line in fh}
+    missing = {w for w, (headword, pos, _) in packs.FUNCTION.items() if f"it:{headword}:{pos}" not in known}
+    assert missing == set()
