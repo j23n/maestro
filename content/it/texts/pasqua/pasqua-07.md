@@ -13,7 +13,7 @@ La mattina di Pasqua, a Firenze, migliaia di persone aspettano davanti al Duomo{
 Quattro buoi bianchi lo{=it, this} trascinano lentamente per{=through} le vie del centro: ha tre ripiani ed è pieno di fuochi d'artificio. || Four white oxen pull it slowly through the streets of the center: it has three tiers and is full of fireworks.
 @gloss artificio = artifice (fuochi d'artificio: fireworks)
 @unit fuochi d'artificio | gloss=fireworks
-Durante{durante:prep} la messa un razzo a forma di colomba parte dall'altare, corre lungo un filo, esce dalla porta e accende{=to light, set alight} il carro. || During mass a rocket in the shape of a dove leaves the altar, runs along a wire, comes out of the door and sets the cart on fire.
+Durante{durante:prep} la messa un razzo a forma di colomba parte dall'altare, corre lungo un filo, esce dalla porta e accende{=to light, set alight} il carro. || During mass a rocket in the shape of a dove leaves the altar, runs along a wire, comes out of the door and sets off the cart.
 @gloss razzo = rocket (firework)
 Un tempo si guardava con attenzione il volo della colomba: se volava bene, si diceva, il raccolto sarebbe stato buono. || People used to watch the dove's flight closely: if it flew well, they said, the harvest would be good.
 @unit si diceva | grammar=si-impersonale | gloss=people said
@@ -36,7 +36,7 @@ Non so se quella volta il raccolto sia stato buono. || I don't know whether the 
 So però che, se fossimo rimasti a casa, mi sarei persa la faccia di mio padre mentre applaudiva. || But I do know that if we had stayed at home, I would have missed my father's face as he clapped.
 @unit mi sarei persa | grammar=condizionale-passato | gloss=I would have missed | note=*Se* + *congiuntivo trapassato* (*fossimo rimasti*) with the *condizionale passato*: something that could have happened but didn't.
 
-?? Come si accende il carro? || How is the cart set on fire? @s3
+?? Come si accende il carro? || How is the cart set off? @s3
 * Con un razzo a forma di colomba || With a rocket in the shape of a dove
 - Con una candela || With a candle
 - Con un fiammifero || With a match

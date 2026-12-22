@@ -10,7 +10,7 @@ register: Lei
 window: easter-35..easter+1
 speakers: Paolo m, Signora Greco f
 
-> Paolo: Agriturismo{=an agritourism accommodation} Il Noce{noce:n=walnut tree}, buongiorno. || La Quercia farm restaurant, good morning.
+> Paolo: Agriturismo{=an agritourism accommodation} La Quercia{quercia:n}, buongiorno. || La Quercia farm restaurant, good morning.
 @gloss Agriturismo = farm restaurant, agritourism
 > Signora Greco: Buongiorno, vorrei prenotare un tavolo per Pasquetta. || Good morning, I'd like to book a table for Easter Monday.
 > Signora Greco: Siamo in otto, ed è una sorpresa per mio marito. || There are eight of us, and it's a surprise for my husband.
