@@ -135,8 +135,22 @@ def build(
         ids = by_headword.get(hw_key(lemma, "x"))
         return ids[0] if ids else None
 
+    def through_form(fo: kaikki.FormOf) -> tuple[str, str] | None:
+        """(lemma ID, tag) of an Italian form of a form: andati is listed under andato, itself a form of
+        andare. An agreeing participle is still a participle, so it takes the tag of the one it agrees with."""
+        row = cur.execute("SELECT f.lemma_id, f.tag FROM form f JOIN lemma l ON l.id = f.lemma_id "
+                          "WHERE f.form = ? AND l.pos = ? ORDER BY length(f.lemma_id), f.lemma_id, f.tag DESC",
+                          (fo.lemma, fo.pos)).fetchone()
+        return (row[0], fo.tag or row[1]) if row else None
+
+    chained: list[kaikki.FormOf] = []
     for fo in form_of:
-        lemma_id = resolve(fo.lemma, fo.pos)
+        # A participle's form belongs to the verb, even where the participle is an adjective too (rimasto).
+        lemma_id = None if lang == "it" and fo.pos == "v" and not by_key.get((hw_key(fo.lemma, "v"), "v")) \
+            else resolve(fo.lemma, fo.pos)
+        if lemma_id is None and lang == "it":
+            chained.append(fo)
+            continue
         if lemma_id is None:
             stats.unlinked_form_of += 1
             continue
@@ -153,6 +167,17 @@ def build(
         if not tag and cur.execute("SELECT 1 FROM form WHERE form = ? AND lemma_id = ?",
                                       (fo.form, lemma_id)).fetchone():
             continue  # the lemma's own forms table already analyses it, with a tag
+        add_form(fo.form, lemma_id, tag, "kaikki")
+
+    for fo in chained:  # once every direct form is in
+        found = through_form(fo)
+        lemma_id, tag = found or (resolve(fo.lemma, fo.pos), fo.tag)
+        if lemma_id is None:
+            stats.unlinked_form_of += 1
+            continue
+        if not tag and cur.execute("SELECT 1 FROM form WHERE form = ? AND lemma_id = ?",
+                                   (fo.form, lemma_id)).fetchone():
+            continue
         add_form(fo.form, lemma_id, tag, "kaikki")
 
     for mf in morph:

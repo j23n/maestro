@@ -188,8 +188,10 @@ class Forms:
     def __init__(self, conn: sqlite3.Connection | None):
         self.conn = conn
         self.cache: dict[str, list[tuple[str, str]]] = {}
+        self.current_cache: dict[str, list[tuple[str, str]]] = {}
 
     def of(self, lemma_id: str) -> list[tuple[str, str]]:
+        """Every form, old ones too: what an answer may be."""
         if self.conn is None or not lemma_id:
             return []
         if lemma_id not in self.cache:
@@ -197,6 +199,19 @@ class Forms:
                                      (lemma_id,)).fetchall()
             self.cache[lemma_id] = sorted({(f, t) for f, t in rows})
         return self.cache[lemma_id]
+
+    def current(self, lemma_id: str) -> list[tuple[str, str]]:
+        """The forms to show: for an Italian verb the first of each tag, which is today's. The dictionary
+        lists old ones after it (facevano, faceveno)."""
+        if self.conn is None or not lemma_id.startswith("it:") or lemma_id.split(":")[2] != "v":
+            return self.of(lemma_id)
+        if lemma_id not in self.current_cache:
+            first: dict[str, str] = {}
+            for form, tag in self.conn.execute(
+                    "SELECT form, tag FROM form WHERE lemma_id = ? AND tag != '' ORDER BY rowid", (lemma_id,)):
+                first.setdefault(tag, form)
+            self.current_cache[lemma_id] = sorted((f, t) for t, f in first.items())
+        return self.current_cache[lemma_id]
 
 
 # --- recipes -----------------------------------------------------------------------------
@@ -332,7 +347,7 @@ def form_candidates(sentence: dict, covered: set[int], forms: Forms) -> list[Can
         lemma_forms = forms.of(tok["lemmaID"])
         # A surface that is also this tense and person (sono: 1s and 3p) is never a wrong answer.
         right = {fold(f) for f, t in lemma_forms if form_key(t) == key and form_person(t) == person} | {fold(surface)}
-        for form, other in sorted(lemma_forms, key=lambda ft: TAG_PRIORITY.get(form_key(ft[1]), 9)):
+        for form, other in sorted(forms.current(tok["lemmaID"]), key=lambda ft: TAG_PRIORITY.get(form_key(ft[1]), 9)):
             okey, operson = form_key(other), form_person(other)
             if fold(form) in right or not operson:
                 continue

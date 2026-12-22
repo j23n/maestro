@@ -131,6 +131,8 @@ class FakeForms:
     def of(self, lemma_id):
         return self.rows
 
+    current = of
+
 
 def test_form_choice_names_the_wrong_tense():
     sentence = {"id": "s1", "text": "Va bene.", "tokens": [

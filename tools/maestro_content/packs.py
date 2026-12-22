@@ -66,7 +66,7 @@ for _prep, _stem in _PREP_STEMS.items():
         elif _art == "l'":
             _surface = {"a": "all'", "da": "dall'", "di": "dell'", "in": "nell'", "su": "sull'"}[_prep]
         else:
-            _surface = {"a": "a", "da": "da", "di": "de", "in": "ne", "su": "su"}[_prep] + "l" + _art
+            _surface = {"a": "a", "da": "da", "di": "de", "in": "ne", "su": "su"}[_prep] + ("" if _art == "gli" else "l") + _art
         CONTRACTIONS[_surface] = (_prep, _art, _gn)
 CONTRACTIONS["col"] = ("con", "il", "ms")
 CONTRACTIONS["coi"] = ("con", "i", "mp")
@@ -85,7 +85,7 @@ FUNCTION: dict[str, tuple[str, str, dict]] = {
     "quando": ("quando", "conj", {}), "come": ("come", "adv", {}), "mentre": ("mentre", "conj", {}),
     "non": ("non", "adv", {}), "io": ("io", "pron", {}), "tu": ("tu", "pron", {}), "lui": ("lui", "pron", {}),
     "lei": ("lei", "pron", {}), "noi": ("noi", "pron", {}), "voi": ("voi", "pron", {}),
-    "loro": ("loro", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("ti", "pron", {}), "si": ("si", "pron", {}),
+    "loro": ("loro", "pron", {}), "chi": ("chi", "pron", {}), "mi": ("mi", "pron", {}), "ti": ("ti", "pron", {}), "si": ("si", "pron", {}),
     "ci": ("ci", "pron", {}), "c'": ("ci", "pron", {}), "vi": ("vi", "pron", {}), "ne": ("ne", "pron", {}),
     "po'": ("poco", "adv", {}), "è": ("essere", "v", {"form": "ind.pres.3s"}),
 }
@@ -95,7 +95,7 @@ UPOS = {"v": "VERB", "n": "NOUN", "adj": "ADJ", "adv": "ADV", "prep": "ADP", "ar
         "pron": "PRON", "num": "NUM", "intj": "INTJ", "propn": "PROPN", "phr": "X", "contr": "ADP"}
 AUXILIARIES = {"essere", "avere"}
 INTERVENING = {"già", "mai", "ancora", "sempre", "appena", "più", "anche", "proprio", "ben", "bene", "davvero",
-               "poi", "subito", "spesso", "tutto", "tutti"}
+               "poi", "subito", "spesso", "quasi", "tutto", "tutti"}
 COMPOUND = {"ind.pres": "ind.pp", "ind.impf": "ind.tpp", "ind.prem": "ind.tpr", "ind.fut": "ind.futa",
             "sub.pres": "sub.pass", "sub.impf": "sub.tpp", "cond.pres": "cond.pass"}
 COMPOUND_TOPIC = {"ind.pp": "passato-prossimo", "ind.tpp": "trapassato-prossimo", "cond.pass": "condizionale-passato",
@@ -383,37 +383,8 @@ class Lexicon:
         return self.conn.execute("SELECT 1 FROM lemma WHERE id = ?", (lemma_id,)).fetchone() is not None
 
 
-_NOUN_CONTEXT = {"art", "det", "contr", "adj"}
-_VERB_CONTEXT = {"pron"}
 _POS_ORDER = {"v": 0, "n": 1, "adj": 2, "adv": 3, "pron": 4, "prep": 5, "conj": 6, "det": 7, "art": 8,
               "num": 9, "intj": 10, "propn": 11, "phr": 12, "contr": 13}
-
-
-def _choose(cands: list[tuple[str, str, str, str]], surface: str, prev_pos: str | None,
-            sentence_start: bool) -> tuple[str, str, str, str] | None:
-    if not cands:
-        return None
-
-    def score(c: tuple[str, str, str, str]) -> tuple:
-        lemma_id, tag, pos, headword = c
-        s = 0
-        if prev_pos in _NOUN_CONTEXT and pos in ("n", "adj"):
-            s -= 3
-        if prev_pos in _VERB_CONTEXT and pos == "v":
-            s -= 3
-        if prev_pos == "adv" and pos == "v":
-            s -= 1
-        if surface[:1].isupper() and not sentence_start and pos == "propn":
-            s -= 4
-        if pos == "propn" and (sentence_start or surface[:1].islower()):
-            s += 2
-        if headword.lower() == surface.lower():
-            s -= 1
-        if lemma_id.count(":") > 2:  # later homographs
-            s += 1
-        return (s, _POS_ORDER.get(pos, 20), len(lemma_id), lemma_id, tag)
-
-    return sorted(cands, key=score)[0]
 
 
 def tokenize(text: str) -> list[tuple[str, int, int, str]]:
@@ -494,12 +465,14 @@ def apply_sense_hints(lex: Lexicon, sentence: SourceSentence, tokens: list[dict]
 
 
 def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], list[dict], list[str]]:
-    """Tokens, units and warnings for one sentence."""
+    """Tokens, units and warnings for one Italian sentence. packs_it.py picks each word's entry, form and sense."""
+    from . import packs_it
+
     raw = tokenize(sentence.text)
     tokens: list[dict] = []
     meta: list[dict] = []  # per token: lemma pos and tag for the unit pass
     warnings: list[str] = []
-    prev_pos: str | None = None
+    ctx = packs_it.Context(lex, raw, sentence.translation)
     for idx, (surface, start, end, kind) in enumerate(raw):
         tok: dict = {"t": surface, "r": [utf16_len(sentence.text[:start]), utf16_len(surface)]}
         info = {"pos": None, "tag": "", "lemma": None}
@@ -515,21 +488,19 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             tok["pos"] = "NUM"
             tokens.append(tok)
             meta.append({"pos": "num", "tag": "", "lemma": None})
-            prev_pos = "num"
             continue
         if hint:
             lemma_id, pos = _lemma_for_hint(lex, hint, surface)
             if lemma_id:
                 tok.update({"pos": UPOS.get(pos or "", "X"), "lemmaID": lemma_id})
-                sid = lex.first_sense(lemma_id)
+                sid = packs_it.sense(ctx, lemma_id)
                 if sid:
                     tok["senseID"] = sid
                 info = {"pos": pos, "tag": "", "lemma": lemma_id, "headword": hint.split(":")[0] if ":" in hint else None}
-                for c in lex.candidates(surface):
-                    if c[0] == lemma_id and c[1]:
-                        _apply_tag(tok, c[1], pos)
-                        info["tag"] = c[1]
-                        break
+                rows = [c for c in lex.candidates(surface) if c[0] == lemma_id and c[1]]
+                if rows:
+                    info["tag"] = packs_it.form_tag(ctx, rows, lemma_id, idx, meta, rows[0][1]) if pos == "v" else rows[0][1]
+                    _apply_tag(tok, info["tag"], pos)
             else:
                 warnings.append(f"hint {hint!r} on {surface!r} did not resolve")
         elif lower in CONTRACTIONS:
@@ -545,8 +516,15 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             tok["parts"] = parts
             tok["grammar"] = ["preposition-contractions"]
             info = {"pos": "contr", "tag": "", "lemma": None}
-        elif lower in FUNCTION:
-            headword, pos, extra = FUNCTION[lower]
+        elif pronoun := packs_it.clitic(ctx, idx, meta):
+            tok.update({"pos": "PRON", "lemmaID": pronoun})
+            sid = packs_it.sense(ctx, pronoun)
+            if sid:
+                tok["senseID"] = sid
+            info = {"pos": "pron", "tag": "", "lemma": pronoun, "headword": pronoun.split(":")[1]}
+        elif (word := packs_it.function_word(ctx, idx, meta)) or lower in FUNCTION:
+            headword, pos, extra = FUNCTION.get(lower, (lower, "", {}))
+            headword, pos = word or (headword, pos)
             lemma_id = lex.lemma(headword, pos)
             upos = UPOS.get(pos, "X")
             if pos == "conj":
@@ -556,33 +534,41 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             tok["pos"] = upos
             if lemma_id:
                 tok["lemmaID"] = lemma_id
-                if pos not in ("art", "prep", "conj"):
-                    sid = lex.first_sense(lemma_id)
+                if pos not in ("art", "prep"):
+                    sid = packs_it.sense(ctx, lemma_id)
                     if sid:
                         tok["senseID"] = sid
+                if pos == "pron" and lower in packs_it.PRONOUN_GLOSS:
+                    tok["gloss"] = packs_it.PRONOUN_GLOSS[lower]
             if "gn" in extra:
                 tok["gn"] = extra["gn"]
             if "form" in extra:
                 tok["form"] = extra["form"]
             info = {"pos": pos, "tag": extra.get("form", ""), "lemma": lemma_id, "headword": headword}
         else:
-            choice = _choose(lex.candidates(surface), surface, prev_pos, sentence_start)
-            if choice is None and kind == "el":
-                choice = _choose(lex.candidates(surface[:-1] + "o"), surface, prev_pos, sentence_start) or \
-                         _choose(lex.candidates(surface[:-1] + "a"), surface, prev_pos, sentence_start) or \
-                         _choose(lex.candidates(surface[:-1] + "e"), surface, prev_pos, sentence_start)
+            rows = lex.candidates(surface)
+            if kind == "el":  # quest'anno, dov'è
+                for ending in "oae":
+                    rows = rows or lex.candidates(surface[:-1] + ending)
+            if sentence_start and surface != lower and not any(r[2] == "propn" for r in rows):
+                rows = rows + [r for r in lex.candidates(lower) if r not in rows]  # Cosa is also cosa here
+            choice = packs_it.choose(ctx, rows, idx, meta, sentence_start)
             if choice is None:
                 warnings.append(f"{NO_MATCH} {surface!r}")
                 tok["pos"] = "PROPN" if surface[:1].isupper() and not sentence_start else "X"
             else:
                 lemma_id, tag, pos, headword = choice
+                if pos == "v":
+                    tag = packs_it.form_tag(ctx, rows, lemma_id, idx, meta, tag)
+                elif not tag:  # the headword's own row has no gender and number
+                    tag = next((r[1] for r in rows if r[0] == lemma_id and r[1]), "")
                 upos = UPOS.get(pos, "X")
                 if pos == "v" and headword in AUXILIARIES:
                     upos = "AUX"
                 if pos == "conj":
                     upos = "CCONJ" if lower in CCONJ else "SCONJ"
                 tok.update({"pos": upos, "lemmaID": lemma_id})
-                sid = lex.first_sense(lemma_id)
+                sid = packs_it.sense(ctx, lemma_id)
                 if sid:
                     tok["senseID"] = sid
                 _apply_tag(tok, tag, pos)
@@ -592,7 +578,6 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             tok["gloss"] = gloss
         tokens.append(tok)
         meta.append(info)
-        prev_pos = info["pos"]
 
     units = _compound_units(lex, tokens, meta)
     units = _apply_manual_units(lex, sentence, tokens, units, warnings)
@@ -637,9 +622,8 @@ def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[
         unit = {"tokens": [i, j], "surface": surface, "form": tag}
         if participle_lemma:
             unit["lemmaID"] = participle_lemma
-            sid = lex.first_sense(participle_lemma)
-            if sid:
-                unit["senseID"] = sid
+            if tokens[j].get("senseID"):
+                unit["senseID"] = tokens[j]["senseID"]
         if headword == "essere":
             ending = tokens[j]["t"][-1:].lower()
             agree = {"o": "ms", "a": "fs", "i": "mp", "e": "fp"}.get(ending)
