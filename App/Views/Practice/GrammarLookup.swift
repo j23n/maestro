@@ -11,8 +11,8 @@ struct LookUpGrammarAction {
 
 extension EnvironmentValues {
     @Entry var lookUpGrammar = LookUpGrammarAction { _ in }
-    /// Whether a reference page's sentences link to their text. Not over a drill, where the text would lead to
-    /// another Practise inside this one.
+    /// Whether a reference page links to the learner's texts. Not in Practise's sheets, where a text would lead
+    /// to another Practise inside this one.
     @Entry var linksToTexts = true
 }
 

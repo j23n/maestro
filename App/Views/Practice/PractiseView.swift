@@ -323,6 +323,7 @@ struct PartIntroView: View {
                 .background(Theme.background)
         }
         .wordHelp()
+        .environment(\.linksToTexts, false)
     }
 
     // MARK: Grammar

@@ -8,6 +8,7 @@ import PackKit
 struct EntryView: View {
     let lemmaID: String
     @Environment(AppModel.self) private var model
+    @Environment(\.linksToTexts) private var linksToTexts
 
     var body: some View {
         if let entry = model.content?.entry(lemmaID) {
@@ -19,7 +20,7 @@ struct EntryView: View {
                         senseRow(n + 1, sense, entry: entry)
                     }
                 }
-                let texts = inYourTexts(entry)
+                let texts = linksToTexts ? inYourTexts(entry) : []
                 if !texts.isEmpty {
                     LabeledSection("In your texts") {
                         ForEach(texts) { t in
