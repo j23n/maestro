@@ -11,6 +11,7 @@ struct RootView: View {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var showsCollections: Bool { sizeClass == .regular }
+    @State private var isLandscape = false
     #else
     private let showsCollections = true
     #endif
@@ -39,7 +40,7 @@ struct RootView: View {
                 stack(.remember) { RememberView() }
             }
             .badge(dueCount)
-            Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: .search) {
+            Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: lookUpRole) {
                 LookUpTab(path: path(.lookUp))
             }
             if showsCollections {
@@ -60,6 +61,11 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        #if os(iOS)
+        // The iPad starts with the sidebar where it fits beside the page. In portrait it would lie over it.
+        .defaultAdaptableTabBarPlacement(isLandscape ? .sidebar : .tabBar)
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
+        #endif
         #if os(macOS)
         // Keeps the sidebar wide enough for the collections' names, which its own minimum cuts off.
         .tabViewSidebarBottomBar { Color.clear.frame(minWidth: 200, maxHeight: 0) }
@@ -100,6 +106,15 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
             prefs.reloadFromCloud()
         }
+    }
+
+    /// Look up is apart from the other tabs. Since iOS 27 a search tab is only with the system's search field,
+    /// which this page doesn't use, so there it's the prominent tab instead.
+    private var lookUpRole: TabRole {
+        #if os(iOS) && compiler(>=6.4)
+        if #available(iOS 27, *), sizeClass == .compact { return .prominent }
+        #endif
+        return .search
     }
 
     /// A tab's pages, over its first one.
@@ -162,9 +177,19 @@ extension EnvironmentValues {
 extension View {
     /// The destinations every tab's NavigationStack can show.
     func withRoutes() -> some View {
-        navigationDestination(for: Route.self) { route in
-            RouteView(route: route)
+        pageContainer().navigationDestination(for: Route.self) { route in
+            RouteView(route: route).pageContainer()
         }
+    }
+
+    /// The page's color under the whole stack: where a page is beside another column, such as help, its own
+    /// background stops below the bar.
+    private func pageContainer() -> some View {
+        #if os(iOS)
+        containerBackground(Theme.background, for: .navigation)
+        #else
+        self
+        #endif
     }
 }
 

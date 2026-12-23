@@ -44,7 +44,7 @@ struct VoiceGuideView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            PlainList {
                 Section {
                     #if os(macOS)
                     Text("Open System Settings › Accessibility › Spoken Content › System Voice › Manage Voices.")
@@ -58,7 +58,6 @@ struct VoiceGuideView: View {
                     Text("Apps can't download voices themselves, so this takes a trip to Settings.")
                 }
             }
-            .plainPage()
             .navigationTitle("Better \(language.name) voices")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

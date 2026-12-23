@@ -11,7 +11,7 @@ struct EntryView: View {
 
     var body: some View {
         if let entry = model.content?.entry(lemmaID) {
-            List {
+            PlainList {
                 Section { header(entry) }
                     .listRowSeparator(.hidden)
                 LabeledSection("Meanings") {
@@ -39,7 +39,6 @@ struct EntryView: View {
                         .foregroundStyle(Theme.secondary)
                 }
             }
-            .plainPage()
             .navigationTitle(entry.headword)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

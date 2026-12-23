@@ -11,7 +11,7 @@ struct GrammarIndexView: View {
     var body: some View {
         let met = Dictionary(model.metTopics(read: progress.readTextIDs(in: model.language)).map { ($0.id, $0.example) },
                              uniquingKeysWith: { a, _ in a })
-        List {
+        PlainList {
             IndexIntro("Topics you've met in your texts show an example from them.")
             ForEach(["A1", "A2", "B1", "B2"], id: \.self) { level in
                 let topics = model.grammarTopics.filter { $0.level == level }
@@ -26,7 +26,6 @@ struct GrammarIndexView: View {
                 }
             }
         }
-        .plainPage()
         .navigationTitle("Grammar")
         .indexTitle()
     }
@@ -42,7 +41,7 @@ struct PhraseIndexView: View {
     }
 
     var body: some View {
-        List {
+        PlainList {
             IndexIntro("What you want to say, and a common way to say it.")
             ForEach(situations, id: \.self) { situation in
                 LabeledSection(situation) {
@@ -52,7 +51,6 @@ struct PhraseIndexView: View {
                 }
             }
         }
-        .plainPage()
         .navigationTitle("Useful phrases")
         .indexTitle()
     }
@@ -65,13 +63,12 @@ struct VerbIndexView: View {
 
     var body: some View {
         let lately = history.lemmas(in: model, pos: "v", limit: 8)
-        List {
+        PlainList {
             if !lately.isEmpty {
                 LabeledSection("Lately") { rows(lately) }
             }
             LabeledSection("Common irregular verbs") { rows(model.commonIrregularVerbs) }
         }
-        .plainPage()
         .navigationTitle("Verbs")
         .indexTitle()
     }

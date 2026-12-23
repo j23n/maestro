@@ -49,7 +49,7 @@ Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.1
 
 - Everything the learner can do with a text starts on that text's page. No tab repeats a list of texts for one activity.
 - Today only points at things that live in another tab, so nothing depends on it.
-- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. Look up's search field is at the top of its own column (3.3).
+- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
 
 ## 3. Functional spec
 
