@@ -73,9 +73,7 @@ struct ReviewView: View {
     @ViewBuilder private func practice(_ item: RevisitItem) -> some View {
         if let text = model.text(item.textID) {
             VStack(spacing: 0) {
-                Text("From practice, \(item.reason())")
-                    .font(.ui(.subheadline))
-                    .foregroundStyle(Theme.secondary)
+                PracticeReason(item: item)
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .frame(maxWidth: 640, alignment: .leading)
@@ -211,6 +209,16 @@ struct ReviewView: View {
             queue.insert(.card(card), at: end)
         }
         next()
+    }
+}
+
+/// Why the review asks for a drill, in Practise's text size like the drill below it.
+private struct PracticeReason: View {
+    let item: RevisitItem
+    @Environment(\.practiceFonts) private var fonts
+
+    var body: some View {
+        Text("From practice, \(item.reason())").font(fonts.label()).foregroundStyle(Theme.secondary)
     }
 }
 
