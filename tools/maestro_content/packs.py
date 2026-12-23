@@ -624,10 +624,6 @@ def _apply_tag(tok: dict, tag: str, pos: str | None) -> None:
         tok["gn"] = tag
 
 
-# The persons a reflexive pronoun goes with.
-REFLEXIVE = {"mi": ("1s",), "ti": ("2s",), "si": ("3s", "3p"), "ci": ("1p",), "vi": ("2p",)}
-
-
 def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[dict]:
     units: list[dict] = []
     for i, info in enumerate(meta):
@@ -647,7 +643,7 @@ def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[
             continue
         participle_lemma = meta[j]["lemma"]
         # Every reflexive verb takes essere, whatever its plain verb takes: mi sono svegliata, si è rotto.
-        reflexive = i > 0 and person in REFLEXIVE.get(tokens[i - 1]["t"].lower(), ())
+        reflexive = drillgen.is_reflexive(tokens, i, person)
         if headword == "essere" and not reflexive and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
             continue  # passive, not a compound tense
         tag = f"{COMPOUND[prefix]}.{person}"

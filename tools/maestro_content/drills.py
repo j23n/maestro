@@ -77,7 +77,9 @@ AUX_FORMS = {
     },
 }
 PERSONS = ["1s", "2s", "3s", "1p", "2p", "3p"]
-REFLEXIVE_CLITICS = {"mi", "ti", "si", "ci", "vi"}
+# The persons each reflexive pronoun goes with.
+REFLEXIVE = {"mi": ("1s",), "ti": ("2s",), "si": ("3s", "3p"), "ci": ("1p",), "vi": ("2p",),
+             "m'": ("1s",), "t'": ("2s",), "s'": ("3s", "3p")}
 DEFINITE = {"sg": ["il", "lo", "la", "l'"], "pl": ["i", "gli", "le"]}
 INDEFINITE = ["un", "uno", "una", "un'"]
 GN_LABEL = {"ms": "masculine singular", "fs": "feminine singular", "mp": "masculine plural",
@@ -267,6 +269,11 @@ def _compound(sentence: dict, unit: dict) -> tuple[int, int, str] | None:
     return aux, part, aux_lemma
 
 
+def is_reflexive(tokens: list[dict], i: int, person: str | None) -> bool:
+    """Whether the verb form at `i` has its own person's reflexive pronoun before it: mi sono, but not ci è."""
+    return i > 0 and person in REFLEXIVE.get(tokens[i - 1]["t"].lower().replace("’", "'"), ())
+
+
 def _aux_tense(token: dict, aux_lemma: str) -> tuple[str, int] | None:
     """(tense key, person index) of an auxiliary token, from its tag or its surface."""
     tag = token.get("form") or ""
@@ -297,7 +304,7 @@ def compound_candidates(text: dict, sentence: dict, topics: dict[str, TopicInfo]
         infinitive = headword(unit.get("lemmaID"))
         participle = toks[part_i]["t"]
         aux_tok = toks[aux_i]
-        reflexive = aux_i > 0 and toks[aux_i - 1]["t"].lower() in REFLEXIVE_CLITICS and aux_lemma == "essere"
+        reflexive = aux_lemma == "essere" and is_reflexive(toks, aux_i, form_person(tag))
         both = tag.endswith("+e") or tag.endswith("+a")
 
         # aux: avere or essere
