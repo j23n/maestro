@@ -207,7 +207,7 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 - A finished step has a check. Listen is finished once the text was played to its end with at least half of its sentences heard. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
 - **Talk** has a section of its own (3.12). On a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
-- On the iPad and the Mac, the reader, Listen and Talk's topics have a switch between the steps, which puts the other step in the open one's place, so Back still leads to the text's page.
+- On the iPad and the Mac, the reader, Listen and Talk's topics have a switch between the steps, which puts the other step in the open one's place, so Back leads to where the first one was opened from: the text's page, or a dictionary entry whose example led to the reader.
 - What was done is kept in `StepLog` (section 5.1).
 
 ### 3.12 Talk
