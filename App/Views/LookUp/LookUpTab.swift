@@ -27,19 +27,22 @@ struct LookUpTab: View {
             .recentTexts(limit: Self.recentLimit) { model.library.entry(for: $0) != nil }
     }
 
+    /// The detail column's page until the learner picks one: what the text being read uses.
+    private var home: [Route] { recent.prefix(1).map { .references($0.id) } }
+    private var shown: [Route] { path.isEmpty ? home : path }
+
     var body: some View {
         let recent = self.recent
         if twoColumns {
-            let home = recent.prefix(1).map { Route.references($0.id) }
-            let shown = path.isEmpty ? home : path
+            let first = shown.first
             HStack(spacing: 0) {
-                LookUpView(recent: recent, inColumn: true, selected: shown.first)
+                LookUpView(recent: recent, inColumn: true, selected: first)
                     .frame(width: 340)
                     .appType()
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
-                NavigationStack(path: pushed(on: shown, home: home)) {
-                    detail(shown.first).withRoutes(switchStep: switchStep)
+                NavigationStack(path: pushed) {
+                    detail(first).withRoutes(switchStep: switchStep)
                 }
                 .environment(\.openRoute, OpenRouteAction { path = shown + [$0] })
             }
@@ -65,11 +68,13 @@ struct LookUpTab: View {
 
     private var switchStep: SwitchStepAction { SwitchStepAction { path = path.switching(to: $0) } }
 
-    /// What is pushed on the detail column's root. Back at the text being read, the column follows reading again.
-    private func pushed(on shown: [Route], home: [Route]) -> Binding<[Route]> {
+    /// What is pushed on the detail column's root. Setting it works out the root again: the one from the last drawing
+    /// may be gone, and the pushed page would take its place. Back at the text being read, the column follows
+    /// reading again.
+    private var pushed: Binding<[Route]> {
         Binding(get: { Array(path.dropFirst()) }, set: {
-            let next = shown.prefix(1) + $0
-            path = next == home[...] ? [] : Array(next)
+            let next = Array(shown.prefix(1)) + $0
+            path = next == home ? [] : next
         })
     }
 }

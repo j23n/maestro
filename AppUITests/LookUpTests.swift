@@ -23,7 +23,9 @@ final class LookUpTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "The text uses nothing")
         row.tap()
         XCTAssertTrue(page.waitForNonExistence(timeout: 10), "A row didn't open its page")
-        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        let back = app.navigationBars.buttons["BackButton"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "The page took the place of the text's, with no way back")
+        back.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 10), "Back didn't lead to the text again")
     }
 
