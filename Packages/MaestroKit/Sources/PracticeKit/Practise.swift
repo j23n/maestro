@@ -39,7 +39,8 @@ extension Drill {
     }
 }
 
-/// What a text has for one part: its drills, or none for Questions.
+/// What a text has for one part: its drills. Questions has none, and neither does the Grammar part of a text
+/// that introduces a rule without drills for it: that part only explains the rule.
 public struct PracticeSection: Sendable, Hashable, Identifiable {
     public let part: PracticePart
     public let drills: [Drill]
@@ -50,12 +51,40 @@ public struct PracticeSection: Sendable, Hashable, Identifiable {
         self.part = part
         self.drills = drills
     }
+
+    /// The grammar topics the Grammar part explains in full before its drills: the ones the text introduces,
+    /// or without any, what its drills are on.
+    public func rules(introduces: [String]) -> [String] {
+        guard part == .grammar else { return [] }
+        return introduces.isEmpty ? ownTopics : introduces
+    }
+
+    /// The topics the Grammar part drills without explaining them first, apart from those of earlier texts.
+    public func otherTopics(introduces: [String]) -> [String] {
+        guard part == .grammar else { return [] }
+        let rules = rules(introduces: introduces)
+        return ownTopics.filter { !rules.contains($0) }
+    }
+
+    /// What the drills are on, without the ones that come back from earlier texts.
+    private var ownTopics: [String] {
+        var seen: Set<String> = []
+        return drills.filter { !$0.isRecycled }.map(\.topic).filter { seen.insert($0).inserted }
+    }
+}
+
+extension Drill {
+    /// The grammar topic to open when the learner looks up a rule at this drill; nil when it has none, or when
+    /// the topic's name is the answer, as in "Which form is it?".
+    public func lookupTopic(in topics: Set<String>) -> String? {
+        topics.contains(topic) && recipe != "form-identify" ? topic : nil
+    }
 }
 
 /// Builds Practise from a text's drills (HANDOFF.md 3.9). Pure, so every device builds the same one.
 ///
-/// A drill on a form of the grammar point the text introduces never comes before the Grammar part:
-/// one in the Words part moves to Verbs.
+/// A text that introduces a grammar point always has a Grammar part, which explains it. A drill on a form of
+/// the point never comes before that: one in the Words part moves to Verbs.
 public enum PracticeBuilder {
     /// The parts a text has something for. The first time through uses each part's `core` drills, or its
     /// first two when none is; `everyDrill` uses them all.
@@ -69,7 +98,7 @@ public enum PracticeBuilder {
             guard let strand = part.strand else { continue }
             let own = byStrand[strand] ?? []
             let chosen = everyDrill ? own : firstTime(own)
-            if !chosen.isEmpty { plan.append((part, chosen)) }
+            if !chosen.isEmpty || part == .grammar && !introduces.isEmpty { plan.append((part, chosen)) }
         }
 
         let introduced = Set(introduces)
@@ -84,7 +113,7 @@ public enum PracticeBuilder {
                 }
             }
         }
-        let sections = plan.filter { !$0.drills.isEmpty }.map { PracticeSection(part: $0.part, drills: $0.drills) }
+        let sections = plan.filter { !$0.drills.isEmpty || $0.part == .grammar }.map { PracticeSection(part: $0.part, drills: $0.drills) }
         return (hasQuestions ? [PracticeSection(part: .questions, drills: [])] : []) + sections
     }
 
@@ -128,12 +157,10 @@ public struct PracticeRun: Sendable, Hashable {
     }
 
     /// Whether a part opens with the intro of the grammar point the text introduces, because it drills the
-    /// point and the Grammar part, which would have introduced it, was skipped or isn't there.
+    /// point and the Grammar part, which would have introduced it, was skipped.
     public func introducesPoint(_ part: PracticePart) -> Bool {
-        let grammar = sections.firstIndex { $0.part == .grammar }
-        if let grammar, !skipped.contains(sections[grammar].part) { return false }
-        let after = grammar.map { sections.dropFirst($0 + 1) } ?? sections[...]
-        return after.first { !skipped.contains($0.part) && $0.drills.contains { introduces.contains($0.topic) } }?.part == part
+        guard skipped.contains(.grammar), let grammar = sections.firstIndex(where: { $0.part == .grammar }) else { return false }
+        return sections.dropFirst(grammar + 1).first { !skipped.contains($0.part) && $0.drills.contains { introduces.contains($0.topic) } }?.part == part
     }
 }
 

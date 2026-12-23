@@ -63,7 +63,12 @@ struct GrammarReviewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ReviewHeader(position: position, count: items.count) { dismiss() }
+            HStack(spacing: 0) {
+                ReviewHeader(position: position, count: items.count) { dismiss() }
+                if items.indices.contains(position) {
+                    GrammarButton(topic: items[position].drill.lookupTopic(in: model.grammarTopicIDs)).padding(.trailing, 12)
+                }
+            }
             if items.indices.contains(position), let text = model.text(items[position].textID) {
                 let item = items[position]
                 DrillScreen(text: text, drill: item.drill, part: .grammar, seed: "\(item.id).\(seed)") { outcome in
@@ -77,6 +82,7 @@ struct GrammarReviewView: View {
                 Spacer()
             }
         }
+        .grammarLookup()
         .reviewPage("Grammar")
         .onAppear {
             guard items.isEmpty else { return }

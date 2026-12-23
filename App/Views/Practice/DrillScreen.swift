@@ -15,6 +15,7 @@ struct DrillScreen: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.practiceFonts) private var fonts
+    @Environment(\.lookUpGrammar) private var lookUpGrammar
     @State private var feedback = StepFeedback()
     @State private var panel: Panel?
     @State private var typed = ""
@@ -82,11 +83,25 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    /// The part, and the grammar topic or function the drill is about, unless that's the answer.
+    /// The part, and the grammar topic or function the drill is about, unless that's the answer. The topic opens
+    /// its rule.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
-            if let detail {
+            if let detail, drill.strandKind == .grammar, let topic = drill.lookupTopic(in: model.grammarTopicIDs) {
+                Button { lookUpGrammar(topic) } label: {
+                    HStack(spacing: 6) {
+                        Text(detail)
+                        RowChevron()
+                    }
+                    .font(fonts.label(.semibold))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the rule")
+                .accessibilityIdentifier("practice.topic")
+            } else if let detail {
                 Text(detail).font(fonts.label()).foregroundStyle(Theme.secondary)
             }
         }
@@ -123,6 +138,7 @@ struct DrillScreen: View {
 
     private var sentence: Sentence? { text.sentence(drill.sentence) }
     private var sentenceText: String { sentence?.text ?? "" }
+    private var focus: [UTF16Range] { drill.focus.map { [$0] } ?? [] }
     private var hasGap: Bool { drill.before != nil && drill.after != nil }
 
     /// The sentence: with its gap (blank while answering), or whole with the word to look at marked.
@@ -139,7 +155,7 @@ struct DrillScreen: View {
                 if hasGap {
                     Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? ""))
                 } else {
-                    Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+                    Text(PracticeText.highlighted(sentenceText, ranges: focus))
                 }
             }
             .font(fonts.sentence)
@@ -430,7 +446,7 @@ struct DrillScreen: View {
 
     private var row: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+            Text(PracticeText.highlighted(sentenceText, ranges: focus))
                 .font(fonts.answer)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 0) {
