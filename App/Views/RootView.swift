@@ -47,7 +47,7 @@ struct RootView: View {
                 Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                     stack(.settings) { SettingsView(isTab: true) }
                 }
-                TabSection("Collections") {
+                TabSection {
                     ForEach(model.library.shelves(read: [])) { shelf in
                         Tab(value: AppTab.collection(shelf.id)) {
                             stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
@@ -59,6 +59,9 @@ struct RootView: View {
                             }
                         }
                     }
+                } header: {
+                    // A heading is never on the highlight, and the system's gray for one is too pale on the Mac.
+                    Text("Collections").foregroundStyle(Theme.ink)
                 }
                 .defaultVisibility(.hidden, for: .tabBar)
             }
@@ -123,12 +126,17 @@ struct RootView: View {
     }
 
     /// Look up is apart from the other tabs. Since iOS 27 a search tab is only with the system's search field,
-    /// which this page doesn't use, so there it's the prominent tab instead.
-    private var lookUpRole: TabRole {
-        #if os(iOS) && compiler(>=6.4)
+    /// which this page doesn't use, so there it's the prominent tab instead. The Mac's sidebar would list a search tab
+    /// last, after Settings.
+    private var lookUpRole: TabRole? {
+        #if os(macOS)
+        return nil
+        #else
+        #if compiler(>=6.4)
         if #available(iOS 27, *), sizeClass == .compact { return .prominent }
         #endif
         return .search
+        #endif
     }
 
     /// A tab's pages, over its first one.
@@ -154,6 +162,9 @@ struct RootView: View {
     #if DEBUG
     /// The screenshot UI test opens screens directly (UITestLaunch).
     private func openFromLaunchArguments() async {
+        #if os(macOS)
+        if UITestLaunch.dark { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        #endif
         if UITestLaunch.seed {
             let store = RememberStore(context: context, prefs: prefs, content: model.content)
             UITestLaunch.seedRemember(store, model: model)
