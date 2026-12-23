@@ -232,6 +232,9 @@ def main() -> int:
                 print(f"content is up to date ({os.path.relpath(out, ROOT)})")
                 return 0
 
+    # A build stopped partway must not look up to date to the next one.
+    if os.path.exists(stamp):
+        os.remove(stamp)
     for name in ("content.sqlite", "packs"):
         path = os.path.join(out, name)
         if os.path.isdir(path):

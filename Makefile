@@ -73,12 +73,15 @@ endif
 
 # The dictionary databases and the starter packs, into App/Resources/Content/<lang> (git ignores them).
 # The app bundles every language folder there, so builds and TestFlight archives ship each language in
-# CONTENT_LANGUAGES. LANGUAGE=de builds only German.
+# CONTENT_LANGUAGES. LANGUAGE=de builds only German. CONTENT_OUT=… writes them to another folder.
+# An app built in Xcode without any content builds it first, with tools/xcode_content.sh.
+CONTENT_OUT ?=
+CONTENT_OUT_FLAG = $(if $(CONTENT_OUT),--out '$(CONTENT_OUT)')
 content:
 	@[ -n "$(CONTENT_LANGUAGES)" ] || { echo "usage: make content [LANGUAGE=it|de]"; exit 2; }
 	@for lang in $(CONTENT_LANGUAGES); do \
-	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS)"; \
-	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) || exit 1; \
+	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) $(CONTENT_OUT_FLAG)"; \
+	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) $(CONTENT_OUT_FLAG) || exit 1; \
 	done
 
 # The dictionary IDs in content/<lang>/ids (HANDOFF.md 6.5). A full build fails when it needs an ID they lack,

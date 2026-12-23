@@ -32,8 +32,9 @@ targets:
       - path: App
         excludes:
           - "Resources/Content"
-      # The content database and starter packs, built by `make content` (tools/). A folder
-      # reference, so whatever the pipeline wrote is copied as it is.
+      # The content database and starter packs, built by `make content` (tools/), or by the Content
+      # script below when there are none. A folder reference, so whatever the pipeline wrote is
+      # copied as it is.
       - path: App/Resources/Content
         type: folder
         buildPhase: resources
@@ -76,6 +77,11 @@ targets:
         product: PracticeKit
       - package: MaestroKit
         product: TalkKit
+    preBuildScripts:
+      # Builds the content when the checkout has none; otherwise it does nothing.
+      - name: Content
+        script: '"$SRCROOT/tools/xcode_content.sh"'
+        basedOnDependencyAnalysis: false
     postBuildScripts:
       - name: Build number
         script: '"$SRCROOT/.apple-ci/build-number.sh"'

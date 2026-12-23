@@ -23,10 +23,15 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 ## Build, CI and TestFlight
 
 - `make` is the interface, as in every j23n app (`.apple-ci/claude/apps.md`, j23n/apple-ci's README): `make bootstrap`, `make test` (every package in `Packages/` and the pipeline's pytest tests in `tools/`), `make build`, `make test-app`, `make ci-linux`, `make ci-macos`.
+- **The app's content isn't in git.** `make content` builds it into `App/Resources/Content`. A build in Xcode does so only when there is none (`tools/xcode_content.sh`); run `make content` after changing or pulling texts.
 - **New texts and packs:** when the owner asks for a pack or a text on a topic, or for changes after reviewing one, follow the `new-pack` skill (`.claude/skills/new-pack/SKILL.md`). It ends in a proof page (`make proof PACK=inverno`) and a pull request, not a release.
 - **Releasing texts** (HANDOFF.md 6.3): a text ships once a release in its collection's `pack.yaml` adds it. `make release PACK=inverno` writes the release and saves the texts' sentence IDs; run it after editing a released text too, and commit what it changes. `make update-dictionary LANGUAGE=it` moves to the newest dictionary dump. Agents release texts only when the owner asks.
 - **CI** (`.github/workflows/ci.yml`): Linux runs `make ci-linux` on every push. The Mac runs `make ci-macos` with the runner's default Xcode on `main`, by hand, and on pull requests labeled `ci:mac`, which Claude's review adds when the change needs the Mac's build.
 - **TestFlight** (`.github/workflows/testflight.yml`): the owner pushes a `v*` tag on `main`; the tag's version becomes `MARKETING_VERSION` and the build number is the commit count. Agents never push such a tag or run `make archive` or `make testflight`.
+
+## In-app feedback
+
+The app doesn't use FeedbackKit, so apps.md's "In-app feedback (FeedbackKit)" rules, its revision pin included, don't apply here. Add it only when the owner asks. Its reports go to GitHub over the network, so adding it also needs an exception to "Offline first" above, for Debug builds.
 
 ## SwiftData + CloudKit rules (break these and sync breaks)
 
