@@ -70,7 +70,7 @@ import LanguageCore
     var maxFractionRead: Double = 0
     var finishedAt: Date? = nil
     var answersJSON: String = ""
-    var updatedAt: Date = Date.now
+    var updatedAt: Date = Date.now      // when the position was last set
     var createdAt: Date = Date.now      // the merge pass keeps the oldest record
     /// The text's language, from its ID (HANDOFF.md 5.3).
     var language: String = "it"

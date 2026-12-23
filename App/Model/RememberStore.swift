@@ -255,6 +255,7 @@ struct RememberItem: Hashable, Identifiable {
         try? context.save()
     }
 
+    /// Leaves `updatedAt` alone: each answer has its own date, and a question can be answered without opening the text.
     func recordAnswer(textID: String, questionID: String, choice: Int) {
         let p = progress(for: textID) ?? {
             let p = TextProgress(textID: textID)
@@ -264,7 +265,6 @@ struct RememberItem: Hashable, Identifiable {
         var answers = MergeRules.decodeAnswers(p.answersJSON)
         answers[questionID] = MergeRules.Answer(choice: choice, at: .now)
         p.answersJSON = MergeRules.encodeAnswers(answers)
-        p.updatedAt = .now
         try? context.save()
     }
 

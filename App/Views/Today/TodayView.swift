@@ -56,6 +56,7 @@ struct TodayView: View {
         .ownTitle(Text("Today"))
         .onAppear { update() }
         .onChange(of: records) { update() }
+        .onChange(of: progress.map(\.answersJSON)) { update() }
         .onChange(of: model.language) { update() }
         .onChange(of: prefs.level) { update() }
         // Cards and texts also come due while the app is away.

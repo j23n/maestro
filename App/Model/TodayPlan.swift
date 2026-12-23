@@ -57,13 +57,19 @@ extension RememberStore {
         return Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
     }
 
-    /// The active language's texts the learner opened last, for Look up. `isAvailable` leaves out those that are gone.
+    /// The active language's texts the learner opened last, for Look up: the latest of moving in the text and
+    /// finishing one of its steps. Answering its questions from Today isn't opening it. `isAvailable` leaves out
+    /// those that are gone.
     func recentTexts(limit: Int, isAvailable: (String) -> Bool) -> [RecentText] {
-        let lastReads = lastReads(language: prefs.language)
+        let code = prefs.language.rawValue, read = TextStep.read.rawValue
+        let logs = ((try? context.fetch(FetchDescriptor<StepLog>(predicate: #Predicate { $0.language == code }))) ?? [])
+            .filter { !$0.skipped }
+        let lastSteps = Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
+        let lastReads = Dictionary(logs.filter { $0.step == read }.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
         let opened = progressByText().values
             .filter { ($0.finishedAt != nil || $0.position > TextProgress.begun) && isAvailable($0.textID) }
             .map { text in
-                OpenedText(id: text.textID, openedAt: text.updatedAt,
+                OpenedText(id: text.textID, openedAt: max(text.updatedAt, lastSteps[text.textID] ?? text.updatedAt),
                            readAt: text.finishedAt.map { max($0, lastReads[text.textID] ?? $0) })
             }
         return RecentTexts.list(opened, limit: limit)

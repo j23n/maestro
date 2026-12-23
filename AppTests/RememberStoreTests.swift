@@ -197,6 +197,19 @@ import SRSKit
         #expect(recent.map(\.line) == ["reading now", "read today"])
     }
 
+    @Test func answeringAnOlderTextsQuestionsDoesNotOpenIt() {
+        prefs.language = .it
+        store.finishReading(textID: "read")
+        store.updateProgress(textID: "reading", position: 0.4)
+        func recent() -> [String] { store.recentTexts(limit: 3) { _ in true }.map(\.id) }
+        store.recordAnswer(textID: "read", questionID: "q1", choice: 0)
+        #expect(recent() == ["reading", "read"])
+        store.logStep(textID: "read", .words, skipped: true)
+        #expect(recent() == ["reading", "read"])
+        store.logStep(textID: "read", .listen)
+        #expect(recent() == ["read", "reading"])
+    }
+
     @Test func closingPractiseLeavesTheReaderItCameFromToo() {
         let page = Route.page("t"), reader = Route.text("t"), practise = Route.practice("t")
         #expect([page, reader, practise].closingPractice("t") == [page])

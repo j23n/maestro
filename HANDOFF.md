@@ -95,7 +95,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 ### 3.3 Look up: words, verbs, grammar and useful phrases
 
 - **Home.** The Look up tab opens with the search field and, in this order: Browse, which links to the full lists of Verbs, Grammar and Useful phrases, then From your texts, then Lately (the last words looked up). Browse comes first so that it is always in the same place. On the iPad and the Mac the page is a column beside the page it opens.
-- **From your texts.** Decided 2026-12-23. The texts opened last, three on the iPad and the Mac, the latest first, each with "reading now", "read on Monday" or, for another one left unfinished, "begun last week" (`PracticeKit.RecentTexts`). A text leads to a page of what it uses: its grammar topics (the one it introduces first, then the more advanced), its verbs (those in a form of that topic first, then the other tenses, then the present) and its useful phrases, each with the text's own sentence, leading to the reference page. Until the learner picks something, the page beside the column is that of the latest text. The iPhone shows the latest text only, with one topic, one verb and one phrase, and "All from this text". A learner who hasn't opened a text sees neither.
+- **From your texts.** Decided 2026-12-23. The texts opened last, three on the iPad and the Mac, the latest first, each with "reading now", "read on Monday" or, for another one left unfinished, "begun last week" (`PracticeKit.RecentTexts`). Reading, listening, practising or talking counts as opening a text; answering its questions from Today (3.10) doesn't. A text leads to a page of what it uses: its grammar topics (the one it introduces first, then the more advanced), its verbs (those in a form of that topic first, then the other tenses, then the present) and its useful phrases, each with the text's own sentence, leading to the reference page. Until the learner picks something, the page beside the column is that of the latest text. The iPhone shows the latest text only, with one topic, one verb and one phrase, and "All from this text". A learner who hasn't opened a text sees neither.
 - **Search** covers everything in one field: dictionary words and forms (3.2), any verb form (`andavamo` finds *andare*, imperfetto, noi), a grammar topic, what to say in either language (*order*, *caffè*), and the titles of texts. Close spellings are offered only when nothing else matches.
 - **The answer comes first.** A result opens with what the learner typed, its meaning, its analysis and a Remember button, then links to the entry, the verb and the grammar topic, then the sentences of the learner's own texts that use it.
 
@@ -320,7 +320,7 @@ Only facts sync: what the learner kept and every review they did. The FSRS sched
     var maxFractionRead: Double = 0
     var finishedAt: Date? = nil
     var answersJSON: String = ""        // {"q1": {"choice": 1, "at": "2026-10-31T15:00:00Z"}}
-    var updatedAt: Date = Date.now
+    var updatedAt: Date = Date.now      // when the position was last set
     var createdAt: Date = Date.now      // the merge pass keeps the oldest record
 }
 
