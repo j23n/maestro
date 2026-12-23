@@ -25,6 +25,12 @@ final class LookUpTests: XCTestCase {
         XCTAssertTrue(page.waitForNonExistence(timeout: 10), "A row didn't open its page")
         let back = app.navigationBars.buttons["BackButton"].firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: 5), "The page took the place of the text's, with no way back")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // The tabs can cover most of the button and still leave it hittable. It would lie behind this one.
+            let tab = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Texts'")).firstMatch
+            XCTAssertTrue(tab.exists, "The Texts tab isn't there to compare with")
+            XCTAssertFalse(tab.frame.intersects(back.frame), "The tabs lie over the Back button")
+        }
         XCTAssertTrue(back.isHittable, "Something lies over the Back button")
         back.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 10), "Back didn't lead to the text again")
