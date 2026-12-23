@@ -28,6 +28,7 @@ struct DrillScreen: View {
     @State private var wrongCells: Set<String> = []
     @State private var roleplayDone: Outcome?
     @State private var revealRoleplay = false
+    @State private var scrollPosition = ScrollPosition()
     @Environment(\.colorScheme) private var scheme
     @FocusState private var fieldFocused: Bool
     @FocusState private var focusedCell: String?
@@ -55,6 +56,7 @@ struct DrillScreen: View {
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        .scrollPosition($scrollPosition)
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("practice.drill")
         .safeAreaInset(edge: .bottom) { actions }
@@ -72,7 +74,8 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    /// The part, and the grammar topic or function the drill is about.
+    /// The part, and the grammar topic or function the drill is about, unless that's the answer: "What is she
+    /// doing here?" asks for the function.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
@@ -85,6 +88,7 @@ struct DrillScreen: View {
     private var detail: String? {
         switch drill.strandKind {
         case .grammar: (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
+        case .say where drill.format == .choice: nil
         case .say: drill.label ?? text.functions?.first { $0.id == drill.function }?.name
         case .words, .verbs: nil
         }
@@ -101,7 +105,10 @@ struct DrillScreen: View {
         case .row: row
         case .say: say
         case .roleplay:
-            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) { outcome in
+            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) {
+                // The next replies come in below the last ones.
+                withAnimation { scrollPosition.scrollTo(edge: .bottom) }
+            } onDone: { outcome in
                 roleplayDone = outcome
                 onFinish(outcome)
             }

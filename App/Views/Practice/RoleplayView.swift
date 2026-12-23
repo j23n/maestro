@@ -12,6 +12,8 @@ struct RoleplayView: View {
     let seed: String
     /// Set by the drill's "Show the conversation": plays every remaining turn out with the text's lines.
     let revealAll: Bool
+    /// After each of the learner's turns, with the other side's next lines in.
+    let onTurn: () -> Void
     let onDone: (Outcome) -> Void
 
     @Environment(AppModel.self) private var model
@@ -21,11 +23,13 @@ struct RoleplayView: View {
     private let faces: [String: Face]
     @FocusState private var fieldFocused: Bool
 
-    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onDone: @escaping (Outcome) -> Void) {
+    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onTurn: @escaping () -> Void,
+         onDone: @escaping (Outcome) -> Void) {
         self.text = text
         self.drill = drill
         self.seed = seed
         self.revealAll = revealAll
+        self.onTurn = onTurn
         self.onDone = onDone
         faces = FaceCasting.cast(text.speakers)
         let lines: @Sendable ([String]) -> String = { ids in
@@ -36,11 +40,6 @@ struct RoleplayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let speaker = drill.speaker {
-                Text("You're \(speaker)\(drill.other.map { ", talking to \($0)" } ?? "").")
-                    .font(.ui(.callout))
-                    .foregroundStyle(Theme.secondary)
-            }
             goals
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(state.transcript.enumerated()), id: \.offset) { _, line in
@@ -56,6 +55,9 @@ struct RoleplayView: View {
             guard reveal else { return }
             while !state.isDone { state.reveal() }
             report()
+        }
+        .onChange(of: state.transcript.count) {
+            if !revealAll { onTurn() }
         }
         .onChange(of: state.isDone) { _, done in
             if done { report() }
