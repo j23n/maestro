@@ -119,9 +119,10 @@ struct RootView: View {
 
     /// A tab's pages, over its first one.
     private func stack(_ tab: AppTab, @ViewBuilder root: () -> some View) -> some View {
-        NavigationStack(path: path(tab)) { root().withRoutes() }
-            .environment(\.openRoute, OpenRouteAction { paths[tab, default: []].append($0) })
-            .environment(\.switchStep, SwitchStepAction { paths[tab] = (paths[tab] ?? []).switching(to: $0) })
+        NavigationStack(path: path(tab)) {
+            root().withRoutes(switchStep: SwitchStepAction { paths[tab] = (paths[tab] ?? []).switching(to: $0) })
+        }
+        .environment(\.openRoute, OpenRouteAction { paths[tab, default: []].append($0) })
     }
 
     private func path(_ tab: AppTab) -> Binding<[Route]> {
@@ -175,11 +176,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// The destinations every tab's NavigationStack can show.
-    func withRoutes() -> some View {
-        pageContainer().navigationDestination(for: Route.self) { route in
-            RouteView(route: route).pageContainer()
-        }
+    /// The destinations every tab's NavigationStack can show. The switch between a text's steps is given to each
+    /// page here: on the Mac a pushed page doesn't get what is set on its stack.
+    func withRoutes(switchStep: SwitchStepAction? = nil) -> some View {
+        pageContainer()
+            .environment(\.switchStep, switchStep)
+            .navigationDestination(for: Route.self) { route in
+                RouteView(route: route).pageContainer().environment(\.switchStep, switchStep)
+            }
     }
 
     /// The page's color under the whole stack: where a page is beside another column, such as help, its own

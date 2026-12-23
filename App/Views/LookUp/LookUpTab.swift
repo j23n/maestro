@@ -19,15 +19,13 @@ struct LookUpTab: View {
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
                 NavigationStack(path: pushed) {
-                    detail.withRoutes()
+                    detail.withRoutes(switchStep: switchStep)
                 }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
-                .environment(\.switchStep, SwitchStepAction { path = path.switching(to: $0) })
             }
         } else {
-            NavigationStack(path: $path) { LookUpView().withRoutes() }
+            NavigationStack(path: $path) { LookUpView().withRoutes(switchStep: switchStep) }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
-                .environment(\.switchStep, SwitchStepAction { path = path.switching(to: $0) })
         }
     }
 
@@ -44,6 +42,8 @@ struct LookUpTab: View {
                 #endif
         }
     }
+
+    private var switchStep: SwitchStepAction { SwitchStepAction { path = path.switching(to: $0) } }
 
     private var pushed: Binding<[Route]> {
         Binding(get: { Array(path.dropFirst()) }, set: { path = path.prefix(1) + $0 })
