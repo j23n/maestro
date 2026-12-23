@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Today, Texts, Remember and Look up (HANDOFF.md 2.1): tabs on the iPhone; on the iPad and the Mac a sidebar
-/// that also lists the collections.
+/// that also lists Settings and the collections.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -10,10 +10,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    private var showsCollections: Bool { sizeClass == .regular }
+    private var hasSidebar: Bool { sizeClass == .regular }
     @State private var isLandscape = false
     #else
-    private let showsCollections = true
+    private let hasSidebar = true
     #endif
     @State private var showOnboarding = false
     /// Each tab's navigation stack.
@@ -31,7 +31,7 @@ struct RootView: View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
             Tab("Today", systemImage: "sun.max", value: AppTab.today) {
-                stack(.today) { TodayView() }
+                stack(.today) { TodayView(showsSettings: !hasSidebar) }
             }
             Tab("Texts", systemImage: "book", value: AppTab.texts) {
                 stack(.texts) { TextsView() }
@@ -43,7 +43,10 @@ struct RootView: View {
             Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: lookUpRole) {
                 LookUpTab(path: path(.lookUp))
             }
-            if showsCollections {
+            if hasSidebar {
+                Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                    stack(.settings) { SettingsView(isTab: true) }
+                }
                 TabSection("Collections") {
                     ForEach(model.library.shelves(read: [])) { shelf in
                         Tab(value: AppTab.collection(shelf.id)) {
@@ -72,11 +75,22 @@ struct RootView: View {
         // The bar's own background is white, and only as wide as what scrolls under it.
         .toolbarBackground(Theme.background, for: .windowToolbar)
         #endif
+        #if os(macOS)
+        // The sidebar keeps the system's text color, which is made to be read on its highlight. The highlight has
+        // the accent color, so ink text can't be. Each page sets the ink for itself (`pageContainer`).
+        .font(.ui(.body))
+        #else
         .appType()
+        #endif
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
-        .onChange(of: showsCollections) { _, shown in
-            // A window made narrow loses the sidebar's collections.
-            if !shown, case .collection = model.selectedTab { model.selectedTab = .texts }
+        .onChange(of: hasSidebar) { _, shown in
+            // A window made narrow loses what only the sidebar lists.
+            guard !shown else { return }
+            switch model.selectedTab {
+            case .collection: model.selectedTab = .texts
+            case .settings: model.selectedTab = .today
+            default: break
+            }
         }
         .onChange(of: model.language) {
             // The other language has its own collections.
@@ -187,12 +201,12 @@ extension View {
     }
 
     /// The page's color under the whole stack: where a page is beside another column, such as help, its own
-    /// background stops below the bar.
+    /// background stops below the bar. On the Mac, the type and ink, which the sidebar doesn't share.
     private func pageContainer() -> some View {
         #if os(iOS)
         containerBackground(Theme.background, for: .navigation)
         #else
-        self
+        appType()
         #endif
     }
 }
@@ -207,7 +221,7 @@ struct RouteView: View {
         case .listen(let id): PlayerView(textID: id)
         case .practice(let id): PractiseView(textID: id)
         case .talk(let id): TalkView(textID: id)
-        case .collection(let id): CollectionView(packID: id)
+        case .collection(let id, let allLevels): CollectionView(packID: id, allLevels: allLevels)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
         case .verbIndex: VerbIndexView()

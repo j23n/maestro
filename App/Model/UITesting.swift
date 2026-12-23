@@ -7,7 +7,7 @@ import PracticeKit
 /// Launch arguments the screenshot UI test (`make screenshots`) uses to open a screen directly,
 /// instead of tapping its way there. Debug builds only.
 ///
-/// - `-uiTab texts`: the tab to show (today, texts, remember, lookUp).
+/// - `-uiTab texts`: the tab to show (today, texts, remember, lookUp, and settings on the iPad).
 /// - `-uiRoute entry:it:andare:v`: a screen to push on it (see `route(_:)`).
 /// - `-uiQuery canti`: a search to type into Look up's field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
@@ -29,6 +29,7 @@ enum UITestLaunch {
         case "texts": .texts
         case "remember": .remember
         case "lookUp": .lookUp
+        case "settings": .settings
         default: nil
         }
     }

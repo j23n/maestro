@@ -5,6 +5,7 @@ import PackKit
 /// text's page, or the collection when it has several texts.
 struct NewTextsCard: View {
     let card: TodayCard
+    @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var heading: String {
@@ -17,7 +18,10 @@ struct NewTextsCard: View {
     }
 
     private var route: Route {
-        card.texts.count == 1 ? .page(card.texts[0].id) : .collection(card.pack.id)
+        if card.texts.count == 1 { return .page(card.texts[0].id) }
+        // The collection shows at least one of the card's texts.
+        let shown = model.shownLevel(among: model.library.entries.filter { $0.pack.id == card.pack.id })
+        return .collection(card.pack.id, allLevels: card.texts.at(shown).isEmpty)
     }
 
     /// How many texts it has, or the level when it is one.

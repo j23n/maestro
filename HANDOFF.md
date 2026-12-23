@@ -29,7 +29,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Grammar | Reference (lookup, verb tables, grammar pages), plus optional practice after each text: its questions, new words, grammar point, verbs and, for dialogues, what its people say, all in the text's own sentences, with stepped hints and no scores (3.9). Today brings some of it back later, from texts already read (3.10). No standalone drills or quizzes. The grammar base lists every A0 to B2 point and the page that covers it. |
 | Remember | Replaces the "vocab trainer". Three kinds of item: Word, Verb form, Grammar point. Reviewed as flashcards (FSRS scheduling), front shows the original sentence with the item highlighted. |
 | Library | 100 texts across A1 to B2, shown once each, by collection, with a level filter. Today suggests the next one by "good fit" (share of words the learner already knows). |
-| Navigation | Tabs: Today, Texts, Remember, and a separate Look up search tab (decided 2026-12-22; section 2.1). The app opens on Today. Settings is reached from Today. |
+| Navigation | Tabs: Today, Texts, Remember, and a separate Look up search tab (decided 2026-12-22; section 2.1). The app opens on Today. Settings has its own place in the sidebar on the iPad and the Mac, and a button on Today on the iPhone (decided 2026-12-23). |
 | Listening | On-device TTS (`AVSpeechSynthesizer`). Player with "Show text" and "Listen first" modes, sentence-by-sentence navigation, repeat, speed. |
 | Questions | Each text has comprehension questions; a wrong answer shows the sentence that answers it. |
 | Languages | Italian, then German (decided 2026-11-02). One app; the learner picks a language at onboarding and can switch in Settings. One language is active at a time, and every tab shows only that language (section 5.3). |
@@ -49,7 +49,7 @@ Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.1
 
 - Everything the learner can do with a text starts on that text's page. No tab repeats a list of texts for one activity.
 - Today only points at things that live in another tab, so nothing depends on it.
-- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
+- On the iPad and the Mac, a sidebar lists Today, Texts, Remember, Look up and Settings, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
 
 ## 3. Functional spec
 
@@ -125,7 +125,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 ### 3.5 Texts
 
-- Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows.
+- Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows and in each collection. It starts at the learner's level, and a pick lasts until the app closes or the level or language changes. A collection with no text at that level shows all of its texts.
 - A text's cover shows the faces of the people who speak in it, or its collection's picture when nobody does (section 7), with the title and level below and a check once it's read. A row starts with its collection's picture.
 - Tapping a text opens its page (3.11). Text titles are searched in Look up (3.3).
 - "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
@@ -135,7 +135,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 - Listen is a step on each text's page (3.11), not a tab. It opens with the text hidden and shows who is speaking and which sentence it is; "Show this one" reveals the current sentence. A banner offers the voice guide when only the standard voice is installed.
 - Player: the text can be shown or hidden; current sentence and word highlighted; scrubber with sentence count; previous / play-pause / next sentence; speed (0.6× to 1×); repeat each sentence; voice.
-- Speech uses the active language's voices: it-IT for Italian, de-DE for German. Enhanced and Premium voices must be installed by the learner in iOS Settings (Accessibility › Spoken Content › Voices); the app detects voice quality for the active language and shows a guide that names that language and some of its voices. There was no API to trigger the download through iOS 26; check whether iOS 27 added one (open task).
+- Speech uses the active language's voices: it-IT for Italian, de-DE for German. Enhanced and Premium voices must be installed by the learner in iOS Settings (Accessibility › Read & Speak › Voices); the app detects voice quality for the active language and shows a guide with the steps, which names that language and some of its voices, opens the right pane of System Settings on the Mac, and says when a better voice has arrived. There was no API to trigger the download through iOS 26; check whether iOS 27 added one (open task).
 - Voices: the narrator reads in the best installed voice. Each dialogue speaker gets a voice of their gender (the text's `speakers:` line, section 6.3), a different one per speaker while enough are installed; speakers who must share a voice get a slightly different pitch. A speaker without a gender, or whose gender has no voice installed, gets the least used voice. The casting (`VoiceCasting` in PackKit) takes the voices installed for the text's language, without the robotic Eloquence voices (Eddy, Flo, Grandma…) and novelty or personal voices.
 - Optional: render a text to buffers with `write(_:toBufferCallback:)` for a scrubbable timeline; background audio with Now Playing info.
 
@@ -192,7 +192,7 @@ The app opens here. The page has three parts and stays short on purpose.
   3. A collection the learner hasn't opened, under "More to read": the one with a text nearest to their level, at it first, then one above, then below.
   - A text with a window is put forward only inside it, even when it is new, so a pack can ship long before its time. Opened texts leave the card.
   - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out. Only such texts decide which card comes first, but the count takes in the rest too: the next lesson and harder texts are part of the collection the card opens.
-- Settings opens from a button beside the title.
+- On the iPhone, Settings opens from a button beside the title. On the iPad and the Mac it is in the sidebar.
 - No streaks, scores or goals.
 
 ### 3.11 A text's page
