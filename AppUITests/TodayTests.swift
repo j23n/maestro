@@ -31,6 +31,23 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(cover.waitForExistence(timeout: 10) || app.buttons["textPage.next"].exists, "The card opened no texts")
     }
 
+    /// Texts starts at the learner's level, and All brings back the rest.
+    @MainActor
+    func testTextsStartAtTheLearnersLevel() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiTab", "texts"]
+        app.launch()
+        let all = app.buttons["level.All"]
+        XCTAssertTrue(all.waitForExistence(timeout: 30), "Texts has no level filter")
+        XCTAssertFalse(all.isSelected, "Texts starts with every level")
+        let beginner = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cover.' AND label CONTAINS ', A1'"))
+        let selected = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'level.' AND selected == true")).firstMatch
+        XCTAssertTrue(selected.waitForExistence(timeout: 5), "No level is picked")
+        if selected.identifier != "level.A1" { XCTAssertEqual(beginner.count, 0, "Another level's texts are listed") }
+        all.tap()
+        XCTAssertTrue(all.isSelected, "All can't be picked")
+    }
+
     @MainActor
     func testVocabularyIsReviewedCardByCard() {
         let app = XCUIApplication()

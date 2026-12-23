@@ -3,20 +3,21 @@ import SwiftUI
 import LanguageCore
 import PackKit
 
-/// The library (HANDOFF.md 3.5): every text once, in its collection's row, with a level filter.
+/// The library (HANDOFF.md 3.5): every text once, in its collection's row, at the learner's level until they pick another.
 struct TextsView: View {
     @Environment(AppModel.self) private var model
     @Query private var progress: [TextProgress]
-    @State private var level: Level?
 
     var body: some View {
         let read = progress.finishedTexts
         let new = model.newCollections(opened: Set(progress.map(\.textID)))
+        let level = model.shownLevel(among: model.library.entries)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 12) {
                     PageTitle("Texts").padding(.horizontal, 20)
-                    if !model.library.entries.isEmpty { LevelFilter(level: $level) }
+                    LevelFilter(levels: model.library.entries.levels, selected: level) { model.showLevel($0) }
+                        .contentMargins(.horizontal, 20, for: .scrollContent)
                 }
                 if model.library.entries.isEmpty {
                     EmptyState(title: "No texts yet",
@@ -24,12 +25,12 @@ struct TextsView: View {
                                systemImage: "books.vertical")
                 }
                 ForEach(model.library.shelves(read: read)) { shelf in
-                    let texts = shelf.texts.filter { level == nil || $0.level == level?.rawValue }
+                    let texts = shelf.texts.at(level)
                     if !texts.isEmpty {
                         ShelfRow(pack: shelf.pack, isNew: new.contains(shelf.id), texts: texts, read: read)
                     }
                 }
-                let locked = model.library.needsUpdate.filter { level == nil || $0.level == level?.rawValue }
+                let locked = model.library.needsUpdate.at(level)
                 if !locked.isEmpty { needsNewerApp(locked) }
             }
             .padding(.vertical, 16)
@@ -56,18 +57,30 @@ struct CollectionView: View {
     let packID: String
     @Environment(AppModel.self) private var model
     @Query private var progress: [TextProgress]
+    /// Opened with every level, until the learner picks one here.
+    @State private var showsAll: Bool
+
+    init(packID: String, allLevels: Bool = false) {
+        self.packID = packID
+        _showsAll = State(initialValue: allLevels)
+    }
 
     var body: some View {
         let read = progress.finishedTexts
         if let shelf = model.library.shelves(read: read).first(where: { $0.id == packID }) {
+            let level = showsAll ? nil : model.shownLevel(among: shelf.texts)
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 14) {
                         ArtTile(.of(shelf.id), size: 52)
                         Text(target: shelf.pack.title).font(.display(.largeTitle)).accessibilityAddTraits(.isHeader)
                     }
+                    LevelFilter(levels: shelf.texts.levels, selected: level) {
+                        showsAll = false
+                        model.showLevel($0)
+                    }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 220), spacing: 16, alignment: .top)], alignment: .leading, spacing: 22) {
-                        ForEach(shelf.texts) { TextCover(entry: $0, isRead: read.contains($0.id), fillsWidth: true) }
+                        ForEach(shelf.texts.at(level)) { TextCover(entry: $0, isRead: read.contains($0.id), fillsWidth: true) }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -154,28 +167,33 @@ struct TextCover: View {
     }
 }
 
+/// All and the levels there are texts at. Nothing to pick from hides it.
 private struct LevelFilter: View {
-    @Binding var level: Level?
+    let levels: [Level]
+    let selected: Level?
+    let choose: (Level?) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                choice(nil, "All")
-                ForEach(Level.allCases, id: \.self) { choice($0, $0.rawValue) }
+        if levels.count > 1 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    choice(nil, "All")
+                    ForEach(levels, id: \.self) { choice($0, $0.rawValue) }
+                }
             }
-            .padding(.horizontal, 20)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Level")
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Level")
     }
 
     private func choice(_ value: Level?, _ title: String) -> some View {
-        let isSelected = level == value
-        return Button { level = value } label: {
+        let isSelected = selected == value
+        return Button { choose(value) } label: {
             ChoiceLabel(title: title, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(value.map { "\($0.rawValue), \($0.name)" } ?? "All levels")
+        .accessibilityIdentifier("level.\(title)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
