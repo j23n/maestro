@@ -177,6 +177,8 @@ struct LanguageContent {
         grammarTopics.first { $0.id == id } ?? content?.grammarTopic(id)
     }
 
+    var grammarTopicIDs: Set<String> { Set(grammarTopics.map(\.id)) }
+
     func grammarTitle(_ id: String) -> String {
         grammarTopic(id)?.title ?? id.replacingOccurrences(of: "-", with: " ").capitalized
     }

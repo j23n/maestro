@@ -35,6 +35,7 @@ struct RevisitPanels: View {
 private struct RevisitPanel: View {
     let item: RevisitItem
     let gotIt: () -> Void
+    @Environment(\.linksToTexts) private var linksToTexts
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -57,14 +58,16 @@ private struct RevisitPanel: View {
                 Text(item.example.sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
             }
             HStack {
-                NavigationLink(value: Route.text(item.example.textID)) {
-                    Text("Open \(Text(target: item.example.textTitle))")
-                        .font(.ui(.subheadline, .semibold))
-                        .multilineTextAlignment(.leading)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                if linksToTexts {
+                    NavigationLink(value: Route.text(item.example.textID)) {
+                        Text("Open \(Text(target: item.example.textTitle))")
+                            .font(.ui(.subheadline, .semibold))
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 Spacer(minLength: 12)
                 Button(action: gotIt) {
                     Text("Got it")

@@ -190,6 +190,20 @@ public struct Sentence: Codable, Sendable, Hashable, Identifiable {
     public func tokenIndex(at offset: Int) -> Int? {
         tokens.firstIndex { $0.r.contains(offset) }
     }
+
+    /// The tokens in runs without a space inside, by index: a word with its period, or *l'aereo*. A line may
+    /// break only between two of them.
+    public var unbrokenRuns: [[Int]] {
+        var runs: [[Int]] = []
+        for i in tokens.indices {
+            if i > 0, tokens[i - 1].r.start + tokens[i - 1].r.length == tokens[i].r.start {
+                runs[runs.count - 1].append(i)
+            } else {
+                runs.append([i])
+            }
+        }
+        return runs
+    }
 }
 
 public struct Token: Codable, Sendable, Hashable {

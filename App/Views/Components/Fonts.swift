@@ -6,13 +6,21 @@ import SwiftUI
 extension Font {
     /// The interface's font.
     static func ui(_ style: TextStyle, _ weight: Weight = .regular) -> Font {
-        let name = switch weight {
+        custom(figtree(weight), size: AppFonts.size(style), relativeTo: style)
+    }
+
+    /// The interface's font at a size that already follows the system's text size.
+    static func ui(size: CGFloat, _ weight: Weight = .regular) -> Font {
+        custom(figtree(weight), fixedSize: size)
+    }
+
+    private static func figtree(_ weight: Weight) -> String {
+        switch weight {
         case .medium: "Figtree-Medium"
         case .semibold: "Figtree-SemiBold"
         case .bold, .heavy, .black: "Figtree-Bold"
         default: "Figtree-Regular"
         }
-        return custom(name, size: AppFonts.size(style), relativeTo: style)
     }
 
     /// A title's font.
@@ -25,6 +33,9 @@ extension Font {
         }
         return display(size: size, relativeTo: style)
     }
+
+    /// A title's font at a size that already follows the system's text size.
+    static func display(fixedSize: CGFloat) -> Font { custom("YoungSerif-Regular", fixedSize: fixedSize) }
 
     static func display(size: CGFloat, relativeTo style: TextStyle) -> Font {
         custom("YoungSerif-Regular", size: size, relativeTo: style)

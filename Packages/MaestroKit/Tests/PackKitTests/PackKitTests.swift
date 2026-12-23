@@ -29,6 +29,16 @@ import LanguageCore
         }
     }
 
+    @Test func aWordKeepsItsPunctuation() throws {
+        let json = #"""
+        {"id": "s1", "r": [0, 13], "text": "«È l'ora, no?", "translation": "", "tokens": [
+          {"t": "«", "r": [0, 1], "pos": "PUNCT"}, {"t": "È", "r": [1, 1]}, {"t": "l'", "r": [3, 2]}, {"t": "ora", "r": [5, 3]},
+          {"t": ",", "r": [8, 1], "pos": "PUNCT"}, {"t": "no", "r": [10, 2]}, {"t": "?", "r": [12, 1], "pos": "PUNCT"}]}
+        """#
+        let sentence = try JSONDecoder().decode(Sentence.self, from: Data(json.utf8))
+        #expect(sentence.unbrokenRuns == [[0, 1], [2, 3, 4], [5, 6]])
+    }
+
     @Test func tokensCarryAnalyses() throws {
         let text = try library().load("racconti-brevi-03")
         let first = try #require(text.sentence("s1"))

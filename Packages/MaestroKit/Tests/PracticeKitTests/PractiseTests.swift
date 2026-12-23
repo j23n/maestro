@@ -4,9 +4,10 @@ import LanguageCore
 import PackKit
 @testable import PracticeKit
 
-private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bool = false, kind: String = "gap") -> Drill {
-    Drill(id: id, kind: kind, recipe: "r", topic: topic, sentence: "s1", prompt: "", strand: strand.rawValue,
-          core: core, key: "k\(id)")
+private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bool = false, kind: String = "gap",
+                   recipe: String = "r", recycled: Bool = false) -> Drill {
+    Drill(id: id, kind: kind, recipe: recipe, topic: topic, sentence: "s1", prompt: "", recycled: recycled,
+          strand: strand.rawValue, core: core, key: "k\(id)")
 }
 
 @Suite struct FunctionHeadingTests {
@@ -45,9 +46,9 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         drill("d8", .say, topic: "functions", core: true, kind: "roleplay"),
     ]
 
-    func build(_ drills: [Drill], hasQuestions: Bool = false, everyDrill: Bool = true) -> [PracticeSection] {
-        PracticeBuilder.sections(drills: drills, hasQuestions: hasQuestions, introduces: ["futuro-semplice"],
-                                 everyDrill: everyDrill)
+    func build(_ drills: [Drill], hasQuestions: Bool = false, introduces: [String] = ["futuro-semplice"],
+               everyDrill: Bool = true) -> [PracticeSection] {
+        PracticeBuilder.sections(drills: drills, hasQuestions: hasQuestions, introduces: introduces, everyDrill: everyDrill)
     }
 
     @Test func partsRunInOrderAfterTheQuestions() {
@@ -62,12 +63,19 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
 
     @Test func aPartWithoutCoreDrillsStartsWithItsFirstTwo() {
         let plain = (1...4).map { drill("w\($0)", .words) }
-        #expect(build(plain, everyDrill: false).map { $0.drills.map(\.id) } == [["w1", "w2"]])
+        #expect(build(plain, introduces: [], everyDrill: false).map { $0.drills.map(\.id) } == [["w1", "w2"]])
     }
 
     @Test func aPartWithNothingIsLeftOut() {
         #expect(build([drill("g1", .grammar), drill("s1", .say)]).map(\.part) == [.grammar, .say])
-        #expect(build([]).isEmpty)
+        #expect(build([drill("s1", .say)], introduces: []).map(\.part) == [.say])
+        #expect(build([], introduces: []).isEmpty)
+    }
+
+    @Test func aRuleWithoutDrillsStillHasItsPart() {
+        let sections = build([drill("w1", .words), drill("v1", .verbs)])
+        #expect(sections.map(\.part) == [.words, .grammar, .verbs])
+        #expect(sections[1].drills.isEmpty && sections[1].rules(introduces: ["futuro-semplice"]) == ["futuro-semplice"])
     }
 
     @Test func thePointNeverComesBeforeGrammar() {
@@ -93,11 +101,42 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 }
 
+@Suite struct GrammarRuleTests {
+    let grammar = PracticeSection(part: .grammar, drills: [
+        drill("g1", .grammar, topic: "passato-prossimo"), drill("g2", .grammar, topic: "passato-prossimo"),
+        drill("g3", .grammar, topic: "futuro-semplice"), drill("g4", .grammar, topic: "articles", recycled: true),
+    ])
+
+    @Test func theIntroducedRuleIsExplainedWhateverTheDrillsAreOn() {
+        #expect(grammar.rules(introduces: ["condizionale-presente"]) == ["condizionale-presente"])
+        #expect(grammar.otherTopics(introduces: ["condizionale-presente"]) == ["passato-prossimo", "futuro-semplice"])
+        #expect(grammar.otherTopics(introduces: ["futuro-semplice"]) == ["passato-prossimo"])
+    }
+
+    @Test func aTextThatIntroducesNothingExplainsWhatItDrills() {
+        #expect(grammar.rules(introduces: []) == ["passato-prossimo", "futuro-semplice"])
+        #expect(grammar.otherTopics(introduces: []).isEmpty)
+        let review = PracticeSection(part: .grammar, drills: [drill("g1", .grammar, topic: "articles", recycled: true)])
+        #expect(review.rules(introduces: []) == ["articles"])
+    }
+
+    @Test func otherPartsExplainNoRule() {
+        let verbs = PracticeSection(part: .verbs, drills: [drill("v1", .verbs, topic: "imperfetto")])
+        #expect(verbs.rules(introduces: ["imperfetto"]).isEmpty && verbs.otherTopics(introduces: []).isEmpty)
+    }
+
+    @Test func lookingUpARuleNeverGivesTheAnswerAway() {
+        let topics: Set = ["imperfetto"]
+        #expect(drill("v1", .verbs, topic: "imperfetto").lookupTopic(in: topics) == "imperfetto")
+        #expect(drill("v2", .verbs, topic: "imperfetto", recipe: "form-identify").lookupTopic(in: topics) == nil)
+        #expect(drill("w1", .words, topic: "words").lookupTopic(in: topics) == nil)
+    }
+}
+
 @Suite struct PracticeRunTests {
-    func run(finished: Set<PracticePart> = [], skipped: Set<PracticePart> = [], withGrammar: Bool = true) -> PracticeRun {
+    func run(finished: Set<PracticePart> = [], skipped: Set<PracticePart> = []) -> PracticeRun {
         let drills = [drill("w1", .words, topic: "words"), drill("v1", .verbs, topic: "futuro-semplice"),
-                      drill("s1", .say, topic: "futuro-semplice")]
-            + (withGrammar ? [drill("g1", .grammar, topic: "futuro-semplice")] : [])
+                      drill("s1", .say, topic: "futuro-semplice"), drill("g1", .grammar, topic: "futuro-semplice")]
         let sections = PracticeBuilder.sections(drills: drills, hasQuestions: true, introduces: ["futuro-semplice"])
         return PracticeRun(sections: sections, introduces: ["futuro-semplice"], finished: finished, skipped: skipped)
     }
@@ -130,11 +169,6 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         #expect(skippedToo.introducesPoint(.say))
         run.finish(.verbs)
         #expect(!run.introducesPoint(.say))
-    }
-
-    @Test func withoutAGrammarPartTheFirstPartOnThePointIntroducesIt() {
-        let run = run(withGrammar: false)
-        #expect(run.introducesPoint(.verbs) && !run.introducesPoint(.words) && !run.introducesPoint(.say))
     }
 }
 
