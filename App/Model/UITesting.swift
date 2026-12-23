@@ -15,6 +15,7 @@ import PracticeKit
 ///   drills of texts read a week ago, so Remember has something from practice and Today questions.
 /// - `-uiSeedPractice`: only the drills of `-uiSeed`, so the review starts with them.
 /// - `-uiReview`: open the Remember review.
+/// - `-uiDark`: the Mac app in dark, whatever the system's appearance. The Simulator has its own switch.
 /// - `-uiTalk`: Talk runs on a scripted stand-in for the cloud model, on any device.
 enum UITestLaunch {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -40,6 +41,7 @@ enum UITestLaunch {
     static var seed: Bool { arguments.contains("-uiSeed") }
     static var seedPractice: Bool { seed || arguments.contains("-uiSeedPractice") }
     static var review: Bool { arguments.contains("-uiReview") }
+    static var dark: Bool { arguments.contains("-uiDark") }
     static var talk: Bool { arguments.contains("-uiTalk") }
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
