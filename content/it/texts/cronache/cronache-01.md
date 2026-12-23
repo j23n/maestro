@@ -12,6 +12,7 @@ La scuola elementare ha chiuso nel 2015, e l'ultimo negozio di alimentari due an
 @unit ci fosse | grammar=congiuntivo-imperfetto | gloss=there were | note=Hypothetical *se* clause: *congiuntivo imperfetto* with the conditional (*resterebbero*).
 
 Negli ultimi anni, però, qualcosa è cambiato. || In the last few years, though, something has changed.
+@unit è cambiato | form=ind.pp.3s+e | agree=ms | gloss=has changed | grammar=passato-prossimo
 Il comune ha messo in vendita alcune case abbandonate a un euro, a patto che i nuovi proprietari le ristrutturino entro tre anni. || The town has put some abandoned houses up for sale at one euro, on condition that the new owners renovate them within three years.
 @unit ristrutturino | grammar=congiuntivo-presente | gloss=renovate | note=*A patto che* (provided that) always takes the subjunctive.
 Sono arrivati una coppia di architetti olandesi, un informatico che lavora da remoto e due ragazze che hanno aperto un forno. || A couple of Dutch architects arrived, along with an IT worker who works remotely and two young women who opened a bakery.
