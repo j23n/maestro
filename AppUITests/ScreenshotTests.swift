@@ -19,6 +19,7 @@ final class ScreenshotTests: XCTestCase {
         ("05b-listen", ["-uiTab", "texts", "-uiRoute", "listen:racconti-brevi-03"]),
         ("06-look-up", ["-uiTab", "lookUp", "-uiSeed"]),
         ("06b-look-up-new", ["-uiTab", "lookUp"]),
+        ("06c-text-references", ["-uiTab", "lookUp", "-uiSeed", "-uiRoute", "references:racconti-brevi-03"]),
         ("07-look-up-answer", ["-uiTab", "lookUp", "-uiQuery", "andavamo"]),
         ("07b-look-up-english", ["-uiTab", "lookUp", "-uiQuery", "order"]),
         ("08-entry", ["-uiTab", "lookUp", "-uiRoute", "entry:it:andare:v"]),

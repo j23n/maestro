@@ -7,9 +7,11 @@ import LexiconKit
 import PackKit
 import PracticeKit
 
-/// Look up's one page (HANDOFF.md 3.3): what was looked up lately, what practice showed the learner should
-/// revisit and the lists to browse, or the answer to a search over all of it.
+/// Look up's one page (HANDOFF.md 3.3): the lists to browse, what the learner's latest texts use and what was looked
+/// up lately, or the answer to a search over all of it.
 struct LookUpView: View {
+    /// The texts opened last, the latest first.
+    let recent: [RecentText]
     /// Beside the open page (iPad and Mac), where the page has no navigation bar of its own.
     let inColumn: Bool
     let selected: Route?
@@ -20,19 +22,15 @@ struct LookUpView: View {
     @Environment(\.openRoute) private var openRoute
     @Query(sort: \LookupEntry.lookedUpAt, order: .reverse) private var history: [LookupEntry]
     @Query private var progress: [TextProgress]
-    /// Watched so To revisit follows practice and "Got it".
-    @Query private var drillLogs: [DrillLog]
-    @Query private var dismissals: [RevisitDismissal]
     @State private var query = ""
-    @State private var showsAllRevisits = false
     @State private var showsTranslation = false
 
-    init(inColumn: Bool = false, selected: Route? = nil) {
+    init(recent: [RecentText], inColumn: Bool = false, selected: Route? = nil) {
+        self.recent = recent
         self.inColumn = inColumn
         self.selected = selected
     }
 
-    private static let revisitLimit = 4
     #if os(macOS)
     private static let margin: CGFloat = 16
     #else
@@ -98,9 +96,9 @@ struct LookUpView: View {
     private var list: some View {
         PlainList {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                lately
-                revisit
                 browse
+                fromTexts
+                lately
             } else {
                 results(LookUpResults(query: query, model: model))
             }
@@ -135,38 +133,49 @@ struct LookUpView: View {
         }
     }
 
-    private var revisitItems: [RevisitItem] {
-        _ = (drillLogs.count, dismissals.map(\.at))
-        return store.revisitItems(language: model.language) { model.text($0) }
-    }
-
-    @ViewBuilder private var revisit: some View {
-        let items = revisitItems
-        if !items.isEmpty {
-            LabeledSection("To revisit") {
-                ForEach(showsAllRevisits ? items : Array(items.prefix(Self.revisitLimit))) { item in
-                    row(item.route) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(item.example.attributed)
-                                .font(.reading(.body))
-                                .foregroundStyle(Theme.ink)
-                                .multilineTextAlignment(.leading)
-                            Text("\(Text(item.title(in: model))), \(item.reason())")
-                                .font(.ui(.subheadline))
-                                .foregroundStyle(Theme.secondary)
-                                .multilineTextAlignment(.leading)
+    /// The texts opened last: rows beside the open page, or on the iPhone what the first one uses.
+    @ViewBuilder private var fromTexts: some View {
+        if let first = recent.first {
+            LabeledSection("From your texts") {
+                if inColumn {
+                    ForEach(recent) { text in
+                        row(.references(text.id)) { title(of: text) }
+                    }
+                } else {
+                    let uses = model.uses(in: first.id)
+                    title(of: first).listRowSeparator(.hidden, edges: .top)
+                    if let topic = uses.topics.first {
+                        row(.grammar(topic.id)) { UseText(name: Text(topic.topic.title), example: topic.example) }
+                    }
+                    if let verb = uses.verbs.first {
+                        row(verb.route) { UseText(name: Text(target: verb.lemma.headword), example: verb.use.example) }
+                    }
+                    if let phrase = uses.functions.first {
+                        row(.phrase(phrase.id)) { UseText(name: Text(phrase.function.name), example: phrase.example) }
+                    }
+                    if !uses.isEmpty {
+                        row(.references(first.id), hasChevron: false) {
+                            Text("All from this text").font(.ui(.body, .semibold)).foregroundStyle(Theme.ink)
                         }
-                        .padding(.vertical, 6)
+                        .accessibilityIdentifier("lookUp.allFromText")
                     }
                 }
-                if items.count > Self.revisitLimit && !showsAllRevisits {
-                    Button("All \(items.count) to revisit") { showsAllRevisits = true }
-                        .buttonStyle(.plain)
-                        .font(.ui(.subheadline, .semibold))
-                        .frame(minHeight: 44)
-                        .listRowSeparator(.hidden)
-                }
             }
+        }
+    }
+
+    @ViewBuilder private func title(of text: RecentText) -> some View {
+        if let entry = model.library.entry(for: text.id) {
+            HStack(spacing: 12) {
+                TextArt(entry: entry, size: 38, limit: 1).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(target: entry.text.title).font(.ui(.body, .semibold)).foregroundStyle(Theme.ink)
+                    Text(text.line).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                }
+                .multilineTextAlignment(.leading)
+            }
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
         }
     }
 

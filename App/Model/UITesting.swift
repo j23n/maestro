@@ -44,7 +44,7 @@ enum UITestLaunch {
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
     /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "cards:<kind>",
-    /// "reviewQuestions:<id>", "settings" or "whatsNew".
+    /// "references:<id>", "reviewQuestions:<id>", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -65,6 +65,7 @@ enum UITestLaunch {
         case "phraseIndex": return .phraseIndex
         case "cards": return ItemKind(rawValue: arg).map(Route.cards)
         case "reviewQuestions": return .reviewQuestions(arg)
+        case "references": return .references(arg)
         case "settings": return .settings
         case "whatsNew": return .whatsNew
         default: return nil

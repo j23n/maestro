@@ -1,9 +1,31 @@
 import XCTest
 
-/// The Look up tab (HANDOFF.md 3.3): what needed help is listed, its page explains it with words that open
-/// help, and "Got it" takes it off the list.
+/// The Look up tab (HANDOFF.md 3.3): it opens on what the learner's texts use, answers a search, and its pages'
+/// words open help.
 final class LookUpTests: XCTestCase {
     private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "lookUp"]
+
+    /// Beside the column on the iPad, and behind "All from this text" on the iPhone.
+    @MainActor
+    func testATextShowsWhatItUses() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiSeed"]
+        app.launch()
+        let page = app.scrollViews["textReferences"]
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let all = app.buttons["lookUp.allFromText"]
+            XCTAssertTrue(app.staticTexts["From your texts"].waitForExistence(timeout: 30), "No text is offered")
+            for _ in 0..<3 where !(all.exists && all.isHittable) { app.swipeUp() }
+            all.tap()
+        }
+        XCTAssertTrue(page.waitForExistence(timeout: 30), "What the text uses isn't shown")
+        let row = page.buttons.element(boundBy: 1)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "The text uses nothing")
+        row.tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 10), "A row didn't open its page")
+        app.navigationBars.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "Back didn't lead to the text again")
+    }
 
     @MainActor
     func testAWordOfAnExampleOpensHelp() {

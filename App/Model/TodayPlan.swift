@@ -57,6 +57,18 @@ extension RememberStore {
         return Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
     }
 
+    /// The active language's texts the learner opened last, for Look up. `isAvailable` leaves out those that are gone.
+    func recentTexts(limit: Int, isAvailable: (String) -> Bool) -> [RecentText] {
+        let lastReads = lastReads(language: prefs.language)
+        let opened = progressByText().values
+            .filter { ($0.finishedAt != nil || $0.position > TextProgress.begun) && isAvailable($0.textID) }
+            .map { text in
+                OpenedText(id: text.textID, openedAt: text.updatedAt,
+                           readAt: text.finishedAt.map { max($0, lastReads[text.textID] ?? $0) })
+            }
+        return RecentTexts.list(opened, limit: limit)
+    }
+
     /// The text whose questions are due the longest, with the ones to ask.
     func comprehensionDue(now: Date = .now, text: (String) -> ReadingText?) -> ComprehensionReview.Due? {
         let read = progressByText().values.compactMap { progress -> ReadText? in

@@ -238,6 +238,7 @@ struct RouteView: View {
         case .grammarIndex: GrammarIndexView()
         case .phrase(let id): PhraseFunctionView(functionID: id)
         case .phraseIndex: PhraseIndexView()
+        case .references(let id): TextReferencesView(textID: id)
         case .cards(let kind): CardListView(kind: kind)
         case .reviewQuestions(let id): QuestionReviewView(textID: id)
         case .settings: SettingsView()

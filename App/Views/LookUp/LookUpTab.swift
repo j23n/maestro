@@ -1,9 +1,17 @@
+import SwiftData
 import SwiftUI
+import PracticeKit
 
 /// The Look up tab (HANDOFF.md 3.3): one search, with the reference pages under it. On the iPhone its links
-/// push; on the iPad and the Mac the page stays in a column beside what it opened.
+/// push; on the iPad and the Mac the page stays in a column beside what it opened, which starts as what the text
+/// being read uses.
 struct LookUpTab: View {
     @Binding var path: [Route]
+    @Environment(AppModel.self) private var model
+    @Environment(Preferences.self) private var prefs
+    @Environment(\.modelContext) private var context
+    /// Watched so the page follows reading.
+    @Query private var progress: [TextProgress]
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var twoColumns: Bool { sizeClass == .regular }
@@ -11,28 +19,39 @@ struct LookUpTab: View {
     private let twoColumns = true
     #endif
 
+    private static let recentLimit = 3
+
+    private var recent: [RecentText] {
+        _ = progress.map(\.updatedAt)
+        return RememberStore(context: context, prefs: prefs, content: model.content)
+            .recentTexts(limit: Self.recentLimit) { model.library.entry(for: $0) != nil }
+    }
+
     var body: some View {
+        let recent = self.recent
         if twoColumns {
+            let home = recent.prefix(1).map { Route.references($0.id) }
+            let shown = path.isEmpty ? home : path
             HStack(spacing: 0) {
-                LookUpView(inColumn: true, selected: path.first)
+                LookUpView(recent: recent, inColumn: true, selected: shown.first)
                     .frame(width: 340)
                     .appType()
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
-                NavigationStack(path: pushed) {
-                    detail.withRoutes(switchStep: switchStep)
+                NavigationStack(path: pushed(on: shown, home: home)) {
+                    detail(shown.first).withRoutes(switchStep: switchStep)
                 }
-                .environment(\.openRoute, OpenRouteAction { path.append($0) })
+                .environment(\.openRoute, OpenRouteAction { path = shown + [$0] })
             }
         } else {
-            NavigationStack(path: $path) { LookUpView().withRoutes(switchStep: switchStep) }
+            NavigationStack(path: $path) { LookUpView(recent: recent).withRoutes(switchStep: switchStep) }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
         }
     }
 
     /// The column's choice is the stack's root, so Back never leaves an empty page.
-    @ViewBuilder private var detail: some View {
-        if let first = path.first {
+    @ViewBuilder private func detail(_ first: Route?) -> some View {
+        if let first {
             RouteView(route: first).id(first)
         } else {
             EmptyState(title: "Nothing open", message: "Look up a word, or pick something to browse.",
@@ -46,7 +65,11 @@ struct LookUpTab: View {
 
     private var switchStep: SwitchStepAction { SwitchStepAction { path = path.switching(to: $0) } }
 
-    private var pushed: Binding<[Route]> {
-        Binding(get: { Array(path.dropFirst()) }, set: { path = path.prefix(1) + $0 })
+    /// What is pushed on the detail column's root. Back at the text being read, the column follows reading again.
+    private func pushed(on shown: [Route], home: [Route]) -> Binding<[Route]> {
+        Binding(get: { Array(path.dropFirst()) }, set: {
+            let next = shown.prefix(1) + $0
+            path = next == home[...] ? [] : Array(next)
+        })
     }
 }

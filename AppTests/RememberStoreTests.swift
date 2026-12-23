@@ -186,6 +186,17 @@ import SRSKit
         #expect(due() == 0 && reviewed() == [true])
     }
 
+    @Test func lookUpOffersTheTextsOpenedLast() {
+        prefs.language = .it
+        store.finishReading(textID: "read")
+        store.updateProgress(textID: "reading", position: 0.4)
+        store.updateProgress(textID: "opened", position: 0)
+        store.updateProgress(textID: "gone", position: 0.5)
+        let recent = store.recentTexts(limit: 3) { $0 != "gone" }
+        #expect(recent.map(\.id) == ["reading", "read"])
+        #expect(recent.map(\.line) == ["reading now", "read today"])
+    }
+
     @Test func closingPractiseLeavesTheReaderItCameFromToo() {
         let page = Route.page("t"), reader = Route.text("t"), practise = Route.practice("t")
         #expect([page, reader, practise].closingPractice("t") == [page])
