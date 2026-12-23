@@ -18,8 +18,11 @@ final class TalkTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The conversation didn't open")
         field.tap()
         field.typeText("Ieri ho andato al mercato")
-        app.buttons["talk.send"].tap()
-        XCTAssertTrue(app.staticTexts["talk.tip"].waitForExistence(timeout: 10), "The mistake has no tip")
+        let send = app.buttons["talk.send"], tip = app.staticTexts["talk.tip"]
+        send.tap()
+        // Typed text hides the iPad's keyboard. The tap can bring it back, which moves Send away from the tap.
+        if !tip.waitForExistence(timeout: 5), send.isEnabled { send.tap() }
+        XCTAssertTrue(tip.waitForExistence(timeout: 10), "The mistake has no tip")
 
         app.buttons["talk.finish"].tap()
         XCTAssertTrue(app.staticTexts["talk.end"].waitForExistence(timeout: 5), "The conversation didn't end")
