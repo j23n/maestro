@@ -11,6 +11,7 @@ struct HelpView: View {
     let close: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
+    @AccessibilityFocusState private var isWordFocused: Bool
 
     /// The sentence's translation shows on the card (iPad and Mac), not in the iPhone's sheet.
     private var showsTranslation: Bool { !inSheet && prefs.translationInHelp }
@@ -60,6 +61,8 @@ struct HelpView: View {
             .padding(20)
         }
         .accessibilityIdentifier("help")
+        // VoiceOver goes to a sheet by itself, but a card comes after the whole page.
+        .task { if !inSheet { isWordFocused = true } }
         .modifier(SheetChrome(active: inSheet, title: help.surface, close: close))
     }
 
@@ -74,6 +77,7 @@ struct HelpView: View {
             HStack(spacing: 10) {
                 Text(target: help.surface)
                     .font(.reading(.title, .semibold))
+                    .accessibilityFocused($isWordFocused)
                 Button {
                     model.speech.say(help.surface)
                 } label: {
