@@ -1,32 +1,32 @@
 import LanguageCore
 
 /// The level Texts and the collections show (HANDOFF.md 3.5): the learner's own, until they pick another one
-/// or all of them.
-///
-/// A pick holds for the language and the level it was made at: after a change of either, the learner's level
-/// shows again.
+/// or all of them. A pick is dropped for good once the learner's level or the language changes.
 public struct LevelChoice: Sendable, Equatable {
-    private struct Pick: Equatable {
-        /// Nil for every level.
-        let level: Level?
-        let learner: Level
-        let language: Language
+    /// What the learner studies, which a pick belongs to.
+    private var learner: Level
+    private var language: Language
+    /// Nil for every level.
+    private var shown: Level?
+
+    public init(learner: Level, language: Language) {
+        self.learner = learner
+        self.language = language
+        shown = learner
     }
 
-    private var pick: Pick?
+    /// Call this whenever the learner's level or the language may have changed.
+    public mutating func follow(learner: Level, language: Language) {
+        guard learner != self.learner || language != self.language else { return }
+        self = LevelChoice(learner: learner, language: language)
+    }
 
-    public init() {}
+    public mutating func choose(_ level: Level?) { shown = level }
 
     /// The level to show, or nil for every level. A level that none of the texts has shows them all, so that a
     /// collection for beginners isn't empty for everyone else.
-    public func level(for learner: Level, language: Language, among texts: [PackText]) -> Level? {
-        var level: Level? = learner
-        if let pick, pick.learner == learner, pick.language == language { level = pick.level }
-        return texts.contains { $0.level == level?.rawValue } ? level : nil
-    }
-
-    public mutating func choose(_ level: Level?, for learner: Level, language: Language) {
-        pick = Pick(level: level, learner: learner, language: language)
+    public func level(among texts: [PackText]) -> Level? {
+        texts.contains { $0.level == shown?.rawValue } ? shown : nil
     }
 }
 

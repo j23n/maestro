@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import LanguageCore
+import PackKit
 import SRSKit
 
 /// Preferences, synced through NSUbiquitousKeyValueStore (HANDOFF.md 5.1), with UserDefaults as
@@ -18,7 +19,12 @@ import SRSKit
 
     /// The language the learner is studying now. Kept on this device only: another device may not
     /// bundle the same languages. Set it through `AppModel.activate(_:)`, which loads the content too.
-    var language: Language { didSet { local.set(language.rawValue, forKey: "activeLanguage") } }
+    var language: Language {
+        didSet {
+            local.set(language.rawValue, forKey: "activeLanguage")
+            levelChoice.follow(learner: learnerLevel, language: language)
+        }
+    }
     private var levels: [Language: String]
     private var newItems: [Language: Int]
 
@@ -28,8 +34,14 @@ import SRSKit
         set {
             levels[language] = newValue
             save(Self.key("level", language), newValue)
+            levelChoice.follow(learner: learnerLevel, language: language)
         }
     }
+
+    var learnerLevel: Level { Level(rawValue: level) ?? .a1 }
+
+    /// The level Texts and the collections show. Not saved: each launch starts at the learner's level.
+    var levelChoice: LevelChoice
 
     /// The active language's new Remember items per day.
     var newItemsPerDay: Int {
@@ -61,7 +73,8 @@ import SRSKit
         func value<T>(_ key: String) -> T? {
             (NSUbiquitousKeyValueStore.default.object(forKey: key) as? T) ?? (UserDefaults.standard.object(forKey: key) as? T)
         }
-        language = UserDefaults.standard.string(forKey: "activeLanguage").flatMap(Language.init(rawValue:)) ?? .it
+        let active = UserDefaults.standard.string(forKey: "activeLanguage").flatMap(Language.init(rawValue:)) ?? .it
+        language = active
         var levels: [Language: String] = [:]
         var newItems: [Language: Int] = [:]
         for language in Language.allCases {
@@ -70,6 +83,7 @@ import SRSKit
         }
         self.levels = levels
         self.newItems = newItems
+        levelChoice = LevelChoice(learner: Level(rawValue: levels[active] ?? Self.defaultLevel(active)) ?? .a1, language: active)
         textScale = value("textScale") ?? 1.0
         translationInHelp = value("translationInHelp") ?? true
         reminderEnabled = value("reminderEnabled") ?? false
@@ -134,6 +148,7 @@ import SRSKit
                 local.set(v, forKey: Self.key("newItemsPerDay", language))
             }
         }
+        levelChoice.follow(learner: learnerLevel, language: language)
         if let v = cloud.object(forKey: "textScale") as? Double, v != textScale { textScale = v }
         if let v = cloud.object(forKey: "translationInHelp") as? Bool, v != translationInHelp { translationInHelp = v }
         if let data = cloud.data(forKey: "fsrs"), let p = try? JSONDecoder().decode(FSRSParameters.self, from: data), p != fsrs {
