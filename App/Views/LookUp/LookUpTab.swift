@@ -22,10 +22,12 @@ struct LookUpTab: View {
                     detail.withRoutes()
                 }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
+                .environment(\.switchStep, SwitchStepAction { path = path.switching(to: $0) })
             }
         } else {
             NavigationStack(path: $path) { LookUpView().withRoutes() }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
+                .environment(\.switchStep, SwitchStepAction { path = path.switching(to: $0) })
         }
     }
 

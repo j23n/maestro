@@ -163,7 +163,7 @@ private struct LevelFilter: View {
                 choice(nil, "All")
                 ForEach(Level.allCases, id: \.self) { choice($0, $0.rawValue) }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 20)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Level")
@@ -172,13 +172,7 @@ private struct LevelFilter: View {
     private func choice(_ value: Level?, _ title: String) -> some View {
         let isSelected = level == value
         return Button { level = value } label: {
-            // The picked level has an edge as well as the peach.
-            let text = Text(title).font(.ui(.subheadline, .semibold)).padding(.horizontal, 14).frame(minWidth: 48, minHeight: 44)
-            if isSelected {
-                text.control(isFilled: true)
-            } else {
-                text.foregroundStyle(Theme.secondary).contentShape(Capsule())
-            }
+            ChoiceLabel(title: title, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(value.map { "\($0.rawValue), \($0.name)" } ?? "All levels")

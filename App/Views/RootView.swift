@@ -106,6 +106,7 @@ struct RootView: View {
     private func stack(_ tab: AppTab, @ViewBuilder root: () -> some View) -> some View {
         NavigationStack(path: path(tab)) { root().withRoutes() }
             .environment(\.openRoute, OpenRouteAction { paths[tab, default: []].append($0) })
+            .environment(\.switchStep, SwitchStepAction { paths[tab] = (paths[tab] ?? []).switching(to: $0) })
     }
 
     private func path(_ tab: AppTab) -> Binding<[Route]> {

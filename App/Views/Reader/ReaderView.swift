@@ -131,6 +131,7 @@ struct ReaderView: View {
                     .font(.ui(.footnote))
                     .foregroundStyle(Theme.secondary)
             }
+            StepSwitch(text: text, current: .read).padding(.top, 8)
         }
         .padding(.bottom, 4)
     }

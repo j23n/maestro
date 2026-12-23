@@ -19,6 +19,10 @@ struct PlayerView: View {
     var body: some View {
         if let text = model.text(textID) {
             VStack(spacing: 0) {
+                StepSwitch(text: text, current: .listen)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: 720)
                 if !SpeechPlayer.hasEnhancedVoice(for: Language.of(id: textID) ?? .it) {
                     VoiceBanner(language: Language.of(id: textID) ?? .it)
                         .padding(14)
