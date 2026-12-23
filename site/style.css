@@ -8,7 +8,8 @@
   --pale: #fcefe1; /* cards, which may stay close to the page */
   --mark: #fbdcc6; /* the selected word, the answer */
   --action: #f9c9ab;
-  --neutral: #f8f0e6;
+  --right: #fbe6ae; /* a right answer */
+  --wrong: #a33b2e; /* the edge of a wrong answer */
   --line: #e3d3c5;
   --line-control: #8a6a66; /* the outline of a control: at least 3 to 1 on the page and on cards */
 
@@ -163,8 +164,8 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.15; text-wrap: balance; }
 .gap::after { content: "\200b"; }
 .options { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; }
 .options button { min-height: 50px; padding: 0 20px; border: 2px solid var(--line-control); border-radius: 18px; background: var(--page); font-size: 20px; }
-.options [aria-pressed="true"] { border-color: var(--ink); background: var(--neutral); }
-.options .right { background: var(--action); }
+.options [aria-pressed="true"] { border-color: var(--wrong); background: var(--mark); }
+.options .right { border-color: var(--ink); background: var(--right); }
 .feedback { display: flex; align-items: center; gap: 14px; min-height: 86px; padding-top: 16px; }
 .feedback img { flex: none; }
 .hint { font-size: 16px; }
