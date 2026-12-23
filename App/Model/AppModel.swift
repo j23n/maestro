@@ -56,8 +56,6 @@ struct LanguageContent {
 
     /// Set to jump to a tab from elsewhere (onboarding, a widget later).
     var selectedTab: AppTab = .today
-    /// The level picked in Texts or a collection. Each launch starts at the learner's level.
-    private var levelChoice = LevelChoice()
 
     private let contentRoot: URL?
     @ObservationIgnored private var loaded: [Language: LanguageContent] = [:]
@@ -143,18 +141,16 @@ struct LanguageContent {
     /// What Today puts forward from the library, besides its lesson.
     func todayCard(opened: Set<String>, lesson: String?, on date: Date = .now) -> TodayCard? {
         library.todayCard(on: date, news: PackNews(baseline: prefs.packBaseline(for: language) ?? [:]), opened: opened,
-                          lesson: lesson, level: learnerLevel)
+                          lesson: lesson, level: prefs.learnerLevel)
     }
-
-    private var learnerLevel: Level { Level(rawValue: prefs.level) ?? .a1 }
 
     /// The level Texts or a collection shows of these texts, nil for all of them.
     func shownLevel(among texts: [PackText]) -> Level? {
-        levelChoice.level(for: learnerLevel, language: language, among: texts)
+        prefs.levelChoice.level(among: texts)
     }
 
     func showLevel(_ level: Level?) {
-        levelChoice.choose(level, for: learnerLevel, language: language)
+        prefs.levelChoice.choose(level)
     }
 
     /// Every pack release, newest first, for What's new.

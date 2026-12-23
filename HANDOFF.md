@@ -129,7 +129,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 ### 3.5 Texts
 
-- Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter (All, A1, A2, B1, B2) sits above the rows and in each collection. It starts at the learner's level, and a pick lasts until the app closes or the level or language changes. A collection with no text at that level shows all of its texts.
+- Every text appears once, in its collection's row. A collection is in season while the `window` of any of its texts holds today's date (section 6.3). Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in the row. A level filter, All and the levels there are texts at, sits above the rows and in each collection. It starts at the learner's level, and a pick lasts until the app closes or the level or language changes. A collection with no text at that level shows all of its texts.
 - A text's cover shows the faces of the people who speak in it, or its collection's picture when nobody does (section 7), with the title and level below and a check once it's read. A row starts with its collection's picture.
 - Tapping a text opens its page (3.11). Text titles are searched in Look up (3.3).
 - "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.

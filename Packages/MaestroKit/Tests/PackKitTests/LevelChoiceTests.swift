@@ -18,32 +18,46 @@ import Testing
 
     @Test func startsAtTheLearnersLevel() throws {
         let texts = try texts(["A1", "A2", "A2", "B1"])
-        let level = LevelChoice().level(for: .a2, language: .it, among: texts)
+        let level = LevelChoice(learner: .a2, language: .it).level(among: texts)
         #expect(level == .a2)
         #expect(texts.at(level).map(\.id) == ["a-2", "a-3"])
     }
 
     @Test func aPickReplacesTheLearnersLevel() throws {
         let texts = try texts(["A1", "A2", "B1"])
-        var choice = LevelChoice()
-        choice.choose(.b1, for: .a2, language: .it)
-        #expect(choice.level(for: .a2, language: .it, among: texts) == .b1)
-        choice.choose(nil, for: .a2, language: .it)
-        #expect(choice.level(for: .a2, language: .it, among: texts) == nil)
+        var choice = LevelChoice(learner: .a2, language: .it)
+        choice.choose(.b1)
+        #expect(choice.level(among: texts) == .b1)
+        choice.choose(nil)
+        #expect(choice.level(among: texts) == nil)
         #expect(texts.at(nil).count == 3)
+        choice.follow(learner: .a2, language: .it)
+        #expect(choice.level(among: texts) == nil)
     }
 
-    @Test func aPickEndsWithTheLevelOrLanguageItWasMadeAt() throws {
+    @Test func aPickDoesNotComeBackWithTheLanguage() throws {
         let texts = try texts(["A1", "A2", "B1"])
-        var choice = LevelChoice()
-        choice.choose(nil, for: .a2, language: .it)
-        #expect(choice.level(for: .b1, language: .it, among: texts) == .b1)
-        #expect(choice.level(for: .a2, language: .de, among: texts) == .a2)
+        var choice = LevelChoice(learner: .a2, language: .it)
+        choice.choose(nil)
+        choice.follow(learner: .a2, language: .de)
+        #expect(choice.level(among: texts) == .a2)
+        choice.follow(learner: .a2, language: .it)
+        #expect(choice.level(among: texts) == .a2)
+    }
+
+    @Test func aPickDoesNotComeBackWithTheLevel() throws {
+        let texts = try texts(["A1", "A2", "B1"])
+        var choice = LevelChoice(learner: .a2, language: .it)
+        choice.choose(nil)
+        choice.follow(learner: .b1, language: .it)
+        #expect(choice.level(among: texts) == .b1)
+        choice.follow(learner: .a2, language: .it)
+        #expect(choice.level(among: texts) == .a2)
     }
 
     @Test func aCollectionWithoutTheLevelShowsAllOfIt() throws {
         let texts = try texts(["A1", "A1"])
-        #expect(LevelChoice().level(for: .a2, language: .it, among: texts) == nil)
+        #expect(LevelChoice(learner: .a2, language: .it).level(among: texts) == nil)
     }
 
     @Test func listsTheLevelsThereAre() throws {
