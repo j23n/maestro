@@ -205,21 +205,25 @@ struct RememberView: View {
     private func kinds(_ cards: [Card]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle("Your cards")
-            VStack(spacing: 0) {
-                ForEach(ItemKind.allCases, id: \.self) { kind in
-                    NavigationLink(value: Route.cards(kind)) {
-                        HStack(spacing: 12) {
-                            Text(kind.plural).font(.ui(.headline, .semibold)).foregroundStyle(Theme.ink)
-                            Spacer(minLength: 0)
-                            Text("\(cards.filter { $0.kind == kind.rawValue }.count)").monospacedDigit().foregroundStyle(Theme.secondary)
-                            RowChevron()
+            if cards.isEmpty {
+                Text("Tap a word while reading and choose Remember to add it here.").foregroundStyle(Theme.secondary)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(ItemKind.allCases, id: \.self) { kind in
+                        NavigationLink(value: Route.cards(kind)) {
+                            HStack(spacing: 12) {
+                                Text(kind.plural).font(.ui(.headline, .semibold)).foregroundStyle(Theme.ink)
+                                Spacer(minLength: 0)
+                                Text("\(cards.filter { $0.kind == kind.rawValue }.count)").monospacedDigit().foregroundStyle(Theme.secondary)
+                                RowChevron()
+                            }
+                            .frame(minHeight: 56)
+                            .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                            .contentShape(Rectangle())
                         }
-                        .frame(minHeight: 56)
-                        .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("remember.cards.\(kind.rawValue)")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("remember.cards.\(kind.rawValue)")
                 }
             }
         }
