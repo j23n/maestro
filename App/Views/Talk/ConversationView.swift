@@ -254,6 +254,8 @@ private struct PartnerLine: View {
     @Environment(Preferences.self) private var prefs
     @Environment(\.openHelp) private var openHelp
     @Environment(\.helpSelection) private var helpSelection
+    /// Tells this line from another with the same words.
+    @State private var id = UUID()
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
@@ -277,7 +279,7 @@ private struct PartnerLine: View {
                 if line.isEnglish {
                     Text(line.text).font(.ui(.body)).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(linked)
+                    linkedText
                         .font(Theme.readingFont(size: 19 * prefs.textScale))
                         .tint(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -295,16 +297,22 @@ private struct PartnerLine: View {
         }
     }
 
-    private var linked: AttributedString {
+    private var linkedText: Text {
         var a = AttributedString(target: line.text)
+        var tapped: Range<AttributedString.Index>?
         for (n, word) in line.text.words.enumerated() {
             guard let range = Range(NSRange(word, in: line.text), in: a) else { continue }
-            if helpSelection == selection(n) { a.highlight(range) } else { a[range].link = WordLink.url(n) }
+            if helpSelection == selection(n) {
+                a.highlight(range)
+                tapped = range
+            } else {
+                a[range].link = WordLink.url(n)
+            }
         }
-        return a
+        return Text(a, tapped: tapped)
     }
 
-    private func selection(_ n: Int) -> String { "\(line.text)#\(n)" }
+    private func selection(_ n: Int) -> String { "\(id)#\(n)" }
 
     private func open(_ n: Int) {
         let words = line.text.words

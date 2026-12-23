@@ -15,7 +15,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Tap-for-help on a reference page's examples, in the reader's sheet or inspector (HANDOFF.md 3.3).
+    /// Tap-for-help on a reference page's examples, in the reader's sheet or card (HANDOFF.md 3.3).
     func wordHelp() -> some View { modifier(WordHelp()) }
 }
 
@@ -64,7 +64,7 @@ struct ExampleText: View {
     @Environment(\.helpSelection) private var helpSelection
 
     var body: some View {
-        Text(linked)
+        linkedText
             .font(Theme.readingFont(size: 19 * prefs.textScale))
             .tint(Theme.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -79,13 +79,19 @@ struct ExampleText: View {
 
     private func selection(_ token: Int) -> String { "\(example.id)#\(token)" }
 
-    private var linked: AttributedString {
+    private var linkedText: Text {
         var a = example.attributed
+        var tapped: Range<AttributedString.Index>?
         for (k, token) in example.sentence.tokens.enumerated() where token.isWord {
             guard let range = Range(NSRange(location: token.r.start, length: token.r.length), in: a) else { continue }
-            if helpSelection == selection(k) { a.highlight(range) } else { a[range].link = WordLink.url(k) }
+            if helpSelection == selection(k) {
+                a.highlight(range)
+                tapped = range
+            } else {
+                a[range].link = WordLink.url(k)
+            }
         }
-        return a
+        return Text(a, tapped: tapped)
     }
 }
 
@@ -97,6 +103,8 @@ struct ReferenceText: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openHelp) private var openHelp
     @Environment(\.helpSelection) private var helpSelection
+    /// Tells this text from another with the same words on its page.
+    @State private var id = UUID()
 
     private struct Word {
         let text: String
@@ -108,7 +116,7 @@ struct ReferenceText: View {
     var body: some View {
         let plain = Self.parse(markdown)
         let words = tappableWords(in: plain)
-        Text(linked(plain, words))
+        linkedText(plain, words)
             .tint(Theme.ink)
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.openURL, OpenURLAction { url in
@@ -135,17 +143,23 @@ struct ReferenceText: View {
         }
     }
 
-    private func linked(_ text: AttributedString, _ words: [Word]) -> AttributedString {
+    private func linkedText(_ text: AttributedString, _ words: [Word]) -> Text {
         var a = text
+        var tapped: Range<AttributedString.Index>?
         for (n, word) in words.enumerated() {
             let range = a.characters.index(a.startIndex, offsetBy: word.start)..<a.characters.index(a.startIndex, offsetBy: word.end)
             a[range].languageIdentifier = TargetLanguage.current.bcp47
-            if helpSelection == selection(n) { a.highlight(range) } else { a[range].link = WordLink.url(n) }
+            if helpSelection == selection(n) {
+                a.highlight(range)
+                tapped = range
+            } else {
+                a[range].link = WordLink.url(n)
+            }
         }
-        return a
+        return Text(a, tapped: tapped)
     }
 
-    private func selection(_ n: Int) -> String { "\(markdown)#\(n)" }
+    private func selection(_ n: Int) -> String { "\(id)#\(n)" }
 
     private func open(_ word: Word, _ n: Int, in text: String) {
         let start = text.index(text.startIndex, offsetBy: word.start), end = text.index(text.startIndex, offsetBy: word.end)

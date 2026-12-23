@@ -12,6 +12,8 @@ struct TokenSelection: Hashable {
 /// Everything tap-for-help shows (HANDOFF.md 3.1), worked out from the pack's pre-linked analysis
 /// and the dictionary.
 struct HelpContent {
+    /// New for every word that is opened.
+    let id = UUID()
     let surface: String
     let gloss: String?
     let headword: String?
