@@ -8,6 +8,7 @@ struct OnboardingView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @State private var showVoiceGuide = false
+    @State private var hasBetterVoice = false
 
     private static let levels: [(level: String, name: String)] = [
         ("A1", "Beginner"), ("A2", "Elementary"), ("B1", "Intermediate"), ("B2", "Upper int."),
@@ -34,9 +35,9 @@ struct OnboardingView: View {
                     Divider()
                     check(true, "Sentence translation", detail: "Apple's translation downloads \(model.language.name) the first time you use it")
                     Divider()
-                    check(SpeechPlayer.hasEnhancedVoice(for: model.language), "Natural \(model.language.name) voice",
-                          detail: SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Installed" : "Optional, installed from Settings") {
-                        if !SpeechPlayer.hasEnhancedVoice(for: model.language) {
+                    check(hasBetterVoice, "Natural \(model.language.name) voice",
+                          detail: hasBetterVoice ? "Installed" : "Optional, installed from Settings") {
+                        if !hasBetterVoice {
                             Button("Show me") { showVoiceGuide = true }
                                 .font(.ui(.subheadline, .semibold))
                                 .padding(.horizontal, 14)
@@ -63,7 +64,7 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     SectionTitle("Where should we start?")
-                    Text("Sets which texts are suggested first. Change it any time.")
+                    Text("Sets which texts you see first. Change it any time.")
                         .font(.ui(.subheadline))
                         .foregroundStyle(Theme.secondary)
                 }
@@ -85,6 +86,7 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.background)
+        .onVoicesChange(language: model.language) { hasBetterVoice = SpeechPlayer.hasEnhancedVoice(for: model.language) }
         .sheet(isPresented: $showVoiceGuide) { VoiceGuideView(language: model.language).appType() }
     }
 

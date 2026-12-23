@@ -4,13 +4,16 @@ import UserNotifications
 
 /// Settings (HANDOFF.md 3.8).
 struct SettingsView: View {
+    /// As a tab's first page, which draws its own title.
+    var isTab = false
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @State private var iCloudStatus = "Checking…"
 
     var body: some View {
         @Bindable var prefs = prefs
-        PlainList {
+        let list = PlainList {
+            if isTab { PageTitle("Settings").listRowSeparator(.hidden) }
             if model.languages.count > 1 {
                 LabeledSection("Language") {
                     Picker("Learning", selection: Binding(get: { model.language }, set: { model.activate($0) })) {
@@ -65,10 +68,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("Settings")
         .task { await checkICloud() }
         .onChange(of: prefs.reminderEnabled) { _, on in Task { await Reminder.update(enabled: on, minutes: prefs.reminderMinutes) } }
         .onChange(of: prefs.reminderMinutes) { _, m in Task { await Reminder.update(enabled: prefs.reminderEnabled, minutes: m) } }
+        if isTab { list.ownTitle(Text("Settings")) } else { list.navigationTitle("Settings") }
     }
 
     private var reminderTime: Binding<Date> {

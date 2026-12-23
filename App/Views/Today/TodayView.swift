@@ -5,6 +5,8 @@ import PracticeKit
 
 /// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing, then one card of new texts.
 struct TodayView: View {
+    /// Where no sidebar lists Settings.
+    let showsSettings: Bool
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
@@ -75,15 +77,17 @@ struct TodayView: View {
                     .foregroundStyle(Theme.secondary)
             }
             Spacer(minLength: 12)
-            NavigationLink(value: Route.settings) {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+            if showsSettings {
+                NavigationLink(value: Route.settings) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("today.settings")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Settings")
-            .accessibilityIdentifier("today.settings")
         }
     }
 

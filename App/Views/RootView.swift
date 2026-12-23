@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Today, Texts, Remember and Look up (HANDOFF.md 2.1): tabs on the iPhone; on the iPad and the Mac a sidebar
-/// that also lists the collections.
+/// that also lists Settings and the collections.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -10,10 +10,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    private var showsCollections: Bool { sizeClass == .regular }
+    private var hasSidebar: Bool { sizeClass == .regular }
     @State private var isLandscape = false
     #else
-    private let showsCollections = true
+    private let hasSidebar = true
     #endif
     @State private var showOnboarding = false
     /// Each tab's navigation stack.
@@ -27,11 +27,23 @@ struct RootView: View {
         return RememberStore(context: context, prefs: prefs, content: model.content).queue(now: .now).count
     }
 
+    #if os(macOS)
+    /// The system's gray for a badge is too pale in the Mac's sidebar. On the highlight, where ink can't be read,
+    /// the badge has the color the entry's name gets.
+    private var dueBadge: Text? {
+        guard dueCount > 0 else { return nil }
+        let count = Text("\(dueCount)")
+        return model.selectedTab == .remember ? count.foregroundStyle(.primary) : count.foregroundStyle(Theme.ink)
+    }
+    #else
+    private var dueBadge: Int { dueCount }
+    #endif
+
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
             Tab("Today", systemImage: "sun.max", value: AppTab.today) {
-                stack(.today) { TodayView() }
+                stack(.today) { TodayView(showsSettings: !hasSidebar) }
             }
             Tab("Texts", systemImage: "book", value: AppTab.texts) {
                 stack(.texts) { TextsView() }
@@ -39,12 +51,15 @@ struct RootView: View {
             Tab("Remember", systemImage: "rectangle.on.rectangle", value: AppTab.remember) {
                 stack(.remember) { RememberView() }
             }
-            .badge(dueCount)
+            .badge(dueBadge)
             Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: lookUpRole) {
                 LookUpTab(path: path(.lookUp))
             }
-            if showsCollections {
-                TabSection("Collections") {
+            if hasSidebar {
+                Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                    stack(.settings) { SettingsView(isTab: true) }
+                }
+                TabSection {
                     ForEach(model.library.shelves(read: [])) { shelf in
                         Tab(value: AppTab.collection(shelf.id)) {
                             stack(.collection(shelf.id)) { CollectionView(packID: shelf.id) }
@@ -56,6 +71,9 @@ struct RootView: View {
                             }
                         }
                     }
+                } header: {
+                    // A heading is never on the highlight, and the system's gray for one is too pale on the Mac.
+                    Text("Collections").foregroundStyle(Theme.ink)
                 }
                 .defaultVisibility(.hidden, for: .tabBar)
             }
@@ -75,11 +93,22 @@ struct RootView: View {
         // The bar's own background is white, and only as wide as what scrolls under it.
         .toolbarBackground(Theme.background, for: .windowToolbar)
         #endif
+        #if os(macOS)
+        // The sidebar keeps the system's text color, which is made to be read on its highlight. The highlight has
+        // the accent color, so ink text can't be. Each page sets the ink for itself (`pageContainer`).
+        .font(.ui(.body))
+        #else
         .appType()
+        #endif
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
-        .onChange(of: showsCollections) { _, shown in
-            // A window made narrow loses the sidebar's collections.
-            if !shown, case .collection = model.selectedTab { model.selectedTab = .texts }
+        .onChange(of: hasSidebar) { _, shown in
+            // A window made narrow loses what only the sidebar lists.
+            guard !shown else { return }
+            switch model.selectedTab {
+            case .collection: model.selectedTab = .texts
+            case .settings: model.selectedTab = .today
+            default: break
+            }
         }
         .onChange(of: model.language) {
             // The other language has its own collections.
@@ -112,12 +141,17 @@ struct RootView: View {
     }
 
     /// Look up is apart from the other tabs. Since iOS 27 a search tab is only with the system's search field,
-    /// which this page doesn't use, so there it's the prominent tab instead.
-    private var lookUpRole: TabRole {
-        #if os(iOS) && compiler(>=6.4)
+    /// which this page doesn't use, so there it's the prominent tab instead. The Mac's sidebar would list a search tab
+    /// last, after Settings.
+    private var lookUpRole: TabRole? {
+        #if os(macOS)
+        return nil
+        #else
+        #if compiler(>=6.4)
         if #available(iOS 27, *), sizeClass == .compact { return .prominent }
         #endif
         return .search
+        #endif
     }
 
     /// A tab's pages, over its first one.
@@ -143,6 +177,9 @@ struct RootView: View {
     #if DEBUG
     /// The screenshot UI test opens screens directly (UITestLaunch).
     private func openFromLaunchArguments() async {
+        #if os(macOS)
+        if UITestLaunch.dark { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        #endif
         if UITestLaunch.seed {
             let store = RememberStore(context: context, prefs: prefs, content: model.content)
             UITestLaunch.seedRemember(store, model: model)
@@ -190,12 +227,12 @@ extension View {
     }
 
     /// The page's color under the whole stack: where a page is beside another column, such as help, its own
-    /// background stops below the bar.
+    /// background stops below the bar. On the Mac, the type and ink, which the sidebar doesn't share.
     private func pageContainer() -> some View {
         #if os(iOS)
         containerBackground(Theme.background, for: .navigation)
         #else
-        self
+        appType()
         #endif
     }
 }
@@ -210,7 +247,7 @@ struct RouteView: View {
         case .listen(let id): PlayerView(textID: id)
         case .practice(let id): PractiseView(textID: id)
         case .talk(let id): TalkView(textID: id)
-        case .collection(let id): CollectionView(packID: id)
+        case .collection(let id, let allLevels): CollectionView(packID: id, allLevels: allLevels)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
         case .verbIndex: VerbIndexView()

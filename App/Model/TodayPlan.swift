@@ -31,7 +31,7 @@ import SyncLogic
                                    known: known.fractions[text.id] ?? 0, isRead: own?.finishedAt != nil,
                                    begunAt: hasBegun ? own?.updatedAt : nil, lastRead: lastReads[text.id] ?? own?.finishedAt)
         }
-        lesson = LessonPicker.pick(candidates, level: Level(rawValue: model.prefs.level) ?? .a1)
+        lesson = LessonPicker.pick(candidates, level: model.prefs.learnerLevel)
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
         newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)

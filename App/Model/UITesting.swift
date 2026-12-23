@@ -7,13 +7,14 @@ import PracticeKit
 /// Launch arguments the screenshot UI test (`make screenshots`) uses to open a screen directly,
 /// instead of tapping its way there. Debug builds only.
 ///
-/// - `-uiTab texts`: the tab to show (today, texts, remember, lookUp).
+/// - `-uiTab texts`: the tab to show (today, texts, remember, lookUp, and settings on the iPad).
 /// - `-uiRoute entry:it:andare:v`: a screen to push on it (see `route(_:)`).
 /// - `-uiQuery canti`: a search to type into Look up's field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
 /// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
 ///   drills of texts read a week ago, so Today has something to review and Look up something to revisit.
 /// - `-uiReview`: open the Remember review.
+/// - `-uiDark`: the Mac app in dark, whatever the system's appearance. The Simulator has its own switch.
 /// - `-uiTalk`: Talk runs on a scripted stand-in for the cloud model, on any device.
 enum UITestLaunch {
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -29,6 +30,7 @@ enum UITestLaunch {
         case "texts": .texts
         case "remember": .remember
         case "lookUp": .lookUp
+        case "settings": .settings
         default: nil
         }
     }
@@ -37,6 +39,7 @@ enum UITestLaunch {
     static var query: String? { value("uiQuery") }
     static var seed: Bool { arguments.contains("-uiSeed") }
     static var review: Bool { arguments.contains("-uiReview") }
+    static var dark: Bool { arguments.contains("-uiDark") }
     static var talk: Bool { arguments.contains("-uiTalk") }
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",

@@ -141,7 +141,16 @@ struct LanguageContent {
     /// What Today puts forward from the library, besides its lesson.
     func todayCard(opened: Set<String>, lesson: String?, on date: Date = .now) -> TodayCard? {
         library.todayCard(on: date, news: PackNews(baseline: prefs.packBaseline(for: language) ?? [:]), opened: opened,
-                          lesson: lesson, level: Level(rawValue: prefs.level) ?? .a1)
+                          lesson: lesson, level: prefs.learnerLevel)
+    }
+
+    /// The level Texts or a collection shows of these texts, nil for all of them.
+    func shownLevel(among texts: [PackText]) -> Level? {
+        prefs.levelChoice.level(among: texts)
+    }
+
+    func showLevel(_ level: Level?) {
+        prefs.levelChoice.choose(level)
     }
 
     /// Every pack release, newest first, for What's new.
@@ -210,6 +219,8 @@ struct PackRelease: Identifiable {
 
 enum AppTab: Hashable {
     case today, texts, remember, lookUp
+    /// Only beside a sidebar: on the iPhone, Today has a button for Settings.
+    case settings
     /// A collection in the sidebar, by pack ID.
     case collection(String)
 }
@@ -224,8 +235,8 @@ enum Route: Hashable {
     case practice(String)
     /// The conversations about a text.
     case talk(String)
-    /// A collection, by its pack's ID.
-    case collection(String)
+    /// A collection, by its pack's ID, at the level shown in Texts or with every level.
+    case collection(String, allLevels: Bool)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
     case verbIndex
