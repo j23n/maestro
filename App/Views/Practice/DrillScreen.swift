@@ -240,6 +240,7 @@ struct DrillScreen: View {
     private var answerField: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Type in \(TargetLanguage.current.name)", text: $typed)
+                .textFieldStyle(.plain)
                 .font(.reading(.title3))
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -434,6 +435,7 @@ struct DrillScreen: View {
                             let isWrong = wrongCells.contains(cell.p)
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
+                                .textFieldStyle(.plain)
                                 .font(.reading(.title3))
                                 .autocorrectionDisabled()
                                 #if os(iOS)
@@ -527,6 +529,8 @@ struct DrillScreen: View {
                     Button(drill.format == .roleplay ? "Show the conversation" : "Show answer", action: reveal)
                         .accessibilityIdentifier("practice.showAnswer")
                 }
+                .font(.ui(.subheadline, .semibold))
+                .buttonStyle(.plain)
                 .frame(minHeight: 44)
             }
         }

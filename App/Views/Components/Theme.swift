@@ -161,9 +161,25 @@ extension View {
     func plainPage() -> some View {
         listStyle(.plain)
             .scrollContentBackground(.hidden)
+            #if os(macOS)
+            .modifier(ListColumn())
+            #endif
             .background(Theme.background)
     }
 }
+
+#if os(macOS)
+/// The Mac's lists have hardly any margin, and rows as wide as the window. This keeps them in a column.
+private struct ListColumn: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.horizontal, max(8, (width - 760) / 2))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+#endif
 
 /// A list section under its title.
 struct LabeledSection<Content: View>: View {
@@ -251,5 +267,7 @@ struct EmptyState: View {
 
     var body: some View {
         ContentUnavailableView(title, systemImage: systemImage, description: Text(message))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.background)
     }
 }

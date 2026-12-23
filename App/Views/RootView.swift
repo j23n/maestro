@@ -60,6 +60,12 @@ struct RootView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        #if os(macOS)
+        // Keeps the sidebar wide enough for the collections' names, which its own minimum cuts off.
+        .tabViewSidebarBottomBar { Color.clear.frame(minWidth: 200, maxHeight: 0) }
+        // The bar's own background is white, and only as wide as what scrolls under it.
+        .toolbarBackground(Theme.background, for: .windowToolbar)
+        #endif
         .appType()
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
         .onChange(of: showsCollections) { _, shown in

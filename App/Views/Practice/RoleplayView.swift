@@ -162,6 +162,7 @@ struct RoleplayView: View {
             }
             HStack(spacing: 8) {
                 TextField("Or type your reply", text: $typed)
+                    .textFieldStyle(.plain)
                     .font(.reading(.body))
                     .autocorrectionDisabled()
                     .focused($fieldFocused)
@@ -192,6 +193,8 @@ struct RoleplayView: View {
                 state.reveal()
                 typed = ""
             }
+            .font(.ui(.subheadline, .semibold))
+            .buttonStyle(.plain)
             .frame(minHeight: 44)
             .accessibilityIdentifier("roleplay.showLine")
         }

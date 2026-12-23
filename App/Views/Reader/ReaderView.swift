@@ -64,6 +64,7 @@ struct ReaderView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         }
         .accessibilityIdentifier("reader")
+        .background(Theme.background)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
         .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: ScrollReading.self) { geo in

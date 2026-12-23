@@ -181,8 +181,13 @@ struct PlayerView: View {
                         Text("1×").tag(1.0)
                     }
                 } label: {
-                    Label(String(format: "%.1f×", prefs.speechRate), systemImage: "speedometer")
+                    Label(String(format: "%.1f×", prefs.speechRate), systemImage: "speedometer").frame(minHeight: 44)
                 }
+                #if os(macOS)
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .fixedSize()
+                #endif
                 Spacer()
                 Button {
                     showsText.toggle()
@@ -194,13 +199,25 @@ struct PlayerView: View {
                 .accessibilityIdentifier("listen.showText")
                 Spacer()
                 Toggle(isOn: Binding(get: { speech.repeatEach }, set: { speech.repeatEach = $0 })) {
-                    Label("Repeat each sentence", systemImage: "repeat.1").labelStyle(.iconOnly).frame(minHeight: 44)
+                    Label("Repeat each sentence", systemImage: "repeat.1").labelStyle(.iconOnly)
                 }
-                .toggleStyle(.button)
+                .toggleStyle(RoundToggleStyle())
             }
             .font(.ui(.subheadline))
         }
         .padding()
+        .frame(maxWidth: 720)
+        .frame(maxWidth: .infinity)
         .background(Theme.background)
+    }
+}
+
+/// A toggle as a round button, filled while it's on.
+private struct RoundToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: { configuration.label }
+            .buttonStyle(RoundButtonStyle(isFilled: configuration.isOn))
+            .accessibilityAddTraits(.isToggle)
+            .accessibilityValue(configuration.isOn ? "On" : "Off")
     }
 }

@@ -36,6 +36,10 @@ struct LookUpTab: View {
         } else {
             EmptyState(title: "Nothing open", message: "Look up a word, or pick something to browse.",
                        systemImage: "magnifyingglass")
+                #if os(macOS)
+                // The window's title, which is the app's name without one.
+                .navigationTitle("Look up")
+                #endif
         }
     }
 
