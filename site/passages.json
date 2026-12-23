@@ -144,6 +144,33 @@
           {"word": "Bauernhof", "after": ".", "meaning": "farm", "form": "der Bauernhof, noun, plural die Bauernhöfe", "card": "word"}
         ]
       ]
+    },
+    {
+      "text": "ostern-07",
+      "opens": "weiß",
+      "paragraphs": [
+        [
+          {"word": "Heute", "meaning": "today", "form": "heute, adverb", "card": "word"},
+          {"word": "weiß", "meaning": "knows", "form": "wissen, Präsens, er/sie/es", "note": "Wissen is irregular: ich weiß, er weiß, without a -t at the end.", "card": "verb"},
+          {"word": "in", "meaning": "in", "form": "in, preposition", "card": "word"},
+          {"word": "Deutschland", "meaning": "Germany", "form": "Deutschland, noun, usually without an article", "card": "word"},
+          {"word": "jedes", "meaning": "every", "form": "jeder, neuter singular", "note": "It matches das Kind.", "card": "word"},
+          {"word": "Kind", "after": ",", "meaning": "child", "form": "das Kind, noun, plural die Kinder", "card": "word"},
+          {"word": "wer", "meaning": "who", "form": "wer, pronoun", "note": "A question inside a sentence sends the verb to the end: wer die Ostereier bringt.", "card": "word"},
+          {"word": "die", "meaning": "the", "form": "die, article, plural", "card": "word"},
+          {"word": "Ostereier", "meaning": "Easter eggs", "form": "das Osterei, noun, plural die Ostereier", "note": "Two words in one: Ostern and Eier.", "card": "word"},
+          {"word": "bringt", "after": ":", "meaning": "brings", "form": "bringen, Präsens, er/sie/es", "card": "verb"},
+          {"word": "der", "meaning": "the", "form": "der, article", "card": "word"},
+          {"word": "Osterhase", "after": ".", "meaning": "Easter bunny", "form": "der Osterhase, noun", "note": "Der Hase is a hare.", "card": "word"}
+        ],
+        [
+          {"word": "Das", "meaning": "that", "form": "das, pronoun", "note": "Here das means the whole sentence before it.", "card": "word"},
+          {"word": "war", "meaning": "was", "form": "sein, Präteritum, er/sie/es", "card": "verb"},
+          {"word": "nicht", "meaning": "not", "form": "nicht, adverb", "card": "word"},
+          {"word": "immer", "meaning": "always", "form": "immer, adverb", "note": "Nicht immer means “not always”.", "card": "word"},
+          {"word": "so", "after": ".", "meaning": "like that", "form": "so, adverb", "card": "word"}
+        ]
+      ]
     }
   ]
 }
