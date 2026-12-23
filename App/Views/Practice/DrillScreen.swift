@@ -87,7 +87,7 @@ struct DrillScreen: View {
     /// its rule.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
+            Text(part.title).font(fonts.title).accessibilityAddTraits(.isHeader)
             if let detail, drill.strandKind == .grammar, let topic = drill.lookupTopic(in: model.grammarTopicIDs) {
                 Button { lookUpGrammar(topic) } label: {
                     HStack(spacing: 6) {
@@ -415,16 +415,11 @@ struct DrillScreen: View {
             ForEach(drill.sentences ?? [], id: \.self) { sid in
                 if let s = text.sentence(sid) {
                     FlowLayout(spacing: 2) {
-                        ForEach(Array(s.tokens.enumerated()), id: \.offset) { n, token in
-                            let target = DrillTarget(s: sid, t: n)
-                            if token.isWord {
-                                FindToken(title: token.t, look: findLook(target, targets: targets)) {
-                                    if picked.contains(target) { picked.remove(target) } else { picked.insert(target) }
-                                    clearHint()
+                        ForEach(s.unbrokenRuns, id: \.self) { run in
+                            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                                ForEach(run, id: \.self) { n in
+                                    findToken(s.tokens[n], DrillTarget(s: sid, t: n), targets: targets)
                                 }
-                                .disabled(feedback.isDone)
-                            } else {
-                                Text(token.t).font(fonts.answer).padding(.vertical, 8)
                             }
                         }
                     }
@@ -432,6 +427,18 @@ struct DrillScreen: View {
                 }
             }
             Text("\(picked.count) picked").font(fonts.label()).foregroundStyle(Theme.secondary)
+        }
+    }
+
+    @ViewBuilder private func findToken(_ token: Token, _ target: DrillTarget, targets: Set<DrillTarget>) -> some View {
+        if token.isWord {
+            FindToken(title: token.t, look: findLook(target, targets: targets)) {
+                if picked.contains(target) { picked.remove(target) } else { picked.insert(target) }
+                clearHint()
+            }
+            .disabled(feedback.isDone)
+        } else {
+            Text(token.t).font(fonts.answer)
         }
     }
 

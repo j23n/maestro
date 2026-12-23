@@ -34,6 +34,9 @@ extension Font {
         return display(size: size, relativeTo: style)
     }
 
+    /// A title's font at a size that already follows the system's text size.
+    static func display(fixedSize: CGFloat) -> Font { custom("YoungSerif-Regular", fixedSize: fixedSize) }
+
     static func display(size: CGFloat, relativeTo style: TextStyle) -> Font {
         custom("YoungSerif-Regular", size: size, relativeTo: style)
     }

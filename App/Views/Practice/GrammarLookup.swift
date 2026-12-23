@@ -113,6 +113,9 @@ private struct GrammarSheet: View {
             #if os(iOS)
             .containerBackground(Theme.background, for: .navigation)
             .toolbarVisibility(.hidden, for: .navigationBar)
+            #else
+            // The page has its title, and the sheet's own bar would repeat it.
+            .toolbar(removing: .title)
             #endif
     }
 }
