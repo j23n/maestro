@@ -66,6 +66,15 @@ def test_compound_tense_drills_come_from_the_text(db, tmp_path):
     assert drills.validate(text, ds) == []
 
 
+@pytest.mark.parametrize("pronoun, person, reflexive", [
+    ("Mi", "1s", True), ("si", "3p", True), ("s'", "3s", True), ("Ci", "1p", True),
+    ("Ci", "3s", False), ("mi", "3s", False), ("non", "1s", False),
+])
+def test_only_a_pronoun_of_the_same_person_is_reflexive(pronoun, person, reflexive):
+    # "Ci è andato" takes essere because of andare, not because of ci.
+    assert drills.is_reflexive([{"t": pronoun}, {"t": "è"}], 1, person) is reflexive
+
+
 def test_agreement_offers_every_ending(db, tmp_path):
     text = built(db, tmp_path)
     s2 = text["blocks"][0]["sentences"][1]
