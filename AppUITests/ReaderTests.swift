@@ -64,7 +64,9 @@ final class ReaderTests: XCTestCase {
         XCTAssertTrue(help.buttons["Play eravamo"].waitForExistence(timeout: 10), "Help didn't open")
         XCTAssertEqual(second.frame.minX, neighbor.minX, accuracy: 1, "Help moved the text sideways")
         XCTAssertEqual(second.frame.minY, neighbor.minY, accuracy: 1, "Help moved the text up or down")
-        XCTAssertFalse(help.frame.intersects(word), "Help covers its word")
+        // A link's frame takes in the line spacing below its letters, about a quarter of its height, where the card may start.
+        let letters = CGRect(x: word.minX, y: word.minY, width: word.width, height: word.height * 0.7)
+        XCTAssertFalse(help.frame.intersects(letters), "Help at \(help.frame) covers its word at \(word)")
         XCTAssertLessThan(help.frame.minY - word.maxY, 60, "Help isn't beside its word")
 
         second.tap()
