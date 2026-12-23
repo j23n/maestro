@@ -35,6 +35,15 @@ public struct TextExample: Sendable, Hashable, Identifiable {
     }
 }
 
+/// A verb of a text, with a sentence that uses it.
+public struct VerbInText: Sendable, Hashable, Identifiable {
+    public let lemmaID: String
+    public let form: String
+    public let example: TextExample
+
+    public var id: String { lemmaID }
+}
+
 /// What the reference pages find in the learner's texts (HANDOFF.md 3.3).
 extension ReadingText {
     /// The sentences that use a grammar topic: words and units tagged with it, and verbs in the forms it
@@ -52,6 +61,24 @@ extension ReadingText {
             let ranges = sentence.ranges(ofLemma: lemmaID, form: form)
             return ranges.isEmpty ? nil : example(sentence, ranges)
         }
+    }
+
+    /// The text's verbs, each once with the use most worth a look: a form of `tenses` (`ind.impf`), then any other
+    /// tense but the present, then the rest. The verbs are in that order too, then in the text's.
+    public func verbExamples(tenses: Set<String>) -> [VerbInText] {
+        var found: [String: (rank: Int, verb: VerbInText)] = [:]
+        var order: [String] = []
+        for sentence in sentences {
+            for use in sentence.verbUses {
+                guard let tag = FormTag(use.form) else { continue }
+                let rank = if tenses.contains(tag.tenseKey) { 0 } else if tag.mood.isFinite && tag.tenseKey != "ind.pres" { 1 } else { 2 }
+                if found[use.lemmaID] == nil { order.append(use.lemmaID) }
+                if let best = found[use.lemmaID], best.rank <= rank { continue }
+                found[use.lemmaID] = (rank, VerbInText(lemmaID: use.lemmaID, form: use.form, example: example(sentence, use.ranges)))
+            }
+        }
+        let verbs = order.compactMap { found[$0] }
+        return (0...2).flatMap { rank in verbs.filter { $0.rank == rank }.map(\.verb) }
     }
 
     /// The sentences in which someone does this, such as ordering.
@@ -82,6 +109,23 @@ extension ReadingText {
 }
 
 extension Sentence {
+    /// The verbs in it, in order: one use for a compound tense, which leaves out its auxiliary.
+    var verbUses: [(lemmaID: String, form: String, ranges: [UTF16Range])] {
+        var found: [(start: Int, use: (lemmaID: String, form: String, ranges: [UTF16Range]))] = []
+        var inUnit = Set<Int>()
+        for unit in units ?? [] {
+            guard let form = unit.form else { continue }
+            let members = unit.tokens.filter(tokens.indices.contains).sorted()
+            inUnit.formUnion(members)
+            guard let first = members.first, let lemmaID = unit.lemmaID else { continue }
+            found.append((first, (lemmaID, form, members.map { tokens[$0].r })))
+        }
+        for (i, token) in tokens.enumerated() where !inUnit.contains(i) {
+            if let form = token.form, let lemmaID = token.lemmaID { found.append((i, (lemmaID, form, [token.r]))) }
+        }
+        return found.sorted { $0.start < $1.start }.map(\.use)
+    }
+
     /// The words that use a grammar topic, in order.
     func ranges(ofTopic topic: String, forms: Set<String>) -> [UTF16Range] {
         var found = Set<Int>()

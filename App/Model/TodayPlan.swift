@@ -10,13 +10,13 @@ import SyncLogic
     let lesson: NextLesson?
     /// How far the learner is in the lesson, 0 to 1, for a text left unfinished.
     let position: Double
-    let dueCards: Int
+    /// What Remember's review holds.
+    let remember: ReviewCount
     let comprehension: ComprehensionReview.Due?
-    let grammar: GrammarReview.Due?
     let newTexts: TodayCard?
     let hasRead: Bool
 
-    var isNothingDue: Bool { dueCards == 0 && comprehension == nil && grammar == nil }
+    var isNothingDue: Bool { remember.total == 0 && comprehension == nil }
 
     init(model: AppModel, store: RememberStore, now: Date = .now) {
         let progress = store.progressByText()
@@ -35,9 +35,8 @@ import SyncLogic
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
         newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
-        dueCards = store.queue(now: now).count
+        remember = store.reviewCount(now: now) { model.text($0) }
         comprehension = store.comprehensionDue(now: now) { model.text($0) }
-        grammar = store.grammarDue(language: model.language, now: now) { model.text($0) }
     }
 }
 
@@ -58,6 +57,24 @@ extension RememberStore {
         return Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
     }
 
+    /// The active language's texts the learner opened last, for Look up: the latest of moving in the text and
+    /// finishing one of its steps. Answering its questions from Today isn't opening it. `isAvailable` leaves out
+    /// those that are gone.
+    func recentTexts(limit: Int, isAvailable: (String) -> Bool) -> [RecentText] {
+        let code = prefs.language.rawValue, read = TextStep.read.rawValue
+        let logs = ((try? context.fetch(FetchDescriptor<StepLog>(predicate: #Predicate { $0.language == code }))) ?? [])
+            .filter { !$0.skipped }
+        let lastSteps = Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
+        let lastReads = Dictionary(logs.filter { $0.step == read }.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
+        let opened = progressByText().values
+            .filter { ($0.finishedAt != nil || $0.position > TextProgress.begun) && isAvailable($0.textID) }
+            .map { text in
+                OpenedText(id: text.textID, openedAt: max(text.updatedAt, lastSteps[text.textID] ?? text.updatedAt),
+                           readAt: text.finishedAt.map { max($0, lastReads[text.textID] ?? $0) })
+            }
+        return RecentTexts.list(opened, limit: limit)
+    }
+
     /// The text whose questions are due the longest, with the ones to ask.
     func comprehensionDue(now: Date = .now, text: (String) -> ReadingText?) -> ComprehensionReview.Due? {
         let read = progressByText().values.compactMap { progress -> ReadText? in
@@ -66,12 +83,5 @@ extension RememberStore {
                             answered: MergeRules.decodeAnswers(progress.answersJSON).mapValues(\.at))
         }
         return ComprehensionReview.due(read.sorted { ($0.finishedAt, $0.id) < ($1.finishedAt, $1.id) }, now: now)
-    }
-
-    /// The drills on the grammar topic missed last.
-    func grammarDue(language: Language, now: Date = .now, text: (String) -> ReadingText?) -> GrammarReview.Due? {
-        GrammarReview.due(drillRecords(language: language), now: now) { record in
-            text(record.textID)?.practice.first { $0.stableKey == record.drillKey }
-        }
     }
 }

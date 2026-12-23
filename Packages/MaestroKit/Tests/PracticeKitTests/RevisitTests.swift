@@ -30,7 +30,17 @@ import PackKit
           {"id": "d5", "key": "word", "kind": "gap", "recipe": "word", "topic": "words", "sentence": "s2", "prompt": "",
            "strand": "words", "r": [9, 3]},
           {"id": "d6", "key": "roleplay", "kind": "roleplay", "recipe": "roleplay", "topic": "functions", "sentence": "s2",
-           "prompt": "", "strand": "say"}
+           "prompt": "", "strand": "say"},
+          {"id": "d7", "key": "tense", "kind": "find", "recipe": "find-forms", "topic": "imperfetto", "sentence": "s2",
+           "prompt": "", "strand": "verbs", "targets": [{"s": "s2", "t": 0}]},
+          {"id": "d8", "key": "cloze", "kind": "choice", "recipe": "form", "topic": "prep", "sentence": "s2", "prompt": "",
+           "strand": "grammar", "r": [9, 3], "before": "Andavamo ", "after": ".", "answers": ["via"]},
+          {"id": "d9", "key": "order", "kind": "build", "recipe": "order", "topic": "word-order", "sentence": "s2",
+           "prompt": "", "strand": "grammar", "translation": "We were leaving."},
+          {"id": "d10", "key": "new", "kind": "hologram", "recipe": "new", "topic": "new", "sentence": "s2", "prompt": "",
+           "strand": "grammar"},
+          {"id": "d11", "key": "pick", "kind": "choice", "recipe": "function-pick", "topic": "functions", "sentence": "s1",
+           "prompt": "", "strand": "say", "function": "offer", "answers": ["Offering help"]}
          ]}
         """
         var out: [String: ReadingText] = [:]
@@ -54,8 +64,50 @@ import PackKit
         #expect(found.map(\.page) == [.function("order"), .verb(lemmaID: "it:andare:v", tense: "ind.impf"), .grammar("imperfetto")])
         #expect(found[0].lineBefore?.speaker == "Barista" && found[0].example.ranges.isEmpty)
         #expect(found[1].formTag == "ind.impf.1p" && found[1].outcome == .shown)
+        #expect(found[2].drill.key == "gap" && found[2].textID == "a")
         #expect(found[2].example.ranges == [UTF16Range(start: 0, length: 8)] && found[2].example.textTitle == "Al bar")
         #expect(found[2].formTag == nil && found[2].lineBefore == nil)
+    }
+
+    @Test func findingATensesVerbsIsAboutTheTense() {
+        #expect(items([record("tense", .shown)]).map(\.page) == [.grammar("imperfetto")])
+    }
+
+    @Test func theCueKeepsTheAnswerBack() {
+        func cue(_ key: String) -> RevisitItem.Cue? { items([record(key, .shown)]).first?.cue }
+        #expect(cue("cloze") == .gap(before: "Andavamo ", after: "."))
+        #expect(cue("verb") == .sentence(marked: UTF16Range(start: 0, length: 8)))
+        #expect(cue("find") == .sentence(marked: nil))
+        #expect(cue("order") == .english("We were leaving."))
+        #expect(cue("say") == texts["a"].map { .line($0.blocks[0]) })
+        #expect(cue("pick") == .sentence(marked: nil))
+        let pick = items([record("pick", .shown)]).first
+        #expect(pick?.isAnswer("Offering help") == true && pick?.isAnswer("Ordering") == false)
+    }
+
+    @Test func aDrillComesBackTheNextDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let missed = try #require(items([record("gap", .shown)]).first)     // At 13:46.
+        #expect(!missed.isDue(now: t0.addingTimeInterval(10 * hour), calendar: calendar))
+        #expect(missed.isDue(now: t0.addingTimeInterval(11 * hour), calendar: calendar))
+        let new = try #require(items([record("new", .shown)]).first)
+        #expect(!new.isDue(now: t0.addingTimeInterval(48 * hour), calendar: calendar), "a format from a newer app")
+    }
+
+    @Test func whatWasReviewedTodayIsListed() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func reviewed(_ records: [DrillRecord]) -> [ReviewedItem] {
+            RevisitList.reviewed(records, dismissed: [:], now: t0.addingTimeInterval(24 * hour), calendar: calendar) { texts[$0] }
+        }
+        let misses = [record("gap", .afterHint), record("verb", .shown), record("say", .shown)]
+        #expect(reviewed(misses).isEmpty)
+        let found = reviewed(misses + [record("gap", .firstTry, after: 23), record("verb", .afterHint, after: 23.5)])
+        #expect(found.map(\.item.drill.key) == ["verb", "gap"])
+        #expect(found.map(\.gotIt) == [false, true])
+        // Missed for the first time today, it wasn't due.
+        #expect(reviewed([record("gap", .shown, after: 23), record("gap", .firstTry, after: 23.5)]).isEmpty)
     }
 
     @Test func aFirstTryAloneListsNothing() {

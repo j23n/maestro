@@ -12,7 +12,8 @@ import PracticeKit
 /// - `-uiQuery canti`: a search to type into Look up's field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
 /// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
-///   drills of texts read a week ago, so Today has something to review and Look up something to revisit.
+///   drills of texts read a week ago, so Remember has something from practice and Today questions.
+/// - `-uiSeedPractice`: only the drills of `-uiSeed`, so the review starts with them.
 /// - `-uiReview`: open the Remember review.
 /// - `-uiDark`: the Mac app in dark, whatever the system's appearance. The Simulator has its own switch.
 /// - `-uiTalk`: Talk runs on a scripted stand-in for the cloud model, on any device.
@@ -38,13 +39,14 @@ enum UITestLaunch {
     static var route: Route? { value("uiRoute").flatMap(route) }
     static var query: String? { value("uiQuery") }
     static var seed: Bool { arguments.contains("-uiSeed") }
+    static var seedPractice: Bool { seed || arguments.contains("-uiSeedPractice") }
     static var review: Bool { arguments.contains("-uiReview") }
     static var dark: Bool { arguments.contains("-uiDark") }
     static var talk: Bool { arguments.contains("-uiTalk") }
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
     /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "cards:<kind>",
-    /// "reviewQuestions:<id>", "reviewGrammar", "settings" or "whatsNew".
+    /// "references:<id>", "reviewQuestions:<id>", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -65,7 +67,7 @@ enum UITestLaunch {
         case "phraseIndex": return .phraseIndex
         case "cards": return ItemKind(rawValue: arg).map(Route.cards)
         case "reviewQuestions": return .reviewQuestions(arg)
-        case "reviewGrammar": return .reviewGrammar
+        case "references": return .references(arg)
         case "settings": return .settings
         case "whatsNew": return .whatsNew
         default: return nil

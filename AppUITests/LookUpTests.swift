@@ -1,30 +1,33 @@
 import XCTest
 
-/// The Look up tab (HANDOFF.md 3.3): what needed help is listed, its page explains it with words that open
-/// help, and "Got it" takes it off the list.
+/// The Look up tab (HANDOFF.md 3.3): it opens on what the learner's texts use, answers a search, and its pages'
+/// words open help.
 final class LookUpTests: XCTestCase {
     private let base = ["-uiTesting", "-onboarded", "YES", "-uiTab", "lookUp"]
 
+    /// Beside the column on the iPad, and behind "All from this text" on the iPhone.
     @MainActor
-    func testGotItTakesAnItemOffTheList() {
+    func testATextShowsWhatItUses() {
         let app = XCUIApplication()
         app.launchArguments = base + ["-uiSeed"]
         app.launch()
-        let items = app.buttons.matching(NSPredicate(format: "label CONTAINS 'needed a hint' OR label CONTAINS 'saw the answer'"))
-        XCTAssertTrue(items.firstMatch.waitForExistence(timeout: 30), "Nothing is listed to revisit")
-        let before = items.count
-        items.firstMatch.tap()
-
-        let gotIt = app.buttons["reference.gotIt"].firstMatch
-        XCTAssertTrue(gotIt.waitForExistence(timeout: 10), "The page doesn't show why it's listed")
-        gotIt.tap()
-        XCTAssertTrue(gotIt.waitForNonExistence(timeout: 10), "\"Got it\" left the panel on the page")
-
-        // On the iPad the list is still beside the page.
+        let page = app.scrollViews["textReferences"]
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let all = app.buttons["lookUp.allFromText"]
+            XCTAssertTrue(app.staticTexts["From your texts"].waitForExistence(timeout: 30), "No text is offered")
+            for _ in 0..<3 where !(all.exists && all.isHittable) { app.swipeUp() }
+            all.tap()
+        }
+        XCTAssertTrue(page.waitForExistence(timeout: 30), "What the text uses isn't shown")
+        let row = page.buttons.element(boundBy: 1)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "The text uses nothing")
+        row.tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 10), "A row didn't open its page")
         let back = app.navigationBars.buttons["BackButton"].firstMatch
-        if back.exists { back.tap() }
-        XCTAssertTrue(items.firstMatch.waitForExistence(timeout: 10), "The list didn't come back")
-        XCTAssertEqual(items.count, before - 1, "The item is still listed")
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "The page took the place of the text's, with no way back")
+        XCTAssertTrue(back.isHittable, "Something lies over the Back button")
+        back.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "Back didn't lead to the text again")
     }
 
     @MainActor

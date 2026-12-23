@@ -108,7 +108,7 @@ import SRSKit
         #expect(Preferences.key("level", .de) == "level.de")
     }
 
-    @Test func gotItTakesAPageOffToRevisitUntilTheNextMiss() throws {
+    @Test func gotItTakesAPageOffRememberUntilTheNextMiss() throws {
         let json = """
         {"id": "t", "title": "T", "level": "A2", "collection": "c", "questions": [],
          "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
@@ -157,7 +157,9 @@ import SRSKit
     @Test func questionsAndMissedDrillsComeBack() throws {
         prefs.language = .it
         let json = """
-        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
+        {"id": "t", "title": "T", "level": "A2", "collection": "c",
+         "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
+           {"id": "s1", "r": [0, 10], "text": "Era tardi.", "translation": "It was late.", "tokens": []}]}],
          "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}],
          "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "verb-gap", "topic": "imperfetto", "sentence": "s1",
                      "prompt": "", "strand": "grammar"}]}
@@ -165,7 +167,8 @@ import SRSKit
         let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
         let day: TimeInterval = 24 * 60 * 60
         func questions() -> [String]? { store.comprehensionDue { _ in text }?.questions }
-        func drills() -> [String]? { store.grammarDue(language: .it) { _ in text }?.items.map(\.drill.id) }
+        func due() -> Int { store.reviewCount { _ in text }.practice }
+        func reviewed() -> [Bool] { store.reviewedPractice { _ in text }.map(\.gotIt) }
 
         store.finishReading(textID: "t")
         #expect(questions() == nil)
@@ -176,9 +179,35 @@ import SRSKit
 
         let drill = try #require(text.practice.first)
         store.recordDrill(textID: "t", drill: drill, outcome: .shown, at: .now.addingTimeInterval(-2 * day))
-        #expect(drills() == ["d1"])
+        #expect(due() == 1 && reviewed().isEmpty)
+        store.recordDrill(textID: "t", drill: drill, outcome: .shown)
+        #expect(due() == 0 && reviewed() == [false])
         store.recordDrill(textID: "t", drill: drill, outcome: .firstTry)
-        #expect(drills() == nil)
+        #expect(due() == 0 && reviewed() == [true])
+    }
+
+    @Test func lookUpOffersTheTextsOpenedLast() {
+        prefs.language = .it
+        store.finishReading(textID: "read")
+        store.updateProgress(textID: "reading", position: 0.4)
+        store.updateProgress(textID: "opened", position: 0)
+        store.updateProgress(textID: "gone", position: 0.5)
+        let recent = store.recentTexts(limit: 3) { $0 != "gone" }
+        #expect(recent.map(\.id) == ["reading", "read"])
+        #expect(recent.map(\.line) == ["reading now", "read today"])
+    }
+
+    @Test func answeringAnOlderTextsQuestionsDoesNotOpenIt() {
+        prefs.language = .it
+        store.finishReading(textID: "read")
+        store.updateProgress(textID: "reading", position: 0.4)
+        func recent() -> [String] { store.recentTexts(limit: 3) { _ in true }.map(\.id) }
+        store.recordAnswer(textID: "read", questionID: "q1", choice: 0)
+        #expect(recent() == ["reading", "read"])
+        store.logStep(textID: "read", .words, skipped: true)
+        #expect(recent() == ["reading", "read"])
+        store.logStep(textID: "read", .listen)
+        #expect(recent() == ["read", "reading"])
     }
 
     @Test func closingPractiseLeavesTheReaderItCameFromToo() {

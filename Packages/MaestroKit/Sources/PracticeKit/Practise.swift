@@ -29,6 +29,18 @@ public enum PracticePart: String, Sendable, Hashable, CaseIterable, Identifiable
     }
 }
 
+extension Strand {
+    /// The part that runs the strand's drills.
+    public var part: PracticePart {
+        switch self {
+        case .words: .words
+        case .grammar: .grammar
+        case .verbs: .verbs
+        case .say: .say
+        }
+    }
+}
+
 extension Drill {
     /// The function a Say it drill is about, to show above it; nil when that's the answer, as in "What is she
     /// doing here?".

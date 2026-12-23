@@ -127,7 +127,7 @@ struct LanguageContent {
     func references(in textID: String) -> TextReferences? {
         if let cached = referenceCache[textID] { return cached }
         guard let text = text(textID) else { return nil }
-        let references = TextReferences(text: text, topics: grammarTopics)
+        let references = TextReferences(text: text, topics: grammarTopics, introduces: introduces(textID))
         referenceCache[textID] = references
         return references
     }
@@ -245,12 +245,12 @@ enum Route: Hashable {
     /// Ways to say something, by communicative function ID.
     case phrase(String)
     case phraseIndex
+    /// The grammar, verbs and phrases a text uses, by text ID.
+    case references(String)
     /// The learner's cards of one kind.
     case cards(ItemKind)
     /// The questions due on a text read earlier.
     case reviewQuestions(String)
-    /// The drills due on one grammar topic.
-    case reviewGrammar
     case settings
     case whatsNew
 }

@@ -154,7 +154,9 @@ public enum StepTime {
         minutes(Double((sections.reduce(0) { $0 + $1.drills.count } + questions) * secondsPerDrill) / 60)
     }
 
-    public static func reviewing(cards: Int) -> Int { minutes(Double(cards * secondsPerCard) / 60) }
+    public static func reviewing(cards: Int, drills: Int = 0) -> Int {
+        minutes(Double(cards * secondsPerCard + drills * secondsPerDrill) / 60)
+    }
 
     /// "About a minute", "about 8 minutes" in a sentence.
     public static func phrase(_ minutes: Int) -> String {

@@ -79,7 +79,7 @@ private struct RevisitPanel: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Takes this off To revisit")
+                .accessibilityHint("Takes this off Remember")
                 .accessibilityIdentifier("reference.gotIt")
             }
         }

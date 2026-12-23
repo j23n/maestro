@@ -41,6 +41,25 @@ import LanguageCore
         #expect(text.examples(ofLemma: "it:casa:n").isEmpty)
     }
 
+    @Test func theVerbsWorthALookComeFirst() throws {
+        let json = """
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "questions": [], "blocks": [{"type": "prose", "text": "", "sentences": [
+          {"id": "s1", "r": [0, 14], "text": "Vado e guardo.", "translation": "",
+           "tokens": [{"t": "Vado", "r": [0, 4], "lemmaID": "it:andare:v", "form": "ind.pres.1s"},
+                      {"t": "guardo", "r": [7, 6], "lemmaID": "it:guardare:v", "form": "ind.pres.1s"}]},
+          {"id": "s2", "r": [15, 25], "text": "Siamo andati via. Pioveva.", "translation": "",
+           "tokens": [{"t": "Siamo", "r": [0, 5], "lemmaID": "it:essere:v", "form": "ind.pres.1p"},
+                      {"t": "andati", "r": [6, 6], "lemmaID": "it:andare:v", "form": "part.pass"},
+                      {"t": "Pioveva", "r": [18, 7], "lemmaID": "it:piovere:v", "form": "ind.impf.3s"}],
+           "units": [{"tokens": [0, 1], "surface": "Siamo andati", "lemmaID": "it:andare:v", "form": "ind.pp.1p"}]}]}]}
+        """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        let verbs = text.verbExamples(tenses: ["ind.impf"])
+        #expect(verbs.map(\.lemmaID) == ["it:piovere:v", "it:andare:v", "it:guardare:v"])
+        #expect(verbs.map(\.form) == ["ind.impf.3s", "ind.pp.1p", "ind.pres.1s"])
+        #expect(verbs[1].example.ranges.count == 2 && verbs[1].example.sentence.id == "s2")
+    }
+
     @Test func anAuxiliaryIsNotAPresent() {
         #expect(text.examples(ofTopic: "presente-indicativo", forms: ["ind.pres"]).map(\.sentence.id) == ["s1"])
         let compound = text.examples(ofTopic: "passato-prossimo", forms: ["ind.pp"])

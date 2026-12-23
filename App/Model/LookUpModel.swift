@@ -12,8 +12,10 @@ struct TextReferences {
     let functions: [String: [TextExample]]
     /// For each function, the functions of the lines that answer it.
     let following: [String: [String]]
+    /// Each of its verbs once, those in a form the text introduces first.
+    let verbs: [VerbInText]
 
-    init(text: ReadingText, topics grammarTopics: [GrammarTopicRow]) {
+    init(text: ReadingText, topics grammarTopics: [GrammarTopicRow], introduces: [String]) {
         var topics: [String: [TextExample]] = [:]
         for topic in grammarTopics {
             let found = text.examples(ofTopic: topic.id, forms: topic.forms)
@@ -28,6 +30,7 @@ struct TextReferences {
         }
         self.functions = functions
         self.following = following
+        verbs = text.verbExamples(tenses: grammarTopics.filter { introduces.contains($0.id) }.reduce(into: []) { $0.formUnion($1.forms) })
     }
 }
 
@@ -36,6 +39,28 @@ struct MetTopic: Identifiable {
     let topic: GrammarTopicRow
     let example: TextExample
     var id: String { topic.id }
+}
+
+/// The reference pages one text leads to, each with its own sentence.
+struct TextUses {
+    struct Verb: Identifiable {
+        let lemma: LemmaSummary
+        let use: VerbInText
+        var id: String { lemma.id }
+        var route: Route { .verb(lemmaID: lemma.id, formTag: use.form) }
+    }
+
+    struct Function: Identifiable {
+        let function: PhraseFunction
+        let example: TextExample
+        var id: String { function.id }
+    }
+
+    let topics: [MetTopic]
+    let verbs: [Verb]
+    let functions: [Function]
+
+    var isEmpty: Bool { topics.isEmpty && verbs.isEmpty && functions.isEmpty }
 }
 
 /// What Look up finds in the learner's texts (HANDOFF.md 3.3).
@@ -125,6 +150,17 @@ extension AppModel {
         return read.flatMap { id in
             phraseFunctions.filter { references(in: id)?.functions[$0.id] != nil && seen.insert($0.id).inserted }
         }
+    }
+
+    /// What a text uses, the most worth a look first (HANDOFF.md 3.3).
+    func uses(in textID: String) -> TextUses {
+        let references = references(in: textID)
+        return TextUses(
+            topics: metTopics(read: [textID]),
+            verbs: (references?.verbs ?? []).compactMap { use in content?.lemma(use.lemmaID).map { .init(lemma: $0, use: use) } },
+            functions: phraseFunctions.compactMap { function in
+                references?.functions[function.id]?.first.map { .init(function: function, example: $0) }
+            })
     }
 
     /// The most used irregular verbs, for a learner who hasn't looked any up.

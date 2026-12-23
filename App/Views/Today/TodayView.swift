@@ -17,6 +17,7 @@ struct TodayView: View {
     @Query private var states: [ScheduleState]
     @Query private var steps: [StepLog]
     @Query private var drills: [DrillLog]
+    @Query private var dismissals: [RevisitDismissal]
     @State private var plan: TodayPlan?
     @State private var reviewing = false
     /// Two tiles beside each other on the iPhone, one below the other in the largest text sizes.
@@ -25,7 +26,7 @@ struct TodayView: View {
     /// Changes when one of the records does.
     private var records: [Double] {
         [Double(cards.count), Double(cards.filter(\.isActive).count), Double(steps.count), Double(drills.count),
-         Double(states.count), Double(states.reduce(0) { $0 + $1.logCount }),
+         dismissals.reduce(0) { $0 + $1.at.timeIntervalSinceReferenceDate }, Double(states.count), Double(states.reduce(0) { $0 + $1.logCount }),
          progress.reduce(0) { $0 + $1.updatedAt.timeIntervalSinceReferenceDate }]
     }
 
@@ -55,6 +56,7 @@ struct TodayView: View {
         .ownTitle(Text("Today"))
         .onAppear { update() }
         .onChange(of: records) { update() }
+        .onChange(of: progress.map(\.answersJSON)) { update() }
         .onChange(of: model.language) { update() }
         .onChange(of: prefs.level) { update() }
         // Cards and texts also come due while the app is away.
@@ -99,13 +101,13 @@ struct TodayView: View {
                 SectionTitle("Review")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12, alignment: .topLeading)],
                           alignment: .leading, spacing: 16) {
-                    if plan.dueCards > 0 {
+                    if plan.remember.total > 0 {
                         Button { reviewing = true } label: {
-                            ReviewTile(name: "Vocabulary", line: Text("\(plan.dueCards) \(plan.dueCards == 1 ? "card" : "cards")")) {
+                            ReviewTile(name: "Remember", line: Text(plan.remember.phrase)) {
                                 MaestroTile(size: reviewArtSize)
                             }
                         }
-                        .accessibilityIdentifier("today.vocabulary")
+                        .accessibilityIdentifier("today.remember")
                     }
                     if let due = plan.comprehension, let entry = model.library.entry(for: due.textID) {
                         NavigationLink(value: Route.reviewQuestions(due.textID)) {
@@ -115,16 +117,6 @@ struct TodayView: View {
                             }
                         }
                         .accessibilityIdentifier("today.comprehension")
-                    }
-                    if let due = plan.grammar {
-                        NavigationLink(value: Route.reviewGrammar) {
-                            ReviewTile(name: "Grammar", line: Text(model.grammarTitle(due.topic))) {
-                                if let entry = due.items.first.flatMap({ model.library.entry(for: $0.textID) }) {
-                                    TextArt(entry: entry, size: reviewArtSize, limit: 1)
-                                }
-                            }
-                        }
-                        .accessibilityIdentifier("today.grammar")
                     }
                 }
                 .buttonStyle(.plain)
