@@ -29,6 +29,10 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - **CI** (`.github/workflows/ci.yml`): Linux runs `make ci-linux` on every push. The Mac runs `make ci-macos` with the runner's default Xcode on `main`, by hand, and on pull requests labeled `ci:mac`, which Claude's review adds when the change needs the Mac's build.
 - **TestFlight** (`.github/workflows/testflight.yml`): the owner pushes a `v*` tag on `main`; the tag's version becomes `MARKETING_VERSION` and the build number is the commit count. Agents never push such a tag or run `make archive` or `make testflight`.
 
+## In-app feedback
+
+The app doesn't use FeedbackKit, so apps.md's "In-app feedback (FeedbackKit)" rules, its revision pin included, don't apply here. Add it only when the owner asks. Its reports go to GitHub over the network, so adding it also needs an exception to "Offline first" above, for Debug builds.
+
 ## SwiftData + CloudKit rules (break these and sync breaks)
 
 - No `@Attribute(.unique)`. Deduplicate in the merge pass.
