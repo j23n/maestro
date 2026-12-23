@@ -12,6 +12,7 @@ struct LookUpTab: View {
     @Environment(\.modelContext) private var context
     /// Watched so the page follows reading.
     @Query private var progress: [TextProgress]
+    @Query private var steps: [StepLog]
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var twoColumns: Bool { sizeClass == .regular }
@@ -22,18 +23,18 @@ struct LookUpTab: View {
     private static let recentLimit = 3
 
     private var recent: [RecentText] {
-        _ = progress.map(\.updatedAt)
+        _ = (progress.map(\.updatedAt), steps.count)
         return RememberStore(context: context, prefs: prefs, content: model.content)
             .recentTexts(limit: Self.recentLimit) { model.library.entry(for: $0) != nil }
     }
 
     /// The detail column's page until the learner picks one: what the text being read uses.
-    private var home: [Route] { recent.prefix(1).map { .references($0.id) } }
-    private var shown: [Route] { path.isEmpty ? home : path }
+    private func home(_ recent: [RecentText]) -> [Route] { recent.prefix(1).map { .references($0.id) } }
 
     var body: some View {
         let recent = self.recent
         if twoColumns {
+            let shown = path.isEmpty ? home(recent) : path
             let first = shown.first
             HStack(spacing: 0) {
                 LookUpView(recent: recent, inColumn: true, selected: first)
@@ -82,8 +83,9 @@ struct LookUpTab: View {
     /// reading again.
     private var pushed: Binding<[Route]> {
         Binding(get: { Array(path.dropFirst()) }, set: {
-            let next = Array(shown.prefix(1)) + $0
-            path = next == home ? [] : next
+            let start = home(recent)
+            let next = Array((path.isEmpty ? start : path).prefix(1)) + $0
+            path = next == start ? [] : next
         })
     }
 }
