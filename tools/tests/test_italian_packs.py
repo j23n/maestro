@@ -41,6 +41,9 @@ ENTRIES = [
     entry("andare", "verb", "to go", forms=[("andàto", "participle past", "andato#Italian")],
           head_templates=[{"name": "it-verb", "args": {"1": "e"}}]),
     form_of("andati", "verb", "andato", "participle masculine plural"),
+    entry("svegliare", "verb", "to wake", forms=[("svegliàto", "participle past", "svegliato#Italian")],
+          head_templates=[{"name": "it-verb", "args": {"1": "a"}}]),
+    form_of("svegliata", "verb", "svegliato", "participle feminine singular"),
     entry("guardare", "verb", "to look at, to watch", forms=[
         ("guàrda", IND + "third-person singular", "guarda#Italian"),
         ("guàrda", "imperative second-person singular", "guarda#Italian")]),
@@ -129,6 +132,18 @@ def test_a_capital_or_a_look_alike_does_not_mislead(lex, text, translation, word
     # The dictionary has many a word as a surname too: Certo, Pasqua, Perfetto.
     tokens, _ = link(lex, text, translation)
     assert tokens[word]["lemmaID"] == lemma
+
+
+@pytest.mark.parametrize("text, translation, units", [
+    ("Mi sono svegliata.", "I woke up.", [("sono svegliata", "ind.pp.1s", "fs")]),
+    ("La nonna si è svegliata.", "Grandma woke up.", [("è svegliata", "ind.pp.3s", "fs")]),
+    ("La nonna è svegliata.", "Grandma is woken up.", []),
+    ("Mi è svegliata la nonna.", "Grandma is woken up for me.", []),
+])
+def test_a_reflexive_verb_takes_essere(lex, text, translation, units):
+    # Without its own pronoun, essere with the participle of a verb that takes avere is the passive.
+    assert lex.auxiliary("it:svegliare:v") == "avere"
+    assert [(u["surface"], u["form"], u.get("agree")) for u in link(lex, text, translation)[1]] == units
 
 
 def test_common_words_get_a_plain_meaning(lex):

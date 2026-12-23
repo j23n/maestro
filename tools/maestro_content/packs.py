@@ -624,6 +624,10 @@ def _apply_tag(tok: dict, tag: str, pos: str | None) -> None:
         tok["gn"] = tag
 
 
+# The persons a reflexive pronoun goes with.
+REFLEXIVE = {"mi": ("1s",), "ti": ("2s",), "si": ("3s", "3p"), "ci": ("1p",), "vi": ("2p",)}
+
+
 def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[dict]:
     units: list[dict] = []
     for i, info in enumerate(meta):
@@ -638,12 +642,14 @@ def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[
             j += 1
         if j >= len(tokens) or meta[j]["pos"] != "v" or meta[j]["tag"] != "part.pass":
             continue
-        participle_lemma = meta[j]["lemma"]
-        if headword == "essere" and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
-            continue  # passive, not a compound tense
         person = info["tag"].split(".")[2] if info["tag"].count(".") == 2 else None
         if not person:
             continue
+        participle_lemma = meta[j]["lemma"]
+        # Every reflexive verb takes essere, whatever its plain verb takes: mi sono svegliata, si è rotto.
+        reflexive = i > 0 and person in REFLEXIVE.get(tokens[i - 1]["t"].lower(), ())
+        if headword == "essere" and not reflexive and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
+            continue  # passive, not a compound tense
         tag = f"{COMPOUND[prefix]}.{person}"
         aux_of_verb = lex.auxiliary(participle_lemma) if participle_lemma else None
         if aux_of_verb == "both":
