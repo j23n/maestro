@@ -62,6 +62,8 @@ struct ExampleText: View {
     @Environment(Preferences.self) private var prefs
     @Environment(\.openHelp) private var openHelp
     @Environment(\.helpSelection) private var helpSelection
+    /// Tells this sentence from the same one elsewhere on its page.
+    @State private var id = UUID()
 
     var body: some View {
         linkedText
@@ -77,7 +79,7 @@ struct ExampleText: View {
             })
     }
 
-    private func selection(_ token: Int) -> String { "\(example.id)#\(token)" }
+    private func selection(_ token: Int) -> String { "\(id)#\(token)" }
 
     private var linkedText: Text {
         var a = example.attributed
