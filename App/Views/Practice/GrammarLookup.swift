@@ -11,6 +11,9 @@ struct LookUpGrammarAction {
 
 extension EnvironmentValues {
     @Entry var lookUpGrammar = LookUpGrammarAction { _ in }
+    /// Whether a reference page's sentences link to their text. Not over a drill, where the text would lead to
+    /// another Practise inside this one.
+    @Entry var linksToTexts = true
 }
 
 extension View {
@@ -105,6 +108,7 @@ private struct GrammarSheet: View {
     private func page(_ route: Route) -> some View {
         RouteView(route: route)
             .practiceFonts()
+            .environment(\.linksToTexts, false)
             .navigationBarBackButtonHidden()
             #if os(iOS)
             .containerBackground(Theme.background, for: .navigation)
