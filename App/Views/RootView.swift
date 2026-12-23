@@ -36,6 +36,18 @@ struct RootView: View {
         dueCount = RememberStore(context: context, prefs: prefs, content: model.content).reviewCount { model.text($0) }.total
     }
 
+    #if os(macOS)
+    /// The system's gray for a badge is too pale in the Mac's sidebar. On the highlight, where ink can't be read,
+    /// the badge has the color the entry's name gets.
+    private var dueBadge: Text? {
+        guard dueCount > 0 else { return nil }
+        let count = Text("\(dueCount)")
+        return model.selectedTab == .remember ? count.foregroundStyle(.primary) : count.foregroundStyle(Theme.ink)
+    }
+    #else
+    private var dueBadge: Int { dueCount }
+    #endif
+
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
@@ -48,7 +60,7 @@ struct RootView: View {
             Tab("Remember", systemImage: "rectangle.on.rectangle", value: AppTab.remember) {
                 stack(.remember) { RememberView() }
             }
-            .badge(dueCount)
+            .badge(dueBadge)
             Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: lookUpRole) {
                 LookUpTab(path: path(.lookUp))
             }
