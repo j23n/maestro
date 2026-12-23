@@ -75,7 +75,8 @@ final class TodayTests: XCTestCase {
         remember.tap()
         let show = app.buttons["review.showAnswer"]
         XCTAssertTrue(show.waitForExistence(timeout: 10), "The review didn't open")
-        for _ in 0..<12 where show.waitForExistence(timeout: 2) {
+        for _ in 0..<12 {
+            guard show.waitForExistence(timeout: 2) else { break }
             show.tap()
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Easy'")).firstMatch.tap()
         }

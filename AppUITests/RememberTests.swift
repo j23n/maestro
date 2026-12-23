@@ -47,7 +47,8 @@ extension XCUIApplication {
     @MainActor
     func finishDrills() {
         let reveal = buttons["practice.showAnswer"], goOn = buttons["practice.continue"]
-        for _ in 0..<12 where reveal.waitForExistence(timeout: 3) {
+        for _ in 0..<12 {
+            guard reveal.waitForExistence(timeout: 3) else { return }
             reveal.tap()
             guard goOn.waitForExistence(timeout: 5) else { return }
             goOn.tap()
