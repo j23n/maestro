@@ -72,7 +72,13 @@ struct RootView: View {
         // The bar's own background is white, and only as wide as what scrolls under it.
         .toolbarBackground(Theme.background, for: .windowToolbar)
         #endif
+        #if os(macOS)
+        // The sidebar keeps the system's text color, which is made to be read on its highlight. The highlight has
+        // the accent color, so ink text can't be. Each page sets the ink for itself (`pageContainer`).
+        .font(.ui(.body))
+        #else
         .appType()
+        #endif
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
         .onChange(of: showsCollections) { _, shown in
             // A window made narrow loses the sidebar's collections.
@@ -187,12 +193,12 @@ extension View {
     }
 
     /// The page's color under the whole stack: where a page is beside another column, such as help, its own
-    /// background stops below the bar.
+    /// background stops below the bar. On the Mac, the type and ink, which the sidebar doesn't share.
     private func pageContainer() -> some View {
         #if os(iOS)
         containerBackground(Theme.background, for: .navigation)
         #else
-        self
+        appType()
         #endif
     }
 }

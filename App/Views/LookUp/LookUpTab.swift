@@ -16,6 +16,7 @@ struct LookUpTab: View {
             HStack(spacing: 0) {
                 LookUpView(inColumn: true, selected: path.first)
                     .frame(width: 340)
+                    .appType()
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
                 NavigationStack(path: pushed) {
