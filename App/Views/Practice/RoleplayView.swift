@@ -12,9 +12,14 @@ struct RoleplayView: View {
     let seed: String
     /// Set by the drill's "Show the conversation": plays every remaining turn out with the text's lines.
     let revealAll: Bool
-    /// After each of the learner's turns, with the other side's next lines in.
-    let onTurn: () -> Void
+    /// After each of the learner's turns: the other side's first new line, or the learner's own when that's the last.
+    let onTurn: (LineID) -> Void
     let onDone: (Outcome) -> Void
+
+    /// A line's place in the conversation, to scroll to.
+    struct LineID: Hashable {
+        let index: Int
+    }
 
     @Environment(AppModel.self) private var model
     @State private var state: RoleplayState
@@ -23,7 +28,7 @@ struct RoleplayView: View {
     private let faces: [String: Face]
     @FocusState private var fieldFocused: Bool
 
-    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onTurn: @escaping () -> Void,
+    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onTurn: @escaping (LineID) -> Void,
          onDone: @escaping (Outcome) -> Void) {
         self.text = text
         self.drill = drill
@@ -42,8 +47,8 @@ struct RoleplayView: View {
         VStack(alignment: .leading, spacing: 14) {
             goals
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(state.transcript.enumerated()), id: \.offset) { _, line in
-                    bubble(line)
+                ForEach(Array(state.transcript.enumerated()), id: \.offset) { index, line in
+                    bubble(line).id(LineID(index: index))
                 }
             }
             .accessibilityIdentifier("roleplay.transcript")
@@ -56,8 +61,8 @@ struct RoleplayView: View {
             while !state.isDone { state.reveal() }
             report()
         }
-        .onChange(of: state.transcript.count) {
-            if !revealAll { onTurn() }
+        .onChange(of: state.transcript.count) { answered, count in
+            if !revealAll { onTurn(LineID(index: min(answered + 1, count - 1))) }
         }
         .onChange(of: state.isDone) { _, done in
             if done { report() }

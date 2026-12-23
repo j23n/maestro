@@ -28,7 +28,8 @@ struct DrillScreen: View {
     @State private var wrongCells: Set<String> = []
     @State private var roleplayDone: Outcome?
     @State private var revealRoleplay = false
-    @State private var scrollPosition = ScrollPosition()
+    /// The role-play's line to scroll to, after each of the learner's turns.
+    @State private var newLine: RoleplayView.LineID?
     @Environment(\.colorScheme) private var scheme
     @FocusState private var fieldFocused: Bool
     @FocusState private var focusedCell: String?
@@ -43,20 +44,26 @@ struct DrillScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                heading
-                Text(drill.prompt)
-                    .font(.ui(.subheadline, .semibold))
-                    .foregroundStyle(Theme.secondary)
-                content
-                if let panel { panelView(panel) }
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    heading
+                    Text(drill.prompt)
+                        .font(.ui(.subheadline, .semibold))
+                        .foregroundStyle(Theme.secondary)
+                    content
+                    if let panel { panelView(panel) }
+                }
+                .padding(20)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(20)
-            .frame(maxWidth: 640, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .onChange(of: newLine) { _, line in
+                guard let line else { return }
+                // The line to answer stays in view, however much room the reply and the keyboard take.
+                withAnimation { scroll.scrollTo(line, anchor: .top) }
+            }
         }
-        .scrollPosition($scrollPosition)
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("practice.drill")
         .safeAreaInset(edge: .bottom) { actions }
@@ -103,9 +110,8 @@ struct DrillScreen: View {
         case .row: row
         case .say: say
         case .roleplay:
-            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) {
-                // The next replies come in below the last ones.
-                withAnimation { scrollPosition.scrollTo(edge: .bottom) }
+            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) { line in
+                newLine = line
             } onDone: { outcome in
                 roleplayDone = outcome
                 onFinish(outcome)
