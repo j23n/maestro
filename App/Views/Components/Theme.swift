@@ -11,6 +11,8 @@ enum Theme {
     static let hairline = dynamic(0xEFE4D8, 0x43363A)
     /// The edge of a control that isn't picked.
     static let outline = dynamic(0x8A6A66, 0xA58B87)
+    /// Under a card that lies over the page.
+    static let shadow = dynamic(0x4A3135, 0x000000)
 
     /// The main button and whatever is picked.
     static let button = dynamic(0xF9C9AB, 0xF9C9AB)

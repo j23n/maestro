@@ -82,7 +82,10 @@ struct RootView: View {
         #if os(iOS)
         // The iPad starts with the sidebar where it fits beside the page. In portrait it would lie over it.
         .defaultAdaptableTabBarPlacement(isLandscape ? .sidebar : .tabBar)
-        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
+        // The keyboard makes the page wider than it is high, so what it covers counts as height too.
+        .onGeometryChange(for: Bool.self) { page in
+            page.size.width > page.size.height + page.safeAreaInsets.top + page.safeAreaInsets.bottom
+        } action: { isLandscape = $0 }
         #endif
         #if os(macOS)
         // Keeps the sidebar wide enough for the collections' names, which its own minimum cuts off.
