@@ -60,7 +60,8 @@ struct StepSwitch: View {
     }
 }
 
-/// Puts another of a text's steps in the place of the open one, so Back still leads to the text's page.
+/// Puts another of a text's steps in the place of the open one, so Back still leads to where that one was
+/// opened from.
 /// Nil where nothing handles it, in a stack of its own such as help's.
 struct SwitchStepAction {
     let action: @MainActor (Route) -> Void
