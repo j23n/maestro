@@ -74,8 +74,7 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    /// The part, and the grammar topic or function the drill is about, unless that's the answer: "What is she
-    /// doing here?" asks for the function.
+    /// The part, and the grammar topic or function the drill is about, unless that's the answer.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
@@ -88,8 +87,7 @@ struct DrillScreen: View {
     private var detail: String? {
         switch drill.strandKind {
         case .grammar: (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
-        case .say where drill.format == .choice: nil
-        case .say: drill.label ?? text.functions?.first { $0.id == drill.function }?.name
+        case .say: drill.functionHeading(in: text.functions ?? [])
         case .words, .verbs: nil
         }
     }

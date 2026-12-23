@@ -9,6 +9,30 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
           core: core, key: "k\(id)")
 }
 
+@Suite struct FunctionHeadingTests {
+    let functions: [TextFunction]
+
+    init() throws {
+        let json = #"[{"id": "ordering", "name": "Ordering food and drink", "label": "Ordering"}]"#
+        functions = try JSONDecoder().decode([TextFunction].self, from: Data(json.utf8))
+    }
+
+    private func say(_ kind: String, answers: [String], function: String = "ordering", label: String? = nil) -> Drill {
+        Drill(id: "d1", kind: kind, recipe: "r", topic: "functions", sentence: "s1", prompt: "", answers: answers,
+              strand: Strand.say.rawValue, function: function, label: label)
+    }
+
+    @Test func aSayDrillNamesItsFunction() {
+        #expect(say("say", answers: ["Un caffè."]).functionHeading(in: functions) == "Ordering food and drink")
+        #expect(say("say", answers: ["Un caffè."], label: "Ordering").functionHeading(in: functions) == "Ordering")
+        #expect(say("say", answers: ["Un caffè."], function: "other").functionHeading(in: functions) == nil)
+    }
+
+    @Test func aChoiceBetweenFunctionsDoesNotNameTheAnswer() {
+        #expect(say("choice", answers: ["Ordering food and drink"]).functionHeading(in: functions) == nil)
+    }
+}
+
 @Suite struct PracticeBuilderTests {
     let drills = [
         drill("d1", .grammar, topic: "futuro-semplice", core: true, kind: "find"),

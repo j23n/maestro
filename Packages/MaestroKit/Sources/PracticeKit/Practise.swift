@@ -29,6 +29,16 @@ public enum PracticePart: String, Sendable, Hashable, CaseIterable, Identifiable
     }
 }
 
+extension Drill {
+    /// The function a Say it drill is about, to show above it; nil when that's the answer, as in "What is she
+    /// doing here?".
+    public func functionHeading(in functions: [TextFunction]) -> String? {
+        guard let name = label ?? functions.first(where: { $0.id == function })?.name,
+              !(answers ?? []).contains(name) else { return nil }
+        return name
+    }
+}
+
 /// What a text has for one part: its drills, or none for Questions.
 public struct PracticeSection: Sendable, Hashable, Identifiable {
     public let part: PracticePart
