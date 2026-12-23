@@ -125,7 +125,7 @@ private struct HelpCard: View {
                 .clipShape(shape)
                 .overlay { shape.strokeBorder(Theme.outline, lineWidth: 1).allowsHitTesting(false) }
                 .contentShape(shape)
-                .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+                .shadow(color: Theme.shadow.opacity(0.25), radius: 16, y: 6)
                 .accessibilityAction(.escape, close)
         }
         .offset(y: word.minY - placedFor.minY)
