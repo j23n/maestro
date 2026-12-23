@@ -56,7 +56,8 @@ public struct PracticeSection: Sendable, Hashable, Identifiable {
     /// or without any, what its drills are on.
     public func rules(introduces: [String]) -> [String] {
         guard part == .grammar else { return [] }
-        return introduces.isEmpty ? ownTopics : introduces
+        guard introduces.isEmpty else { return introduces }
+        return ownTopics.isEmpty ? topics(of: drills) : ownTopics
     }
 
     /// The topics the Grammar part drills without explaining them first, apart from those of earlier texts.
@@ -67,9 +68,11 @@ public struct PracticeSection: Sendable, Hashable, Identifiable {
     }
 
     /// What the drills are on, without the ones that come back from earlier texts.
-    private var ownTopics: [String] {
+    private var ownTopics: [String] { topics(of: drills.filter { !$0.isRecycled }) }
+
+    private func topics(of drills: [Drill]) -> [String] {
         var seen: Set<String> = []
-        return drills.filter { !$0.isRecycled }.map(\.topic).filter { seen.insert($0).inserted }
+        return drills.map(\.topic).filter { seen.insert($0).inserted }
     }
 }
 

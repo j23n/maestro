@@ -116,6 +116,8 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     @Test func aTextThatIntroducesNothingExplainsWhatItDrills() {
         #expect(grammar.rules(introduces: []) == ["passato-prossimo", "futuro-semplice"])
         #expect(grammar.otherTopics(introduces: []).isEmpty)
+        let review = PracticeSection(part: .grammar, drills: [drill("g1", .grammar, topic: "articles", recycled: true)])
+        #expect(review.rules(introduces: []) == ["articles"])
     }
 
     @Test func otherPartsExplainNoRule() {
