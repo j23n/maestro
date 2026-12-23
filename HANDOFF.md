@@ -25,7 +25,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Platforms | iPhone, iPad, Mac. One SwiftUI codebase with a native macOS target (not Mac Catalyst). |
 | Offline | Every feature but Talk (3.12) works in airplane mode. The network is used only for iCloud sync, optional text-pack downloads and Talk. |
 | Backend | None. The learner's Apple ID is the identity; CloudKit private database is the only cloud. |
-| Reading | Text first. The reader shows clean text with no highlighting, colour coding or grammar layers. Help appears only on tap: in a sheet (iPhone) or in an inspector panel beside the text (iPad and Mac). |
+| Reading | Text first. The reader shows clean text with no highlighting, colour coding or grammar layers. Help appears only on tap: in a sheet (iPhone) or on a card beside the word (iPad and Mac). The card lies over the page, so the text never moves. |
 | Grammar | Reference (lookup, verb tables, grammar pages), plus optional practice after each text: its questions, new words, grammar point, verbs and, for dialogues, what its people say, all in the text's own sentences, with stepped hints and no scores (3.9). Today brings some of it back later, from texts already read (3.10). No standalone drills or quizzes. The grammar base lists every A0 to B2 point and the page that covers it. |
 | Remember | Replaces the "vocab trainer". Three kinds of item: Word, Verb form, Grammar point. Reviewed as flashcards (FSRS scheduling), front shows the original sentence with the item highlighted. |
 | Library | 100 texts across A1 to B2, shown once each, by collection, with a level filter. Today suggests the next one by "good fit" (share of words the learner already knows). |
@@ -33,7 +33,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Listening | On-device TTS (`AVSpeechSynthesizer`). Player with "Show text" and "Listen first" modes, sentence-by-sentence navigation, repeat, speed. |
 | Questions | Each text has comprehension questions; a wrong answer shows the sentence that answers it. |
 | Languages | Italian, then German (decided 2026-11-02). One app; the learner picks a language at onboarding and can switch in Settings. One language is active at a time, and every tab shows only that language (section 5.3). |
-| iPhone help sheet | The sentence translation was removed (user feedback). The iPad and Mac inspector still show it: open question. |
+| iPhone help sheet | The sentence translation was removed (user feedback). The iPad and Mac card still shows it: open question. |
 
 ### 2.1 App structure
 
@@ -56,7 +56,7 @@ Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.1
 ### 3.1 Reader and tap-for-help
 
 - Text is plain, serif, comfortable size (19 pt iPhone, 21 pt Mac, 22 pt iPad in the mocks). Only the current selection is highlighted.
-- Tap a word, or select a phrase, to open help. Help contains:
+- Tap a word, or select a phrase, to open help: in a sheet on the iPhone, on a card beside the word on the iPad and the Mac. The card never moves the text. It scrolls with it, moves when another word is tapped, and closes with a tap beside it, its close button or Escape. Help contains:
   - The tapped words, a play button, and the meaning in this context ("we would go").
   - Lemma and analysis: `andare · condizionale passato · noi`.
   - Splits for contractions and clitics: `dal = da + il`, `dammelo = da' + me + lo`.
@@ -578,7 +578,7 @@ Decided 2026-12-22: the look is **Peach and ricotta** (https://claude.ai/artifac
 
 - [x] Speaking and writing: in scope? **Yes, as Talk** (decided 2026-12-22; section 3.12)
 - [ ] Phrase as a fourth Remember kind?
-- [ ] Sentence translation in the iPad and Mac inspector: keep or remove (removed on iPhone)?
+- [ ] Sentence translation on the iPad and Mac help card: keep or remove (removed on iPhone)?
 - [x] Minimum OS 26 or 27? **26.0** (decided 2026-10-31, replacing an earlier choice of 27; see section 5).
 - [ ] Business model: paid, subscription, or free with paid packs?
 - [ ] Learners' base language: English only for v1?

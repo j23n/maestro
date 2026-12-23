@@ -2,17 +2,18 @@ import SwiftUI
 import LanguageCore
 import PackKit
 
-/// Tap-for-help (HANDOFF.md 3.1): in a sheet on the iPhone, in the reader's inspector on the iPad
-/// and the Mac.
+/// Tap-for-help (HANDOFF.md 3.1): in a sheet on the iPhone, on a card beside the word on the iPad
+/// and the Mac (`HelpPresentation`).
 struct HelpView: View {
     let help: HelpContent
-    /// In a sheet with its own NavigationStack, rather than in the reader's inspector.
+    /// In a sheet with its own NavigationStack, rather than on the card.
     var inSheet = false
     let close: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
+    @AccessibilityFocusState private var isWordFocused: Bool
 
-    /// The sentence's translation shows beside the text (iPad and Mac), not in the iPhone's sheet.
+    /// The sentence's translation shows on the card (iPad and Mac), not in the iPhone's sheet.
     private var showsTranslation: Bool { !inSheet && prefs.translationInHelp }
 
     var body: some View {
@@ -60,6 +61,8 @@ struct HelpView: View {
             .padding(20)
         }
         .accessibilityIdentifier("help")
+        // VoiceOver goes to a sheet by itself, but a card comes after the whole page.
+        .task { if !inSheet { isWordFocused = true } }
         .modifier(SheetChrome(active: inSheet, title: help.surface, close: close))
     }
 
@@ -74,6 +77,7 @@ struct HelpView: View {
             HStack(spacing: 10) {
                 Text(target: help.surface)
                     .font(.reading(.title, .semibold))
+                    .accessibilityFocused($isWordFocused)
                 Button {
                     model.speech.say(help.surface)
                 } label: {
@@ -88,6 +92,7 @@ struct HelpView: View {
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.borderless)
+                    .keyboardShortcut(.cancelAction)
                     .accessibilityLabel("Close help")
                     .accessibilityIdentifier("closeHelp")
                 }
@@ -156,7 +161,7 @@ struct HelpView: View {
     }
 }
 
-/// The sheet's title and Done button. In the inspector, the reader's title and toolbar stay.
+/// The sheet's title and Done button. Beside the card, the page's title and toolbar stay.
 private struct SheetChrome: ViewModifier {
     let active: Bool
     let title: String
