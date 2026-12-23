@@ -97,7 +97,10 @@ struct PractiseView: View {
     /// The rule the book in the header opens: the one being explained or drilled. Without one it opens the list.
     private func lookupTopic(in section: PracticeSection) -> String? {
         switch screen {
-        case .intro: section.rules(introduces: model.introduces(textID)).first
+        case .intro:
+            // A part that stands in for a skipped Grammar shows the introduced rule too.
+            run?.introducesPoint(section.part) == true ? model.introduces(textID).first
+                : section.rules(introduces: model.introduces(textID)).first
         case .drill(let n) where section.drills.indices.contains(n): section.drills[n].lookupTopic(in: model.grammarTopicIDs)
         case .question, .drill, .done: nil
         }
