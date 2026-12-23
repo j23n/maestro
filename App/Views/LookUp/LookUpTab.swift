@@ -16,6 +16,8 @@ struct LookUpTab: View {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var twoColumns: Bool { sizeClass == .regular }
+    @Environment(\.tabBarPlacement) private var tabBar
+    private var tabsOnTop: Bool { tabBar == .topBar }
     #else
     private let twoColumns = true
     #endif
@@ -44,10 +46,11 @@ struct LookUpTab: View {
                 Divider()
                 VStack(spacing: 0) {
                     #if os(iOS)
-                    // With the tabs at the top of the iPad, a stack that touches the top edge puts its bar in their
-                    // row. That works for a stack as wide as the window, but this one's Back would be under the
-                    // tabs. Kept off the edge, the bar goes below them.
-                    Color.clear.frame(height: 1)
+                    // A stack puts its bar's buttons at its top edge, which with the tabs at the top is their row. That
+                    // works for a stack as wide as the window, but this one's Back would be under the tabs, so it
+                    // starts below them. With the sidebar open the row is free, and one point is enough to keep the
+                    // page's title out of it.
+                    Color.clear.frame(height: tabsOnTop ? 44 : 1)
                     #endif
                     NavigationStack(path: pushed) {
                         detail(first).withRoutes(switchStep: switchStep)
