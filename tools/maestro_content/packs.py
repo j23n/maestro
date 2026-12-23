@@ -638,12 +638,14 @@ def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[
             j += 1
         if j >= len(tokens) or meta[j]["pos"] != "v" or meta[j]["tag"] != "part.pass":
             continue
-        participle_lemma = meta[j]["lemma"]
-        if headword == "essere" and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
-            continue  # passive, not a compound tense
         person = info["tag"].split(".")[2] if info["tag"].count(".") == 2 else None
         if not person:
             continue
+        participle_lemma = meta[j]["lemma"]
+        # Every reflexive verb takes essere, whatever its plain verb takes: mi sono svegliata, si è rotto.
+        reflexive = drillgen.is_reflexive(tokens, i, person)
+        if headword == "essere" and not reflexive and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
+            continue  # passive, not a compound tense
         tag = f"{COMPOUND[prefix]}.{person}"
         aux_of_verb = lex.auxiliary(participle_lemma) if participle_lemma else None
         if aux_of_verb == "both":
