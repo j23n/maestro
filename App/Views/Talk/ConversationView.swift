@@ -140,6 +140,7 @@ struct ConversationView: View {
     private var field: some View {
         HStack(alignment: .bottom, spacing: 8) {
             TextField("Your answer", text: $draft, axis: .vertical)
+                .textFieldStyle(.plain)
                 .lineLimit(1...4)
                 .font(.reading(.body))
                 // The keyboard's own language would "correct" the learner's words.

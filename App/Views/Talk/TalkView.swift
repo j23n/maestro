@@ -35,6 +35,7 @@ struct TalkView: View {
     private func topics(_ talk: TextTalk, of text: ReadingText) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                StepSwitch(text: text, current: .talk).padding(.bottom, 20)
                 Text("What do you want to talk about?")
                     .font(.display(.title))
                     .accessibilityAddTraits(.isHeader)

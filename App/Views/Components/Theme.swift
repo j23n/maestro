@@ -156,14 +156,41 @@ extension AttributedString {
     }
 }
 
-/// The mocks' page look: plain lists with hairline rows, not iOS's grey grouped cards.
-extension View {
-    func plainPage() -> some View {
-        listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
+/// The mocks' page look: a plain list with hairline rows, not iOS's grey grouped cards, on the page's color.
+struct PlainList<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        List {
+            // iOS gives each row a white background of its own, black in dark.
+            Group { content }
+                .listRowBackground(Color.clear)
+                #if os(iOS)
+                // The margin of the pages without a list, also in Look up's column, whose rows had none on the right.
+                .listRowInsets(.horizontal, 20)
+                #endif
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        #if os(macOS)
+        .modifier(ListColumn())
+        #endif
+        .background(Theme.background)
     }
 }
+
+#if os(macOS)
+/// The Mac's lists have hardly any margin, and rows as wide as the window. This keeps them in a column.
+private struct ListColumn: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.horizontal, max(8, (width - 760) / 2))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+#endif
 
 /// A list section under its title.
 struct LabeledSection<Content: View>: View {
@@ -250,6 +277,12 @@ struct EmptyState: View {
     let systemImage: String
 
     var body: some View {
-        ContentUnavailableView(title, systemImage: systemImage, description: Text(message))
+        ContentUnavailableView {
+            Label { Text(title).font(.display(.title2)) } icon: { Image(systemName: systemImage) }
+        } description: {
+            Text(message)
+        }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.background)
     }
 }

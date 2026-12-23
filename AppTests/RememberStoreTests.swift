@@ -190,6 +190,12 @@ import SRSKit
         #expect([page, reader].closingPractice("t") == [page, reader])
     }
 
+    @Test func switchingStepsKeepsTheWayBack() {
+        let page = Route.page("t"), reader = Route.text("t"), listen = Route.listen("t")
+        #expect([page, reader].switching(to: listen) == [page, listen])
+        #expect([reader].switching(to: listen) == [listen])
+    }
+
     @Test func answersAreRecorded() throws {
         store.recordAnswer(textID: "t", questionID: "q1", choice: 2)
         let progress = try #require(store.progress(for: "t"))

@@ -49,7 +49,7 @@ Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.1
 
 - Everything the learner can do with a text starts on that text's page. No tab repeats a list of texts for one activity.
 - Today only points at things that live in another tab, so nothing depends on it.
-- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. Look up's search field is at the top of its own column (3.3).
+- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
 
 ## 3. Functional spec
 
@@ -207,6 +207,7 @@ Tapping a text anywhere in the app's lists opens its page: the title, collection
 - A finished step has a check. Listen is finished once the text was played to its end with at least half of its sentences heard. The button at the bottom names the next thing to do: "Start reading", then the next part of Practise, then Talk. Listen stays optional and never holds the button. When everything is done, it offers Talk again, or Practise again without Talk.
 - Once there is something to come back to, the page also shows the learner's last conversation and the cards kept from this text. It never lists the new words up front: three words out of context don't help anyone choose.
 - **Talk** has a section of its own (3.12). On a device that can't run it, which includes every device on iOS 26, its step and Today's Conversation row are absent. On a device that can run it but is offline, both stay, say that Talk needs a connection, and point to the role-play in Practise. The scripted role-play stays in Practise, on every device.
+- On the iPad and the Mac, the reader, Listen and Talk's topics have a switch between the steps, which puts the other step in the open one's place, so Back still leads to the text's page.
 - What was done is kept in `StepLog` (section 5.1).
 
 ### 3.12 Talk

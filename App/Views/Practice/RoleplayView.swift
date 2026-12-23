@@ -12,7 +12,14 @@ struct RoleplayView: View {
     let seed: String
     /// Set by the drill's "Show the conversation": plays every remaining turn out with the text's lines.
     let revealAll: Bool
+    /// After each of the learner's turns: the other side's first new line, or the learner's own when that's the last.
+    let onTurn: (LineID) -> Void
     let onDone: (Outcome) -> Void
+
+    /// A line's place in the conversation, to scroll to.
+    struct LineID: Hashable {
+        let index: Int
+    }
 
     @Environment(AppModel.self) private var model
     @State private var state: RoleplayState
@@ -21,11 +28,13 @@ struct RoleplayView: View {
     private let faces: [String: Face]
     @FocusState private var fieldFocused: Bool
 
-    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onDone: @escaping (Outcome) -> Void) {
+    init(text: ReadingText, drill: Drill, seed: String, revealAll: Bool, onTurn: @escaping (LineID) -> Void,
+         onDone: @escaping (Outcome) -> Void) {
         self.text = text
         self.drill = drill
         self.seed = seed
         self.revealAll = revealAll
+        self.onTurn = onTurn
         self.onDone = onDone
         faces = FaceCasting.cast(text.speakers)
         let lines: @Sendable ([String]) -> String = { ids in
@@ -36,15 +45,10 @@ struct RoleplayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let speaker = drill.speaker {
-                Text("You're \(speaker)\(drill.other.map { ", talking to \($0)" } ?? "").")
-                    .font(.ui(.callout))
-                    .foregroundStyle(Theme.secondary)
-            }
             goals
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(state.transcript.enumerated()), id: \.offset) { _, line in
-                    bubble(line)
+                ForEach(Array(state.transcript.enumerated()), id: \.offset) { index, line in
+                    bubble(line).id(LineID(index: index))
                 }
             }
             .accessibilityIdentifier("roleplay.transcript")
@@ -56,6 +60,9 @@ struct RoleplayView: View {
             guard reveal else { return }
             while !state.isDone { state.reveal() }
             report()
+        }
+        .onChange(of: state.transcript.count) { answered, count in
+            if !revealAll { onTurn(LineID(index: min(answered + 1, count - 1))) }
         }
         .onChange(of: state.isDone) { _, done in
             if done { report() }
@@ -162,6 +169,7 @@ struct RoleplayView: View {
             }
             HStack(spacing: 8) {
                 TextField("Or type your reply", text: $typed)
+                    .textFieldStyle(.plain)
                     .font(.reading(.body))
                     .autocorrectionDisabled()
                     .focused($fieldFocused)
@@ -192,6 +200,8 @@ struct RoleplayView: View {
                 state.reveal()
                 typed = ""
             }
+            .font(.ui(.subheadline, .semibold))
+            .buttonStyle(.plain)
             .frame(minHeight: 44)
             .accessibilityIdentifier("roleplay.showLine")
         }

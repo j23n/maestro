@@ -10,7 +10,7 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var prefs = prefs
-        List {
+        PlainList {
             if model.languages.count > 1 {
                 LabeledSection("Language") {
                     Picker("Learning", selection: Binding(get: { model.language }, set: { model.activate($0) })) {
@@ -65,7 +65,6 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .plainPage()
         .navigationTitle("Settings")
         .task { await checkICloud() }
         .onChange(of: prefs.reminderEnabled) { _, on in Task { await Reminder.update(enabled: on, minutes: prefs.reminderMinutes) } }

@@ -64,6 +64,7 @@ struct ReaderView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         }
         .accessibilityIdentifier("reader")
+        .background(Theme.background)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { screenHeight = $0 }
         .scrollPosition($scrollPosition)
         .onScrollGeometryChange(for: ScrollReading.self) { geo in
@@ -130,6 +131,7 @@ struct ReaderView: View {
                     .font(.ui(.footnote))
                     .foregroundStyle(Theme.secondary)
             }
+            StepSwitch(text: text, current: .read).padding(.top, 8)
         }
         .padding(.bottom, 4)
     }

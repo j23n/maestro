@@ -28,6 +28,8 @@ struct DrillScreen: View {
     @State private var wrongCells: Set<String> = []
     @State private var roleplayDone: Outcome?
     @State private var revealRoleplay = false
+    /// The role-play's line to scroll to, after each of the learner's turns.
+    @State private var newLine: RoleplayView.LineID?
     @Environment(\.colorScheme) private var scheme
     @FocusState private var fieldFocused: Bool
     @FocusState private var focusedCell: String?
@@ -42,18 +44,25 @@ struct DrillScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                heading
-                Text(drill.prompt)
-                    .font(.ui(.subheadline, .semibold))
-                    .foregroundStyle(Theme.secondary)
-                content
-                if let panel { panelView(panel) }
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    heading
+                    Text(drill.prompt)
+                        .font(.ui(.subheadline, .semibold))
+                        .foregroundStyle(Theme.secondary)
+                    content
+                    if let panel { panelView(panel) }
+                }
+                .padding(20)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(20)
-            .frame(maxWidth: 640, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .onChange(of: newLine) { _, line in
+                guard let line else { return }
+                // The line to answer stays in view, however much room the reply and the keyboard take.
+                withAnimation { scroll.scrollTo(line, anchor: .top) }
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("practice.drill")
@@ -72,7 +81,7 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    /// The part, and the grammar topic or function the drill is about.
+    /// The part, and the grammar topic or function the drill is about, unless that's the answer.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
@@ -85,7 +94,7 @@ struct DrillScreen: View {
     private var detail: String? {
         switch drill.strandKind {
         case .grammar: (drill.isRecycled ? "Review: " : "") + model.grammarTitle(drill.topic)
-        case .say: drill.label ?? text.functions?.first { $0.id == drill.function }?.name
+        case .say: drill.functionHeading(in: text.functions ?? [])
         case .words, .verbs: nil
         }
     }
@@ -101,7 +110,9 @@ struct DrillScreen: View {
         case .row: row
         case .say: say
         case .roleplay:
-            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) { outcome in
+            RoleplayView(text: text, drill: drill, seed: seed, revealAll: revealRoleplay) { line in
+                newLine = line
+            } onDone: { outcome in
                 roleplayDone = outcome
                 onFinish(outcome)
             }
@@ -240,6 +251,7 @@ struct DrillScreen: View {
     private var answerField: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Type in \(TargetLanguage.current.name)", text: $typed)
+                .textFieldStyle(.plain)
                 .font(.reading(.title3))
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -434,6 +446,7 @@ struct DrillScreen: View {
                             let isWrong = wrongCells.contains(cell.p)
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
+                                .textFieldStyle(.plain)
                                 .font(.reading(.title3))
                                 .autocorrectionDisabled()
                                 #if os(iOS)
@@ -527,6 +540,8 @@ struct DrillScreen: View {
                     Button(drill.format == .roleplay ? "Show the conversation" : "Show answer", action: reveal)
                         .accessibilityIdentifier("practice.showAnswer")
                 }
+                .font(.ui(.subheadline, .semibold))
+                .buttonStyle(.plain)
                 .frame(minHeight: 44)
             }
         }

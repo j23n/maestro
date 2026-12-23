@@ -5,7 +5,7 @@ struct WhatsNewView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        List {
+        PlainList {
             ForEach(model.releases) { item in
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
@@ -29,7 +29,6 @@ struct WhatsNewView: View {
                 }
             }
         }
-        .plainPage()
         .navigationTitle("What's new")
         .overlay {
             if model.releases.isEmpty {

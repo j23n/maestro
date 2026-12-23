@@ -33,6 +33,11 @@ struct LookUpView: View {
     }
 
     private static let revisitLimit = 4
+    #if os(macOS)
+    private static let margin: CGFloat = 16
+    #else
+    private static let margin: CGFloat = 20
+    #endif
     private static let prompt = "Word, form or phrase"
 
     private var store: RememberStore { RememberStore(context: context, prefs: prefs, content: model.content) }
@@ -49,23 +54,20 @@ struct LookUpView: View {
             #endif
     }
 
+    /// The page has its own search field everywhere: since iOS 27 the system's stays hidden on a search tab,
+    /// unless it brings up the keyboard over the page.
     @ViewBuilder private var page: some View {
-        if inColumn {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 10) {
-                    PageTitle("Look up")
-                    searchField
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                list
+        let page = VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                PageTitle("Look up")
+                searchField
             }
-            .background(Theme.background)
-        } else {
+            .padding(.horizontal, Self.margin)
+            .padding(.vertical, 12)
             list
-                .navigationTitle("Look up")
-                .searchable(text: $query, prompt: Self.prompt)
         }
+        .background(Theme.background)
+        if inColumn { page } else { page.ownTitle(Text("Look up")) }
     }
 
     private var searchField: some View {
@@ -73,6 +75,7 @@ struct LookUpView: View {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary).accessibilityHidden(true)
             TextField(Self.prompt, text: $query)
                 .textFieldStyle(.plain)
+                .submitLabel(.search)
                 .accessibilityIdentifier("lookUp.search")
             if !query.isEmpty {
                 Button {
@@ -93,7 +96,7 @@ struct LookUpView: View {
     }
 
     private var list: some View {
-        List {
+        PlainList {
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 lately
                 revisit
@@ -102,8 +105,8 @@ struct LookUpView: View {
                 results(LookUpResults(query: query, model: model))
             }
         }
-        .plainPage()
         .accessibilityIdentifier("lookUp")
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: Home

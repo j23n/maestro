@@ -46,6 +46,7 @@ struct VerbView: View {
                 .frame(maxWidth: 1000, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
+            .background(Theme.background)
             .wordHelp()
             .navigationTitle(entry.headword)
             #if os(iOS)
@@ -102,6 +103,7 @@ struct VerbView: View {
                 Label("In dictionary", systemImage: "character.book.closed")
             }
             .font(.ui(.subheadline))
+            .buttonStyle(.plain)
         }
     }
 

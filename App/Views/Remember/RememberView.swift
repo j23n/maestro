@@ -170,7 +170,7 @@ struct CardListView: View {
         let stateByKey = Dictionary(states.map { ($0.itemKey, $0) }, uniquingKeysWith: { a, _ in a })
         let due = dueToday(stateByKey)
         let hidden = cards.filter { due.contains($0.itemKey) }.count
-        List {
+        PlainList {
             Text(intro(hidden: hidden, isEmpty: cards.isEmpty))
                 .font(.ui(.subheadline))
                 .foregroundStyle(Theme.secondary)
@@ -179,7 +179,6 @@ struct CardListView: View {
                 row(card, state: stateByKey[card.itemKey])
             }
         }
-        .plainPage()
         .navigationTitle(kind.plural)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)

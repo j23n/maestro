@@ -25,7 +25,9 @@ struct MaestroApp: App {
         Settings {
             NavigationStack { SettingsView().withRoutes() }
                 .appType()
-                .frame(minWidth: 480, minHeight: 520)
+                .toolbarBackground(Theme.background, for: .windowToolbar)
+                .frame(width: 560)
+                .frame(minHeight: 620)
                 .environment(model)
                 .environment(model.prefs)
                 .modelContainer(container)
