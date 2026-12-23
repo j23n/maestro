@@ -118,7 +118,7 @@ struct MarkdownBlockView: View {
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
             GridRow {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                    Text(markdown: cell).font(fonts.tableLabel).foregroundStyle(Theme.secondary)
+                    Text(markdown: cell).font(fonts.smallLabel).foregroundStyle(Theme.secondary)
                         .padding(.vertical, 6)
                 }
             }
@@ -127,7 +127,7 @@ struct MarkdownBlockView: View {
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
                         Text(markdown: cell)
-                            .font(i == 0 ? fonts.tableLabel : fonts.line)
+                            .font(i == 0 ? fonts.smallLabel : fonts.line)
                             .foregroundStyle(i == 0 ? Theme.secondary : Theme.ink)
                             .fixedSize()
                             .padding(.vertical, 8)

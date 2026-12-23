@@ -87,7 +87,7 @@ struct DrillScreen: View {
     /// its rule.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
+            Text(part.title).font(fonts.title).accessibilityAddTraits(.isHeader)
             if let detail, drill.strandKind == .grammar, let topic = drill.lookupTopic(in: model.grammarTopicIDs) {
                 Button { lookUpGrammar(topic) } label: {
                     HStack(spacing: 6) {

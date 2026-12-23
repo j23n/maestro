@@ -109,20 +109,22 @@ struct LevelTag: View {
 /// A small label above something, such as "In this text".
 struct SectionLabel: View {
     let text: String
+    @Environment(\.practiceFonts) private var fonts
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text).font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+        Text(text).font(fonts.smallLabel).foregroundStyle(Theme.secondary)
     }
 }
 
 /// The title of a part of a page.
 struct SectionTitle: View {
     let text: Text
+    @Environment(\.practiceFonts) private var fonts
     init(_ title: String) { text = Text(title) }
     init(target title: String) { text = Text(target: title) }
 
     var body: some View {
-        text.font(.display(.title3)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+        text.font(fonts.heading).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -230,12 +232,13 @@ extension View {
 struct PrimaryButtonStyle: ButtonStyle {
     let fullWidth: Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.practiceFonts) private var fonts
 
     init(fullWidth: Bool = true) { self.fullWidth = fullWidth }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.ui(.body, .semibold))
+            .font(fonts.text(.semibold))
             .padding(.horizontal, 20)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 52 : 44)
             .control(isFilled: true)
@@ -247,10 +250,11 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     var fullWidth = true
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.practiceFonts) private var fonts
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.ui(.body, .semibold))
+            .font(fonts.text(.semibold))
             .padding(.horizontal, 18)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 50)
             .control()

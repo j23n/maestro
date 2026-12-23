@@ -20,14 +20,22 @@ struct PracticeFonts {
 
     // English.
 
+    /// A part's name.
+    var title: Font { display(1.3, .title2) }
+    /// The title of a rule, or of a section of it.
+    var heading: Font { display(1.15, .title3) }
     func text(_ weight: Font.Weight = .regular) -> Font { ui(0.9, .body, weight) }
     /// A prompt, a cue or a translation.
     func label(_ weight: Font.Weight = .regular) -> Font { ui(0.8, .subheadline, weight) }
-    /// A table's row and column titles.
-    var tableLabel: Font { ui(0.75, .footnote, .semibold) }
+    /// Above a few lines, such as "In this text", and in a table's first row and column.
+    var smallLabel: Font { ui(0.75, .footnote, .semibold) }
 
     private func reading(_ scale: CGFloat, _ style: Font.TextStyle) -> Font {
         size.map { Theme.readingFont(size: $0 * scale) } ?? Font.reading(style)
+    }
+
+    private func display(_ scale: CGFloat, _ style: Font.TextStyle) -> Font {
+        size.map { Font.display(fixedSize: $0 * scale) } ?? Font.display(style)
     }
 
     private func ui(_ scale: CGFloat, _ style: Font.TextStyle, _ weight: Font.Weight) -> Font {

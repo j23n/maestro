@@ -80,11 +80,7 @@ struct PractiseView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(position(of: current, in: run))
                 GrammarButton(topic: lookupTopic(in: current))
-                Button("Skip") { finish(current.part, skipped: true) }
-                    .font(.ui(.subheadline, .semibold))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel("Skip \(current.part.title)")
-                    .accessibilityIdentifier("practice.skip")
+                SkipButton(part: current.part) { finish(current.part, skipped: true) }
             } else {
                 Spacer()
             }
@@ -244,6 +240,22 @@ extension [Route] {
     }
 }
 
+private struct SkipButton: View {
+    let part: PracticePart
+    let action: () -> Void
+    @Environment(\.practiceFonts) private var fonts
+
+    var body: some View {
+        Button(action: action) {
+            Text("Skip").font(fonts.label(.semibold)).fixedSize()
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Skip \(part.title)")
+        .accessibilityIdentifier("practice.skip")
+    }
+}
+
 /// One part's share of the bar at the top of Practise.
 private struct PartBar: View {
     let fraction: Double
@@ -290,7 +302,7 @@ struct PartIntroView: View {
             VStack(alignment: .leading, spacing: 18) {
                 MaestroMark(width: 64)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(section.part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
+                    Text(section.part.title).font(fonts.title).accessibilityAddTraits(.isHeader)
                     Text(about).foregroundStyle(Theme.secondary)
                 }
                 ForEach(section.rules(introduces: introduces), id: \.self) { topic in
@@ -332,7 +344,7 @@ struct PartIntroView: View {
     private func point(_ topic: String) -> some View {
         let examples = examples(of: topic)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(model.grammarTitle(topic)).font(.display(.title3)).accessibilityAddTraits(.isHeader)
+            SectionTitle(model.grammarTitle(topic))
             if let summary = model.grammarTopic(topic)?.summary {
                 Text(markdown: summary).foregroundStyle(Theme.secondary)
             }
