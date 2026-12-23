@@ -171,7 +171,7 @@ struct RoleplayView: View {
                 }
             }
             HStack(spacing: 8) {
-                TextField("Or type your reply", text: $typed)
+                TextField("Or type your reply", text: $typed, prompt: .hint("Or type your reply"))
                     .textFieldStyle(.plain)
                     .font(fonts.line)
                     .autocorrectionDisabled()

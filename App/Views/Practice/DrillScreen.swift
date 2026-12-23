@@ -267,7 +267,8 @@ struct DrillScreen: View {
 
     private var answerField: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Type in \(TargetLanguage.current.name)", text: $typed)
+            let prompt = "Type in \(TargetLanguage.current.name)"
+            TextField(prompt, text: $typed, prompt: .hint(prompt))
                 .textFieldStyle(.plain)
                 .font(fonts.answer)
                 .autocorrectionDisabled()
@@ -469,7 +470,8 @@ struct DrillScreen: View {
                         } else {
                             let isWrong = wrongCells.contains(cell.p)
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
-                                                                set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
+                                                                set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }),
+                                      prompt: .hint(cell.label))
                                 .textFieldStyle(.plain)
                                 .font(fonts.answer)
                                 .autocorrectionDisabled()
