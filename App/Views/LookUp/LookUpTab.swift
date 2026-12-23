@@ -41,11 +41,20 @@ struct LookUpTab: View {
                     .appType()
                     .environment(\.openRoute, OpenRouteAction { path = [$0] })
                 Divider()
-                NavigationStack(path: pushed) {
-                    detail(first).withRoutes(switchStep: switchStep)
+                VStack(spacing: 0) {
+                    #if os(iOS)
+                    // With the tabs at the top of the iPad, a stack that touches the top edge puts its bar in their
+                    // row. That works for a stack as wide as the window, but this one's Back would be under the
+                    // tabs. Kept off the edge, the bar goes below them.
+                    Color.clear.frame(height: 1)
+                    #endif
+                    NavigationStack(path: pushed) {
+                        detail(first).withRoutes(switchStep: switchStep)
+                    }
                 }
                 .environment(\.openRoute, OpenRouteAction { path = shown + [$0] })
             }
+            .background(Theme.background)
         } else {
             NavigationStack(path: $path) { LookUpView(recent: recent).withRoutes(switchStep: switchStep) }
                 .environment(\.openRoute, OpenRouteAction { path.append($0) })
