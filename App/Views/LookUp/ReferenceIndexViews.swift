@@ -87,19 +87,21 @@ struct GrammarRow: View {
     var showsSummary = false
     /// Grey when the learner hasn't met it, in the list of every topic.
     var isDimmed = false
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(topic.title).foregroundStyle(isDimmed ? Theme.secondary : Theme.ink)
+                // A list sets its rows' font itself, so the one around it doesn't reach them.
+                Text(topic.title).font(fonts.text()).foregroundStyle(isDimmed ? Theme.secondary : Theme.ink)
                 if showsSummary {
-                    Text(markdown: topic.summary).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
+                    Text(markdown: topic.summary).font(fonts.label()).foregroundStyle(Theme.secondary).lineLimit(2)
                 }
             }
             if let example {
                 Spacer(minLength: 0)
                 Text(target: example.snippet)
-                    .font(.reading(.body))
+                    .font(fonts.line)
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
             }
@@ -145,11 +147,12 @@ struct LemmaRow: View {
 
 private struct IndexIntro: View {
     let text: String
+    @Environment(\.practiceFonts) private var fonts
     init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .font(.ui(.subheadline))
+            .font(fonts.label())
             .foregroundStyle(Theme.secondary)
             .listRowSeparator(.hidden)
     }
