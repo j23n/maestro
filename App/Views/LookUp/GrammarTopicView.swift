@@ -11,6 +11,7 @@ import PracticeKit
 struct GrammarTopicView: View {
     let topicID: String
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
     @Query private var progress: [TextProgress]
 
     init(topicID: String) { self.topicID = topicID }
@@ -28,7 +29,7 @@ struct GrammarTopicView: View {
                     }
                     Text(topic.title).font(.display(.largeTitle))
                         .accessibilityAddTraits(.isHeader)
-                    Text(markdown: topic.summary).font(.ui(.body)).foregroundStyle(Theme.secondary)
+                    Text(markdown: topic.summary).font(fonts.text()).foregroundStyle(Theme.secondary)
                     RevisitPanels { $0 == .grammar(topicID) }
                     ForEach(Array(MarkdownBlock.parse(topic.body).enumerated()), id: \.offset) { _, block in
                         MarkdownBlockView(block: block)
@@ -40,6 +41,7 @@ struct GrammarTopicView: View {
                         }
                     }
                 }
+                .font(fonts.text())
                 .padding(20)
                 .frame(maxWidth: 760, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -66,6 +68,8 @@ struct GrammarTopicView: View {
 
 struct MarkdownBlockView: View {
     let block: MarkdownBlock
+    /// Larger where Practise shows the page.
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         switch block {
@@ -101,8 +105,8 @@ struct MarkdownBlockView: View {
                 case .example(let sentence, let english):
                     VStack(alignment: .leading, spacing: 2) {
                         ReferenceText(markdown: sentence, english: english)
-                            .font(.reading(.title3))
-                        Text(english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                            .font(fonts.answer)
+                        Text(english).font(fonts.label()).foregroundStyle(Theme.secondary)
                     }
                     .padding(.bottom, 2)
                 }
@@ -114,7 +118,7 @@ struct MarkdownBlockView: View {
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
             GridRow {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                    Text(markdown: cell).font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+                    Text(markdown: cell).font(fonts.tableLabel).foregroundStyle(Theme.secondary)
                         .padding(.vertical, 6)
                 }
             }
@@ -123,7 +127,7 @@ struct MarkdownBlockView: View {
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
                         Text(markdown: cell)
-                            .font(i == 0 ? .ui(.footnote, .semibold) : .reading(.body))
+                            .font(i == 0 ? fonts.tableLabel : fonts.line)
                             .foregroundStyle(i == 0 ? Theme.secondary : Theme.ink)
                             .fixedSize()
                             .padding(.vertical, 8)

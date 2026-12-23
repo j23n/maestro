@@ -168,6 +168,7 @@ enum WordLink {
 struct TextExampleRow: View {
     let example: TextExample
     var speaker: String? = nil
+    @Environment(\.linksToTexts) private var linksToTexts
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -176,15 +177,20 @@ struct TextExampleRow: View {
             }
             ExampleText(example: example)
             Text(example.sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
-            NavigationLink(value: Route.text(example.textID)) {
-                Text(target: example.textTitle)
-                    .font(.ui(.footnote))
-                    .foregroundStyle(Theme.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+            if linksToTexts {
+                NavigationLink(value: Route.text(example.textID)) {
+                    Text(target: example.textTitle)
+                        .font(.ui(.footnote))
+                        .foregroundStyle(Theme.ink)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open \(example.textTitle)")
+            } else {
+                Text(target: example.textTitle).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                    .padding(.bottom, 12)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Open \(example.textTitle)")
         }
         .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)

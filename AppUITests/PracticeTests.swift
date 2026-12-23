@@ -81,6 +81,47 @@ final class PracticeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["practice.summary"].waitForExistence(timeout: 5), "Skipping every part didn't end Practise")
     }
 
+    /// The rule comes before its drills, and opens again over a drill, which stays as it was.
+    @MainActor
+    func testTheGrammarRuleIsAStepAndCanBeLookedUp() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiRoute", "practice:vita-quotidiana-01"]
+        app.launch()
+        let skip = app.buttons["practice.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 30), "Practise didn't open")
+        for _ in 0..<3 where skip.label != "Skip Grammar" { skip.tap() }
+        XCTAssertEqual(skip.label, "Skip Grammar", "The text has no Grammar part")
+        let formed = app.staticTexts["How it's formed"].firstMatch
+        XCTAssertTrue(formed.waitForExistence(timeout: 5), "The part doesn't explain its rule")
+        keepScreenshot("The rule")
+
+        app.buttons["practice.start"].tap()
+        let drill = app.scrollViews["practice.drill"]
+        XCTAssertTrue(drill.waitForExistence(timeout: 5), "No drill came after the rule")
+        XCTAssertFalse(formed.exists, "The rule is still there")
+        keepScreenshot("A drill")
+        app.buttons["practice.grammar"].tap()
+        XCTAssertTrue(formed.waitForExistence(timeout: 5), "The drill's rule didn't open")
+        keepScreenshot("The rule over the drill")
+
+        let back = app.buttons["grammarSheet.back"]
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5), "The list of rules isn't behind the rule")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Articles'")).firstMatch
+            .waitForExistence(timeout: 5), "The list doesn't show the other rules")
+        app.buttons["grammarSheet.done"].tap()
+        XCTAssertTrue(formed.waitForNonExistence(timeout: 5), "The sheet didn't close")
+        XCTAssertTrue(app.buttons["practice.showAnswer"].waitForExistence(timeout: 5), "The drill isn't as it was")
+    }
+
+    @MainActor
+    private func keepScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     @MainActor
     func testListenHidesTheTextUntilAsked() {
         let app = XCUIApplication()

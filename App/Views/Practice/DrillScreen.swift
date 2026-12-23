@@ -14,6 +14,8 @@ struct DrillScreen: View {
     let onContinue: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
+    @Environment(\.lookUpGrammar) private var lookUpGrammar
     @State private var feedback = StepFeedback()
     @State private var panel: Panel?
     @State private var typed = ""
@@ -49,7 +51,7 @@ struct DrillScreen: View {
                 VStack(alignment: .leading, spacing: 18) {
                     heading
                     Text(drill.prompt)
-                        .font(.ui(.subheadline, .semibold))
+                        .font(fonts.label(.semibold))
                         .foregroundStyle(Theme.secondary)
                     content
                     if let panel { panelView(panel) }
@@ -81,12 +83,26 @@ struct DrillScreen: View {
 
     // MARK: Pieces
 
-    /// The part, and the grammar topic or function the drill is about, unless that's the answer.
+    /// The part, and the grammar topic or function the drill is about, unless that's the answer. The topic opens
+    /// its rule.
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
-            if let detail {
-                Text(detail).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+            if let detail, drill.strandKind == .grammar, let topic = drill.lookupTopic(in: model.grammarTopicIDs) {
+                Button { lookUpGrammar(topic) } label: {
+                    HStack(spacing: 6) {
+                        Text(detail)
+                        RowChevron()
+                    }
+                    .font(fonts.label(.semibold))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the rule")
+                .accessibilityIdentifier("practice.topic")
+            } else if let detail {
+                Text(detail).font(fonts.label()).foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -122,6 +138,7 @@ struct DrillScreen: View {
 
     private var sentence: Sentence? { text.sentence(drill.sentence) }
     private var sentenceText: String { sentence?.text ?? "" }
+    private var focus: [UTF16Range] { drill.focus.map { [$0] } ?? [] }
     private var hasGap: Bool { drill.before != nil && drill.after != nil }
 
     /// The sentence: with its gap (blank while answering), or whole with the word to look at marked.
@@ -130,7 +147,7 @@ struct DrillScreen: View {
             if let line = text.line(of: drill.sentence), let name = line.speaker {
                 HStack(spacing: 10) {
                     if let face = FaceCasting.cast(text.speakers)[name] { ArtTile(face, size: 48) }
-                    Text(target: name).font(.ui(.subheadline, .semibold))
+                    Text(target: name).font(fonts.label(.semibold))
                 }
                 .padding(.bottom, 4)
             }
@@ -138,17 +155,17 @@ struct DrillScreen: View {
                 if hasGap {
                     Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? ""))
                 } else {
-                    Text(PracticeText.highlighted(sentenceText, range: drill.focus))
+                    Text(PracticeText.highlighted(sentenceText, ranges: focus))
                 }
             }
-            .font(.reading(.title2))
+            .font(fonts.sentence)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("practice.sentence")
             if let cue = drill.cue, drill.strandKind != .verbs || hasGap {
                 cueText(cue)
             }
             if let translation = sentence?.translation, drill.recipe != "word-recall" || isDone {
-                Text(translation).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                Text(translation).font(fonts.label()).foregroundStyle(Theme.secondary)
             }
         }
     }
@@ -156,9 +173,9 @@ struct DrillScreen: View {
     /// A gap's cue: the infinitive and person, or for a word-recall drill its English meaning.
     @ViewBuilder private func cueText(_ cue: String) -> some View {
         if drill.strandKind == .words && drill.format != .choice {
-            Text("(\(cue))").font(.ui(.callout)).foregroundStyle(Theme.secondary)
+            Text("(\(cue))").font(fonts.text()).foregroundStyle(Theme.secondary)
         } else if drill.format != .choice || drill.strandKind == .grammar {
-            Text(target: "(\(cue))").font(.ui(.callout)).foregroundStyle(Theme.secondary)
+            Text(target: "(\(cue))").font(fonts.text()).foregroundStyle(Theme.secondary)
         }
     }
 
@@ -182,9 +199,9 @@ struct DrillScreen: View {
                                 .frame(width: 22, height: 22)
                                 .accessibilityHidden(true)
                             if english {
-                                Text(option).font(.ui(.body))
+                                Text(option).font(fonts.text())
                             } else {
-                                Text(target: option).font(.reading(.title3))
+                                Text(target: option).font(fonts.answer)
                             }
                             Spacer()
                             if isRight {
@@ -252,7 +269,7 @@ struct DrillScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Type in \(TargetLanguage.current.name)", text: $typed)
                 .textFieldStyle(.plain)
-                .font(.reading(.title3))
+                .font(fonts.answer)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -289,7 +306,7 @@ struct DrillScreen: View {
     private var say: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let cue = drill.cue {
-                Text(cue).font(.reading(.title2)).italic()
+                Text(cue).font(fonts.sentence).italic()
                     .fixedSize(horizontal: false, vertical: true)
             }
             answerField
@@ -306,7 +323,7 @@ struct DrillScreen: View {
         let bank = tileBank
         return VStack(alignment: .leading, spacing: 14) {
             if let translation = drill.translation {
-                Text(translation).font(.reading(.title3)).italic()
+                Text(translation).font(fonts.answer).italic()
             }
             FlowLayout(spacing: 8) {
                 ForEach(Array(built.enumerated()), id: \.offset) { position, index in
@@ -407,14 +424,14 @@ struct DrillScreen: View {
                                 }
                                 .disabled(feedback.isDone)
                             } else {
-                                Text(token.t).font(.reading(.title3)).padding(.vertical, 8)
+                                Text(token.t).font(fonts.answer).padding(.vertical, 8)
                             }
                         }
                     }
                     .targetLanguage()
                 }
             }
-            Text("\(picked.count) picked").font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+            Text("\(picked.count) picked").font(fonts.label()).foregroundStyle(Theme.secondary)
         }
     }
 
@@ -429,17 +446,17 @@ struct DrillScreen: View {
 
     private var row: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(PracticeText.highlighted(sentenceText, range: drill.focus))
-                .font(.reading(.title3))
+            Text(PracticeText.highlighted(sentenceText, ranges: focus))
+                .font(fonts.answer)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 0) {
                 ForEach(Array((drill.cells ?? []).enumerated()), id: \.offset) { n, cell in
                     if n > 0 { Divider() }
                     HStack(spacing: 12) {
-                        Text(target: cell.label).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
-                            .frame(width: 82, alignment: .leading)
+                        Text(target: cell.label).font(fonts.label()).foregroundStyle(Theme.secondary)
+                            .frame(width: labelWidth, alignment: .leading)
                         if cell.given || feedback.outcome == .shown {
-                            Text(target: cell.forms.first ?? "").font(.reading(.title3))
+                            Text(target: cell.forms.first ?? "").font(fonts.answer)
                                 .underline(!cell.given)
                             Spacer()
                         } else {
@@ -447,7 +464,7 @@ struct DrillScreen: View {
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }))
                                 .textFieldStyle(.plain)
-                                .font(.reading(.title3))
+                                .font(fonts.answer)
                                 .autocorrectionDisabled()
                                 #if os(iOS)
                                 .textInputAutocapitalization(.never)
@@ -489,6 +506,9 @@ struct DrillScreen: View {
         }
         .onAppear { focusedCell = drill.cells?.first { !$0.given }?.p }
     }
+
+    /// Wide enough for "er, sie, es".
+    private var labelWidth: CGFloat { max(82, (fonts.size ?? 0) * 4.6) }
 
     private var blankCells: [RowCell] { (drill.cells ?? []).filter { !$0.given } }
 
@@ -540,7 +560,7 @@ struct DrillScreen: View {
                     Button(drill.format == .roleplay ? "Show the conversation" : "Show answer", action: reveal)
                         .accessibilityIdentifier("practice.showAnswer")
                 }
-                .font(.ui(.subheadline, .semibold))
+                .font(fonts.label(.semibold))
                 .buttonStyle(.plain)
                 .frame(minHeight: 44)
             }
@@ -661,25 +681,25 @@ struct DrillScreen: View {
 
     private func panelText(_ panel: Panel) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(panel.headline).font(.ui(.headline, .semibold))
+            Text(panel.headline).font(fonts.text(.semibold))
             if let detail = panel.detail {
                 if panel.kind == .shown {
                     if drill.englishOptions && drill.format == .choice && !hasGap {
-                        Text(detail).font(.ui(.body))
+                        Text(detail).font(fonts.text())
                     } else {
-                        Text(target: detail).font(.reading(.body))
+                        Text(target: detail).font(fonts.line)
                     }
                     if let rule = drill.rule, !isFormat(.build, .find, .row, .say) {
-                        Text(markdown: rule).font(.ui(.callout))
+                        Text(markdown: rule).font(fonts.text())
                     }
                 } else {
-                    Text(markdown: detail).font(.ui(.callout))
+                    Text(markdown: detail).font(fonts.text())
                 }
             }
             if !panel.also.isEmpty && panel.kind != .hint {
-                Text("You could also say").font(.ui(.footnote, .semibold)).padding(.top, 4)
+                Text("You could also say").font(fonts.label(.semibold)).padding(.top, 4)
                 ForEach(panel.also, id: \.self) { line in
-                    Text(target: line).font(.reading(.callout))
+                    Text(target: line).font(fonts.line)
                 }
             }
         }
@@ -710,12 +730,13 @@ extension View {
 /// The target language's accent keys (à è é ì ò ù for Italian), appended to the answer.
 struct AccentKeys: View {
     let insert: (String) -> Void
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(TargetLanguage.current.accentKeys, id: \.self) { c in
                 Button { insert(c) } label: {
-                    Text(c).font(.reading(.title3))
+                    Text(c).font(fonts.answer)
                         .frame(width: 44, height: 44)
                         .control(.rect(cornerRadius: 14))
                 }
@@ -729,11 +750,12 @@ struct AccentKeys: View {
 struct TileButton: View {
     let title: String
     let action: () -> Void
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         Button(action: action) {
             Text(target: title)
-                .font(.reading(.title3))
+                .font(fonts.answer)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
                 .control(.rect(cornerRadius: 14))
@@ -748,6 +770,7 @@ struct FindToken: View {
     let title: String
     let look: Look
     let action: () -> Void
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         let colors: (Color, Color) = switch look {
@@ -759,7 +782,7 @@ struct FindToken: View {
         }
         Button(action: action) {
             Text(title)
-                .font(.reading(.title3).weight(look == .idle ? .regular : .semibold))
+                .font(fonts.answer.weight(look == .idle ? .regular : .semibold))
                 .underline(look == .missed || look == .selected || look == .right)
                 .strikethrough(look == .wrong)
                 .padding(.horizontal, 3)
@@ -789,6 +812,7 @@ struct MatchTile: View {
     let state: Look
     var english = false
     let action: () -> Void
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         let look: AnswerLook = switch state {
@@ -801,9 +825,9 @@ struct MatchTile: View {
             HStack(spacing: 6) {
                 Group {
                     if english {
-                        Text(title).font(.ui(.subheadline))
+                        Text(title).font(fonts.label())
                     } else {
-                        Text(target: title).font(.reading(.body))
+                        Text(target: title).font(fonts.line)
                     }
                 }
                 .strikethrough(state == .wrong)
@@ -824,15 +848,21 @@ struct MatchTile: View {
     }
 }
 
-/// Lays out tiles left to right, wrapping to new lines.
+/// Lays out tiles left to right, wrapping to new lines. A tile wider than the line gets the line's width, so
+/// its text wraps.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
+
+    private func size(of view: LayoutSubview, within width: CGFloat) -> CGSize {
+        let ideal = view.sizeThatFits(.unspecified)
+        return ideal.width > width ? view.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, maxX: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = size(of: view, within: width)
             if x > 0 && x + size.width > width {
                 x = 0
                 y += lineHeight + spacing
@@ -848,7 +878,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = size(of: view, within: bounds.width)
             if x > bounds.minX && x + size.width > bounds.maxX {
                 x = bounds.minX
                 y += lineHeight + spacing

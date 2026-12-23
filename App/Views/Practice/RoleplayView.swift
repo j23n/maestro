@@ -22,6 +22,7 @@ struct RoleplayView: View {
     }
 
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
     @State private var state: RoleplayState
     @State private var typed = ""
     @State private var reported = false
@@ -85,7 +86,7 @@ struct RoleplayView: View {
         let goals = drill.goals ?? []
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Your goals").font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+                Text("Your goals").font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)
                 ForEach(goals) { goal in
                     let done = state.reached.contains(goal.id)
                     Label {
@@ -94,7 +95,7 @@ struct RoleplayView: View {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(done ? Theme.ink : Theme.outline)
                     }
-                    .font(.ui(.subheadline))
+                    .font(fonts.label())
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(done ? "Done" : "Not yet")
                 }
@@ -112,11 +113,11 @@ struct RoleplayView: View {
             if line.isLearner { Spacer(minLength: 40) } else if let face = faces[line.who] { ArtTile(face, size: 32) }
             VStack(alignment: line.isLearner ? .trailing : .leading, spacing: 3) {
                 Text(line.isLearner ? "You" : line.who)
-                    .font(.ui(.caption, .semibold))
+                    .font(fonts.label(.semibold))
                     .foregroundStyle(line.isLearner ? Theme.inkOnPeach : Theme.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(target: line.text)
-                        .font(.reading(.body))
+                        .font(fonts.line)
                         .fixedSize(horizontal: false, vertical: true)
                     if !line.isLearner {
                         Button {
@@ -130,7 +131,7 @@ struct RoleplayView: View {
                     }
                 }
                 if line.shown {
-                    Text("You could say this").font(.ui(.caption))
+                    Text("You could say this").font(fonts.label())
                 }
             }
             .padding(.horizontal, 12)
@@ -146,7 +147,7 @@ struct RoleplayView: View {
 
     private var reply: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your turn").font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+            Text("Your turn").font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)
             let chips = state.chips(seed: seed)
             FlowLayout(spacing: 8) {
                 ForEach(Array(chips.enumerated()), id: \.offset) { n, chip in
@@ -156,8 +157,10 @@ struct RoleplayView: View {
                         typed = ""
                     } label: {
                         Text(target: chip)
-                            .font(.reading(.body))
+                            .font(fonts.line)
+                            .multilineTextAlignment(.leading)
                             .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
                             .frame(minHeight: 44)
                             .strikethrough(wrong)
                             .answerLook(wrong ? .wrong : .open, cornerRadius: 22)
@@ -170,7 +173,7 @@ struct RoleplayView: View {
             HStack(spacing: 8) {
                 TextField("Or type your reply", text: $typed)
                     .textFieldStyle(.plain)
-                    .font(.reading(.body))
+                    .font(fonts.line)
                     .autocorrectionDisabled()
                     .focused($fieldFocused)
                     .padding(.horizontal, 12)
@@ -190,7 +193,7 @@ struct RoleplayView: View {
             }
             if let hint = state.hint {
                 Text(hint)
-                    .font(.ui(.callout))
+                    .font(fonts.text())
                     .foregroundStyle(Theme.hint.foreground)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -200,7 +203,7 @@ struct RoleplayView: View {
                 state.reveal()
                 typed = ""
             }
-            .font(.ui(.subheadline, .semibold))
+            .font(fonts.label(.semibold))
             .buttonStyle(.plain)
             .frame(minHeight: 44)
             .accessibilityIdentifier("roleplay.showLine")

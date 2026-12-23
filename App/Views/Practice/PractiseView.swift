@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import GrammarKit
 import LanguageCore
 import PackKit
 import PracticeKit
@@ -49,6 +50,8 @@ struct PractiseView: View {
             }
         }
         .background(Theme.background)
+        .practiceFonts()
+        .grammarLookup()
         .navigationTitle("Practise")
         .navigationBarBackButtonHidden(model.text(textID) != nil)
         #if os(iOS)
@@ -59,7 +62,7 @@ struct PractiseView: View {
 
     // MARK: Header
 
-    /// Close, a bar for each part, and Skip.
+    /// Close, a bar for each part, the grammar rules, and Skip.
     private var header: some View {
         HStack(spacing: 8) {
             Button { close() } label: {
@@ -76,6 +79,7 @@ struct PractiseView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(position(of: current, in: run))
+                GrammarButton(topic: lookupTopic(in: current))
                 Button("Skip") { finish(current.part, skipped: true) }
                     .font(.ui(.subheadline, .semibold))
                     .frame(minWidth: 44, minHeight: 44)
@@ -88,6 +92,18 @@ struct PractiseView: View {
         .buttonStyle(.plain)
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
+    }
+
+    /// The rule the book in the header opens: the one being explained or drilled. Without one it opens the list.
+    private func lookupTopic(in section: PracticeSection) -> String? {
+        switch screen {
+        case .intro:
+            // A part that stands in for a skipped Grammar shows the introduced rule too.
+            run?.introducesPoint(section.part) == true ? model.introduces(textID).first
+                : section.rules(introduces: model.introduces(textID)).first
+        case .drill(let n) where section.drills.indices.contains(n): section.drills[n].lookupTopic(in: model.grammarTopicIDs)
+        case .question, .drill, .done: nil
+        }
     }
 
     private func position(of section: PracticeSection, in run: PracticeRun) -> String {
@@ -119,7 +135,7 @@ struct PractiseView: View {
             if let current {
                 PartIntroView(text: text, section: current, introduces: model.introduces(text.id),
                               introducesPoint: run.introducesPoint(current.part)) {
-                    screen = .drill(0)
+                    if current.drills.isEmpty { finish(current.part) } else { screen = .drill(0) }
                 }
                 .id("\(round).\(current.part.rawValue)")
             }
@@ -245,7 +261,8 @@ private struct PartBar: View {
 
 // MARK: Part intro
 
-/// The page before a part's drills: what it practises, and what from the text it uses.
+/// The page before a part's drills: what it practises, and what from the text it uses. The Grammar part's is a
+/// step of its own: it explains the rule in full, which is all the part has when the text has no drills for it.
 struct PartIntroView: View {
     let text: ReadingText
     let section: PracticeSection
@@ -255,24 +272,17 @@ struct PartIntroView: View {
     let start: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
+    @Environment(\.lookUpGrammar) private var lookUpGrammar
 
     private var about: String {
         switch section.part {
         case .questions: "Check you followed the text."
         case .words: "New words from the text: what they mean, how they're spelled and how they sound."
-        case .grammar: "The text's grammar point, in its own sentences."
+        case .grammar: section.drills.isEmpty ? "A rule this text uses." : "A rule this text uses, then drills in its own sentences."
         case .verbs: "The text's verbs: spot them, conjugate them, recall them."
         case .say: "Say what the people in the text say, then take a part in their conversation."
         }
-    }
-
-    /// The grammar topics the intro explains: the Grammar part's own, or the introduced ones when this part
-    /// stands in for it.
-    private var topics: [String] {
-        guard section.part == .grammar else { return introducesPoint ? introduces : [] }
-        var seen: Set<String> = []
-        let own = section.drills.filter { !$0.isRecycled }.map(\.topic).filter { seen.insert($0).inserted }
-        return own.isEmpty ? introduces : own
     }
 
     var body: some View {
@@ -283,8 +293,16 @@ struct PartIntroView: View {
                     Text(section.part.title).font(.display(.title2)).accessibilityAddTraits(.isHeader)
                     Text(about).foregroundStyle(Theme.secondary)
                 }
-                ForEach(topics, id: \.self) { topic in
-                    grammar(topic)
+                ForEach(section.rules(introduces: introduces), id: \.self) { topic in
+                    point(topic)
+                    rule(topic)
+                }
+                otherTopics
+                if introducesPoint {
+                    ForEach(introduces, id: \.self) { topic in
+                        point(topic)
+                        lookupRow(topic, title: "See the whole rule")
+                    }
                 }
                 details
             }
@@ -292,58 +310,99 @@ struct PartIntroView: View {
             .frame(maxWidth: 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        .accessibilityIdentifier("practice.intro")
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 4) {
-                Button("Start", action: start)
-                    .buttonStyle(PrimaryButtonStyle())
-                    .keyboardShortcut(.defaultAction)
-                    .accessibilityIdentifier("practice.start")
-                if let topic = topics.first {
-                    NavigationLink(value: Route.grammar(topic)) {
-                        Text("Open the grammar page").font(.ui(.subheadline, .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .frame(maxWidth: 640)
-            .frame(maxWidth: .infinity)
-            .background(Theme.background)
+            Button(section.drills.isEmpty ? "Continue" : "Start", action: start)
+                .buttonStyle(PrimaryButtonStyle())
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("practice.start")
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
+                .background(Theme.background)
         }
+        .wordHelp()
     }
 
+    // MARK: Grammar
+
     /// A grammar point: its title and summary, and up to three of the text's sentences that carry it.
-    private func grammar(_ topic: String) -> some View {
-        var seen: Set<String> = []
-        let examples = text.practice.filter { $0.topic == topic && $0.r != nil && seen.insert($0.sentence).inserted }.prefix(3)
+    private func point(_ topic: String) -> some View {
+        let examples = examples(of: topic)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(model.grammarTitle(topic)).font(.ui(.title3, .semibold))
+            Text(model.grammarTitle(topic)).font(.display(.title3)).accessibilityAddTraits(.isHeader)
             if let summary = model.grammarTopic(topic)?.summary {
                 Text(markdown: summary).foregroundStyle(Theme.secondary)
             }
             if !examples.isEmpty {
                 SectionLabel("In this text")
-                ForEach(Array(examples)) { drill in
-                    if let sentence = text.sentence(drill.sentence) {
-                        exampleRow(sentence, range: drill.r)
-                    }
+                ForEach(examples) { example in
+                    exampleRow(example)
                 }
             }
         }
     }
 
-    private func exampleRow(_ sentence: Sentence, range: UTF16Range?) -> some View {
+    /// The rest of the topic's grammar page: when it's used, how it's formed, what to watch out for.
+    private func rule(_ topic: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(MarkdownBlock.parse(model.grammarTopic(topic)?.body ?? "").enumerated()), id: \.offset) { _, block in
+                MarkdownBlockView(block: block)
+            }
+        }
+    }
+
+    /// The sentences the drills are made from, or without drills the first that use the topic.
+    private func examples(of topic: String) -> [TextExample] {
+        var seen: Set<String> = []
+        let drilled = text.practice.compactMap { drill -> TextExample? in
+            guard drill.topic == topic, let range = drill.r, let sentence = text.sentence(drill.sentence),
+                  seen.insert(sentence.id).inserted else { return nil }
+            return TextExample(textID: text.id, textTitle: text.title, sentence: sentence, ranges: [range])
+        }
+        return Array((drilled.isEmpty ? model.references(in: text.id)?.topics[topic] ?? [] : drilled).prefix(3))
+    }
+
+    private func exampleRow(_ example: TextExample) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(PracticeText.highlighted(sentence.text, range: range))
-                .font(.reading(.title3))
-            Text(sentence.translation).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+            Text(PracticeText.highlighted(example.sentence.text, ranges: example.ranges))
+                .font(fonts.answer)
+            Text(example.sentence.translation).font(fonts.label()).foregroundStyle(Theme.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
     }
+
+    /// What else the drills are on, which the learner can look up first.
+    @ViewBuilder private var otherTopics: some View {
+        let topics = section.otherTopics(introduces: introduces)
+        if !topics.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle("Also in the drills").padding(.top, 12)
+                ForEach(topics, id: \.self) { topic in
+                    lookupRow(topic, title: model.grammarTitle(topic))
+                }
+            }
+        }
+    }
+
+    private func lookupRow(_ topic: String, title: String) -> some View {
+        Button { lookUpGrammar(topic) } label: {
+            HStack {
+                Text(title)
+                Spacer(minLength: 8)
+                RowChevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the rule")
+    }
+
+    // MARK: Details
 
     /// What the part uses from the text: its new words, its verbs or its functions.
     @ViewBuilder private var details: some View {
@@ -368,8 +427,8 @@ struct PartIntroView: View {
                 SectionLabel("In this conversation")
                 ForEach(functions, id: \.self) { function in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(function.name).font(.ui(.body))
-                        Text(target: function.label).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                        Text(function.name)
+                        Text(target: function.label).font(fonts.label()).foregroundStyle(Theme.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -381,9 +440,9 @@ struct PartIntroView: View {
 
     private func pairRow(_ target: String, _ english: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(target: target).font(.reading(.body))
+            Text(target: target).font(fonts.answer)
             Spacer(minLength: 12)
-            Text(english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
+            Text(english).font(fonts.label()).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }
@@ -392,12 +451,11 @@ struct PartIntroView: View {
 // MARK: Text helpers
 
 enum PracticeText {
-    /// Target-language text with one range marked.
-    static func highlighted(_ string: String, range: UTF16Range?) -> AttributedString {
-        var a = AttributedString(string)
-        a.languageIdentifier = TargetLanguage.current.bcp47
-        if let r = range, let span = Range(NSRange(location: r.start, length: r.length), in: a) {
-            a.highlight(span)
+    /// Target-language text with words marked.
+    static func highlighted(_ string: String, ranges: [UTF16Range]) -> AttributedString {
+        var a = AttributedString(target: string)
+        for r in ranges {
+            if let span = Range(NSRange(location: r.start, length: r.length), in: a) { a.highlight(span) }
         }
         return a
     }

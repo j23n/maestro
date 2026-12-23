@@ -15,6 +15,7 @@ struct QuestionScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
     @Environment(\.modelContext) private var context
+    @Environment(\.practiceFonts) private var fonts
     @State private var english = false
     /// The choices picked, in order.
     @State private var picks: [Int] = []
@@ -25,9 +26,9 @@ struct QuestionScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    label.font(.ui(.footnote, .semibold)).foregroundStyle(Theme.secondary)
+                    label.font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)
                     Text(marked(english ? question.promptEN : question.prompt))
-                        .font(.reading(.title))
+                        .font(fonts.question)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -39,7 +40,7 @@ struct QuestionScreen: View {
                 }
                 Button(english ? "Show in \(TargetLanguage.current.name)" : "Show in English") { english.toggle() }
                     .buttonStyle(.plain)
-                    .font(.ui(.subheadline, .semibold))
+                    .font(fonts.label(.semibold))
                     .frame(minHeight: 44)
                 if !picks.isEmpty { answer }
             }
@@ -70,7 +71,7 @@ struct QuestionScreen: View {
         } label: {
             HStack(spacing: 12) {
                 Text(marked(choice))
-                    .font(.reading(.title3))
+                    .font(fonts.answer)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if picked {
@@ -92,15 +93,15 @@ struct QuestionScreen: View {
 
     private var answer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isRight ? "Right. The text says:" : "Not quite. Look at what the text says:").font(.ui(.body))
+            Text(isRight ? "Right. The text says:" : "Not quite. Look at what the text says:").font(fonts.text())
             ForEach(question.answerSentences, id: \.self) { id in
                 if let sentence = text.sentence(id) {
-                    Text(target: sentence.text).font(.reading(.title3))
-                    if english { Text(sentence.translation).font(.ui(.subheadline)).foregroundStyle(Theme.secondary) }
+                    Text(target: sentence.text).font(fonts.answer)
+                    if english { Text(sentence.translation).font(fonts.label()).foregroundStyle(Theme.secondary) }
                 }
             }
             NavigationLink(value: Route.text(text.id)) {
-                Text("Show in text").font(.ui(.subheadline, .semibold)).frame(minHeight: 44)
+                Text("Show in text").font(fonts.label(.semibold)).frame(minHeight: 44)
             }
             .buttonStyle(.plain)
         }
