@@ -61,50 +61,79 @@ struct VoiceGuideView: View {
     private static let settings = URL(string: "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?TextToSpeech")
     #endif
 
+    private var title: String { "Better \(language.name) voices" }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("Apple's better voices are free, but only you can download them, in the system's settings. It takes a minute or two.")
-                        .foregroundStyle(Theme.secondary)
-                    status
-                    VStack(alignment: .leading, spacing: 18) {
-                        #if os(macOS)
-                        step(1, "Open Read & Speak", "In System Settings, it's under Accessibility.") {
-                            if let url = Self.settings {
-                                Button("Open System Settings") { openURL(url) }
-                                    .buttonStyle(SecondaryButtonStyle(fullWidth: false))
-                                    .padding(.top, 6)
-                            }
-                        }
-                        step(2, "Click the info button beside System voice", "It's the small i in a circle. It opens the list of voices.")
-                        step(3, "Choose \(language.name) on the left", "Then download a voice marked Enhanced or Premium, such as \(examples.women).")
-                        #else
-                        step(1, "Open the Settings app", "Go to Accessibility, then Read & Speak.")
-                        step(2, "Tap Voices, then \(language.name)", "If there is a Voice row, tap it to see the list.")
-                        step(3, "Download a better voice", "Pick one marked Enhanced or Premium, such as \(examples.women).")
-                        #endif
-                        step(4, "Add a man's voice for dialogues", "Such as \(examples.man), so that men and women sound different.")
-                        step(5, "Come back to Maestro", "It uses the best \(language.name) voice it finds. There is nothing to switch on.")
-                    }
-                }
-                .padding(20)
-                .frame(maxWidth: 560, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .background(Theme.background)
-            .navigationTitle("Better \(language.name) voices")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-        }
-        #if os(macOS)
-        // A sheet on the Mac is only as large as its content asks for, and a scroll view asks for nothing.
-        .frame(width: 520, height: 600)
-        #endif
-        .onVoicesChange(language: language) {
+        page.onVoicesChange(language: language) {
             betterVoice = SpeechPlayer.hasEnhancedVoice(for: language) ? SpeechPlayer.bestVoice(for: language)?.name : nil
         }
+    }
+
+    #if os(macOS)
+    /// It draws its own title and Done: the bars a sheet has for them on the Mac are white.
+    private var page: some View {
+        VStack(spacing: 0) {
+            HStack {
+                SectionTitle(title)
+                Spacer(minLength: 12)
+                Button { dismiss() } label: {
+                    Text("Done").font(.ui(.body, .semibold)).padding(.horizontal, 16).frame(minHeight: 32).control()
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            steps
+        }
+        .background(Theme.background)
+        .onExitCommand { dismiss() }
+        // A sheet on the Mac is only as large as its content asks for, and a scroll view asks for nothing.
+        .frame(width: 520, height: 600)
+    }
+    #else
+    private var page: some View {
+        NavigationStack {
+            steps
+                .navigationTitle(title)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
+        }
+    }
+    #endif
+
+    private var steps: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Apple's better voices are free, but only you can download them, in the system's settings. It takes a minute or two.")
+                    .foregroundStyle(Theme.secondary)
+                status
+                VStack(alignment: .leading, spacing: 18) {
+                    #if os(macOS)
+                    step(1, "Open Read & Speak", "In System Settings, it's under Accessibility.") {
+                        if let url = Self.settings {
+                            Button("Open System Settings") { openURL(url) }
+                                .buttonStyle(SecondaryButtonStyle(fullWidth: false))
+                                .padding(.top, 6)
+                        }
+                    }
+                    step(2, "Click the info button beside System voice", "It's the small i in a circle. It opens the languages and their voices.")
+                    step(3, "Choose \(language.name) on the left, then click Voice", "Download one marked Enhanced or Premium, such as \(examples.women).")
+                    #else
+                    step(1, "Open the Settings app", "Go to Accessibility, then Read & Speak.")
+                    step(2, "Tap Voices, then \(language.name)", "If there is a Voice row, tap it to see the list.")
+                    step(3, "Download a better voice", "Pick one marked Enhanced or Premium, such as \(examples.women).")
+                    #endif
+                    step(4, "Add a man's voice for dialogues", "Such as \(examples.man), so that men and women sound different.")
+                    step(5, "Come back to Maestro", "It uses the best \(language.name) voice it finds. There is nothing to switch on.")
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Theme.background)
     }
 
     private var status: some View {
