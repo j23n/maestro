@@ -90,6 +90,7 @@ private extension View {
     /// A review pushed on Today: its own header instead of the bar.
     func reviewPage(_ title: String) -> some View {
         background(Theme.background)
+            .practiceFonts()
             .navigationTitle(title)
             .navigationBarBackButtonHidden()
             #if os(iOS)

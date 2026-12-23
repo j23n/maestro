@@ -14,6 +14,7 @@ struct PracticeDoneView: View {
     let again: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
         ScrollView {
@@ -68,10 +69,10 @@ struct PracticeDoneView: View {
                 .opacity(isSkipped ? 0 : 1)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            Text(section.part.title).font(.ui(.body, .semibold))
+            Text(section.part.title).font(fonts.text(.semibold))
             Spacer(minLength: 8)
             if let note = isSkipped ? "skipped" : help(section.drills) {
-                Text(note).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                Text(note).font(fonts.label()).foregroundStyle(Theme.secondary)
             }
         }
         .frame(minHeight: 44)
@@ -107,11 +108,11 @@ struct PracticeDoneView: View {
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 if item.kind == .grammar {
-                    Text(words.title).font(.ui(.body, .semibold))
+                    Text(words.title).font(fonts.text(.semibold))
                 } else {
-                    Text(target: item.surface).font(.reading(.body, .semibold))
+                    Text(target: item.surface).font(fonts.line.weight(.semibold))
                 }
-                Text("\(item.kind.label), \(detail)").font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(2)
+                Text("\(item.kind.label), \(detail)").font(fonts.label()).foregroundStyle(Theme.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
             RememberButton(item: item, title: item.kind == .grammar ? words.title : item.surface)

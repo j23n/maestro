@@ -49,6 +49,7 @@ struct PractiseView: View {
             }
         }
         .background(Theme.background)
+        .practiceFonts()
         .navigationTitle("Practise")
         .navigationBarBackButtonHidden(model.text(textID) != nil)
         #if os(iOS)
@@ -255,6 +256,7 @@ struct PartIntroView: View {
     let start: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.practiceFonts) private var fonts
 
     private var about: String {
         switch section.part {
@@ -337,8 +339,8 @@ struct PartIntroView: View {
     private func exampleRow(_ sentence: Sentence, range: UTF16Range?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(PracticeText.highlighted(sentence.text, range: range))
-                .font(.reading(.title3))
-            Text(sentence.translation).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                .font(fonts.answer)
+            Text(sentence.translation).font(fonts.label()).foregroundStyle(Theme.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -368,8 +370,8 @@ struct PartIntroView: View {
                 SectionLabel("In this conversation")
                 ForEach(functions, id: \.self) { function in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(function.name).font(.ui(.body))
-                        Text(target: function.label).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
+                        Text(function.name)
+                        Text(target: function.label).font(fonts.label()).foregroundStyle(Theme.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -381,9 +383,9 @@ struct PartIntroView: View {
 
     private func pairRow(_ target: String, _ english: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(target: target).font(.reading(.body))
+            Text(target: target).font(fonts.answer)
             Spacer(minLength: 12)
-            Text(english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
+            Text(english).font(fonts.label()).foregroundStyle(Theme.secondary).multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }
