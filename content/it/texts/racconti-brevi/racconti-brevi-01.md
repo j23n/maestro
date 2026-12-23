@@ -13,7 +13,7 @@ Mi sedetti sul pavimento e la aprii con le mani che tremavano. || I sat down on 
 Dentro c'era una lettera di due pagine e una vecchia fotografia. || Inside there was a two-page letter and an old photograph.
 Nella foto c'era una bambina su una bicicletta rossa: ero io, a sei anni. || In the photo there was a little girl on a red bicycle: it was me, at six.
 Mia madre aveva scritto la lettera il giorno in cui avevo imparato ad andare in bicicletta. || My mother had written the letter on the day I learned to ride a bike.
-«Oggi sei caduta{cadere:v} tre volte e ti sei rialzata tre volte», diceva. || "Today you fell three times and got up three times," it said.
+«Oggi sei caduta tre volte e ti sei rialzata tre volte», diceva. || "Today you fell three times and got up three times," it said.
 «Spero che tu ti ricordi sempre di questo giorno.» || "I hope you always remember this day."
 Rimasi a lungo seduta tra gli scatoloni, con la lettera in mano. || I stayed sitting among the boxes for a long time, with the letter in my hand.
 Poi la rimisi nella busta e la misi nella borsa, non nello scatolone. || Then I put it back in the envelope and put it in my bag, not in the box.
