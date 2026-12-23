@@ -11,7 +11,7 @@ final class TodayTests: XCTestCase {
         app.launch()
         let lesson = app.buttons["today.lesson"]
         XCTAssertTrue(lesson.waitForExistence(timeout: 30), "Today has no lesson")
-        XCTAssertFalse(app.buttons["today.vocabulary"].exists, "Vocabulary is listed with nothing due")
+        XCTAssertFalse(app.buttons["today.remember"].exists, "Remember is listed with nothing due")
         XCTAssertTrue(app.staticTexts["What you read comes back here to review."].exists)
         lesson.tap()
         XCTAssertTrue(app.buttons["textPage.next"].waitForExistence(timeout: 10), "The lesson didn't open its text's page")
@@ -66,21 +66,23 @@ final class TodayTests: XCTestCase {
     }
 
     @MainActor
-    func testVocabularyIsReviewedCardByCard() {
+    func testWhatIsDueIsReviewedOneByOne() {
         let app = XCUIApplication()
         app.launchArguments = base + ["-uiSeed"]
         app.launch()
-        let vocabulary = app.buttons["today.vocabulary"]
-        XCTAssertTrue(vocabulary.waitForExistence(timeout: 30), "No cards are due")
-        vocabulary.tap()
+        let remember = app.buttons["today.remember"]
+        XCTAssertTrue(remember.waitForExistence(timeout: 30), "Nothing is due")
+        remember.tap()
         let show = app.buttons["review.showAnswer"]
         XCTAssertTrue(show.waitForExistence(timeout: 10), "The review didn't open")
         for _ in 0..<12 where show.waitForExistence(timeout: 2) {
             show.tap()
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Easy'")).firstMatch.tap()
         }
+        XCTAssertTrue(app.staticTexts["review.practice"].waitForExistence(timeout: 5), "What needed help in practice didn't come after the cards")
+        app.finishDrills()
         XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 10), "The review didn't lead back to Today")
-        XCTAssertTrue(vocabulary.waitForNonExistence(timeout: 5), "Vocabulary is still listed after the review")
+        XCTAssertTrue(remember.waitForNonExistence(timeout: 5), "Remember is still listed after the review")
     }
 
     @MainActor

@@ -121,7 +121,7 @@ import LanguageCore
     }
 }
 
-/// How one drill of Practise ended (HANDOFF.md 3.9), for Review and To revisit. Append-only, and kept on
+/// How one drill of Practise ended (HANDOFF.md 3.9), for what Remember lists from practice. Append-only, and kept on
 /// this device for now (cloudKitDatabase: .none): syncing it needs its record type in CloudKit's
 /// Production schema first. Drills are found again by their stable `drillKey`, never their `d<n>` ID.
 @Model final class DrillLog {
@@ -172,7 +172,7 @@ import LanguageCore
     }
 }
 
-/// "Got it" on a page of Look up's To revisit list (HANDOFF.md 3.3): misses before `at` no
+/// "Got it" on the page of an item from practice (HANDOFF.md 3.4): misses before `at` no
 /// longer list the page. Local only, like the drill logs the list is worked out from.
 @Model final class RevisitDismissal {
     /// `ReferencePage.key`, such as "grammar|imperfetto".

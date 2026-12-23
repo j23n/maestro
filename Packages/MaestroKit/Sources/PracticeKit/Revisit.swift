@@ -21,9 +21,11 @@ public enum ReferencePage: Sendable, Hashable {
     }
 }
 
-/// Something to revisit: a page, and the learner's own sentence that needed it.
+/// Something from practice to come back to: a page, and the learner's own sentence that needed it.
 public struct RevisitItem: Sendable, Hashable, Identifiable {
     public let page: ReferencePage
+    /// The drill missed last, which Remember's review asks again.
+    public let drill: Drill
     /// The sentence, with the part the drill asked about.
     public let example: TextExample
     /// The verb form the drill was about, for a verb page to mark.
@@ -35,6 +37,43 @@ public struct RevisitItem: Sendable, Hashable, Identifiable {
     public let at: Date
 
     public var id: String { page.key }
+    public var textID: String { example.textID }
+
+    /// What a list shows of the drill without its answer.
+    public enum Cue: Sendable, Hashable {
+        /// The sentence with its gap.
+        case gap(before: String, after: String)
+        /// The whole sentence, with the word the drill points at.
+        case sentence(marked: UTF16Range?)
+        /// For something to say, the line to answer.
+        case line(Block)
+        /// The English to put into the language the learner reads.
+        case english(String)
+    }
+
+    public var cue: Cue {
+        switch drill.format {
+        case .say:
+            if let lineBefore { return .line(lineBefore) }
+            return .english(drill.cue ?? example.sentence.translation)
+        case .build:
+            return .english(drill.translation ?? example.sentence.translation)
+        default:
+            if let before = drill.before, let after = drill.after { return .gap(before: before, after: after) }
+            return .sentence(marked: drill.focus)
+        }
+    }
+
+    /// Whether the page's name would give the drill's answer away, as in "Which form is it?".
+    public func isAnswer(_ title: String) -> Bool {
+        ["form-identify", "lemma-recall"].contains(drill.recipe) || (drill.answers ?? []).contains(title)
+    }
+
+    /// Whether Remember's review asks for it now. It comes back from the day after the miss, unless this version
+    /// of the app doesn't know the drill's format.
+    public func isDue(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        drill.format != nil && at < calendar.startOfDay(for: now)
+    }
 
     /// "needed a hint on Tuesday", "saw the answer last week"; on the page itself, "needed a hint here …".
     public func reason(here: Bool = false, now: Date = .now, calendar: Calendar = .current) -> String {
@@ -43,7 +82,17 @@ public struct RevisitItem: Sendable, Hashable, Identifiable {
     }
 }
 
-/// Look up's "To revisit" list: what sessions showed the learner still needs, worked out from
+/// An item from practice that Remember's review asked for today.
+public struct ReviewedItem: Sendable, Hashable, Identifiable {
+    public let item: RevisitItem
+    /// Right on the first try, so it left the list. The others come back tomorrow.
+    public let gotIt: Bool
+    public let at: Date
+
+    public var id: String { item.id }
+}
+
+/// Remember's "From practice" list: what practice showed the learner still needs, worked out from
 /// the drill outcomes. Pure, so it needs no store of its own but the dates of "Got it".
 public enum RevisitList {
     /// A first try this long after a miss counts as a later session's. A session has several drills on one
@@ -61,7 +110,10 @@ public enum RevisitList {
         case .grammar:
             return drill.topic.isEmpty ? nil : .grammar(drill.topic)
         case .verbs:
-            guard let lemmaID = drill.lemma, let tag = formTag(of: drill, in: sentence).flatMap(FormTag.init) else { return nil }
+            // Finding a tense's verbs is about the tense, not one verb.
+            guard let lemmaID = drill.lemma, let tag = formTag(of: drill, in: sentence).flatMap(FormTag.init) else {
+                return drill.topic.isEmpty ? nil : .grammar(drill.topic)
+            }
             return .verb(lemmaID: lemmaID, tense: tag.tenseKey)
         case .say:
             return drill.function.map { .function($0) }
@@ -99,8 +151,21 @@ public enum RevisitList {
                 }
             }
             guard let (miss, match) = open.max(by: { $0.0.at < $1.0.at }) else { return nil }
-            return RevisitItem(page: page, example: match.example, formTag: match.formTag, lineBefore: match.lineBefore,
+            return RevisitItem(page: page, drill: match.drill, example: match.example, formTag: match.formTag, lineBefore: match.lineBefore,
                                outcome: miss.outcome, at: miss.at)
+        }
+        .sorted { ($0.at, $0.id) > ($1.at, $1.id) }
+    }
+
+    /// The items due today whose drill was answered today, the latest first. An answer in Practise counts too.
+    public static func reviewed(_ records: [DrillRecord], dismissed: [String: Date], now: Date = .now,
+                                calendar: Calendar = .current, text: (String) -> ReadingText?) -> [ReviewedItem] {
+        let today = calendar.startOfDay(for: now)
+        let answers = records.filter { $0.at >= today }
+        guard !answers.isEmpty else { return [] }
+        return items(records.filter { $0.at < today }, dismissed: dismissed, text: text).compactMap { item in
+            answers.filter { $0.textID == item.textID && $0.drillKey == item.drill.stableKey }.max { $0.at < $1.at }
+                .map { ReviewedItem(item: item, gotIt: $0.outcome == .firstTry, at: $0.at) }
         }
         .sorted { ($0.at, $0.id) > ($1.at, $1.id) }
     }
@@ -112,6 +177,7 @@ public enum RevisitList {
 
     private struct Match {
         let page: ReferencePage
+        let drill: Drill
         let example: TextExample
         let formTag: String?
         let lineBefore: Block?
@@ -121,7 +187,7 @@ public enum RevisitList {
         guard let text = text(source.textID), let drill = text.drill(key: source.drillKey),
               let sentence = text.sentence(drill.sentence), let page = page(for: drill, sentence: sentence) else { return nil }
         let isFunction = drill.strandKind == .say
-        return Match(page: page,
+        return Match(page: page, drill: drill,
                      example: TextExample(textID: text.id, textTitle: text.title, sentence: sentence,
                                           ranges: isFunction ? [] : ranges(of: drill, in: sentence)),
                      formTag: drill.strandKind == .verbs ? formTag(of: drill, in: sentence) : nil,

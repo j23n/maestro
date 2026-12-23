@@ -91,52 +91,36 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
     }
 }
 
-@Suite struct GrammarReviewTests {
-    func drill(_ key: String, topic: String = "imperfetto", strand: Strand = .grammar, kind: String = "gap",
-               keyed: Bool = true) -> Drill {
-        Drill(id: "d", kind: kind, recipe: "r", topic: topic, sentence: "s", prompt: "", strand: strand.rawValue,
-              core: true, key: keyed ? key : nil)
+@Suite struct NextReviewTests {
+    let calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .gmt
+        return c
+    }()
+
+    func next(_ cards: [Double], waiting: Int = 0, practice: Int = 0) -> NextReview? {
+        NextReview(cards: cards.map(day), waiting: waiting, newLimit: 5, practice: practice, now: day(10.5), calendar: calendar)
     }
 
-    func record(_ key: String, _ outcome: Outcome, _ at: Double) -> DrillRecord {
-        DrillRecord(textID: "t", drillKey: key, outcome: outcome, at: day(at))
+    @Test func theNearestDayCounts() {
+        #expect(next([12.1, 12.9, 13]) == next([12, 12.5]))
+        #expect(next([12.1, 12.9, 13])?.day == day(12))
+        #expect(next([12.1, 12.9, 13])?.count == ReviewCount(cards: 2, practice: 0))
+        #expect(next([]) == nil)
     }
 
-    func due(_ records: [DrillRecord], _ drills: [Drill]) -> GrammarReview.Due? {
-        GrammarReview.due(records) { record in drills.first { $0.key == record.drillKey } }
+    @Test func practiceAndNewCardsComeBackTomorrow() {
+        #expect(next([11.2, 14], waiting: 9, practice: 1)?.count == ReviewCount(cards: 6, practice: 1))
+        #expect(next([14], practice: 2)?.count == ReviewCount(cards: 0, practice: 2))
+        #expect(next([14], practice: 2)?.day == day(11))
+        // A card in its learning steps comes back first.
+        #expect(next([10.6], practice: 2)?.count == ReviewCount(cards: 1, practice: 0))
     }
 
-    @Test func theTopicMissedLastComesBack() {
-        let drills = [drill("a"), drill("b", topic: "articles"), drill("c", strand: .verbs)]
-        let found = due([record("a", .afterHint, 1), record("b", .shown, 2), record("c", .afterHint, 3)], drills)
-        #expect(found?.topic == "imperfetto")
-        #expect(found?.items.map(\.drill.key) == ["c", "a"])
-    }
-
-    @Test func theLatestOutcomeDecides() {
-        #expect(due([record("a", .firstTry, 2), record("a", .shown, 1)], [drill("a")]) == nil)
-        #expect(due([record("a", .firstTry, 1), record("a", .shown, 2)], [drill("a")])?.items.count == 1)
-    }
-
-    @Test func aDrillComesBackTheNextDay() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        func due(on now: Double) -> GrammarReview.Due? {
-            GrammarReview.due([record("a", .shown, 1.2)], now: day(now), calendar: calendar) { _ in drill("a") }
-        }
-        #expect(due(on: 1.9) == nil)
-        #expect(due(on: 2.1)?.items.count == 1)
-    }
-
-    @Test func atMostThree() {
-        let keys = ["a", "b", "c", "d"]
-        let found = due(keys.enumerated().map { record($1, .shown, Double($0)) }, keys.map { drill($0) })
-        #expect(found?.items.map(\.drill.key) == ["d", "c", "b"])
-    }
-
-    @Test func onlyGrammarThatStillExistsComesBack() {
-        let drills = [drill("words", strand: .words), drill("say", strand: .say), drill("play", kind: "roleplay"),
-                      drill("new", kind: "hologram")]
-        #expect(due(["words", "say", "play", "new", "gone"].map { record($0, .shown, 1) }, drills) == nil)
+    @Test func theCountIsSaidInWords() {
+        #expect(ReviewCount(cards: 6, practice: 3).phrase == "6 cards and 3 from practice")
+        #expect(ReviewCount(cards: 1, practice: 0).phrase == "1 card")
+        #expect(ReviewCount(cards: 0, practice: 1).phrase == "1 from practice")
+        #expect(ReviewCount(cards: 6, practice: 3).minutes == 3 && ReviewCount(cards: 6, practice: 3).total == 9)
     }
 }

@@ -30,7 +30,7 @@ final class ScreenshotTests: XCTestCase {
         ("14-remember", ["-uiTab", "remember", "-uiSeed"]),
         ("14b-cards", ["-uiTab", "remember", "-uiSeed", "-uiRoute", "cards:word"]),
         ("15-review", ["-uiTab", "remember", "-uiSeed", "-uiReview"]),
-        ("16-review-grammar", ["-uiTab", "today", "-uiSeed", "-uiRoute", "reviewGrammar"]),
+        ("16-review-practice", ["-uiTab", "remember", "-uiSeedPractice", "-uiReview"]),
         ("17-settings", ["-uiTab", "today", "-uiRoute", "settings"]),
     ]
 

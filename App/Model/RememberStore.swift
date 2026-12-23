@@ -296,7 +296,7 @@ struct RememberItem: Hashable, Identifiable {
 
     // MARK: Drill outcomes
 
-    /// Stores how a drill ended, for Review and To revisit (HANDOFF.md 3.9).
+    /// Stores how a drill ended, for what Remember lists from practice (HANDOFF.md 3.9).
     func recordDrill(textID: String, drill: Drill, outcome: Outcome, at date: Date = .now) {
         context.insert(DrillLog(textID: textID, drillKey: drill.stableKey, strand: drill.strandKind.rawValue,
                                 outcome: outcome.rawValue, at: date, deviceID: prefs.deviceID))
@@ -315,13 +315,28 @@ struct RememberItem: Hashable, Identifiable {
         }
     }
 
-    // MARK: To revisit
+    // MARK: From practice
 
-    /// What the language's drills showed the learner still needs, newest first (HANDOFF.md 3.3).
+    /// What the language's drills showed the learner still needs, newest first (HANDOFF.md 3.4).
     func revisitItems(language: Language, text: (String) -> ReadingText?) -> [RevisitItem] {
+        RevisitList.items(drillRecords(language: language), dismissed: dismissedPages(), text: text)
+    }
+
+    /// The active language's items from practice that today's review asked for.
+    func reviewedPractice(now: Date = .now, text: (String) -> ReadingText?) -> [ReviewedItem] {
+        RevisitList.reviewed(drillRecords(language: prefs.language), dismissed: dismissedPages(), now: now, text: text)
+    }
+
+    /// What today's review holds in the active language.
+    func reviewCount(now: Date = .now, text: (String) -> ReadingText?) -> ReviewCount {
+        ReviewCount(cards: queue(now: now).count,
+                    practice: revisitItems(language: prefs.language, text: text).filter { $0.isDue(now: now) }.count)
+    }
+
+    /// When each page, by key, was last marked "Got it".
+    private func dismissedPages() -> [String: Date] {
         let dismissals = (try? context.fetch(FetchDescriptor<RevisitDismissal>())) ?? []
-        let dismissed = Dictionary(dismissals.map { ($0.pageKey, $0.at) }, uniquingKeysWith: { Swift.max($0, $1) })
-        return RevisitList.items(drillRecords(language: language), dismissed: dismissed, text: text)
+        return Dictionary(dismissals.map { ($0.pageKey, $0.at) }, uniquingKeysWith: { Swift.max($0, $1) })
     }
 
     /// "Got it": takes the page off the list until a drill misses it again.

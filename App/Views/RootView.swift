@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import PracticeKit
 
 /// Today, Texts, Remember and Look up (HANDOFF.md 2.1): tabs on the iPhone; on the iPad and the Mac a sidebar
 /// that also lists Settings and the collections.
@@ -21,10 +22,18 @@ struct RootView: View {
     /// Watched so the Remember badge follows reviews and new cards.
     @Query private var cards: [Card]
     @Query private var states: [ScheduleState]
+    @Query private var drills: [DrillLog]
+    @Query private var dismissals: [RevisitDismissal]
+    @State private var dueCount = 0
 
-    private var dueCount: Int {
-        _ = (cards.count, states.count)
-        return RememberStore(context: context, prefs: prefs, content: model.content).queue(now: .now).count
+    /// Changes when something may have come due or been reviewed.
+    private var dueInputs: [AnyHashable] {
+        [cards.count, cards.filter(\.isActive).count, states.reduce(states.count) { $0 + $1.logCount }, drills.count,
+         dismissals.map(\.at), prefs.newItemsPerDay, model.language]
+    }
+
+    private func updateDueCount() {
+        dueCount = RememberStore(context: context, prefs: prefs, content: model.content).reviewCount { model.text($0) }.total
     }
 
     var body: some View {
@@ -112,7 +121,9 @@ struct RootView: View {
             guard phase == .active else { return }
             model.talk.refresh()
             maintain()
+            updateDueCount()
         }
+        .onChange(of: dueInputs, initial: true) { updateDueCount() }
         .onChange(of: model.speech.timesFinished) {
             guard let textID = model.speech.currentSegment?.id.split(separator: "#").first.map(String.init) else { return }
             RememberStore(context: context, prefs: prefs, content: model.content).logStep(textID: textID, .listen)
@@ -154,11 +165,9 @@ struct RootView: View {
     #if DEBUG
     /// The screenshot UI test opens screens directly (UITestLaunch).
     private func openFromLaunchArguments() async {
-        if UITestLaunch.seed {
-            let store = RememberStore(context: context, prefs: prefs, content: model.content)
-            UITestLaunch.seedRemember(store, model: model)
-            UITestLaunch.seedRevisit(store, model: model)
-        }
+        let store = RememberStore(context: context, prefs: prefs, content: model.content)
+        if UITestLaunch.seed { UITestLaunch.seedRemember(store, model: model) }
+        if UITestLaunch.seedPractice { UITestLaunch.seedRevisit(store, model: model) }
         if let tab = UITestLaunch.tab { model.selectedTab = tab }
         if let route = UITestLaunch.route {
             // Let the selected tab's NavigationStack appear before pushing onto it.
@@ -231,7 +240,6 @@ struct RouteView: View {
         case .phraseIndex: PhraseIndexView()
         case .cards(let kind): CardListView(kind: kind)
         case .reviewQuestions(let id): QuestionReviewView(textID: id)
-        case .reviewGrammar: GrammarReviewView()
         case .settings: SettingsView()
         case .whatsNew: WhatsNewView()
         }

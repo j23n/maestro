@@ -36,7 +36,7 @@ private struct GrammarLookup: ViewModifier {
     }
 }
 
-/// The book in the header of Practise and of Today's grammar review.
+/// The book in the header of Practise and beside a drill in Remember's review.
 struct GrammarButton: View {
     /// The rule the learner most likely needs; nil opens the list.
     let topic: String?

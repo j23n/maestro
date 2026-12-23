@@ -131,55 +131,45 @@ public enum ComprehensionReview {
     }
 }
 
-// MARK: Grammar
+// MARK: Remember
 
-/// Drills that needed help come back in Today's Grammar row, from the next day on.
-public enum GrammarReview {
-    public static let limit = 3
+/// What Remember's review holds: the cards due, then the items from practice (HANDOFF.md 3.4).
+public struct ReviewCount: Sendable, Hashable {
+    public let cards: Int
+    public let practice: Int
 
-    public struct Item: Sendable, Hashable, Identifiable {
-        public let textID: String
-        public let drill: Drill
-        public var id: String { "\(textID)|\(drill.stableKey)" }
-
-        public init(textID: String, drill: Drill) {
-            self.textID = textID
-            self.drill = drill
-        }
+    public init(cards: Int, practice: Int) {
+        self.cards = cards
+        self.practice = practice
     }
 
-    public struct Due: Sendable, Hashable {
-        /// The grammar topic the drills share.
-        public let topic: String
-        public let items: [Item]
-    }
+    public var total: Int { cards + practice }
+    /// About how long it takes, in minutes.
+    public var minutes: Int { StepTime.reviewing(cards: cards, drills: practice) }
 
-    /// Up to three drills on the topic missed last: grammar and verb drills whose latest outcome wasn't a
-    /// first try, the most recent first. A drill then right on the first try drops out.
-    /// - Parameter drill: a record's drill; nil when its text or the drill is gone.
-    public static func due(_ records: [DrillRecord], now: Date = .now, calendar: Calendar = .current,
-                           drill: (DrillRecord) -> Drill?) -> Due? {
+    /// "6 cards and 3 from practice", "1 card".
+    public var phrase: String {
+        [cards > 0 ? "\(cards) \(cards == 1 ? "card" : "cards")" : nil, practice > 0 ? "\(practice) from practice" : nil]
+            .compactMap { $0 }.joined(separator: " and ")
+    }
+}
+
+/// The next day with something to review, once nothing is due.
+public struct NextReview: Sendable, Hashable {
+    public let day: Date
+    public let count: ReviewCount
+
+    /// - Parameters:
+    ///   - cards: when each card comes back.
+    ///   - waiting: new cards over today's limit. They wait for tomorrow, up to its limit.
+    ///   - practice: items from practice missed today, which come back tomorrow.
+    public init?(cards: [Date], waiting: Int, newLimit: Int, practice: Int, now: Date = .now, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
-        var latest: [String: DrillRecord] = [:]
-        for record in records {
-            let id = "\(record.textID)|\(record.drillKey)"
-            if let seen = latest[id], seen.at >= record.at { continue }
-            latest[id] = record
-        }
-        let missed = latest.values
-            .filter { $0.outcome != .firstTry && $0.at < today }
-            .sorted { ($0.at, $0.textID, $0.drillKey) > ($1.at, $1.textID, $1.drillKey) }
-            .compactMap { record in
-                drill(record).flatMap { canReview($0) ? Item(textID: record.textID, drill: $0) : nil }
-            }
-        guard let topic = missed.first?.drill.topic else { return nil }
-        return Due(topic: topic, items: Array(missed.filter { $0.drill.topic == topic }.prefix(limit)))
-    }
-
-    /// Whether a drill can come back: one about a grammar topic, not a role-play, and with a stable `key`,
-    /// since the `d<n>` ID of an older pack's drill may name another one after a rebuild.
-    static func canReview(_ drill: Drill) -> Bool {
-        [.grammar, .verbs].contains(drill.strandKind) && !drill.topic.isEmpty && drill.key != nil
-            && drill.format != nil && drill.format != .roleplay
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
+        let new = min(waiting, max(0, newLimit))
+        let days = cards.map { max(today, calendar.startOfDay(for: $0)) } + Array(repeating: tomorrow, count: new)
+        guard let day = (days + (practice > 0 ? [tomorrow] : [])).min() else { return nil }
+        self.day = day
+        count = ReviewCount(cards: days.filter { $0 == day }.count, practice: day == tomorrow ? practice : 0)
     }
 }

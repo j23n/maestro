@@ -253,8 +253,6 @@ enum Route: Hashable {
     case cards(ItemKind)
     /// The questions due on a text read earlier.
     case reviewQuestions(String)
-    /// The drills due on one grammar topic.
-    case reviewGrammar
     case settings
     case whatsNew
 }

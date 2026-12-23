@@ -10,13 +10,13 @@ import SyncLogic
     let lesson: NextLesson?
     /// How far the learner is in the lesson, 0 to 1, for a text left unfinished.
     let position: Double
-    let dueCards: Int
+    /// What Remember's review holds.
+    let remember: ReviewCount
     let comprehension: ComprehensionReview.Due?
-    let grammar: GrammarReview.Due?
     let newTexts: TodayCard?
     let hasRead: Bool
 
-    var isNothingDue: Bool { dueCards == 0 && comprehension == nil && grammar == nil }
+    var isNothingDue: Bool { remember.total == 0 && comprehension == nil }
 
     init(model: AppModel, store: RememberStore, now: Date = .now) {
         let progress = store.progressByText()
@@ -35,9 +35,8 @@ import SyncLogic
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
         newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
-        dueCards = store.queue(now: now).count
+        remember = store.reviewCount(now: now) { model.text($0) }
         comprehension = store.comprehensionDue(now: now) { model.text($0) }
-        grammar = store.grammarDue(language: model.language, now: now) { model.text($0) }
     }
 }
 
@@ -66,12 +65,5 @@ extension RememberStore {
                             answered: MergeRules.decodeAnswers(progress.answersJSON).mapValues(\.at))
         }
         return ComprehensionReview.due(read.sorted { ($0.finishedAt, $0.id) < ($1.finishedAt, $1.id) }, now: now)
-    }
-
-    /// The drills on the grammar topic missed last.
-    func grammarDue(language: Language, now: Date = .now, text: (String) -> ReadingText?) -> GrammarReview.Due? {
-        GrammarReview.due(drillRecords(language: language), now: now) { record in
-            text(record.textID)?.practice.first { $0.stableKey == record.drillKey }
-        }
     }
 }
