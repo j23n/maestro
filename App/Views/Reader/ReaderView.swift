@@ -269,58 +269,6 @@ private struct ScrollReading: Equatable {
     var fraction: Double { fitsScreen ? 1 : min(1, offset / height) }
 }
 
-/// Where tapped-word help appears, in the reader and on the reference pages: a sheet on the iPhone (and the iPad in compact width), an
-/// inspector beside the text on the iPad and the Mac, so the learner can keep tapping words.
-///
-/// The reader is a NavigationStack destination. An inspector there that held a NavigationStack of its
-/// own froze iOS as soon as the reader was pushed, and the stack then fell back to its root. So the
-/// inspector has no stack: help's links push onto the reader's stack. The sheet is a separate
-/// presentation, so it has a stack of its own.
-struct HelpPresentation: ViewModifier {
-    @Binding var isPresented: Bool
-    let help: HelpContent?
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
-
-    func body(content: Content) -> some View {
-        #if os(macOS)
-        content.inspector(isPresented: $isPresented) { panel }
-        #else
-        // Both stay attached, so a size class change doesn't rebuild the reader; each shows only in
-        // its own size class. Each closes help only from its own size class, so the one hiding on a
-        // size class change doesn't close help that is moving to the other.
-        let regular = sizeClass == .regular
-        let shown = $isPresented
-        let inspector = Binding(get: { shown.wrappedValue && regular },
-                                set: { if $0 || regular { shown.wrappedValue = $0 } })
-        let sheet = Binding(get: { shown.wrappedValue && !regular },
-                            set: { if $0 || !regular { shown.wrappedValue = $0 } })
-        content
-            .inspector(isPresented: inspector) { panel }
-            .sheet(isPresented: sheet) {
-                NavigationStack {
-                    if let help {
-                        HelpView(help: help, inSheet: true) { isPresented = false }.background(Theme.background).withRoutes()
-                    }
-                }
-                .appType()
-                .presentationDetents([.medium, .large])
-                .presentationBackground(Theme.background)
-            }
-        #endif
-    }
-
-    private var panel: some View {
-        Group {
-            if let help {
-                HelpView(help: help) { isPresented = false }.background(Theme.background)
-            }
-        }
-        .inspectorColumnWidth(min: 300, ideal: 360, max: 440)
-    }
-}
-
 /// One block of text, every word a link that opens help.
 struct BlockView: View {
     let block: Block
@@ -358,7 +306,7 @@ struct BlockView: View {
                     Text(target: speaker).font(.ui(.subheadline, .semibold)).foregroundStyle(Theme.ink)
                 }
             }
-            Text(attributed)
+            linkedText
                 .font(Theme.readingFont(size: size))
                 .lineSpacing(size * 0.45)
                 .tint(Theme.ink)
@@ -367,7 +315,7 @@ struct BlockView: View {
         }
     }
 
-    private var attributed: AttributedString {
+    private var linkedText: Text {
         var a = AttributedString(block.text)
         a.languageIdentifier = TargetLanguage.current.bcp47
         for (j, sentence) in block.sentences.enumerated() {
@@ -387,6 +335,15 @@ struct BlockView: View {
                 }
             }
         }
-        return a
+        return Text(a, tapped: tappedRange(in: a))
+    }
+
+    /// The word help is open for, when this block has it.
+    private func tappedRange(in text: AttributedString) -> Range<AttributedString.Index>? {
+        guard let selection, block.sentences.indices.contains(selection.sentenceIndex - startIndex) else { return nil }
+        let sentence = block.sentences[selection.sentenceIndex - startIndex]
+        guard sentence.tokens.indices.contains(selection.tokenIndex) else { return nil }
+        let token = sentence.tokens[selection.tokenIndex]
+        return Range(NSRange(location: sentence.r.start + token.r.start, length: token.r.length), in: text)
     }
 }
