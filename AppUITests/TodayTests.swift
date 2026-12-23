@@ -31,6 +31,23 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(cover.waitForExistence(timeout: 10) || app.buttons["textPage.next"].exists, "The card opened no texts")
     }
 
+    /// Settings is a button on the iPhone's Today, and in the sidebar or the tab bar on the iPad.
+    @MainActor
+    func testSettingsOpens() {
+        let app = XCUIApplication()
+        app.launchArguments = base
+        app.launch()
+        XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 30), "Today has no lesson")
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        XCTAssertEqual(app.buttons["today.settings"].exists, !pad)
+        if pad {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Settings'")).firstMatch.tap()
+        } else {
+            app.buttons["today.settings"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Texts on this device"].waitForExistence(timeout: 10), "Settings didn't open")
+    }
+
     /// Texts starts at the learner's level, and All brings back the rest.
     @MainActor
     func testTextsStartAtTheLearnersLevel() {

@@ -221,6 +221,8 @@ struct PackRelease: Identifiable {
 
 enum AppTab: Hashable {
     case today, texts, remember, lookUp
+    /// Only beside a sidebar: on the iPhone, Today has a button for Settings.
+    case settings
     /// A collection in the sidebar, by pack ID.
     case collection(String)
 }

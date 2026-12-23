@@ -29,7 +29,7 @@ German comes next, in the same app, as a second target language (section 5.3). E
 | Grammar | Reference (lookup, verb tables, grammar pages), plus optional practice after each text: its questions, new words, grammar point, verbs and, for dialogues, what its people say, all in the text's own sentences, with stepped hints and no scores (3.9). Today brings some of it back later, from texts already read (3.10). No standalone drills or quizzes. The grammar base lists every A0 to B2 point and the page that covers it. |
 | Remember | Replaces the "vocab trainer". Three kinds of item: Word, Verb form, Grammar point. Reviewed as flashcards (FSRS scheduling), front shows the original sentence with the item highlighted. |
 | Library | 100 texts across A1 to B2, shown once each, by collection, with a level filter. Today suggests the next one by "good fit" (share of words the learner already knows). |
-| Navigation | Tabs: Today, Texts, Remember, and a separate Look up search tab (decided 2026-12-22; section 2.1). The app opens on Today. Settings is reached from Today. |
+| Navigation | Tabs: Today, Texts, Remember, and a separate Look up search tab (decided 2026-12-22; section 2.1). The app opens on Today. Settings has its own place in the sidebar on the iPad and the Mac, and a button on Today on the iPhone (decided 2026-12-23). |
 | Listening | On-device TTS (`AVSpeechSynthesizer`). Player with "Show text" and "Listen first" modes, sentence-by-sentence navigation, repeat, speed. |
 | Questions | Each text has comprehension questions; a wrong answer shows the sentence that answers it. |
 | Languages | Italian, then German (decided 2026-11-02). One app; the learner picks a language at onboarding and can switch in Settings. One language is active at a time, and every tab shows only that language (section 5.3). |
@@ -49,7 +49,7 @@ Decided 2026-12-22, from the structure mocks. All of it is in the app. Talk (3.1
 
 - Everything the learner can do with a text starts on that text's page. No tab repeats a list of texts for one activity.
 - Today only points at things that live in another tab, so nothing depends on it.
-- On the iPad and the Mac, a sidebar lists Today, Texts, Remember and Look up, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
+- On the iPad and the Mac, a sidebar lists Today, Texts, Remember, Look up and Settings, then the collections. The iPad starts with it in landscape, and with tabs at the top in portrait, where the sidebar would lie over the page. Look up's search field is at the top of its own column (3.3).
 
 ## 3. Functional spec
 
@@ -190,7 +190,7 @@ The app opens here. The page has three parts and stays short on purpose.
   3. A collection the learner hasn't opened, under "More to read": the one with a text nearest to their level, at it first, then one above, then below.
   - A text with a window is put forward only inside it, even when it is new, so a pack can ship long before its time. Opened texts leave the card.
   - A card needs a text at most one level above the learner's that isn't already the next lesson. Without one the part is left out. Only such texts decide which card comes first, but the count takes in the rest too: the next lesson and harder texts are part of the collection the card opens.
-- Settings opens from a button beside the title.
+- On the iPhone, Settings opens from a button beside the title. On the iPad and the Mac it is in the sidebar.
 - No streaks, scores or goals.
 
 ### 3.11 A text's page

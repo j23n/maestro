@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Today, Texts, Remember and Look up (HANDOFF.md 2.1): tabs on the iPhone; on the iPad and the Mac a sidebar
-/// that also lists the collections.
+/// that also lists Settings and the collections.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -10,10 +10,10 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    private var showsCollections: Bool { sizeClass == .regular }
+    private var hasSidebar: Bool { sizeClass == .regular }
     @State private var isLandscape = false
     #else
-    private let showsCollections = true
+    private let hasSidebar = true
     #endif
     @State private var showOnboarding = false
     /// Each tab's navigation stack.
@@ -31,7 +31,7 @@ struct RootView: View {
         @Bindable var model = model
         TabView(selection: $model.selectedTab) {
             Tab("Today", systemImage: "sun.max", value: AppTab.today) {
-                stack(.today) { TodayView() }
+                stack(.today) { TodayView(showsSettings: !hasSidebar) }
             }
             Tab("Texts", systemImage: "book", value: AppTab.texts) {
                 stack(.texts) { TextsView() }
@@ -43,7 +43,10 @@ struct RootView: View {
             Tab("Look up", systemImage: "magnifyingglass", value: AppTab.lookUp, role: lookUpRole) {
                 LookUpTab(path: path(.lookUp))
             }
-            if showsCollections {
+            if hasSidebar {
+                Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                    stack(.settings) { SettingsView(isTab: true) }
+                }
                 TabSection("Collections") {
                     ForEach(model.library.shelves(read: [])) { shelf in
                         Tab(value: AppTab.collection(shelf.id)) {
@@ -80,9 +83,14 @@ struct RootView: View {
         .appType()
         #endif
         .environment(\.closePractice, ClosePracticeAction { closePractice($0) })
-        .onChange(of: showsCollections) { _, shown in
-            // A window made narrow loses the sidebar's collections.
-            if !shown, case .collection = model.selectedTab { model.selectedTab = .texts }
+        .onChange(of: hasSidebar) { _, shown in
+            // A window made narrow loses what only the sidebar lists.
+            guard !shown else { return }
+            switch model.selectedTab {
+            case .collection: model.selectedTab = .texts
+            case .settings: model.selectedTab = .today
+            default: break
+            }
         }
         .onChange(of: model.language) {
             // The other language has its own collections.
