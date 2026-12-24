@@ -21,7 +21,7 @@ struct TextsView: View {
                 }
                 if model.library.entries.isEmpty {
                     EmptyState(title: "No texts yet",
-                               message: "This build has no text packs. Run make content to build the starter texts.",
+                               message: "This build has no text packs.",
                                systemImage: "books.vertical")
                 }
                 ForEach(model.library.shelves(read: read)) { shelf in
