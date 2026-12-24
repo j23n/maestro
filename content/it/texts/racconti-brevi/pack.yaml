@@ -1,5 +1,9 @@
 title: Racconti brevi
 releases:
+  - version: 2
+    date: 2026-12-23
+    note: Better help on “sei caduta”
+    changes: [racconti-brevi-01]
   - version: 1
     date: 2026-10-31
     note: The first texts
