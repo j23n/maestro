@@ -127,7 +127,7 @@ struct RoleplayView: View {
                                 .frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Play \(line.who)'s line")
+                        .accessibilityLabel("Play this line")
                     }
                 }
                 if line.shown {
