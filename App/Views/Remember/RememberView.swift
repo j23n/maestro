@@ -322,8 +322,10 @@ private struct CardRow: View {
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    if showsAnswer, let answer = CardText.answer(card, model: model) {
-                        Text(answer).multilineTextAlignment(.leading)
+                    if showsAnswer {
+                        if let answer = CardText.answer(card, model: model) {
+                            Text(answer).multilineTextAlignment(.leading)
+                        }
                         Spacer(minLength: 0)
                     }
                     if let when { Text(when).foregroundStyle(Theme.secondary).layoutPriority(1) }
