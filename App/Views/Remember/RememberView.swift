@@ -322,8 +322,10 @@ private struct CardRow: View {
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    if showsAnswer, let answer = CardText.answer(card, model: model) {
-                        Text(answer).multilineTextAlignment(.leading)
+                    if showsAnswer {
+                        if let answer = CardText.answer(card, model: model) {
+                            Text(answer).multilineTextAlignment(.leading)
+                        }
                         Spacer(minLength: 0)
                     }
                     if let when { Text(when).foregroundStyle(Theme.secondary).layoutPriority(1) }
@@ -331,7 +333,7 @@ private struct CardRow: View {
                 .font(.ui(.subheadline))
                 .foregroundStyle(Theme.secondary)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, hasLine ? 14 : 6)
         .overlay(alignment: .top) { if hasLine { Rectangle().fill(Theme.hairline).frame(height: 1) } }

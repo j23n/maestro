@@ -26,7 +26,7 @@ struct EntryView: View {
                         ForEach(texts) { t in
                             NavigationLink(value: Route.page(t.id)) {
                                 HStack {
-                                    Text(target: t.text.title)
+                                    Text(target: t.text.title).font(.ui(.body))
                                     Spacer()
                                     LevelTag(level: t.level)
                                 }
@@ -83,7 +83,12 @@ struct EntryView: View {
             .font(.ui(.subheadline))
             if entry.pos == "v" {
                 NavigationLink(value: Route.verb(lemmaID: entry.id, formTag: nil)) {
-                    Label("Conjugation", systemImage: "tablecells")
+                    Label {
+                        // On the Mac, the list's font doesn't reach the text inside a link.
+                        Text("Conjugation").font(.ui(.body))
+                    } icon: {
+                        Image(systemName: "tablecells")
+                    }
                 }
                 .padding(.top, 2)
             }

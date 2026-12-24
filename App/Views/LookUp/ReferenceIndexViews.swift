@@ -117,7 +117,8 @@ struct PhraseRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(function.name).foregroundStyle(Theme.ink)
+            // On the Mac, the list's font doesn't reach the text inside a link.
+            Text(function.name).font(.ui(.body)).foregroundStyle(Theme.ink)
             if let phrase = function.phrases.first {
                 Text(target: phrase.text)
                     .font(.reading(.body))

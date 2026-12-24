@@ -16,40 +16,46 @@ struct SettingsView: View {
             if isTab { PageTitle("Settings").listRowSeparator(.hidden) }
             if model.languages.count > 1 {
                 LabeledSection("Language") {
-                    Picker("Learning", selection: Binding(get: { model.language }, set: { model.activate($0) })) {
+                    Picker(selection: Binding(get: { model.language }, set: { model.activate($0) })) {
                         ForEach(model.languages) { Text($0.name).tag($0) }
+                    } label: {
+                        label("Learning")
                     }
                 }
             }
             LabeledSection("Sync") {
-                LabeledContent("iCloud", value: iCloudStatus)
+                value("iCloud", iCloudStatus)
             }
             LabeledSection("Offline") {
-                LabeledContent("Dictionary", value: model.hasDictionary ? "Built in (\(model.contentVersion))" : "Missing")
-                LabeledContent("Texts on this device", value: "\(model.library.entries.count)")
-                LabeledContent("\(model.language.name) voice", value: SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Enhanced" : "Standard only")
+                value("Dictionary", model.hasDictionary ? "Built in (\(model.contentVersion))" : "Missing")
+                value("Texts on this device", "\(model.library.entries.count)")
+                value("\(model.language.name) voice", SpeechPlayer.hasEnhancedVoice(for: model.language) ? "Enhanced" : "Standard only")
             }
             Section {
-                NavigationLink("What's new in the library", value: Route.whatsNew)
+                NavigationLink(value: Route.whatsNew) { label("What's new in the library") }
             }
             LabeledSection("Reading") {
-                Picker("Level", selection: $prefs.level) {
+                Picker(selection: $prefs.level) {
                     ForEach(["A1", "A2", "B1", "B2"], id: \.self) { Text($0).tag($0) }
+                } label: {
+                    label("Level")
                 }
-                Picker("Text size", selection: $prefs.textScale) {
+                Picker(selection: $prefs.textScale) {
                     Text("Small").tag(0.85)
                     Text("Default").tag(1.0)
                     Text("Large").tag(1.15)
                     Text("Larger").tag(1.3)
                     Text("Largest").tag(1.5)
+                } label: {
+                    label("Text size")
                 }
-                Toggle("Sentence translation in help", isOn: $prefs.translationInHelp).tint(Theme.toggleOn)
+                Toggle(isOn: $prefs.translationInHelp) { label("Sentence translation in help") }.tint(Theme.toggleOn)
             }
             Section {
-                Stepper("New items per day: \(prefs.newItemsPerDay)", value: $prefs.newItemsPerDay, in: 0...50)
-                Toggle("Daily reminder", isOn: $prefs.reminderEnabled).tint(Theme.toggleOn)
+                Stepper(value: $prefs.newItemsPerDay, in: 0...50) { label("New items per day: \(prefs.newItemsPerDay)") }
+                Toggle(isOn: $prefs.reminderEnabled) { label("Daily reminder") }.tint(Theme.toggleOn)
                 if prefs.reminderEnabled {
-                    DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                    DatePicker(selection: reminderTime, displayedComponents: .hourAndMinute) { label("Time") }
                 }
             } header: {
                 SectionTitle("Remember").textCase(nil)
@@ -64,7 +70,7 @@ struct SettingsView: View {
             }
             .font(.ui(.footnote))
             Section {
-                LabeledContent("Version", value: version)
+                value("Version", version)
             }
         }
         .formStyle(.grouped)
@@ -72,6 +78,13 @@ struct SettingsView: View {
         .onChange(of: prefs.reminderEnabled) { _, on in Task { await Reminder.update(enabled: on, minutes: prefs.reminderMinutes) } }
         .onChange(of: prefs.reminderMinutes) { _, m in Task { await Reminder.update(enabled: prefs.reminderEnabled, minutes: m) } }
         if isTab { list.ownTitle(Text("Settings")) } else { list.navigationTitle("Settings") }
+    }
+
+    /// A row's name. On the Mac, the list's font doesn't reach the label of a control or a link.
+    private func label(_ name: String) -> Text { Text(name).font(.ui(.body)) }
+
+    private func value(_ name: String, _ value: String) -> some View {
+        LabeledContent { Text(value).foregroundStyle(Theme.secondary) } label: { label(name) }
     }
 
     private var reminderTime: Binding<Date> {
