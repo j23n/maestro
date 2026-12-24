@@ -89,7 +89,7 @@ struct MarkdownBlockView: View {
             }
         case .table(let header, let rows):
             // The table at its natural width when it fits. Else a few columns wrap their text, and more of them,
-            // or large type, scroll sideways.
+            // or large type, scroll sideways. The wrapping table never counts as fitting, so it must come last.
             ViewThatFits(in: .horizontal) {
                 table(header, rows)
                 if header.count <= 3 && !typeSize.isAccessibilitySize {
@@ -131,9 +131,14 @@ struct MarkdownBlockView: View {
         }
     }
 
+    /// A row's cells line up on their first line. An empty cell has no line, and would push the others out of the row.
+    private func rowAlignment(_ cells: [String]) -> VerticalAlignment {
+        cells.contains("") ? .center : .firstTextBaseline
+    }
+
     private func table(_ header: [String], _ rows: [[String]], wraps: Bool = false) -> some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 0) {
-            GridRow {
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
+            GridRow(alignment: rowAlignment(header)) {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
                     Text(markdown: cell).font(fonts.smallLabel).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: !wraps, vertical: true)
@@ -142,7 +147,7 @@ struct MarkdownBlockView: View {
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 Divider().gridCellUnsizedAxes(.horizontal)
-                GridRow {
+                GridRow(alignment: rowAlignment(row)) {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
                         cellContent(cell)
                             .font(i == 0 ? fonts.smallLabel : fonts.line)
