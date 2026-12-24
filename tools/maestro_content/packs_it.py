@@ -28,10 +28,13 @@ CLITICS = {"mi", "ti", "si", "ci", "vi", "ne", "li", "lo", "la", "le", "gli", "l
 SUBJECTS = {"io": "1s", "tu": "2s", "lui": "3s", "lei": "3s", "noi": "1p", "voi": "2p", "loro": "3p"}
 # What a pronoun means here. Wiktionary's own first sense describes a use (mi: "Used as ethical dative").
 PRONOUN_GLOSS = {"mi": "me, to me; myself", "ti": "you, to you; yourself", "vi": "you, to you; yourselves",
-                 "ci": "us, to us; ourselves, each other"}
+                 "ci": "us, to us; ourselves, each other", "se": "oneself, himself, herself, itself, themselves"}
 # Likewise for the commonest prepositions and essere: di's first sense "indicates possession", in di notte too.
 PLAIN_GLOSS = {("a", "prep"): "to; at, in", ("di", "prep"): "of; from", ("da", "prep"): "from; by; at or to someone's place",
-               ("essere", "v"): "to be"}
+               ("essere", "v"): "to be", ("ecco", "adv"): "here is, here are",
+               ("cugino", "n"): "cousin"}  # mia cugina isn't "a male cousin"
+# Meanings the dictionary lacks: (headword, part of speech) -> the words of a translation that call for one, and the gloss.
+MISSING_SENSE = {("dolce", "n"): ({"sweet", "sweets", "candy"}, "sweet, candy"), ("festa", "n"): ({"party"}, "party")}
 _NAME = re.compile(r"\b(surname|given name)\b")
 PERSON_ORDER = {"3s": 0, "3p": 1, "1s": 2, "1p": 3, "2s": 4, "2p": 5}
 NOMINAL = {"art", "contr", "det", "num"}
@@ -39,6 +42,10 @@ NOMINAL = {"art", "contr", "det", "num"}
 SUBJUNCTIVE_VERBS = {"volere", "pensare", "credere", "sperare", "bisognare", "sembrare", "parere", "temere", "preferire"}
 # Invariable words that Wiktionary also lists as adjectives: adverbs, except right before a noun (meno libri).
 ADVERBS = {"quasi", "meno", "così", "insieme", "abbastanza", "meglio", "spesso", "proprio"}
+# The prepositions a che after them never joins a clause to: a che ora, di che colore.
+BEFORE_QUESTION = {"a", "di", "da", "in", "con", "su", "per"}
+# Pronouns that stand before another one: me lo dai, se ne vanno.
+INDIRECT = {"me", "te", "ce", "ve", "se"}
 INTENSIFIERS = {"più", "meno", "molto", "così", "troppo", "abbastanza"}
 AUXILIARIES = {"essere": "essere", "esserci": "essere", "avere": "avere", "averci": "avere"}
 # Verbs with so many uses that a gloss sharing a word with the translation says little: their first sense.
@@ -169,6 +176,15 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
         rows = only(lambda r: r[2] == "det")
     elif lower == "dopo":
         rows = only(lambda r: r[2] in ("adv", "prep"))
+    elif lower == "sei":  # the number before a noun (sei anni), after an article (il sei) or where the translation says it
+        number = re.search(r"\b(six|sixth|6|6th)\b", ctx.translation) or prev in NOMINAL
+        rows = only(lambda r: r[2] == ("num" if number else "v"))
+    elif lower == "tardi":  # nor tardo's plural
+        rows = only(lambda r: r[2] == "adv")
+    elif lower in ("grande", "grandi") and not alone:  # nor the adverb "really"; più grande isn't an adult
+        rows = only(lambda r: r[2] == "adj" or r[2] == "n" and prev_word not in INTENSIFIERS)
+    elif lower in ("dolce", "dolci") and prev in ("v", "art", "num") and aux != "essere" and not noun_next:
+        rows = only(lambda r: r[2] == "n")  # porta dolci ai bambini
     elif lower == "vicino" and packs.CONTRACTIONS.get(next_word, (next_word,))[0] in ("a", "ad"):
         rows = only(lambda r: r[2] == "adv")
 
@@ -240,16 +256,23 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
     return chosen
 
 
-_WITH_CLITIC = re.compile(r"^compound of the infinitive (\w+) with ")
+_WITH_CLITIC = re.compile(r"^compound of (?:the infinitive (?P<infinitive>\w+)|[\w']+, the second-person (?P<number>singular|plural) "
+                          r"imperative form of (?P<verb>\w+),) with ")
 
 
-def without_clitic(lex: packs.Lexicon, lemma_id: str, headword: str) -> tuple[str, str]:
-    """The verb of an infinitive with a pronoun at its end, which the dictionary lists as a word of its own:
-    aiutarla is aiutare, "to help", and not "compound of the infinitive aiutare with la"."""
+def without_clitic(lex: packs.Lexicon, lemma_id: str, headword: str, tag: str) -> tuple[str, str, str]:
+    """The verb of an infinitive or an imperative with a pronoun at its end, which the dictionary lists as a
+    word of its own, with its form: aiutarla is aiutare, "to help", and not "compound of the infinitive
+    aiutare with la", and guardala is guardare's imperative."""
     senses = lex.senses(lemma_id)
     m = _WITH_CLITIC.match(senses[0][1]) if senses else None
-    verb = lex.lemma(m[1], "v") if m else None
-    return (verb, m[1]) if m and verb else (lemma_id, headword)
+    infinitive = (m["infinitive"] or m["verb"]) if m else ""
+    verb = lex.lemma(infinitive, "v") if m else None
+    if not m or not verb:
+        return lemma_id, headword, tag
+    if m["verb"]:
+        tag = "imp.pres.2p" if m["number"] == "plural" else "imp.pres.2s"
+    return verb, infinitive, tag
 
 
 def _ranks(lex: packs.Lexicon, lemma_ids: set[str]) -> dict[str, int]:
@@ -280,6 +303,26 @@ def clitic(ctx: Context, idx: int, meta: list[dict]) -> str | None:
     return ctx.lex.lemma("lo" if lower == "l'" else lower, "pron")
 
 
+def pronoun_sense(ctx: Context, idx: int, lemma_id: str) -> str | None:
+    """The sense of a pronoun `clitic` found. lo is "him" only where the translation has him, or them for one
+    person, and never after an indirect pronoun: me lo presti is "lend it to me"."""
+    if lemma_id == "it:lo:pron" and ctx.raw[idx][0].lower() in ("lo", "l'"):
+        indirect = idx > 0 and ctx.raw[idx - 1][0].lower() in INDIRECT
+        if indirect or not ctx.forms & {"him", "them"}:
+            return packs.sense_matching(ctx.lex, lemma_id, "it") or sense(ctx, lemma_id)
+    return sense(ctx, lemma_id)
+
+
+def is_contraction(ctx: Context, idx: int) -> bool:
+    """Whether a word spelled like an articulated preposition is one: not dai after a pronoun or non (me lo
+    dai) or on its own (Dai!), where it is dare."""
+    if ctx.raw[idx][0].lower() != "dai":
+        return True
+    before = ctx.raw[idx - 1][0].lower() if idx else ""
+    ends = idx + 1 == len(ctx.raw) or ctx.raw[idx + 1][3] == "p"
+    return not ends and before not in CLITICS | INDIRECT | {"non", "tu", "glielo", "gliela", "gliene"}
+
+
 def _finite(tags: set[str]) -> bool:
     return any(t.split(".")[0] in ("ind", "sub", "cond", "imp") and t != "imp.neg.2s" for t in tags)
 
@@ -291,17 +334,25 @@ def form_tag(ctx: Context, rows: list[Row], lemma_id: str, idx: int, meta: list[
         return fallback or next(iter(tags), "")
     if fallback == "part.pass":
         return fallback
+    if "sub.impf.2s" in tags:
+        tags.discard("ind.prem.2s")  # avessi: the dictionary also gives it as avesti's spelling
     raw = ctx.raw
     glosses = {w for _, g, _ in ctx.lex.senses(lemma_id) for w in _gloss_words(g)}
     command = bool(glosses & {v for c in ctx.commands for v in (c, *(_variants(c) if len(c) > 4 else ()))
                               if c in glosses})
     if "inf.pres" in tags:
-        after_non = idx > 0 and raw[idx - 1][0].lower() == "non"
+        before = idx - 1
+        while before > 0 and raw[before][0].lower() in CLITICS:  # non ti preoccupare
+            before -= 1
+        after_non = before >= 0 and raw[before][0].lower() == "non"
         return "imp.neg.2s" if after_non and command and ctx.negated and "imp.neg.2s" in tags else "inf.pres"
     start = idx
     while start > 0 and raw[start - 1][3] != "p":
         start -= 1
     clause = [raw[i][0].lower() for i in range(start, idx)]
+    end = next((r[0] for r in raw[idx:] if r[0] in (".", "!", "?")), "")
+    if start == idx and end == "!" and "ind.pres.2s" in tags and not ctx.forms & {"you", "ll", "re"}:
+        command = True  # Prendi un caffè! is a command whatever verb the translation has ("Have a coffee!")
     subject = next((SUBJECTS[w] for w in reversed(clause) if w in SUBJECTS), None)
     wants_subjunctive = _wants_subjunctive(raw, meta, idx)
 
@@ -348,6 +399,8 @@ def sense(ctx: Context, lemma_id: str) -> str | None:
         return ctx.lex.first_sense(lemma_id)
     if lemma_id == "it:dovere:v" and "owe" not in ctx.words:
         return packs.sense_matching(ctx.lex, lemma_id, "to have to") or ctx.lex.first_sense(lemma_id)
+    if lemma_id == "it:buono:adj" and "good" not in ctx.words:  # Buone feste isn't "righteous, moral"
+        return packs.sense_matching(ctx.lex, lemma_id, "good, nice") or ctx.lex.first_sense(lemma_id)
     usable = [x for x in senses if not _marginal(x[2]) and not _USAGE_NOTE.search(x[1])] or senses
 
     def share(gloss: str) -> float:
@@ -369,11 +422,16 @@ def function_word(ctx: Context, idx: int, meta: list[dict]) -> tuple[str, str] |
     """(headword, part of speech) of che, perché and ci where the sentence shows they aren't what the
     table of function words says."""
     lower = ctx.raw[idx][0].lower()
+    following = ctx.raw[idx + 1][0].lower() if idx + 1 < len(ctx.raw) else ""
     if lower == "che" and idx and (meta[idx - 1].get("pos") == "n" or (
             ctx.raw[idx - 1][0] == "," and idx > 1 and meta[idx - 2].get("pos") == "n")):
         return ("che", "pron")  # a relative clause: canzoni che conoscevano
     if lower == "che" and ctx.question and (idx == 0 or ctx.raw[idx - 1][3] == "p"):
         return ("che", "pron")
+    if lower == "che" and idx and ctx.raw[idx - 1][0].lower() in BEFORE_QUESTION:
+        return ("che", "pron")  # a che ora
+    if lower == "se" and following in CLITICS and not ctx.forms & {"if", "whether"}:
+        return ("si", "pron")  # se ne sono andati
     if lower == "perché" and ctx.question and "why" in ctx.forms:
         return ("perché", "adv")
     if lower in ("ci", "c'") and (ctx.forms & {"there", "here"} or _is_there(ctx, idx)):
