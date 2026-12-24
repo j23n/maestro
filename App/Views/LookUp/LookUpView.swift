@@ -71,7 +71,7 @@ struct LookUpView: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary).accessibilityHidden(true)
-            TextField(Self.prompt, text: $query)
+            TextField(Self.prompt, text: $query, prompt: .hint(Self.prompt))
                 .textFieldStyle(.plain)
                 .submitLabel(.search)
                 .accessibilityIdentifier("lookUp.search")

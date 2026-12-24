@@ -142,6 +142,9 @@ extension Text {
     init(target string: String) {
         self.init(AttributedString(target: string))
     }
+
+    /// The prompt of an empty text field. The system's own gray for it is too pale to read.
+    static func hint(_ string: String) -> Text { Text(string).foregroundStyle(Theme.secondary) }
 }
 
 extension AttributedString {

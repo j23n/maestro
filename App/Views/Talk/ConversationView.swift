@@ -139,7 +139,7 @@ struct ConversationView: View {
 
     private var field: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField("Your answer", text: $draft, axis: .vertical)
+            TextField("Your answer", text: $draft, prompt: .hint("Your answer"), axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...4)
                 .font(.reading(.body))
