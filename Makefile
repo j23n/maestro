@@ -12,9 +12,11 @@ PLATFORMS := ios mac
 # Every local package under Packages/, so a new one is tested without a change here.
 SWIFT_PACKAGES := $(patsubst %/Package.swift,%,$(wildcard Packages/*/Package.swift))
 
-# The app bundles the content database and the starter packs, built by `make content` (tools/).
-# Archives for TestFlight build the real dictionary from the kaikki.org dump; other builds use a
-# dump already in .build/content-sources, or a small sample so they never wait for the download.
+# The app bundles the content database and the starter packs, built by `make content` (tools/). A build
+# started in Xcode updates them itself, always with the real dictionary (tools/xcode_content.sh); the
+# builds below bundle what `make content` made. Archives for TestFlight build the real dictionary from the
+# kaikki.org dump; other builds use a dump already in .build/content-sources, or a small sample so they
+# never wait for the download.
 # CONTENT=full|auto|sample overrides. Archives also hold only released texts (content/<lang>/texts/*/pack.yaml),
 # as does any build with RELEASED=1; other builds add the unreleased ones, marked so. APPSTORE=1 refuses
 # to build while a released text is still a draft.
@@ -26,12 +28,18 @@ ifneq ($(filter release proof,$(MAKECMDGOALS)),)
 CONTENT ?= full
 endif
 CONTENT ?= auto
-CONTENT_FLAGS = $(if $(filter 1,$(RELEASED) $(APPSTORE)),--released) $(if $(filter 1,$(APPSTORE)),--reviewed)
+CONTENT_FLAGS = $(if $(filter 1,$(RELEASED) $(APPSTORE)),--released) $(if $(filter 1,$(APPSTORE)),--reviewed) \
+	$(if $(filter 1,$(KEEP_EXISTING)),--keep-existing)
 APP_PREREQUISITES := content
 # The screenshot walk-through is slow and only for `make screenshots`; the reader's UI tests run.
 TEST_APP_FLAGS := -skip-testing:MaestroUITests/ScreenshotTests
 
 include .apple-ci/apple.mk
+
+# Tells the app's Content build phase (project.yml) that the content is already made. Only these pass it:
+# the export for TestFlight isn't a build.
+build-ios build-mac test-app-ios test-app-mac screenshots: XCODEBUILD_FLAGS += CONTENT_FROM_MAKE=YES
+archive-%: XCODEBUILD_FLAGS += CONTENT_FROM_MAKE=YES
 
 .PHONY: help bootstrap test test-tools content coverage check-texts brief draft proof release save-ids update-dictionary screenshots site ci-linux ci-macos clean
 
@@ -73,15 +81,13 @@ endif
 
 # The dictionary databases and the starter packs, into App/Resources/Content/<lang> (git ignores them).
 # The app bundles every language folder there, so builds and TestFlight archives ship each language in
-# CONTENT_LANGUAGES. LANGUAGE=de builds only German. CONTENT_OUT=… writes them to another folder.
-# An app built in Xcode without any content builds it first, with tools/xcode_content.sh.
-CONTENT_OUT ?=
-CONTENT_OUT_FLAG = $(if $(CONTENT_OUT),--out '$(CONTENT_OUT)')
+# CONTENT_LANGUAGES. LANGUAGE=de builds only German.
+# KEEP_EXISTING=1 keeps the content that is there, with a warning, when it can't be updated.
 content:
 	@[ -n "$(CONTENT_LANGUAGES)" ] || { echo "usage: make content [LANGUAGE=it|de]"; exit 2; }
 	@for lang in $(CONTENT_LANGUAGES); do \
-	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) $(CONTENT_OUT_FLAG)"; \
-	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) $(CONTENT_OUT_FLAG) || exit 1; \
+	  echo "$(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS)"; \
+	  $(PYTHON) tools/build_content.py --mode $(CONTENT) --language $$lang $(CONTENT_FLAGS) || exit 1; \
 	done
 
 # The dictionary IDs in content/<lang>/ids (HANDOFF.md 6.5). A full build fails when it needs an ID they lack,

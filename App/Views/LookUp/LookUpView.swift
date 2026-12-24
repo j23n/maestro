@@ -190,7 +190,7 @@ struct LookUpView: View {
                     link(.phraseIndex, Text("Useful phrases"), Text("\(model.phraseFunctions.count) things to say"))
                 }
             } else {
-                Text("The dictionary isn't in this build. Run make content to build it.").foregroundStyle(Theme.secondary)
+                Text("The dictionary isn't in this build.").foregroundStyle(Theme.secondary)
             }
         }
     }

@@ -3,6 +3,8 @@
 name: Maestro
 
 options:
+  # Your team, from J23N_TEAM, when Signing.xcconfig is missing (apple-ci README, "Signing").
+  preGenCommand: make --no-print-directory signing-default
   bundleIdPrefix: com.j23n
   deploymentTarget:
     iOS: "26.0"
@@ -31,13 +33,8 @@ targets:
     sources:
       - path: App
         excludes:
+          # The Content script below copies it.
           - "Resources/Content"
-      # The content database and starter packs, built by `make content` (tools/), or by the Content
-      # script below when there are none. A folder reference, so whatever the pipeline wrote is
-      # copied as it is.
-      - path: App/Resources/Content
-        type: folder
-        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER)
@@ -77,12 +74,14 @@ targets:
         product: PracticeKit
       - package: MaestroKit
         product: TalkKit
-    preBuildScripts:
-      # Builds the content when the checkout has none; otherwise it does nothing.
+    postBuildScripts:
+      # Brings the content database and packs up to date and copies them into the app. The script copies
+      # them, not the resources phase, because Xcode can look for changes there before the script made them.
       - name: Content
         script: '"$SRCROOT/tools/xcode_content.sh"'
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Content
         basedOnDependencyAnalysis: false
-    postBuildScripts:
       - name: Build number
         script: '"$SRCROOT/.apple-ci/build-number.sh"'
         inputFiles:

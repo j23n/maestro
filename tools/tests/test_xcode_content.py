@@ -1,4 +1,4 @@
-"""tools/xcode_content.sh, which builds the app's content when Xcode finds none, with a stand-in for make."""
+"""tools/xcode_content.sh, the app's Content build phase, with a stand-in for make."""
 
 import os
 import shutil
@@ -8,15 +8,16 @@ import pytest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-# Writes each language's content into CONTENT_OUT, and fails after Italian while the file `fail` exists.
-# Notes its arguments, and whether Xcode's SDKROOT reached it.
+pytestmark = pytest.mark.skipif(not shutil.which("rsync"), reason="the script needs rsync, which macOS has")
+
+# Writes `new` as each language's content, or fails while the file `fail` exists. Notes its arguments,
+# and whether Xcode's SDKROOT reached it.
 MAKE = """#!/bin/sh
 echo "$@ sdk=${SDKROOT:-none}" >> "{root}/calls"
-for arg in "$@"; do case "$arg" in CONTENT_OUT=*) out="${arg#CONTENT_OUT=}";; esac; done
+[ ! -e "{root}/fail" ] || exit 2
 for lang in it de; do
-  mkdir -p "$out/$lang/packs"
-  echo "$lang" > "$out/$lang/content.sqlite"
-  [ ! -e "{root}/fail" ] || exit 2
+  mkdir -p "{root}/App/Resources/Content/$lang/packs"
+  echo "new $lang" > "{root}/App/Resources/Content/$lang/content.sqlite"
 done
 """
 
@@ -35,42 +36,64 @@ def checkout(tmp_path):
     return root
 
 
-def run(root):
-    env = {**os.environ, "SRCROOT": str(root), "SDKROOT": "iphoneos", "PATH": f"{root}/bin:{os.environ['PATH']}"}
+def write(root, language, text):
+    folder = root / "App/Resources/Content" / language
+    folder.mkdir(exist_ok=True)
+    (folder / "content.sqlite").write_text(text)
+
+
+def run(root, **settings):
+    env = {**os.environ, "SRCROOT": str(root), "SDKROOT": "iphoneos", "ACTION": "build",
+           "TARGET_BUILD_DIR": str(root / "products"), "UNLOCALIZED_RESOURCES_FOLDER_PATH": "Maestro.app",
+           "PATH": f"{root}/bin:{os.environ['PATH']}", **settings}
     return subprocess.run([str(root / "tools/xcode_content.sh")], env=env, capture_output=True, text=True)
 
 
 def bundled(root):
-    return sorted(p.name for p in (root / "App/Resources/Content").iterdir())
+    folder = root / "products/Maestro.app/Content"
+    return {p.name: (p / "content.sqlite").read_text().strip() for p in folder.iterdir()}
 
 
-def test_builds_the_full_content_when_there_is_none(checkout):
+def test_updates_the_content_with_the_full_dictionaries_and_copies_it(checkout):
+    write(checkout, "it", "old")
     result = run(checkout)
-    assert result.returncode == 0, result.stderr
-    assert bundled(checkout) == ["README.md", "de", "it"]
-    assert (checkout / "App/Resources/Content/it/content.sqlite").read_text() == "it\n"
-    assert (checkout / "App/Resources/Content/it/packs").is_dir()
-    assert not (checkout / ".build/xcode-content").exists()
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert bundled(checkout) == {"it": "new it", "de": "new de"}
+    assert (checkout / "products/Maestro.app/Content/it/packs").is_dir()
     calls = (checkout / "calls").read_text()
-    assert "content CONTENT=full" in calls and "sdk=none" in calls
+    assert "content CONTENT=full KEEP_EXISTING=1 RELEASED=0" in calls and "sdk=none" in calls
 
 
-def test_leaves_existing_content_alone(checkout):
-    (checkout / "App/Resources/Content/de").mkdir()
-    (checkout / "App/Resources/Content/de/content.sqlite").write_text("mine")
+def test_an_update_replaces_what_an_earlier_build_copied(checkout):
+    write(checkout, "it", "old")
+    write(checkout, "fr", "gone")
+    assert run(checkout, CONTENT_FROM_MAKE="YES").returncode == 0
+    assert bundled(checkout) == {"it": "old", "fr": "gone"}
+    shutil.rmtree(checkout / "App/Resources/Content/fr")
     assert run(checkout).returncode == 0
-    assert bundled(checkout) == ["README.md", "de"]
-    assert (checkout / "App/Resources/Content/de/content.sqlite").read_text() == "mine"
+    assert bundled(checkout) == {"it": "new it", "de": "new de"}
+
+
+def test_makes_own_builds_bundle_what_make_content_made(checkout):
+    write(checkout, "de", "sample")
+    assert run(checkout, CONTENT_FROM_MAKE="YES").returncode == 0
+    assert bundled(checkout) == {"de": "sample"}
     assert not (checkout / "calls").exists()
 
 
-def test_a_failed_build_leaves_no_partial_content_and_the_next_one_retries(checkout):
+def test_an_archive_has_only_released_texts_and_never_older_content(checkout):
+    write(checkout, "it", "unreleased")
+    assert run(checkout, ACTION="install").returncode == 0
+    assert "KEEP_EXISTING=0 RELEASED=1" in (checkout / "calls").read_text()
+    (checkout / "fail").touch()
+    assert run(checkout, ACTION="install").returncode == 1
+
+
+def test_the_build_fails_without_content(checkout):
     (checkout / "fail").touch()
     result = run(checkout)
     assert result.returncode == 1
     assert "error: " in result.stdout
-    assert bundled(checkout) == ["README.md"]
-
-    (checkout / "fail").unlink()
-    assert run(checkout).returncode == 0
-    assert bundled(checkout) == ["README.md", "de", "it"]
+    result = run(checkout, CONTENT_FROM_MAKE="YES")
+    assert result.returncode == 1
+    assert "error: " in result.stdout

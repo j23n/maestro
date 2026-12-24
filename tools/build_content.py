@@ -19,7 +19,10 @@ App Store). --save-ids writes new dictionary IDs to content/<lang>/ids, which a 
 for. --refresh does that with kaikki.org's newest dump and pins it. --export DIR only writes our copies of the
 pinned dumps, for their releases (.github/workflows/content-sources.yml).
 
-Skips the build when its inputs haven't changed since the last one (.build/content-<lang>.stamp).
+Skips the build when its inputs haven't changed since the last one (.build/content-<lang>.stamp). A new build
+is made in .build/content-staging and replaces the old content once it's done, so one that fails or is stopped
+leaves the old content as it was. With --keep-existing that failure is a warning as long as there is old
+content, which Xcode's builds use (tools/xcode_content.sh).
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +76,29 @@ def sha256(path: str) -> str:
         while block := fh.read(1 << 20):
             h.update(block)
     return h.hexdigest()
+
+
+def dump_state(path: str) -> str:
+    """What changes when the dump file does, without reading it."""
+    stat = os.stat(path)
+    return f"{stat.st_size} {stat.st_mtime_ns}"
+
+
+def is_pinned(dump: str, lang: str, check: bool = True) -> bool:
+    """Whether a dump is the one content-sources.txt pins. Hashing one takes seconds, so the answer is noted
+    beside the dump until the file changes. Without `check` only the note counts."""
+    note = dump + ".sha256"
+    if os.path.exists(note):
+        with open(note, encoding="utf-8") as fh:
+            digest, _, state = fh.read().partition(" ")
+        if state == dump_state(dump):
+            return digest == pin(lang)
+    if not check:
+        return False
+    digest = sha256(dump)
+    with open(note, "w", encoding="utf-8") as fh:
+        fh.write(f"{digest} {dump_state(dump)}")
+    return digest == pin(lang)
 
 
 def set_pin(lang: str, digest: str) -> None:
@@ -123,28 +150,35 @@ def fetch(cache: str, lang: str, refresh: bool = False) -> str:
     os.makedirs(cache, exist_ok=True)
     found = cached_dump(cache, lang)
     if found and not refresh:
-        if sha256(found) == pin(lang):
+        if is_pinned(found, lang):
             return found
         print(f"{found} isn't the pinned dump; downloading it again", flush=True)
-    if found:
-        os.remove(found)
     errors = []
     for name, url in sources():
         ours = "{copy}" in url
         if name not in (SOURCE_NAMES[lang], "kaikki-all") or (ours and refresh):
             continue
-        dest = os.path.join(cache, f"{CACHE_NAMES[lang]}.jsonl" + ("" if name != "kaikki-all" and not ours else ".gz"))
+        url = url.replace("{copy}", copy_name(lang))
+        file = f"{CACHE_NAMES[lang]}.jsonl" + ("" if name != "kaikki-all" and not ours else ".gz")
+        # The old dump goes only once the new one is here and checked.
+        new, dest = os.path.join(cache, f"new-{file}"), os.path.join(cache, file)
         try:
             if name == "kaikki-all":
-                filter_language(url, dest, lang)
+                filter_language(url, new, lang)
             else:
-                download(url.replace("{copy}", copy_name(lang)), dest)
-            digest = sha256(dest)
+                download(url, new)
+            digest = sha256(new)
             if refresh:
                 set_pin(lang, digest)
             elif digest != pin(lang):
-                os.remove(dest)
+                os.remove(new)
                 raise ValueError("isn't the pinned dump; kaikki.org has a newer one (make update-dictionary uses it)")
+            for old in (found, f"{found}.sha256") if found else ():
+                if os.path.exists(old):
+                    os.remove(old)
+            os.replace(new, dest)
+            with open(dest + ".sha256", "w", encoding="utf-8") as fh:
+                fh.write(f"{digest} {dump_state(dest)}")
             return dest
         except Exception as exc:  # noqa: BLE001 - report and try the next source
             errors.append(f"{url}: {exc}")
@@ -162,10 +196,10 @@ def export(cache: str, out: str) -> None:
             shutil.copyfileobj(src, dest, length=1 << 20)
 
 
-def inputs_hash(dump: str, language: str, flags: list[str]) -> str:
+def inputs_hash(dictionary: str, language: str, flags: list[str]) -> str:
+    """What a build is made from. `dictionary` names the dump: its hash when it's the pinned one."""
     h = hashlib.sha256()
-    h.update(" ".join([dump, *flags]).encode())
-    h.update(str(os.path.getsize(dump)).encode())
+    h.update(" ".join([dictionary, *flags]).encode())
     for folder in (f"content/{language}", "content/schema", "tools/maestro_content"):
         base = os.path.join(ROOT, folder)
         for dirpath, _, files in sorted(os.walk(base)):
@@ -190,69 +224,117 @@ def main() -> int:
     ap.add_argument("--save-ids", action="store_true")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--export", metavar="DIR")
+    ap.add_argument("--keep-existing", action="store_true")
     args = ap.parse_args()
     if args.export:
         export(args.cache, args.export)
         return 0
-    lang = args.language
+    try:
+        return build(args)
+    except SystemExit as exc:
+        # The dictionary couldn't be downloaded.
+        if not args.keep_existing:
+            raise
+        print(exc, file=sys.stderr)
+        return kept(args, 1)
 
+
+def can_keep(args: argparse.Namespace) -> bool:
+    return args.keep_existing and os.path.exists(os.path.join(args.out, args.language, "content.sqlite"))
+
+
+def run(cmd: list[str], keeps: bool) -> int:
+    """Runs the pipeline. A line with `error:` fails the build in Xcode, so it's reworded when a failure is
+    only a warning."""
+    tools = os.path.join(ROOT, "tools")
+    if not keeps:
+        return subprocess.run(cmd, cwd=tools).returncode
+    with subprocess.Popen(cmd, cwd=tools, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8") as process:
+        for line in process.stdout:
+            print(re.sub(r"\berror:", "problem:", line), end="", flush=True)
+    return process.returncode
+
+
+def kept(args: argparse.Namespace, status: int) -> int:
+    """What a failed build returns: success with a warning when there is old content to keep."""
+    if not can_keep(args):
+        return status
+    print(f"warning: Couldn't update the app's content ({args.language}), so the app keeps what it had. "
+          "The log says why. The next build tries again.", flush=True)
+    return 0
+
+
+def build(args: argparse.Namespace) -> int:
+    lang = args.language
+    bundle = os.path.abspath(args.out)
+    out = os.path.join(bundle, lang)
+    stamp = os.path.join(ROOT, ".build", f"content-{lang}.stamp")
+    released = [f"--{f}" for f in ("released", "reviewed") if getattr(args, f)]
+    saves_ids = args.save_ids or args.refresh
+
+    def is_current(digest: str) -> bool:
+        if saves_ids or not os.path.exists(os.path.join(out, "content.sqlite")) or not os.path.exists(stamp):
+            return False
+        with open(stamp, encoding="utf-8") as fh:
+            return fh.read().strip() == digest
+
+    # A full build of the pinned dump, which needs no look at the dump itself.
+    full_digest = inputs_hash(pin(lang), lang, [*released, "--require-ids"])
     sample = SAMPLES[lang]
-    if args.mode == "full" or args.save_ids or args.refresh:
-        dump = fetch(args.cache, lang, args.refresh)
-    elif args.mode == "auto":
+    dump = sample
+    if args.mode == "auto" and not saves_ids:
         dump = cached_dump(args.cache, lang) or sample
-    else:
-        dump = sample
+    is_full = args.mode == "full" or saves_ids
+    if (is_full or (dump != sample and is_pinned(dump, lang, check=False))) and is_current(full_digest):
+        print(f"content is up to date ({os.path.relpath(out, ROOT)})")
+        return 0
+    if is_full:
+        dump = fetch(args.cache, lang, args.refresh)
+
+    flags = list(released)
     if dump == sample:
         print("warning: building the app's content from the small sample dictionary "
               "(make content CONTENT=full for the real one)", file=sys.stderr)
-
-    bundle = os.path.abspath(args.out)
-    # Content built before languages had folders sat at the top of the bundle; it would be bundled too.
-    for name in ("content.sqlite", "packs"):
-        path = os.path.join(bundle, name)
-        if os.path.isdir(path):
-            shutil.rmtree(path)
-        elif os.path.exists(path):
-            os.remove(path)
-    out = os.path.join(bundle, lang)
-    stamp = os.path.join(ROOT, ".build", f"content-{lang}.stamp")
-    flags = [f"--{f}" for f in ("released", "reviewed") if getattr(args, f)]
-    if dump == sample:
         # The sample's few entries would clash with the real registry, so it mints its own IDs.
         flags += ["--ids", os.path.join(ROOT, ".build", "no-ids"), "--sentences", os.path.join(ROOT, "content", lang, "ids")]
-    elif args.save_ids or args.refresh:
+        digest = inputs_hash(sha256(sample), lang, flags)
+    elif saves_ids:
         flags.append("--save-ids")
+        digest = inputs_hash(pin(lang), lang, flags)
     elif args.mode == "full":
         flags.append("--require-ids")
-    digest = inputs_hash(dump, lang, flags)
-    if "--save-ids" not in flags and os.path.exists(os.path.join(out, "content.sqlite")) and os.path.exists(stamp):
-        with open(stamp, encoding="utf-8") as fh:
-            if fh.read().strip() == digest:
-                print(f"content is up to date ({os.path.relpath(out, ROOT)})")
-                return 0
+        digest = full_digest
+    else:
+        name = pin(lang) if is_pinned(dump, lang, check=False) else f"{dump} {dump_state(dump)}"
+        digest = inputs_hash(name, lang, flags)
+    if is_current(digest):
+        print(f"content is up to date ({os.path.relpath(out, ROOT)})")
+        return 0
 
-    # A build stopped partway must not look up to date to the next one.
-    if os.path.exists(stamp):
-        os.remove(stamp)
-    for name in ("content.sqlite", "packs"):
-        path = os.path.join(out, name)
-        if os.path.isdir(path):
-            shutil.rmtree(path)
-        elif os.path.exists(path):
-            os.remove(path)
-    os.makedirs(out, exist_ok=True)
-
-    cmd = [sys.executable, "-m", "maestro_content", "build", "--language", lang, "--kaikki", dump, "--out", out, *flags]
+    staging = os.path.join(ROOT, ".build", "content-staging", lang)
+    shutil.rmtree(staging, ignore_errors=True)
+    os.makedirs(staging)
+    cmd = [sys.executable, "-m", "maestro_content", "build", "--language", lang, "--kaikki", dump, "--out", staging, *flags]
     if dump != sample:
         mtime = os.path.getmtime(dump)
         import datetime as _dt
         cmd += ["--dump-date", _dt.date.fromtimestamp(mtime).isoformat()]
     print(" ".join(cmd), flush=True)
-    result = subprocess.run(cmd, cwd=os.path.join(ROOT, "tools"))
-    if result.returncode != 0:
-        return result.returncode
-    os.makedirs(os.path.dirname(stamp), exist_ok=True)
+    if status := run(cmd, keeps=can_keep(args)):
+        return kept(args, status)
+
+    # The stamp goes first and comes back last: content without one is built again.
+    if os.path.exists(stamp):
+        os.remove(stamp)
+    # Content built before languages had folders sat at the top of the bundle; it would be bundled too.
+    for path in (os.path.join(bundle, "content.sqlite"), os.path.join(bundle, "packs"), out):
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+        elif os.path.exists(path):
+            os.remove(path)
+    os.makedirs(bundle, exist_ok=True)
+    shutil.move(staging, out)
+    print(f"moved it to {os.path.relpath(out, ROOT)}")
     with open(stamp, "w", encoding="utf-8") as fh:
         fh.write(digest)
     return 0
