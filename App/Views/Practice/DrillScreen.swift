@@ -864,15 +864,13 @@ struct MatchTile: View {
         }
         Button(action: action) {
             ZStack {
-                // The mark goes below a text that fills its line, since beside it, it would break a long word. It has
-                // its room before it shows too, so that the tiles below stay in place.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { text; mark }
-                    VStack(spacing: 2) { text; mark }
+                if isAnswered {
+                    marked
+                } else {
+                    // The mark has its room before it shows too, so that the tiles below stay in place.
+                    marked.hidden()
+                    text
                 }
-                .opacity(isAnswered ? 1 : 0)
-                .accessibilityHidden(!isAnswered)
-                if !isAnswered { text }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 8)
@@ -886,6 +884,14 @@ struct MatchTile: View {
     }
 
     private var isAnswered: Bool { state == .matched || state == .wrong }
+
+    /// The mark goes below a text that fills its line, since beside it, it would break a long word.
+    private var marked: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { text; mark }
+            VStack(spacing: 2) { text; mark }
+        }
+    }
 
     private var text: some View {
         Group {
