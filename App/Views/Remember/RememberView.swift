@@ -331,7 +331,7 @@ private struct CardRow: View {
                 .font(.ui(.subheadline))
                 .foregroundStyle(Theme.secondary)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, hasLine ? 14 : 6)
         .overlay(alignment: .top) { if hasLine { Rectangle().fill(Theme.hairline).frame(height: 1) } }
