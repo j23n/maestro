@@ -169,8 +169,10 @@ struct PlainList<Content: View>: View {
 
     var body: some View {
         List {
+            // The Mac doesn't hand the app's font on to the rows of a list.
             // iOS gives each row a white background of its own, black in dark.
             Group { content }
+                .font(.ui(.body))
                 .listRowBackground(Color.clear)
                 #if os(iOS)
                 // The margin of the pages without a list, also in Look up's column, whose rows had none on the right.
