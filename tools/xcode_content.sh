@@ -5,8 +5,9 @@
 # with nothing to update takes a moment.
 #
 # When an update fails, such as offline, the app keeps the content it had and Xcode shows a warning. Without
-# any content the build fails. `make`'s own builds pass CONTENT_FROM_MAKE=YES: `make content` ran just
-# before them, perhaps with the small sample dictionary, and its content is bundled as it is.
+# any content the build fails, and an archive always does. `make`'s own builds pass CONTENT_FROM_MAKE=YES:
+# `make content` ran just before them, perhaps with the small sample dictionary, and its content is bundled
+# as it is.
 set -eu
 
 root="${SRCROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -14,16 +15,17 @@ content="$root/App/Resources/Content"
 bundled="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Content"
 
 if [ "${CONTENT_FROM_MAKE:-NO}" != YES ]; then
-  # An archive holds only released texts, as `make archive`'s does.
-  released=0
-  [ "${ACTION:-build}" != install ] || released=1
+  # An archive holds only released texts, as `make archive`'s does, so it can't fall back on the content
+  # of an earlier build, which may have others.
+  released=0 keep=1
+  [ "${ACTION:-build}" != install ] || { released=1; keep=0; }
   # A clean environment: Xcode exports its build settings, and an iPhone build's SDK breaks some tools.
   if ! env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" LANG=en_US.UTF-8 \
     ${DEVELOPER_DIR:+DEVELOPER_DIR="$DEVELOPER_DIR"} \
     ${HTTPS_PROXY:+HTTPS_PROXY="$HTTPS_PROXY"} ${https_proxy:+https_proxy="$https_proxy"} \
     ${SSL_CERT_FILE:+SSL_CERT_FILE="$SSL_CERT_FILE"} \
-    make --no-print-directory -C "$root" content CONTENT=full KEEP_EXISTING=1 RELEASED="$released"; then
-    echo "error: Couldn't build the app's content; the log above says why. The first build needs a connection, to download the dictionaries."
+    make --no-print-directory -C "$root" content CONTENT=full KEEP_EXISTING="$keep" RELEASED="$released"; then
+    echo "error: Couldn't build the app's content; the log above says why. The first build also needs a connection, to download the dictionaries."
     exit 1
   fi
 fi

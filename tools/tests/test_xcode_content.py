@@ -81,9 +81,12 @@ def test_makes_own_builds_bundle_what_make_content_made(checkout):
     assert not (checkout / "calls").exists()
 
 
-def test_an_archive_has_only_released_texts(checkout):
+def test_an_archive_has_only_released_texts_and_never_older_content(checkout):
+    write(checkout, "it", "unreleased")
     assert run(checkout, ACTION="install").returncode == 0
-    assert "RELEASED=1" in (checkout / "calls").read_text()
+    assert "KEEP_EXISTING=0 RELEASED=1" in (checkout / "calls").read_text()
+    (checkout / "fail").touch()
+    assert run(checkout, ACTION="install").returncode == 1
 
 
 def test_the_build_fails_without_content(checkout):
