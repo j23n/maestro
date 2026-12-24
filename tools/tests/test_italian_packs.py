@@ -259,7 +259,8 @@ PRESENT_2S = IND + "second-person singular"
 @pytest.fixture(scope="module")
 def everyday(tmp_path_factory):
     entries, forms = kaikki.read([
-        entry("essere", "verb", "to be", forms=[("sei", PRESENT_2S, None), ("è", IND + "third-person singular", None)]),
+        entry("essere", "verb", "to be", forms=[("sei", PRESENT_2S, None), ("è", IND + "third-person singular", None),
+                                                 ("sono", IND + "third-person plural", None)]),
         entry("sei", "num", "six"), entry("anno", "noun", "year", forms=[("anni", "plural", None)]),
         entry("avere", "verb", "to have", forms=[
             ("ha", IND + "third-person singular", None), ("avessi", "indicative past historic second-person singular", None),
@@ -311,6 +312,7 @@ def everyday(tmp_path_factory):
     ("A che ora comincia?", "What time does it start?", "che", "it:che:pron", None),
     ("Me lo dai?", "Will you give it to me?", "dai", "it:dare:v", "ind.pres.2s"),
     ("Porta dolci ai bambini.", "She brings sweets to the children.", "dolci", "it:dolce:n", None),
+    ("Ci sono dolci.", "There are sweets.", "dolci", "it:dolce:n", None),
     ("I bambini sembrano dolci.", "The children seem sweet.", "dolci", "it:dolce:adj", None),
     ("È più grande.", "It's bigger.", "grande", "it:grande:adj", None),
     ("È tardi.", "It's late.", "tardi", "it:tardi:adv", None),
