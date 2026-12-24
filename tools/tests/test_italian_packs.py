@@ -285,6 +285,11 @@ def everyday(tmp_path_factory):
         entry("tardi", "adv", "late"), entry("tardo", "adj", "late, tardy", forms=[("tardi", "masculine plural", None)]),
         entry("prendere", "verb", "to take", forms=[("prendi", PRESENT_2S, None), ("prendi", "imperative second-person singular", None)]),
         entry("caffè", "noun", "coffee"), entry("guardare", "verb", "to look at"),
+        entry("sembrare", "verb", "to seem", forms=[("sembrano", IND + "third-person plural", None)]),
+        entry("ecco", "adv", "used to call someone's attention"),
+        entry("cugino", "noun", "a male cousin"),
+        entry("guardiamola", "verb", "compound of guardiamo, the first-person plural imperative form of guardare, with la"),
+        entry("guardandola", "verb", "compound of guardando, the gerund of guardare, with la"),
         entry("guardala", "verb", "compound of guarda, the second-person singular imperative form of guardare, with la"),
         entry("preoccupare", "verb", "to worry", forms=[("preoccupare", "imperative negative second-person singular", None)]),
         entry("non", "adv", "not"),
@@ -296,7 +301,9 @@ def everyday(tmp_path_factory):
 
 @pytest.mark.parametrize("text, translation, word, lemma, form", [
     ("Sei libero?", "Are you free?", "Sei", "it:essere:v", "ind.pres.2s"),
+    ("Sei libero per le 6?", "Are you free for 6?", "Sei", "it:essere:v", "ind.pres.2s"),
     ("Ha sei anni.", "She's six years old.", "sei", "it:sei:num", None),
+    ("Ha sei anni.", "She's 6 years old.", "sei", "it:sei:num", None),
     ("Il sei è libero.", "The 6th is free.", "sei", "it:sei:num", None),
     ("Se avessi tempo.", "If I had time.", "avessi", "it:avere:v", "sub.impf.1s"),
     ("Se ne vanno.", "They're leaving.", "Se", "it:si:pron", None),
@@ -304,11 +311,14 @@ def everyday(tmp_path_factory):
     ("A che ora comincia?", "What time does it start?", "che", "it:che:pron", None),
     ("Me lo dai?", "Will you give it to me?", "dai", "it:dare:v", "ind.pres.2s"),
     ("Porta dolci ai bambini.", "She brings sweets to the children.", "dolci", "it:dolce:n", None),
+    ("I bambini sembrano dolci.", "The children seem sweet.", "dolci", "it:dolce:adj", None),
     ("È più grande.", "It's bigger.", "grande", "it:grande:adj", None),
     ("È tardi.", "It's late.", "tardi", "it:tardi:adv", None),
     ("Prendi un caffè!", "Have a coffee!", "Prendi", "it:prendere:v", "imp.pres.2s"),
     ("Prendi un caffè.", "You have a coffee.", "Prendi", "it:prendere:v", "ind.pres.2s"),
     ("Guardala!", "Look at her!", "Guardala", "it:guardare:v", "imp.pres.2s"),
+    ("Guardiamola!", "Let's look at her!", "Guardiamola", "it:guardare:v", "imp.pres.1p"),
+    ("Guardandola.", "Looking at her.", "Guardandola", "it:guardare:v", "ger.pres"),
     ("Non ti preoccupare.", "Don't worry.", "preoccupare", "it:preoccupare:v", "imp.neg.2s"),
 ])
 def test_everyday_sentences(everyday, text, translation, word, lemma, form):
@@ -325,6 +335,9 @@ def test_dai_before_a_noun_is_a_contraction(everyday):
 @pytest.mark.parametrize("text, translation, word, meaning", [
     ("Me lo dai?", "Will you give it to me?", "lo", "it, this or that thing"),
     ("Lo vedo.", "I see him.", "Lo", "him"),
+    ("Se lo vedo.", "If I see him.", "lo", "him"),
+    ("Ecco il caffè.", "Here's the coffee.", "Ecco", "here is, here are"),
+    ("Vedo il cugino.", "I see my cousin.", "cugino", "cousin"),
     ("Buone feste!", "Happy holidays!", "Buone", "good, nice"),
     ("Porta dolci.", "She brings sweets.", "dolci", "sweet, candy"),
     ("A che ora comincia la festa?", "What time does the party start?", "festa", "party"),

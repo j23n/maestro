@@ -573,3 +573,15 @@ def test_es_gibt_is_not_asked_for_another_person(everyday):
                                   ("Oma gibt es ihm.", "Grandma gives it to him.", False)):
         tokens = packs_de.link_sentence(everyday, packs.SourceSentence(text, english))[0]
         assert packs.is_es_gibt(tokens, token(tokens, "gibt")) is there_is
+
+
+def test_fahren_is_to_go(tmp_path):
+    entries, forms = kaikki.read([{
+        "word": "fahren", "lang_code": "de", "pos": "verb",
+        "senses": [{"glosses": ["to go at speed"]}, {"glosses": ["to go; to run; to drive; to sail"]}],
+        "forms": [{"form": "fahre", "tags": ["first-person", "indicative", "present", "singular"]}]}], "de")
+    conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, forms, Registry(language="de"))
+    lexicon = packs.Lexicon(conn)
+    tokens, _, _ = link(lexicon, "Ich fahre nach Berlin.", "I'm going to Berlin.")
+    assert meaning(lexicon, tokens["fahre"]) == "to go; to run; to drive; to sail"

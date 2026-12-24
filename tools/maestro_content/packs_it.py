@@ -44,6 +44,8 @@ SUBJUNCTIVE_VERBS = {"volere", "pensare", "credere", "sperare", "bisognare", "se
 ADVERBS = {"quasi", "meno", "così", "insieme", "abbastanza", "meglio", "spesso", "proprio"}
 # The prepositions a che after them never joins a clause to: a che ora, di che colore.
 BEFORE_QUESTION = {"a", "di", "da", "in", "con", "su", "per"}
+# Verbs an adjective follows: le fragole sembrano dolci.
+LINKING_VERBS = {"essere", "sembrare", "parere", "diventare", "restare", "rimanere", "stare"}
 # Pronouns that stand before another one: me lo dai, se ne vanno.
 INDIRECT = {"me", "te", "ce", "ve", "se"}
 INTENSIFIERS = {"più", "meno", "molto", "così", "troppo", "abbastanza"}
@@ -176,14 +178,16 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
         rows = only(lambda r: r[2] == "det")
     elif lower == "dopo":
         rows = only(lambda r: r[2] in ("adv", "prep"))
-    elif lower == "sei":  # the number before a noun (sei anni), after an article (il sei) or where the translation says it
-        number = re.search(r"\b(six|sixth|6|6th)\b", ctx.translation) or prev in NOMINAL
+    elif lower == "sei":  # the number after an article (il sei) or where the translation says it, a 6 only before a noun
+        number = prev in NOMINAL or re.search(r"\b(six|sixth|6th)\b", ctx.translation) or \
+            noun_next and re.search(r"\b6\b", ctx.translation)
         rows = only(lambda r: r[2] == ("num" if number else "v"))
     elif lower == "tardi":  # nor tardo's plural
         rows = only(lambda r: r[2] == "adv")
     elif lower in ("grande", "grandi") and not alone:  # nor the adverb "really"; più grande isn't an adult
         rows = only(lambda r: r[2] == "adj" or r[2] == "n" and prev_word not in INTENSIFIERS)
-    elif lower in ("dolce", "dolci") and prev in ("v", "art", "num") and aux != "essere" and not noun_next:
+    elif lower in ("dolce", "dolci") and prev in ("v", "art", "num") and not noun_next and \
+            meta[idx - 1].get("headword") not in LINKING_VERBS:
         rows = only(lambda r: r[2] == "n")  # porta dolci ai bambini
     elif lower == "vicino" and packs.CONTRACTIONS.get(next_word, (next_word,))[0] in ("a", "ad"):
         rows = only(lambda r: r[2] == "adv")
@@ -256,23 +260,23 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
     return chosen
 
 
-_WITH_CLITIC = re.compile(r"^compound of (?:the infinitive (?P<infinitive>\w+)|[\w']+, the second-person (?P<number>singular|plural) "
-                          r"imperative form of (?P<verb>\w+),) with ")
+_WITH_CLITIC = re.compile(r"^compound of (?:the infinitive (?P<infinitive>\w+)|[\w'’]+, the (?P<form>gerund|"
+                          r"(?:first|second)-person (?:singular|plural) imperative form) of (?P<verb>\w+),) with ")
+_CLITIC_FORMS = {"gerund": "ger.pres", "second-person singular imperative form": "imp.pres.2s",
+                 "first-person plural imperative form": "imp.pres.1p", "second-person plural imperative form": "imp.pres.2p"}
 
 
 def without_clitic(lex: packs.Lexicon, lemma_id: str, headword: str, tag: str) -> tuple[str, str, str]:
-    """The verb of an infinitive or an imperative with a pronoun at its end, which the dictionary lists as a
-    word of its own, with its form: aiutarla is aiutare, "to help", and not "compound of the infinitive
-    aiutare with la", and guardala is guardare's imperative."""
+    """The verb of a form with a pronoun at its end, which the dictionary lists as a word of its own, and
+    that form: aiutarla is aiutare, "to help", and not "compound of the infinitive aiutare with la", and
+    guardala is guardare's imperative."""
     senses = lex.senses(lemma_id)
     m = _WITH_CLITIC.match(senses[0][1]) if senses else None
     infinitive = (m["infinitive"] or m["verb"]) if m else ""
     verb = lex.lemma(infinitive, "v") if m else None
     if not m or not verb:
         return lemma_id, headword, tag
-    if m["verb"]:
-        tag = "imp.pres.2p" if m["number"] == "plural" else "imp.pres.2s"
-    return verb, infinitive, tag
+    return verb, infinitive, _CLITIC_FORMS.get(m["form"], tag)
 
 
 def _ranks(lex: packs.Lexicon, lemma_ids: set[str]) -> dict[str, int]:
@@ -303,11 +307,11 @@ def clitic(ctx: Context, idx: int, meta: list[dict]) -> str | None:
     return ctx.lex.lemma("lo" if lower == "l'" else lower, "pron")
 
 
-def pronoun_sense(ctx: Context, idx: int, lemma_id: str) -> str | None:
+def pronoun_sense(ctx: Context, idx: int, meta: list[dict], lemma_id: str) -> str | None:
     """The sense of a pronoun `clitic` found. lo is "him" only where the translation has him, or them for one
-    person, and never after an indirect pronoun: me lo presti is "lend it to me"."""
+    person, and never after an indirect pronoun: me lo presti is "lend it to me". In se lo vedi, se is "if"."""
     if lemma_id == "it:lo:pron" and ctx.raw[idx][0].lower() in ("lo", "l'"):
-        indirect = idx > 0 and ctx.raw[idx - 1][0].lower() in INDIRECT
+        indirect = idx > 0 and ctx.raw[idx - 1][0].lower() in INDIRECT and meta[idx - 1].get("pos") == "pron"
         if indirect or not ctx.forms & {"him", "them"}:
             return packs.sense_matching(ctx.lex, lemma_id, "it") or sense(ctx, lemma_id)
     return sense(ctx, lemma_id)

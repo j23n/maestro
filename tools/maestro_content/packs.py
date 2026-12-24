@@ -531,7 +531,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             info = {"pos": "contr", "tag": "", "lemma": None}
         elif pronoun := packs_it.clitic(ctx, idx, meta):
             tok.update({"pos": "PRON", "lemmaID": pronoun})
-            sid = packs_it.pronoun_sense(ctx, idx, pronoun)
+            sid = packs_it.pronoun_sense(ctx, idx, meta, pronoun)
             if sid:
                 tok["senseID"] = sid
             info = {"pos": "pron", "tag": "", "lemma": pronoun, "headword": pronoun.split(":")[1]}
