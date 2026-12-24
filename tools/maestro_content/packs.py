@@ -516,7 +516,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                     _apply_tag(tok, info["tag"], pos)
             else:
                 warnings.append(f"hint {hint!r} on {surface!r} did not resolve")
-        elif lower in CONTRACTIONS:
+        elif lower in CONTRACTIONS and packs_it.is_contraction(ctx, idx):
             prep, art, gn = CONTRACTIONS[lower]
             parts = []
             p_id, a_id = lex.lemma(prep, "prep"), lex.lemma("il", "art")
@@ -531,7 +531,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
             info = {"pos": "contr", "tag": "", "lemma": None}
         elif pronoun := packs_it.clitic(ctx, idx, meta):
             tok.update({"pos": "PRON", "lemmaID": pronoun})
-            sid = packs_it.sense(ctx, pronoun)
+            sid = packs_it.pronoun_sense(ctx, idx, meta, pronoun)
             if sid:
                 tok["senseID"] = sid
             info = {"pos": "pron", "tag": "", "lemma": pronoun, "headword": pronoun.split(":")[1]}
@@ -575,7 +575,7 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 lemma_id, tag, pos, headword = choice
                 if pos == "v":
                     tag = packs_it.form_tag(ctx, rows, lemma_id, idx, meta, tag)
-                    lemma_id, headword = packs_it.without_clitic(lex, lemma_id, headword)
+                    lemma_id, headword, tag = packs_it.without_clitic(lex, lemma_id, headword, tag)
                 elif not tag:  # the headword's own row has no gender and number
                     tag = next((r[1] for r in rows if r[0] == lemma_id and r[1]), "")
                     if pos == "n" and tag.endswith("p") and lower == headword.lower() and _has_plural(lex, lemma_id, lower):
@@ -594,6 +594,9 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
         plain = packs_it.PLAIN_GLOSS.get((info.get("headword"), info["pos"]))
         if plain:
             tok["gloss"] = plain
+        if missing := packs_it.MISSING_SENSE.get((info.get("headword"), info["pos"])):
+            if missing[0] & ctx.forms:
+                tok["gloss"] = missing[1]
         if "parts" in tok:  # a tap on della shows its preposition's meaning
             if plain := packs_it.PLAIN_GLOSS.get((tok["parts"][0]["t"].lower(), "prep")):
                 tok["gloss"] = plain

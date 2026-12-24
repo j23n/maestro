@@ -388,6 +388,16 @@ def test_a_word_gets_the_lemma_and_sense_it_has_in_its_sentence(homographs, text
     assert meaning(homographs, tokens[word]).startswith(gloss)
 
 
+def test_a_lone_das_at_the_end_is_no_relative_pronoun(homographs):
+    tokens, _, _ = link(homographs, "Ich kaufe das.", "I'll buy that.")
+    assert meaning(homographs, tokens["das"]).startswith("this, that")
+
+
+def test_an_adjective_in_a_comparison_is_no_adverb(homographs):
+    tokens, _, _ = link(homographs, "Das Zimmer ist so schön wie das Haus.", "The room is as nice as the house.")
+    assert tokens["schön"]["lemmaID"] == "de:schön:adj"
+
+
 def test_an_adjective_is_no_imperative(homographs):
     tokens, _, _ = link(homographs, "Ich glaube, dass die Stadt sehr schön ist.", "I think the city is very beautiful.")
     assert "form" not in tokens["schön"], "schön is also schönen's imperative, which a drill would ask for"
@@ -563,3 +573,15 @@ def test_es_gibt_is_not_asked_for_another_person(everyday):
                                   ("Oma gibt es ihm.", "Grandma gives it to him.", False)):
         tokens = packs_de.link_sentence(everyday, packs.SourceSentence(text, english))[0]
         assert packs.is_es_gibt(tokens, token(tokens, "gibt")) is there_is
+
+
+def test_fahren_is_to_go(tmp_path):
+    entries, forms = kaikki.read([{
+        "word": "fahren", "lang_code": "de", "pos": "verb",
+        "senses": [{"glosses": ["to go at speed"]}, {"glosses": ["to go; to run; to drive; to sail"]}],
+        "forms": [{"form": "fahre", "tags": ["first-person", "indicative", "present", "singular"]}]}], "de")
+    conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, forms, Registry(language="de"))
+    lexicon = packs.Lexicon(conn)
+    tokens, _, _ = link(lexicon, "Ich fahre nach Berlin.", "I'm going to Berlin.")
+    assert meaning(lexicon, tokens["fahre"]) == "to go; to run; to drive; to sail"

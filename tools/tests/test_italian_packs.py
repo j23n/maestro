@@ -251,3 +251,99 @@ def test_an_unknown_word_with_a_gloss_is_no_warning(look_alikes):
 
     assert any("'Ada'" in w for w in warnings())
     assert not any("'Ada'" in w for w in warnings(Ada="a woman's name"))
+
+
+PRESENT_2S = IND + "second-person singular"
+
+
+@pytest.fixture(scope="module")
+def everyday(tmp_path_factory):
+    entries, forms = kaikki.read([
+        entry("essere", "verb", "to be", forms=[("sei", PRESENT_2S, None), ("è", IND + "third-person singular", None)]),
+        entry("sei", "num", "six"), entry("anno", "noun", "year", forms=[("anni", "plural", None)]),
+        entry("avere", "verb", "to have", forms=[
+            ("ha", IND + "third-person singular", None), ("avessi", "indicative past historic second-person singular", None),
+            ("avessi", "subjunctive imperfect first-person singular", None),
+            ("avessi", "subjunctive imperfect second-person singular", None)]),
+        entry("libero", "adj", "free"), entry("se", "conj", "if"), entry("tempo", "noun", "time"),
+        entry("si", "pron", "oneself", "one, you, we, they, people"), entry("ne", "pron", "from this"),
+        entry("andare", "verb", "to go", forms=[("vanno", IND + "third-person plural", None)]),
+        entry("che", "conj", "that"), entry("che", "pron", "what; which"), entry("ora", "noun", "hour, time"),
+        entry("cominciare", "verb", "to begin", forms=[("comincia", IND + "third-person singular", None)]),
+        entry("lo", "pron", "him", "it, this or that thing"), entry("me", "pron", "me"), entry("a", "prep", "to"),
+        entry("dare", "verb", "to give", forms=[("dai", PRESENT_2S, None)]), entry("da", "prep", "from"),
+        entry("il", "article", "the"), entry("nonno", "noun", "grandfather", forms=[("nonni", "plural", None)]),
+        entry("vedere", "verb", "to see", forms=[("vedo", IND + "first-person singular", None)]),
+        entry("buono", "adj", "righteous, moral", "good, nice", forms=[("buone", "feminine plural", None)]),
+        entry("festa", "noun", "feast", "holiday", forms=[("feste", "plural", None)]),
+        entry("dolce", "adj", "sweet", forms=[("dolci", "masculine plural", None)]),
+        entry("dolce", "noun", "sweetness", "dessert", forms=[("dolci", "plural", None)]),
+        entry("portare", "verb", "to bring", forms=[("porta", IND + "third-person singular", None)]),
+        entry("bambino", "noun", "child", forms=[("bambini", "plural", None)]),
+        entry("più", "adv", "more"), entry("più", "adj", "more"), entry("grande", "adv", "really (intensifier)"),
+        entry("grande", "adj", "big, large"), entry("grande", "noun", "adult"),
+        entry("tardi", "adv", "late"), entry("tardo", "adj", "late, tardy", forms=[("tardi", "masculine plural", None)]),
+        entry("prendere", "verb", "to take", forms=[("prendi", PRESENT_2S, None), ("prendi", "imperative second-person singular", None)]),
+        entry("caffè", "noun", "coffee"), entry("guardare", "verb", "to look at"),
+        entry("sembrare", "verb", "to seem", forms=[("sembrano", IND + "third-person plural", None)]),
+        entry("ecco", "adv", "used to call someone's attention"),
+        entry("cugino", "noun", "a male cousin"),
+        entry("guardiamola", "verb", "compound of guardiamo, the first-person plural imperative form of guardare, with la"),
+        entry("guardandola", "verb", "compound of guardando, the gerund of guardare, with la"),
+        entry("guardala", "verb", "compound of guarda, the second-person singular imperative form of guardare, with la"),
+        entry("preoccupare", "verb", "to worry", forms=[("preoccupare", "imperative negative second-person singular", None)]),
+        entry("non", "adv", "not"),
+    ])
+    conn = build_db.create(str(tmp_path_factory.mktemp("everyday") / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, forms, Registry())
+    return packs.Lexicon(conn)
+
+
+@pytest.mark.parametrize("text, translation, word, lemma, form", [
+    ("Sei libero?", "Are you free?", "Sei", "it:essere:v", "ind.pres.2s"),
+    ("Sei libero per le 6?", "Are you free for 6?", "Sei", "it:essere:v", "ind.pres.2s"),
+    ("Ha sei anni.", "She's six years old.", "sei", "it:sei:num", None),
+    ("Ha sei anni.", "She's 6 years old.", "sei", "it:sei:num", None),
+    ("Il sei è libero.", "The 6th is free.", "sei", "it:sei:num", None),
+    ("Se avessi tempo.", "If I had time.", "avessi", "it:avere:v", "sub.impf.1s"),
+    ("Se ne vanno.", "They're leaving.", "Se", "it:si:pron", None),
+    ("Se ne vanno.", "If they leave.", "Se", "it:se:conj", None),
+    ("A che ora comincia?", "What time does it start?", "che", "it:che:pron", None),
+    ("Me lo dai?", "Will you give it to me?", "dai", "it:dare:v", "ind.pres.2s"),
+    ("Porta dolci ai bambini.", "She brings sweets to the children.", "dolci", "it:dolce:n", None),
+    ("I bambini sembrano dolci.", "The children seem sweet.", "dolci", "it:dolce:adj", None),
+    ("È più grande.", "It's bigger.", "grande", "it:grande:adj", None),
+    ("È tardi.", "It's late.", "tardi", "it:tardi:adv", None),
+    ("Prendi un caffè!", "Have a coffee!", "Prendi", "it:prendere:v", "imp.pres.2s"),
+    ("Prendi un caffè.", "You have a coffee.", "Prendi", "it:prendere:v", "ind.pres.2s"),
+    ("Guardala!", "Look at her!", "Guardala", "it:guardare:v", "imp.pres.2s"),
+    ("Guardiamola!", "Let's look at her!", "Guardiamola", "it:guardare:v", "imp.pres.1p"),
+    ("Guardandola.", "Looking at her.", "Guardandola", "it:guardare:v", "ger.pres"),
+    ("Non ti preoccupare.", "Don't worry.", "preoccupare", "it:preoccupare:v", "imp.neg.2s"),
+])
+def test_everyday_sentences(everyday, text, translation, word, lemma, form):
+    tokens, _ = link(everyday, text, translation)
+    assert tokens[word]["lemmaID"] == lemma
+    assert tokens[word].get("form") == form
+
+
+def test_dai_before_a_noun_is_a_contraction(everyday):
+    tokens, _ = link(everyday, "Vanno dai nonni.", "They go to their grandparents'.")
+    assert [p["t"] for p in tokens["dai"]["parts"]] == ["da", "i"]
+
+
+@pytest.mark.parametrize("text, translation, word, meaning", [
+    ("Me lo dai?", "Will you give it to me?", "lo", "it, this or that thing"),
+    ("Lo vedo.", "I see him.", "Lo", "him"),
+    ("Se lo vedo.", "If I see him.", "lo", "him"),
+    ("Ecco il caffè.", "Here's the coffee.", "Ecco", "here is, here are"),
+    ("Vedo il cugino.", "I see my cousin.", "cugino", "cousin"),
+    ("Buone feste!", "Happy holidays!", "Buone", "good, nice"),
+    ("Porta dolci.", "She brings sweets.", "dolci", "sweet, candy"),
+    ("A che ora comincia la festa?", "What time does the party start?", "festa", "party"),
+    ("Buone feste!", "Happy holidays!", "feste", "holiday"),
+])
+def test_a_word_shows_its_everyday_meaning(everyday, text, translation, word, meaning):
+    token = link(everyday, text, translation)[0][word]
+    gloss = everyday.conn.execute("SELECT gloss FROM sense WHERE id = ?", (token.get("senseID"),)).fetchone()
+    assert (token.get("gloss") or gloss[0]) == meaning
