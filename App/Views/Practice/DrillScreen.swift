@@ -215,6 +215,7 @@ struct DrillScreen: View {
                             }
                         }
                         .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .answerLook(isRight ? .right : isWrong ? .wrong : .open, cornerRadius: 18)
                     }
