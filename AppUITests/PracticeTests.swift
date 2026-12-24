@@ -143,6 +143,29 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(answer.value as? String, "à", "The key didn't type its letter")
     }
 
+    /// VoiceOver reads a sentence's label, which says where a word is missing until the drill is done.
+    @MainActor
+    func testVoiceOverSaysWhereAWordIsMissing() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiRoute", "practice:vita-quotidiana-01"]
+        app.launch()
+        let skip = app.buttons["practice.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 30), "Practise didn't open")
+        skip.tap()
+
+        let gapped = app.staticTexts.matching(NSPredicate(format: "identifier == 'practice.sentence' AND label CONTAINS 'blank'")).firstMatch
+        let start = app.buttons["practice.start"], reveal = app.buttons["practice.showAnswer"], goOn = app.buttons["practice.continue"]
+        for _ in 0..<20 where !gapped.exists {
+            if start.exists { start.tap() } else if goOn.exists { goOn.tap() } else if reveal.exists { reveal.tap() }
+            _ = gapped.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(gapped.exists, "No sentence says where its word is missing")
+
+        reveal.tap()
+        XCTAssertTrue(goOn.waitForExistence(timeout: 5), "The drill didn't finish")
+        XCTAssertFalse(app.staticTexts["practice.sentence"].label.contains("blank"), "The sentence isn't read with its answer")
+    }
+
     @MainActor
     private func keepScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

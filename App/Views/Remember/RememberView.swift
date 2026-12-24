@@ -381,7 +381,7 @@ private struct PracticeRow: View {
     private var cue: Text {
         switch item.cue {
         case .gap(let before, let after):
-            Text(PracticeText.gapped(before: before, filled: nil, after: after))
+            PracticeText.sentence(before: before, filled: nil, after: after)
         case .sentence(let marked):
             Text(PracticeText.highlighted(item.example.sentence.text, ranges: marked.map { [$0] } ?? []))
         case .line(let block):
