@@ -118,7 +118,8 @@ final class PracticeTests: XCTestCase {
     @MainActor
     func testTheKeyboardLeavesTheAccentKeysInView() {
         let app = XCUIApplication()
-        app.launchArguments = base + ["-uiRoute", "practice:vita-quotidiana-01"]
+        // A text whose Grammar part has a typed drill with the sample dictionary too, which CI builds with.
+        app.launchArguments = base + ["-uiRoute", "practice:pasqua-04"]
         app.launch()
         let skip = app.buttons["practice.skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 30), "Practise didn't open")
