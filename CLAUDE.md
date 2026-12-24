@@ -10,7 +10,7 @@ Native SwiftUI app (iPhone, iPad, Mac) for learning Italian, and next German (HA
 - **Offline first.** Every feature but Talk works in airplane mode. No runtime network calls except CloudKit sync, Background Assets pack downloads and Talk's use of Apple's cloud model (HANDOFF.md 3.12).
 - **No backend.** No accounts, analytics servers or APIs of our own.
 - **Text first.** The reader shows clean text. No highlighting layers, colour coding or inline glosses. Help appears only when the learner taps or selects.
-- **Practice comes from the text.** No standalone conjugation drills or grammar quizzes. After a text, optional practice (HANDOFF.md 3.9) drills its words, grammar point, verbs and conversation in the text's own sentences, with no scores. Today's Review (HANDOFF.md 3.10) brings back questions from texts already read and drills from texts already practised; anything else is practised through Remember flashcards the learner chose to keep.
+- **Practice comes from the text.** No standalone conjugation drills or grammar quizzes. After a text, optional practice (HANDOFF.md 3.9) drills its words, grammar point, verbs and conversation in the text's own sentences, with no scores. Today (HANDOFF.md 3.10) brings back questions from texts already read. Remember's review (HANDOFF.md 3.4) brings back the flashcards the learner chose to keep and the drills they needed help with in practice, and nothing else.
 
 ## Stack
 
