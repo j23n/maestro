@@ -58,6 +58,20 @@ final class LookUpTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["that they would understand."].exists, "The table's example has no English")
     }
 
+    /// Its text wraps on an iPhone, so that no column starts off screen.
+    @MainActor
+    func testATableOfThreeColumnsFitsItsPage() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-activeLanguage", "de", "-uiRoute", "grammar:de:wechselpraepositionen"]
+        app.launch()
+        let column = app.staticTexts["Wohin? (Akkusativ)"]
+        XCTAssertTrue(column.waitForExistence(timeout: 30), "The table isn't there")
+        XCTAssertLessThanOrEqual(column.frame.maxX, app.windows.firstMatch.frame.maxX, "The last column is off screen")
+        let english = app.staticTexts["I'm hanging the picture on the wall."]
+        XCTAssertTrue(english.exists, "The last column has no example")
+        XCTAssertLessThanOrEqual(english.frame.maxX, app.windows.firstMatch.frame.maxX, "The example is cut off")
+    }
+
     /// The answer comes first, with its card, then the verb's page.
     @MainActor
     func testSearchAnswersFirst() {
