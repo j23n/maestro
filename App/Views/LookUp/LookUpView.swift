@@ -250,7 +250,12 @@ struct LookUpView: View {
             Button {
                 showsTranslation = true
             } label: {
-                Label("Translate “\(phrase)”", systemImage: "translate").frame(minHeight: 44)
+                Label {
+                    Text("Translate “\(phrase)”").font(.ui(.body))
+                } icon: {
+                    Image(systemName: "translate")
+                }
+                .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             .listRowSeparator(.hidden)
@@ -325,7 +330,8 @@ struct LookUpView: View {
     private func link(_ route: Route, _ title: Text, _ detail: Text, lemmaID: String? = nil) -> some View {
         row(route, lemmaID: lemmaID) {
             HStack(spacing: 10) {
-                title.fontWeight(.semibold).foregroundStyle(Theme.ink)
+                // On the Mac, the list's font doesn't reach the text inside a button. A title with its own font keeps it.
+                title.font(.ui(.body)).fontWeight(.semibold).foregroundStyle(Theme.ink)
                 Spacer(minLength: 0)
                 detail.font(.ui(.subheadline)).foregroundStyle(Theme.secondary).lineLimit(1)
             }
