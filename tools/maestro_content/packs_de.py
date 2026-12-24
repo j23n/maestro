@@ -480,8 +480,9 @@ def _overlap(gloss: str, translation: dict[str, float]) -> float:
     return sum(seen.values())
 
 
-# Glosses that say what a word does instead of what it means.
-_USAGE_NOTE = re.compile(r"\bforms? the\b|^(used to|translated with|expresses|indicates|introduces|to confirm|"
+# Glosses that say what a word does instead of what it means, and fahren's first, which is too narrow for "I'm
+# going to Berlin".
+_USAGE_NOTE = re.compile(r"\bforms? the\b|^to go at speed$|^(used to|translated with|expresses|indicates|introduces|to confirm|"
                          r"to ask for|to imply)\b", re.IGNORECASE)
 
 
@@ -830,7 +831,7 @@ def _adjective_or_adverb(lex: packs.Lexicon, tokens: list[dict], infos: list[Inf
     """Picks between an adjective and an adverb spelled the same (natürlich "natural" or "of course").
 
     Without an ending it's the adjective only as a predicate: in a clause whose one verb is sein, werden
-    or bleiben, at the end or before a preposition, a conjunction or that verb (Es ist kalt in Leipzig).
+    or bleiben, at the end or before a preposition, a conjunction, wie or that verb (Es ist kalt in Leipzig).
     Anywhere else it's the adverb (Der Bus kommt gleich, Er ist schön warm). A clause without a verb goes
     on from the one before (Das Bett ist alt, aber gut); the first of its sentence keeps its reading."""
     copula: bool | None = None
@@ -849,7 +850,8 @@ def _adjective_or_adverb(lex: packs.Lexicon, tokens: list[dict], infos: list[Inf
             if len(both) < 2 or info.lemma not in both.values():
                 continue
             after = infos[clause.words[n + 1]] if n + 1 < len(clause.words) else None
-            predicate = copula and (after is None or after.pos in ("prep", "contr", "conj") or
+            compared = n + 1 < len(clause.words) and tokens[clause.words[n + 1]]["t"] == "wie"  # so schnell wie
+            predicate = copula and (after is None or compared or after.pos in ("prep", "contr", "conj") or
                                     after.pos == "v" and after.headword in COPULA_VERBS)
             pos = "adj" if predicate else "adv"
             if both[pos] != info.lemma:
@@ -864,7 +866,7 @@ def _lone_determiners(lex: packs.Lexicon, tokens: list[dict], infos: list[Info],
     for clause in clauses:
         for n, i in enumerate(clause.words):
             tok, info = tokens[i], infos[i]
-            if tok.get("pos") != "PRON" or info.headword != "der":
+            if tok.get("pos") != "PRON" or info.headword not in ("der", "das"):
                 continue
             relative = n == 0 and clause.subordinate and i > 0 and tokens[i - 1]["t"] == ","
             want = "relative" if relative else "demonstrative"

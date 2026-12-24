@@ -388,6 +388,16 @@ def test_a_word_gets_the_lemma_and_sense_it_has_in_its_sentence(homographs, text
     assert meaning(homographs, tokens[word]).startswith(gloss)
 
 
+def test_a_lone_das_at_the_end_is_no_relative_pronoun(homographs):
+    tokens, _, _ = link(homographs, "Ich kaufe das.", "I'll buy that.")
+    assert meaning(homographs, tokens["das"]).startswith("this, that")
+
+
+def test_an_adjective_in_a_comparison_is_no_adverb(homographs):
+    tokens, _, _ = link(homographs, "Das Zimmer ist so schön wie das Haus.", "The room is as nice as the house.")
+    assert tokens["schön"]["lemmaID"] == "de:schön:adj"
+
+
 def test_an_adjective_is_no_imperative(homographs):
     tokens, _, _ = link(homographs, "Ich glaube, dass die Stadt sehr schön ist.", "I think the city is very beautiful.")
     assert "form" not in tokens["schön"], "schön is also schönen's imperative, which a drill would ask for"
