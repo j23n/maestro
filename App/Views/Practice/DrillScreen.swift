@@ -863,29 +863,48 @@ struct MatchTile: View {
         case .wrong: .wrong
         }
         Button(action: action) {
-            HStack(spacing: 6) {
-                Group {
-                    if english {
-                        Text(title).font(fonts.label())
-                    } else {
-                        Text(target: title).font(fonts.line)
-                    }
+            ZStack {
+                // The mark goes below a text that fills its line, since beside it, it would break a long word. It has
+                // its room before it shows too, so that the tiles below stay in place.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { text; mark }
+                    VStack(spacing: 2) { text; mark }
                 }
-                .strikethrough(state == .wrong)
-                if state == .matched || state == .wrong {
-                    Image(systemName: state == .matched ? "checkmark" : "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .accessibilityHidden(true)
-                }
+                .opacity(isAnswered ? 1 : 0)
+                .accessibilityHidden(!isAnswered)
+                if !isAnswered { text }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 8)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 48)
             .answerLook(look, cornerRadius: 16)
         }
         .buttonStyle(AnswerButtonStyle(isMarked: state != .idle))
         .accessibilityAddTraits(state == .selected ? .isSelected : [])
         .accessibilityValue(state == .matched ? "Matched" : state == .wrong ? "Not a pair" : "")
+    }
+
+    private var isAnswered: Bool { state == .matched || state == .wrong }
+
+    private var text: some View {
+        Group {
+            if english {
+                Text(title).font(fonts.label())
+            } else {
+                Text(target: title).font(fonts.line)
+            }
+        }
+        .strikethrough(state == .wrong)
+        // A single word gets smaller rather than break.
+        .lineLimit(title.contains(" ") ? nil : 1)
+        .minimumScaleFactor(title.contains(" ") ? 1 : 0.5)
+    }
+
+    private var mark: some View {
+        Image(systemName: state == .wrong ? "xmark" : "checkmark")
+            .font(.footnote.weight(.semibold))
+            .accessibilityHidden(true)
     }
 }
 

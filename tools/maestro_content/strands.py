@@ -38,6 +38,16 @@ TYPED_WORD_POS = {"NOUN", "ADJ", "ADV"}
 AUXILIARIES = {"essere", "avere", "stare", "sein", "haben", "werden"}
 NEW_WORDS = 6
 LANGUAGE_NAME = {"it": "Italian", "de": "German"}
+# Speakers named by what they are, as an English prompt names them. A person's name stays as it is.
+ROLES = {
+    "it": {"Barista": "the barista", "Commessa": "the salesperson", "Fruttivendolo": "the greengrocer",
+           "Io": "the narrator", "Nonna": "Grandma", "Nonno": "Grandpa", "Papà": "Dad",
+           "Pasticciera": "the pastry chef"},
+    "de": {"Alle": "everyone", "Chef": "the boss", "Kellnerin": "the waitress", "Mama": "Mom",
+           "Mutter": "the mother", "Mädchen": "the girl", "Oma": "Grandma", "Opa": "Grandpa", "Papa": "Dad",
+           "Redner": "the speaker", "Reporterin": "the reporter", "Verkäufer": "the salesperson",
+           "Verkäuferin": "the salesperson"},
+}
 INFINITIVE_HINT = {"it": "Italian infinitives end in -are, -ere or -ire.",
                    "de": "German infinitives end in -en or -n."}
 # The person a person-switch drill asks for.
@@ -575,7 +585,7 @@ def say_strand(text: dict, inventory: dict) -> tuple[list[Candidate], list[dict]
             continue
         picked.add(fid)
         names = {f: inventory[f].name for f in [fid] + wrong}
-        who = block.get("speaker")
+        who = in_english(block.get("speaker"), lang)
         near = {fold(names[f]): (f"Not here. {names[f]} would sound like «{inventory[f].phrases[0]}»."
                                  if inventory[f].phrases else "Not here. Read the line again.") for f in wrong}
         out.append(Candidate("function-pick", topic, s["id"], {
@@ -616,6 +626,11 @@ def say_strand(text: dict, inventory: dict) -> tuple[list[Candidate], list[dict]
     return out, intro
 
 
+def in_english(speaker: str | None, lang: str) -> str | None:
+    """A speaker as an English sentence names them: "the barista" for Barista, Marta for Marta."""
+    return ROLES[lang].get(speaker, speaker)
+
+
 def roleplay(text: dict, inventory: dict) -> Candidate | None:
     """One side of the text's dialogue: the learner plays the speaker with the most tagged lines."""
     turns_src = [b for b in text["blocks"] if b["type"] == "dialogue" and b.get("speaker")]
@@ -628,6 +643,8 @@ def roleplay(text: dict, inventory: dict) -> Candidate | None:
     if tagged[learner] < 2:
         return None
     other = next(sp for sp in speakers if sp != learner)
+    lang = language_of(text)
+    me, them = in_english(learner, lang), in_english(other, lang)
     level = text.get("level", "B2")
     in_text = {f for b in turns_src for s in b["sentences"] for f in s.get("fn", [])}
     shop = sum(_bare(f) in TRANSACTION for f in in_text) >= 3
@@ -645,7 +662,7 @@ def roleplay(text: dict, inventory: dict) -> Candidate | None:
         fns = [f for s in b["sentences"] for f in s.get("fn", []) if f in inventory]
         goal = fns[0] if fns else None
         if goal and goal not in {g["id"] for g in goals}:
-            goals.append({"id": goal, "label": inventory[goal].goal.replace("them", other)})
+            goals.append({"id": goal, "label": inventory[goal].goal.replace("them", them)})
         seed = text["id"] + sids[0]
         pool = sorted((f for f in inventory.values() if f.level <= level and f.phrases and f.id not in in_text
                        and _bare(f.id) not in ANY_TURN and (_bare(f.id) in TRANSACTION) != shop), key=lambda f: _seed(seed, f.id))
@@ -661,10 +678,9 @@ def roleplay(text: dict, inventory: dict) -> Candidate | None:
         if goal:
             turn["goal"] = goal
         turns.append(turn)
-    lang = language_of(text)
     return Candidate("roleplay", "de:functions" if lang == "de" else "functions", turns_src[0]["sentences"][0]["id"], {
-        "kind": "roleplay", "prompt": f"You're {learner}. Talk to {other}.", "speaker": learner, "other": other,
-        "goals": goals, "turns": turns, "rule": f"The whole conversation, as {learner}."})
+        "kind": "roleplay", "prompt": f"You're {me}. Talk to {them}.", "speaker": learner, "other": other,
+        "goals": goals, "turns": turns, "rule": f"The whole conversation, as {me}."})
 
 
 # --- checks ------------------------------------------------------------------------------
