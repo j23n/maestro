@@ -84,7 +84,7 @@ struct SettingsView: View {
     private func label(_ name: String) -> Text { Text(name).font(.ui(.body)) }
 
     private func value(_ name: String, _ value: String) -> some View {
-        LabeledContent { Text(value) } label: { label(name) }
+        LabeledContent { Text(value).foregroundStyle(Theme.secondary) } label: { label(name) }
     }
 
     private var reminderTime: Binding<Date> {
