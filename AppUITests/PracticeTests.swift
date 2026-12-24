@@ -114,6 +114,35 @@ final class PracticeTests: XCTestCase {
         XCTAssertTrue(app.buttons["practice.showAnswer"].waitForExistence(timeout: 5), "The drill isn't as it was")
     }
 
+    /// With the keyboard open, a typed drill still shows its answer field and the accent keys below it.
+    @MainActor
+    func testTheKeyboardLeavesTheAccentKeysInView() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiRoute", "practice:vita-quotidiana-01"]
+        app.launch()
+        let skip = app.buttons["practice.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 30), "Practise didn't open")
+        skip.tap()
+
+        let answer = app.textFields["practice.answer"]
+        let start = app.buttons["practice.start"], reveal = app.buttons["practice.showAnswer"], goOn = app.buttons["practice.continue"]
+        for _ in 0..<40 where !answer.exists {
+            if start.exists { start.tap() } else if goOn.exists { goOn.tap() } else if reveal.exists { reveal.tap() }
+            _ = answer.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(answer.exists, "The text has no typed drill")
+
+        answer.tap()
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+        let key = app.buttons["Type à"]
+        XCTAssertTrue(key.isHittable, "The accent keys are out of view")
+        XCTAssertLessThanOrEqual(answer.frame.maxY, key.frame.minY, "The accent keys cover the answer")
+        XCTAssertLessThanOrEqual(key.frame.maxY, app.buttons["practice.check"].frame.minY, "Check covers the accent keys")
+        keepScreenshot("A typed drill")
+        key.tap()
+        XCTAssertEqual(answer.value as? String, "à", "The key didn't type its letter")
+    }
+
     @MainActor
     private func keepScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

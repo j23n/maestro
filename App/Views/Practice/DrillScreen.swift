@@ -65,6 +65,10 @@ struct DrillScreen: View {
                 // The line to answer stays in view, however much room the reply and the keyboard take.
                 withAnimation { scroll.scrollTo(line, anchor: .top) }
             }
+            // Focus shows the line being typed, but not the whole field once the keyboard takes its room.
+            .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height - $0.contentInsets.bottom } action: { old, new in
+                if new < old, fieldFocused { withAnimation { scroll.scrollTo(Self.answerID) } }
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .accessibilityIdentifier("practice.drill")
@@ -265,28 +269,26 @@ struct DrillScreen: View {
         }
     }
 
+    private static let answerID = "answer"
+
     private var answerField: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            let prompt = "Type in \(TargetLanguage.current.name)"
-            TextField(prompt, text: $typed, prompt: .hint(prompt))
-                .textFieldStyle(.plain)
-                .font(fonts.answer)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
-                .focused($fieldFocused)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 50)
-                .background(RoundedRectangle(cornerRadius: 16).strokeBorder(fieldBorder, lineWidth: 1.5))
-                .disabled(feedback.isDone)
-                .onSubmit(check)
-                .targetLanguage()
-                .accessibilityIdentifier("practice.answer")
-            if !feedback.isDone {
-                AccentKeys { typed += $0 }
-            }
-        }
+        let prompt = "Type in \(TargetLanguage.current.name)"
+        return TextField(prompt, text: $typed, prompt: .hint(prompt))
+            .textFieldStyle(.plain)
+            .font(fonts.answer)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            #endif
+            .focused($fieldFocused)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 50)
+            .background(RoundedRectangle(cornerRadius: 16).strokeBorder(fieldBorder, lineWidth: 1.5))
+            .disabled(feedback.isDone)
+            .onSubmit(check)
+            .targetLanguage()
+            .accessibilityIdentifier("practice.answer")
+            .id(Self.answerID)
     }
 
     private var typedOrAnswer: String {
@@ -507,11 +509,6 @@ struct DrillScreen: View {
             }
             .padding(.horizontal, 12)
             .overlay(RoundedRectangle(cornerRadius: 22).stroke(Theme.hairline))
-            if !feedback.isDone {
-                AccentKeys { key in
-                    if let p = focusedCell { cells[p, default: ""] += key }
-                }
-            }
         }
         .onAppear { focusedCell = drill.cells?.first { !$0.given }?.p }
     }
@@ -544,6 +541,10 @@ struct DrillScreen: View {
 
     private var actions: some View {
         VStack(spacing: 4) {
+            // Here rather than under the field, so the keyboard doesn't push them out of view.
+            if !isDone && isFormat(.gap, .listen, .say, .row) {
+                AccentKeys(insert: insert).padding(.bottom, 6)
+            }
             if isDone {
                 Button("Continue", action: onContinue)
                     .buttonStyle(PrimaryButtonStyle())
@@ -579,6 +580,15 @@ struct DrillScreen: View {
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
         .background(Theme.background)
+    }
+
+    /// Adds an accent key's letter to the answer, or to the cell being typed in.
+    private func insert(_ letter: String) {
+        if drill.format != .row {
+            typed += letter
+        } else if let p = focusedCell {
+            cells[p, default: ""] += letter
+        }
     }
 
     private func check() {
