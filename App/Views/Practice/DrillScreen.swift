@@ -474,7 +474,8 @@ struct DrillScreen: View {
                             let isWrong = wrongCells.contains(cell.p)
                             TextField(cell.label, text: Binding(get: { cells[cell.p] ?? "" },
                                                                 set: { cells[cell.p] = $0; wrongCells.remove(cell.p) }),
-                                      prompt: .hint(cell.label))
+                                      prompt: Text(""))
+                                .accessibilityLabel(Text(target: cell.label))
                                 .textFieldStyle(.plain)
                                 .font(fonts.answer)
                                 .autocorrectionDisabled()
