@@ -62,7 +62,7 @@ Write the texts yourself, in `content/<lang>/texts/<collection>/<collection>-<nn
 - Write in the target language first and translate after. If a sentence sounds like translated English, a native speaker will notice.
 - Stay inside the level plan in `content/<lang>/curriculum/`: length, sentence length, new words. Use each new word at least twice.
 - Use the grammar point three times or more, and explain one use with `@unit … | note=`.
-- In dialogues, give every speaker a gender in `speakers:` and tag sentences with `@fn`, so the Say it practice has something to work with.
+- In dialogues, give every speaker a gender in `speakers:` and tag sentences with `@fn`, so the Say it practice has something to work with. A speaker named by what they are, such as Barista or Kellnerin, also needs an English name in `ROLES` (`tools/maestro_content/strands.py`), because the drills' prompts are in English.
 - Write 3 or 4 questions, each answered by one place in the text. The wrong options must be plausible and clearly wrong. Mix choice with yes, no and not stated.
 - Put the pack's own words early: the Words practice takes the first new words in the text.
 

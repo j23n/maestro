@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 
@@ -236,6 +237,28 @@ def test_roleplay_takes_the_side_with_more_tagged_lines(db, tmp_path):
     wrong = [c for t in mine for c in t["chips"] if c != t["answers"][0]]
     shop = {p for f in INVENTORY.values() if f.id in strands.TRANSACTION for p in f.phrases}
     assert set(wrong) <= shop
+
+
+def test_prompts_name_a_role_in_english(db, tmp_path):
+    source = DIALOGUE.replace("Chiara:", "Barista:").replace("Chiara f", "Barista f")
+    say = strand(built(db, tmp_path, source), "say")
+    assert "What is the barista doing here?" in [d["prompt"] for d in say]
+    play = next(d for d in say if d["kind"] == "roleplay")
+    assert play["prompt"] == "You're Sara. Talk to the barista."
+    assert play["other"] == "Barista", "the turns still name the speaker as the text does"
+
+
+@pytest.mark.parametrize("lang", ["it", "de"])
+def test_every_role_that_speaks_has_an_english_name(lang):
+    """A speaker whose name is a noun in the dictionary is a role, unless it's also a person's name."""
+    people = {"Chiara", "Francesca", "Marco"}
+    with open(os.path.join(ROOT, "content", lang, "ids", "lemmas.tsv"), encoding="utf-8") as f:
+        lemmas = {line.split("\t")[0] for line in f}
+    speakers = set()
+    for path in glob.glob(os.path.join(ROOT, "content", lang, "texts", "*", "*-[0-9]*.md")):
+        speakers |= packs.parse_source(path, lang).speakers.keys()
+    roles = {s for s in speakers if f"{lang}:{s if lang == 'de' else s.lower()}:n" in lemmas} - people
+    assert roles and roles <= strands.ROLES[lang].keys()
 
 
 def test_an_unknown_function_fails_the_build(db, tmp_path):
