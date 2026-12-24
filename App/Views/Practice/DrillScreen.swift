@@ -54,7 +54,7 @@ struct DrillScreen: View {
                         .font(fonts.label(.semibold))
                         .foregroundStyle(Theme.secondary)
                     content
-                    if let panel { panelView(panel) }
+                    if let panel { panelView(panel).id(Self.panelID) }
                 }
                 .padding(20)
                 .frame(maxWidth: 640, alignment: .leading)
@@ -64,6 +64,12 @@ struct DrillScreen: View {
                 guard let line else { return }
                 // The line to answer stays in view, however much room the reply and the keyboard take.
                 withAnimation { scroll.scrollTo(line, anchor: .top) }
+            }
+            .onChange(of: panel) { _, panel in
+                // With large text, the reply starts below the screen. A verb table marks its mistakes itself, and
+                // with the keyboard up the reply would push them out of view.
+                guard let panel, panel.kind != .hint || focusedCell == nil else { return }
+                withAnimation { scroll.scrollTo(Self.panelID) }
             }
             // Focus shows the line being typed, but not the whole field once the keyboard takes its room.
             .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height - $0.contentInsets.bottom } action: { old, new in
@@ -271,6 +277,7 @@ struct DrillScreen: View {
     }
 
     private static let answerID = "answer"
+    private static let panelID = "panel"
 
     private var answerField: some View {
         let prompt = "Type in \(TargetLanguage.current.name)"

@@ -167,6 +167,31 @@ final class PracticeTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["practice.sentence"].label.contains("blank"), "The sentence isn't read with its answer")
     }
 
+    /// With the largest text, the reply to a mistake used to stay below the screen, so Check seemed to do nothing.
+    @MainActor
+    func testTheReplyToAMistakeComesIntoView() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiRoute", "practice:vita-quotidiana-01", "-textScale", "<real>1.5</real>"]
+        app.launch()
+        let skip = app.buttons["practice.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 30), "Practise didn't open")
+        for _ in 0..<3 where skip.label != "Skip Grammar" { skip.tap() }
+        app.buttons["practice.start"].tap()
+
+        // The first drill asks for the words of a tense, and this isn't one.
+        let word = app.buttons["Sabato"].firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 5), "The part doesn't start with the words of its tense")
+        word.tap()
+        let check = app.buttons["practice.check"]
+        check.tap()
+        let reply = app.descendants(matching: .any)["practice.feedback"].firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 5), "A mistake gets no reply")
+        // The page takes a moment to scroll.
+        let inView = NSPredicate { _, _ in reply.frame.maxY <= check.frame.minY }
+        let scrolled = XCTNSPredicateExpectation(predicate: inView, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [scrolled], timeout: 5), .completed, "The reply is below the buttons")
+    }
+
     @MainActor
     private func keepScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
