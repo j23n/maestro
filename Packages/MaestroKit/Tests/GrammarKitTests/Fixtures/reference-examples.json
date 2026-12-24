@@ -1,0 +1,16 @@
+[
+  {"markdown": "In prose: *Era tardi e pioveva.* (It was late.) and *vado* (I go).",
+   "examples": [["Era tardi e pioveva.", "It was late."]]},
+  {"markdown": "*…, weil ich keine Zeit **habe**.* (…, because I have no time.)",
+   "examples": [["…, weil ich keine Zeit habe.", "…, because I have no time."]]},
+  {"markdown": "*Weil ich krank bin, **bleibe** ich zu Hause.* (I'm staying home.)",
+   "examples": [["Weil ich krank bin, bleibe ich zu Hause.", "I'm staying home."]]},
+  {"markdown": "*Ich bin dreißig (Jahre alt).* (I'm thirty (years old).) *Komm!* (Come!)",
+   "examples": [["Ich bin dreißig (Jahre alt).", "I'm thirty (years old)."], ["Komm!", "Come!"]]},
+  {"markdown": "-are verbs change **a** to **e**: *parlerò*, not *parlarò*. (See above.)",
+   "examples": []},
+  {"markdown": "The *ich **bin*** form of a * b. (No example.)",
+   "examples": []},
+  {"markdown": "Without its English: *Come va?* and more.",
+   "examples": []}
+]

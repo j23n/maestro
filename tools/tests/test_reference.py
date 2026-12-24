@@ -13,14 +13,14 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 def test_examples_of_a_page():
-    body = """In prose: *Era tardi e pioveva.* (It was late.) and *vado* (I go).
-
-| weil (because) | *…, weil ich keine Zeit **habe**.* (…, because I have no time.) |
-- *Ich bin dreißig (Jahre alt).* (I'm thirty (years old).) *Komm!* (Come!)
-*parlerò*, not *parlarò*. (See above.)"""
-    assert reference.examples(body) == [
-        ("Era tardi e pioveva.", "It was late."), ("…, weil ich keine Zeit habe.", "…, because I have no time."),
-        ("Ich bin dreißig (Jahre alt).", "I'm thirty (years old)."), ("Komm!", "Come!")]
+    """The app splits a page into the same examples (ReferenceTests.swift)."""
+    path = os.path.join(ROOT, "Packages", "MaestroKit", "Tests", "GrammarKitTests", "Fixtures", "reference-examples.json")
+    with open(path, encoding="utf-8") as f:
+        cases = json.load(f)
+    for case in cases:
+        assert reference.examples(case["markdown"]) == [tuple(pair) for pair in case["examples"]]
+    # A table's row is a line, and its cells don't run into each other.
+    assert reference.examples("| *Sì.* | (Yes.) |\n| *No.* (No.) | *Ma* |") == [("No.", "No.")]
 
 
 @pytest.fixture()
@@ -40,7 +40,16 @@ def conn(tmp_path):
 def test_a_phrase_is_analyzed_in_its_sentence(conn):
     phrases = {"wish": functions.Function("wish", "A1", "", "", "", "", phrases=["Gli piace.", "Piace."], english=["He likes it.", "It's liked."])}
     topic = grammar.Topic("t", "T", "A1", "", "*Gli piace.* (He likes it.)", 1)
-    assert reference.add_sentences(conn, [topic], phrases, "it") == 2, "the same sentence once"
+    assert reference.add_sentences(conn, [topic], phrases, "it") == (2, []), "the same sentence once"
     sentence = json.loads(conn.execute("SELECT sentence FROM reference_sentence WHERE text = 'Gli piace.'").fetchone()[0])
     assert sentence["tokens"][0]["lemmaID"] == "it:gli:pron", "to him, not the article"
     assert all(utf16_slice(sentence["text"], *t["r"]) == t["t"] for t in sentence["tokens"])
+
+
+def test_a_sentence_with_another_english_or_an_unknown_word_is_a_warning(conn):
+    topics = [grammar.Topic("a", "A", "A1", "", "*Gli piace.* (He likes it.)", 1),
+              grammar.Topic("b", "B", "A1", "", "*Gli piace.* (He likes her.) *Piace xyz.* (Xyz is liked.)", 2)]
+    count, warnings = reference.add_sentences(conn, topics, {}, "it")
+    assert count == 2
+    assert warnings == ["b: 'Gli piace.' is 'He likes her.' here, but 'He likes it.' elsewhere",
+                        "b: no dictionary match for 'xyz'"]

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import LanguageCore
 import LexiconKit
@@ -34,6 +35,23 @@ import LexiconKit
         #expect(GrammarSegment.split("Age: *Ich bin dreißig (Jahre alt).* (I'm thirty (years old).)")
             == [.text("Age:"), .example("Ich bin dreißig (Jahre alt).", english: "I'm thirty (years old).")])
         #expect(GrammarSegment.split("The *ich **bin*** form") == [.text("The *ich **bin*** form")])
+    }
+
+    /// The content build finds the same examples (tools/tests/test_reference.py): help looks an example up by
+    /// its text without Markdown.
+    @Test func theContentBuildFindsTheSameExamples() throws {
+        struct Case: Decodable {
+            let markdown: String
+            let examples: [[String]]
+        }
+        let url = try #require(Bundle.module.url(forResource: "reference-examples", withExtension: "json", subdirectory: "Fixtures"))
+        for example in try JSONDecoder().decode([Case].self, from: Data(contentsOf: url)) {
+            let found = GrammarSegment.split(example.markdown).compactMap { segment -> [String]? in
+                guard case .example(let sentence, let english) = segment else { return nil }
+                return [sentence.replacingOccurrences(of: "**", with: ""), english]
+            }
+            #expect(found == example.examples)
+        }
     }
 
     @Test func aLoneAsteriskIsText() {

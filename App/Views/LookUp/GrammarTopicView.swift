@@ -121,7 +121,7 @@ struct MarkdownBlockView: View {
         if cell.contains("*") {
             segments(cell, exampleFont: fonts.line)
         } else {
-            Text(cell)
+            Text(markdown: cell)
         }
     }
 

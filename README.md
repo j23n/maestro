@@ -34,7 +34,7 @@ The MPL doesn't cover what's listed here.
 
 **Under their own licenses:**
 
-- Dictionary data from [Wiktionary](https://en.wiktionary.org) through [kaikki.org](https://kaikki.org), CC BY-SA 4.0: `content/*/ids/lemmas.tsv` and `senses.tsv`, the samples in `tools/tests/fixtures`, the dumps in this repository's releases, and the dictionary tables in the database the build makes from them (`content.sqlite`). That file's grammar and phrase tables (`grammar_topic`, `phrase_function` and `phrase`) hold learning content and stay reserved.
+- Dictionary data from [Wiktionary](https://en.wiktionary.org) through [kaikki.org](https://kaikki.org), CC BY-SA 4.0: `content/*/ids/lemmas.tsv` and `senses.tsv`, the samples in `tools/tests/fixtures`, the dumps in this repository's releases, and the dictionary tables in the database the build makes from them (`content.sqlite`). That file's grammar and phrase tables (`grammar_topic`, `phrase_function`, `phrase` and `reference_sentence`) hold learning content and stay reserved.
 - Word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords), CC BY-SA 4.0: `content/*/frequency`.
 - Fonts, SIL Open Font License 1.1: `App/Resources/Fonts` and `site/fonts`, each with its license beside it.
 

@@ -126,7 +126,10 @@ def main(argv: list[str] | None = None) -> int:
     inventory = functions.load(os.path.join(os.path.dirname(os.path.normpath(args.grammar)), "functions.yaml"), args.language)
     build_db.add_functions(conn, inventory)
     print(f"functions {len(inventory)}")
-    print(f"reference sentences {reference.add_sentences(conn, topics, inventory, args.language)}")
+    count, reference_warnings = reference.add_sentences(conn, topics, inventory, args.language)
+    print(f"reference sentences {count}")
+    for w in reference_warnings:
+        print(f"warning: {w}")
     base_path = os.path.join(args.grammar, "base.yaml")
     base_errors = (grammar.check_base(grammar.load_base(base_path, args.language), topics)
                    if os.path.exists(base_path) else [])
