@@ -15,9 +15,9 @@ Past verb (passato prossimo, imperfetto, passato remoto) + *che* + condizionale 
 
 | Past verb | Future in the past |
 | --- | --- |
-| Ha detto | che sarebbe venuta. |
-| Pensavo | che avrebbero capito. |
-| Decise | che saremmo andati a Bologna. |
+| *Ha detto* (She said) | *che sarebbe venuta.* (that she would come.) |
+| *Pensavo* (I thought) | *che avrebbero capito.* (that they would understand.) |
+| *Decise* (He decided) | *che saremmo andati a Bologna.* (that we would go to Bologna.) |
 
 ## Watch out
 

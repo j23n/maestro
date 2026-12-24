@@ -20,9 +20,9 @@ Present of **avere** or **essere** + past participle.
 | voi | avete mangiato | siete andati/e |
 | loro | hanno mangiato | sono andati/e |
 
-With **essere**, the participle agrees with the subject like an adjective: *Marta è andata*, *i ragazzi sono andati*.
+With **essere**, the participle agrees with the subject like an adjective: *Marta è andata* (Marta went), *i ragazzi sono andati* (the boys went).
 
-Most verbs take *avere*. Verbs of movement or change of state (*andare*, *venire*, *partire*, *arrivare*, *nascere*, *diventare*), *essere* itself and reflexive verbs take *essere*. Some take both, with a change in meaning: *ho corso un'ora* but *sono corso a casa*.
+Most verbs take *avere*. Verbs of movement or change of state (*andare*, *venire*, *partire*, *arrivare*, *nascere*, *diventare*), *essere* itself and reflexive verbs take *essere*. Some take both, with a change in meaning: *ho corso un'ora* (I ran for an hour) but *sono corso a casa* (I ran home).
 
 ## Common irregular participles
 

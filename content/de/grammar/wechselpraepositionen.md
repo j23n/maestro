@@ -14,11 +14,11 @@ Nine prepositions of place take either case. Ask the question the verb answers:
 
 | Preposition | Wo? (Dativ) | Wohin? (Akkusativ) |
 | --- | --- | --- |
-| in | Ich bin im Kino. | Ich gehe ins Kino. |
-| an | Das Bild hängt an der Wand. | Ich hänge das Bild an die Wand. |
-| auf | Die Katze sitzt auf dem Sofa. | Die Katze springt auf das Sofa. |
-| unter | Der Ball liegt unter dem Bett. | Der Ball rollt unter das Bett. |
-| neben, vor, hinter, über, zwischen | neben dem Haus | neben das Haus |
+| in | *Ich bin im Kino.* (I'm at the movies.) | *Ich gehe ins Kino.* (I'm going to the movies.) |
+| an | *Das Bild hängt an der Wand.* (The picture is hanging on the wall.) | *Ich hänge das Bild an die Wand.* (I'm hanging the picture on the wall.) |
+| auf | *Die Katze sitzt auf dem Sofa.* (The cat is sitting on the sofa.) | *Die Katze springt auf das Sofa.* (The cat jumps onto the sofa.) |
+| unter | *Der Ball liegt unter dem Bett.* (The ball is lying under the bed.) | *Der Ball rollt unter das Bett.* (The ball rolls under the bed.) |
+| neben, vor, hinter, über, zwischen | *neben dem Haus* | *neben das Haus* |
 
 Contractions: *im, am* (Dativ), *ins, ans* (Akkusativ).
 
