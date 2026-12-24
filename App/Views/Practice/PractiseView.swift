@@ -487,4 +487,20 @@ enum PracticeText {
         a.languageIdentifier = TargetLanguage.current.bcp47
         return a
     }
+
+    /// The sentence with its gap, for the screen. VoiceOver would pass over an empty gap, so it reads `spoken`.
+    static func sentence(before: String, filled: String?, after: String) -> Text {
+        let text = Text(gapped(before: before, filled: filled, after: after))
+        return filled == nil ? text.accessibilityLabel(Text(spoken(before: before, after: after))) : text
+    }
+
+    /// The sentence with "blank" for its gap, a word of its own also after an apostrophe, in an English voice.
+    static func spoken(before: String, after: String) -> AttributedString {
+        var gap = AttributedString("blank")
+        gap.languageIdentifier = "en-US"
+        let joinsBefore = before.last.map { !$0.isWhitespace } ?? false
+        let joinsAfter = after.first?.isLetter ?? false
+        return AttributedString(target: before + (joinsBefore ? " " : "")) + gap
+            + AttributedString(target: (joinsAfter ? " " : "") + after)
+    }
 }

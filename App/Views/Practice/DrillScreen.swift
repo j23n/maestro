@@ -157,7 +157,7 @@ struct DrillScreen: View {
             }
             Group {
                 if hasGap {
-                    Text(PracticeText.gapped(before: drill.before ?? "", filled: filled, after: drill.after ?? ""))
+                    PracticeText.sentence(before: drill.before ?? "", filled: filled, after: drill.after ?? "")
                 } else {
                     Text(PracticeText.highlighted(sentenceText, ranges: focus))
                 }
