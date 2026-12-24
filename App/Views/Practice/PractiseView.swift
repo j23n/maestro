@@ -473,10 +473,14 @@ enum PracticeText {
         return a
     }
 
+    /// An empty gap: wide spaces between characters without width. Spaces alone would count as the space between
+    /// two words, which isn't drawn where a line ends, and has no underline where one starts.
+    private static let blank = "\u{200C}\u{2060}" + String(repeating: "\u{2007}", count: 6) + "\u{2060}"
+
     /// The sentence with its gap: blank while answering, filled once the drill is done.
     static func gapped(before: String, filled: String?, after: String) -> AttributedString {
         var a = AttributedString(before)
-        var gap = AttributedString(filled ?? "\u{2007}\u{2007}\u{2007}\u{2007}\u{2007}\u{2007}")
+        var gap = AttributedString(filled ?? blank)
         gap.highlight(gap.startIndex..<gap.endIndex)
         a += gap
         a += AttributedString(after)

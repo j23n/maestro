@@ -85,7 +85,7 @@ struct QuestionScreen: View {
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .answerLook(right ? .right : picked ? .wrong : .open, cornerRadius: 20)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerButtonStyle(isMarked: picked))
         .disabled(isRight || picked)
         .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [])
         .accessibilityIdentifier("question.choice.\(index)")
