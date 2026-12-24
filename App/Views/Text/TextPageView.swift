@@ -37,7 +37,7 @@ struct TextPageView: View {
         let introduces = model.introduces(text.id)
         let steps = TextSteps(text: text, introduces: introduces, progress: progress.first, logs: logs,
                               canTalk: model.talk.status == .ready)
-        return ScrollView {
+        return PageScroll {
             VStack(alignment: .leading, spacing: 0) {
                 header(text)
                 VStack(alignment: .leading, spacing: 0) {

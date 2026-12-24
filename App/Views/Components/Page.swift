@@ -46,3 +46,26 @@ extension AppModel {
         entry.text.opening ?? text(entry.id)?.sentences.first?.text ?? entry.text.title
     }
 }
+
+/// A scrolling page with a bar of buttons under it. On the Mac, a scroll bar that always shows takes room from the
+/// page but not from the bar. The page is laid out in its full width all the same, so it stays in line with the
+/// buttons and doesn't move when it grows too long for the window. The scroll bar only covers the page's margin.
+struct PageScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+    #if os(macOS)
+    @State private var width: CGFloat?
+    #endif
+
+    var body: some View {
+        #if os(macOS)
+        ScrollView {
+            content
+                .frame(width: width)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        #else
+        ScrollView { content }
+        #endif
+    }
+}

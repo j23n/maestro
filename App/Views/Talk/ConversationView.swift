@@ -27,7 +27,7 @@ struct ConversationView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            ScrollView {
+            PageScroll {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(session.talk.lines.enumerated()), id: \.offset) { n, line in
                         switch line.speaker {

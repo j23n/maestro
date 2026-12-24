@@ -113,7 +113,7 @@ struct ReviewView: View {
 
     private func card(_ card: Card) -> some View {
         let kind = ItemKind(rawValue: card.kind) ?? .word
-        return ScrollView {
+        return PageScroll {
             VStack(alignment: .leading, spacing: 22) {
                 if let source = model.library.entry(for: card.sourceTextID) {
                     HStack(spacing: 12) {
