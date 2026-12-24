@@ -47,7 +47,7 @@ struct DrillScreen: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            ScrollView {
+            PageScroll {
                 VStack(alignment: .leading, spacing: 18) {
                     heading
                     Text(drill.prompt)

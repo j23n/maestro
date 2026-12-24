@@ -26,7 +26,7 @@ struct QuestionScreen: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            ScrollView {
+            PageScroll {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 8) {
                         label.font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)

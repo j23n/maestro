@@ -298,7 +298,7 @@ struct PartIntroView: View {
     }
 
     var body: some View {
-        ScrollView {
+        PageScroll {
             VStack(alignment: .leading, spacing: 18) {
                 MaestroMark(width: 64)
                 VStack(alignment: .leading, spacing: 6) {

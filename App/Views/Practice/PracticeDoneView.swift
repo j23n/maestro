@@ -17,7 +17,7 @@ struct PracticeDoneView: View {
     @Environment(\.practiceFonts) private var fonts
 
     var body: some View {
-        ScrollView {
+        PageScroll {
             VStack(alignment: .leading, spacing: 28) {
                 MaestroMark(width: 96)
                 Text("Practice done").font(.display(.largeTitle))
