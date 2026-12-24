@@ -20,33 +20,41 @@ struct QuestionScreen: View {
     /// The choices picked, in order.
     @State private var picks: [Int] = []
 
+    private static let answerID = "answer"
+
     private var isRight: Bool { picks.last.map(question.isCorrect) ?? false }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 8) {
-                    label.font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)
-                    Text(marked(english ? question.promptEN : question.prompt))
-                        .font(fonts.question)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                let choices = question.choices(english: english, language: Language.of(id: text.id) ?? .it)
-                VStack(spacing: 10) {
-                    ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
-                        choiceButton(index, choice)
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        label.font(fonts.label(.semibold)).foregroundStyle(Theme.secondary)
+                        Text(marked(english ? question.promptEN : question.prompt))
+                            .font(fonts.question)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                     }
+                    let choices = question.choices(english: english, language: Language.of(id: text.id) ?? .it)
+                    VStack(spacing: 10) {
+                        ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                            choiceButton(index, choice)
+                        }
+                    }
+                    Button(english ? "Show in \(TargetLanguage.current.name)" : "Show in English") { english.toggle() }
+                        .buttonStyle(.plain)
+                        .font(fonts.label(.semibold))
+                        .frame(minHeight: 44)
+                    if !picks.isEmpty { answer.id(Self.answerID) }
                 }
-                Button(english ? "Show in \(TargetLanguage.current.name)" : "Show in English") { english.toggle() }
-                    .buttonStyle(.plain)
-                    .font(fonts.label(.semibold))
-                    .frame(minHeight: 44)
-                if !picks.isEmpty { answer }
+                .padding(20)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
-            .padding(20)
-            .frame(maxWidth: 640, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .onChange(of: picks) {
+                // With large text, what the text says starts below the screen.
+                withAnimation { scroll.scrollTo(Self.answerID) }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             if isRight {
