@@ -647,8 +647,9 @@ def _compound_units(lex: Lexicon, tokens: list[dict], meta: list[dict]) -> list[
         if headword == "essere" and not reflexive and participle_lemma and lex.auxiliary(participle_lemma) == "avere":
             continue  # passive, not a compound tense
         tag = f"{COMPOUND[prefix]}.{person}"
+        # The app builds a verb's table with the dictionary's auxiliary, or avere. The tag names another.
         aux_of_verb = lex.auxiliary(participle_lemma) if participle_lemma else None
-        if aux_of_verb == "both":
+        if aux_of_verb == "both" or headword != (aux_of_verb or "avere"):
             tag += "+e" if headword == "essere" else "+a"
         surface = f"{tokens[i]['t']} {tokens[j]['t']}" if j == i + 1 else f"{tokens[i]['t']} … {tokens[j]['t']}"
         unit = {"tokens": [i, j], "surface": surface, "form": tag}

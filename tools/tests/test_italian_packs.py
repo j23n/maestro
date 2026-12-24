@@ -135,9 +135,9 @@ def test_a_capital_or_a_look_alike_does_not_mislead(lex, text, translation, word
 
 
 @pytest.mark.parametrize("text, translation, units", [
-    ("Mi sono svegliata.", "I woke up.", [("sono svegliata", "ind.pp.1s", "fs")]),
-    ("La nonna si è svegliata.", "Grandma woke up.", [("è svegliata", "ind.pp.3s", "fs")]),
-    ("La nonna s'è svegliata.", "Grandma woke up.", [("è svegliata", "ind.pp.3s", "fs")]),
+    ("Mi sono svegliata.", "I woke up.", [("sono svegliata", "ind.pp.1s+e", "fs")]),
+    ("La nonna si è svegliata.", "Grandma woke up.", [("è svegliata", "ind.pp.3s+e", "fs")]),
+    ("La nonna s'è svegliata.", "Grandma woke up.", [("è svegliata", "ind.pp.3s+e", "fs")]),
     ("La nonna è svegliata.", "Grandma is woken up.", []),
     ("Mi è svegliata la nonna.", "Grandma is woken up for me.", []),
 ])

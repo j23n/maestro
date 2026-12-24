@@ -92,7 +92,7 @@ struct GrammarRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                // A list sets its rows' font itself, so the one around it doesn't reach them.
+                // The list sets its rows' font, so Practise's size doesn't reach them.
                 Text(topic.title).font(fonts.text()).foregroundStyle(isDimmed ? Theme.secondary : Theme.ink)
                 if showsSummary {
                     Text(markdown: topic.summary).font(fonts.label()).foregroundStyle(Theme.secondary).lineLimit(2)
@@ -103,7 +103,8 @@ struct GrammarRow: View {
                 Text(target: example.snippet)
                     .font(fonts.line)
                     .foregroundStyle(Theme.secondary)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
             }
         }
         .accessibilityElement(children: .combine)
