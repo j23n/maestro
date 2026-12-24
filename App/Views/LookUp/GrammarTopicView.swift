@@ -70,6 +70,7 @@ struct MarkdownBlockView: View {
     let block: MarkdownBlock
     /// Larger where Practise shows the page.
     @Environment(\.practiceFonts) private var fonts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         switch block {
@@ -87,10 +88,15 @@ struct MarkdownBlockView: View {
                 }
             }
         case .table(let header, let rows):
-            // The table at its natural width when it fits, else scrolled sideways.
+            // The table at its natural width when it fits. Else a few columns wrap their text, and more of them,
+            // or large type, scroll sideways. The wrapping table never counts as fitting, so it must come last.
             ViewThatFits(in: .horizontal) {
                 table(header, rows)
-                ScrollView(.horizontal, showsIndicators: false) { table(header, rows) }
+                if header.count <= 3 && !typeSize.isAccessibilitySize {
+                    table(header, rows, wraps: true)
+                } else {
+                    SidewaysScroll { table(header, rows) }
+                }
             }
         }
     }
@@ -125,26 +131,64 @@ struct MarkdownBlockView: View {
         }
     }
 
-    private func table(_ header: [String], _ rows: [[String]]) -> some View {
+    /// A row's cells line up on their first line. An empty cell has no line, and would push the others out of the row.
+    private func rowAlignment(_ cells: [String]) -> VerticalAlignment {
+        cells.contains("") ? .center : .firstTextBaseline
+    }
+
+    private func table(_ header: [String], _ rows: [[String]], wraps: Bool = false) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
-            GridRow {
+            GridRow(alignment: rowAlignment(header)) {
                 ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
                     Text(markdown: cell).font(fonts.smallLabel).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: !wraps, vertical: true)
                         .padding(.vertical, 6)
                 }
             }
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 Divider().gridCellUnsizedAxes(.horizontal)
-                GridRow {
+                GridRow(alignment: rowAlignment(row)) {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
                         cellContent(cell)
                             .font(i == 0 ? fonts.smallLabel : fonts.line)
                             .foregroundStyle(i == 0 ? Theme.secondary : Theme.ink)
-                            .fixedSize()
+                            .fixedSize(horizontal: !wraps, vertical: true)
                             .padding(.vertical, 8)
                     }
                 }
             }
         }
+    }
+}
+
+/// Content wider than its page, scrolled sideways. An edge fades while more lies beyond it.
+private struct SidewaysScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var hidden = HiddenEdges()
+
+    private struct HiddenEdges: Equatable {
+        var leading = false
+        var trailing = false
+    }
+
+    var body: some View {
+        ScrollView(.horizontal) { content }
+            .scrollIndicatorsFlash(onAppear: true)
+            .onScrollGeometryChange(for: HiddenEdges.self) { geo in
+                HiddenEdges(leading: geo.visibleRect.minX > 1, trailing: geo.visibleRect.maxX < geo.contentSize.width - 1)
+            } action: { _, new in
+                hidden = new
+            }
+            .mask {
+                HStack(spacing: 0) {
+                    fade(from: .leading).frame(width: hidden.leading ? 36 : 0)
+                    Color.black
+                    fade(from: .trailing).frame(width: hidden.trailing ? 36 : 0)
+                }
+            }
+    }
+
+    private func fade(from edge: UnitPoint) -> LinearGradient {
+        LinearGradient(colors: [.clear, .black], startPoint: edge, endPoint: edge == .leading ? .trailing : .leading)
     }
 }

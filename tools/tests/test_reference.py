@@ -23,6 +23,14 @@ def test_examples_of_a_page():
     assert reference.examples("| *Sì.* | (Yes.) |\n| *No.* (No.) | *Ma* |") == [("No.", "No.")]
 
 
+@pytest.mark.parametrize("language", ["it", "de"])
+def test_an_example_has_no_markdown_but_bold(language):
+    """The app looks an example up by its text without Markdown, and the build takes out only the bold marks."""
+    topics = grammar.load_all(os.path.join(ROOT, "content", language, "grammar"), language)
+    sentences = [text for topic in topics for text, _ in reference.examples(topic.body)]
+    assert sentences and not [s for s in sentences if set(s) & set("\\`_*[]<>&")]
+
+
 @pytest.fixture()
 def conn(tmp_path):
     conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))

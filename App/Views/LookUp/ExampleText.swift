@@ -147,7 +147,10 @@ struct ReferenceText: View {
     }
 
     private func linkedText(_ text: AttributedString, _ words: [Word]) -> Text {
-        var a = text
+        // Italics only tell which words are in the target language. The reading font would slant them in a table.
+        var a = text.transformingAttributes(AttributeScopes.FoundationAttributes.InlinePresentationIntentAttribute.self) {
+            $0.value = $0.value?.subtracting(.emphasized)
+        }
         var tapped: Range<AttributedString.Index>?
         for (n, word) in words.enumerated() {
             let range = a.characters.index(a.startIndex, offsetBy: word.start)..<a.characters.index(a.startIndex, offsetBy: word.end)
