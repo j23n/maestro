@@ -147,6 +147,14 @@ def test_a_reflexive_verb_takes_essere(lex, text, translation, units):
     assert [(u["surface"], u["form"], u.get("agree")) for u in link(lex, text, translation)[1]] == units
 
 
+def test_a_reflexive_verb_gets_an_auxiliary_drill(lex):
+    tokens, units, _ = packs.link_sentence(lex, packs.SourceSentence("Mi sono svegliata.", "I woke up."))
+    sentence = {"id": "s1", "text": "Mi sono svegliata.", "tokens": tokens, "units": units}
+    drill = next(c.drill for c in drills.compound_candidates({}, sentence, {}) if c.recipe == "aux")
+    assert drill["answers"] == ["sono"]
+    assert drill["near"] == {"ho": "Reflexive verbs take essere."}
+
+
 def test_common_words_get_a_plain_meaning(lex):
     tokens, _ = link(lex, "La nonna è a casa di Anna.", "Grandma is at Anna's.")
     assert tokens["è"]["gloss"] == "to be"

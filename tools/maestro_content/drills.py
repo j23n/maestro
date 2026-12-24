@@ -305,11 +305,11 @@ def compound_candidates(text: dict, sentence: dict, topics: dict[str, TopicInfo]
         participle = toks[part_i]["t"]
         aux_tok = toks[aux_i]
         reflexive = aux_lemma == "essere" and is_reflexive(toks, aux_i, form_person(tag))
-        both = tag.endswith("+e") or tag.endswith("+a")
+        names_aux = tag.endswith(("+e", "+a"))  # not the one the dictionary gives, or the verb takes both
 
         # aux: avere or essere
         tense = _aux_tense(aux_tok, aux_lemma)
-        if tense and infinitive and (reflexive or not both):
+        if tense and infinitive and (reflexive or not names_aux):
             key, person = tense
             other = "avere" if aux_lemma == "essere" else "essere"
             right = aux_tok["t"]
