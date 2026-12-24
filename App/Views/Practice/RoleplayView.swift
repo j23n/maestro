@@ -165,7 +165,7 @@ struct RoleplayView: View {
                             .strikethrough(wrong)
                             .answerLook(wrong ? .wrong : .open, cornerRadius: 22)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AnswerButtonStyle(isMarked: wrong))
                     .disabled(wrong)
                     .accessibilityIdentifier("roleplay.chip.\(n)")
                 }

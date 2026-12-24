@@ -218,7 +218,7 @@ struct DrillScreen: View {
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .answerLook(isRight ? .right : isWrong ? .wrong : .open, cornerRadius: 18)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AnswerButtonStyle(isMarked: isRight || isWrong))
                     .disabled(feedback.isDone || isWrong)
                     .keyboardShortcut(KeyEquivalent(Character("\(n + 1)")), modifiers: [])
                     .accessibilityIdentifier("practice.option.\(n)")
@@ -746,6 +746,19 @@ extension View {
     }
 }
 
+/// An answer to tap. Once it can't be tapped any more it fades, unless it's marked right or wrong: those are
+/// what the learner reads next.
+struct AnswerButtonStyle: ButtonStyle {
+    let isMarked: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : isEnabled || isMarked ? 1 : 0.5)
+    }
+}
+
 /// The target language's accent keys (à è é ì ò ù for Italian), appended to the answer.
 struct AccentKeys: View {
     let insert: (String) -> Void
@@ -809,7 +822,7 @@ struct FindToken: View {
                 .foregroundStyle(colors.1)
                 .background(colors.0, in: RoundedRectangle(cornerRadius: 6))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerButtonStyle(isMarked: look != .idle))
         .accessibilityAddTraits(look == .selected ? .isSelected : [])
         .accessibilityValue(value)
     }
@@ -861,7 +874,7 @@ struct MatchTile: View {
             .frame(maxWidth: .infinity, minHeight: 48)
             .answerLook(look, cornerRadius: 16)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AnswerButtonStyle(isMarked: state != .idle))
         .accessibilityAddTraits(state == .selected ? .isSelected : [])
         .accessibilityValue(state == .matched ? "Matched" : state == .wrong ? "Not a pair" : "")
     }
