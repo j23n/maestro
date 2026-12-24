@@ -863,16 +863,16 @@ struct MatchTile: View {
         case .wrong: .wrong
         }
         Button(action: action) {
-            Group {
-                if state == .matched || state == .wrong {
-                    // The mark goes below a text that fills its line, since beside it, it would break a long word.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) { text; mark }
-                        VStack(spacing: 2) { text; mark }
-                    }
-                } else {
-                    text
+            ZStack {
+                // The mark goes below a text that fills its line, since beside it, it would break a long word. It has
+                // its room before it shows too, so that the tiles below stay in place.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { text; mark }
+                    VStack(spacing: 2) { text; mark }
                 }
+                .opacity(isAnswered ? 1 : 0)
+                .accessibilityHidden(!isAnswered)
+                if !isAnswered { text }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 8)
@@ -885,6 +885,8 @@ struct MatchTile: View {
         .accessibilityValue(state == .matched ? "Matched" : state == .wrong ? "Not a pair" : "")
     }
 
+    private var isAnswered: Bool { state == .matched || state == .wrong }
+
     private var text: some View {
         Group {
             if english {
@@ -894,10 +896,13 @@ struct MatchTile: View {
             }
         }
         .strikethrough(state == .wrong)
+        // A single word gets smaller rather than break.
+        .lineLimit(title.contains(" ") ? nil : 1)
+        .minimumScaleFactor(title.contains(" ") ? 1 : 0.5)
     }
 
     private var mark: some View {
-        Image(systemName: state == .matched ? "checkmark" : "xmark")
+        Image(systemName: state == .wrong ? "xmark" : "checkmark")
             .font(.footnote.weight(.semibold))
             .accessibilityHidden(true)
     }
