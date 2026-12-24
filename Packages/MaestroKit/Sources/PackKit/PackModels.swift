@@ -191,6 +191,13 @@ public struct Sentence: Codable, Sendable, Hashable, Identifiable {
         tokens.firstIndex { $0.r.contains(offset) }
     }
 
+    /// The word a text offset falls into, when the analysis says what it is.
+    public func analyzedTokenIndex(at offset: Int) -> Int? {
+        guard let i = tokenIndex(at: offset), tokens[i].isWord else { return nil }
+        let token = tokens[i]
+        return token.lemmaID != nil || token.parts != nil || token.gloss != nil || unit(containing: i) != nil ? i : nil
+    }
+
     /// The tokens in runs without a space inside, by index: a word with its period, or *l'aereo*. A line may
     /// break only between two of them.
     public var unbrokenRuns: [[Int]] {

@@ -28,6 +28,21 @@ import LanguageCore
         text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
     }
 
+    /// As the content build stores it for a reference page (tools/maestro_content/reference.py).
+    @Test func aWordIsLookedUpOnlyWhenTheAnalysisSaysWhatItIs() throws {
+        let json = """
+        {"id":"","r":[0,17],"text":"Ti rufe Bobi an, .","translation":"","tokens":[
+          {"t":"Ti","r":[0,2],"pos":"PRON","lemmaID":"it:tu:pron"},{"t":"rufe","r":[3,4],"pos":"VERB"},
+          {"t":"Bobi","r":[8,4],"pos":"PROPN"},{"t":"an","r":[13,2],"pos":"ADP"},{"t":",","r":[15,1],"pos":"PUNCT"}],
+         "units":[{"tokens":[1,3],"surface":"rufe … an","lemmaID":"de:anrufen:v"}]}
+        """
+        let sentence = try JSONDecoder().decode(Sentence.self, from: Data(json.utf8))
+        #expect(sentence.analyzedTokenIndex(at: 0) == 0)
+        #expect(sentence.analyzedTokenIndex(at: 13) == 3, "a separable verb's particle has its unit")
+        #expect(sentence.analyzedTokenIndex(at: 8) == nil, "the dictionary is asked for it")
+        #expect(sentence.analyzedTokenIndex(at: 15) == nil && sentence.analyzedTokenIndex(at: 40) == nil)
+    }
+
     @Test func aTenseIsFoundByItsForms() {
         let found = text.examples(ofTopic: "imperfetto", forms: ["ind.impf"])
         #expect(found.map(\.sentence.id) == ["s5"])

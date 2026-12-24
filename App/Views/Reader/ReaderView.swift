@@ -181,7 +181,7 @@ struct ReaderView: View {
         guard sentences.indices.contains(parts[0]), sentences[parts[0]].tokens.indices.contains(parts[1]) else { return }
         let sel = TokenSelection(sentenceIndex: parts[0], tokenIndex: parts[1])
         selection = sel
-        help = HelpContent(text: text, sentence: sentences[parts[0]], tokenIndex: parts[1], content: model.content)
+        help = HelpContent(textID: text.id, sentence: sentences[parts[0]], tokenIndex: parts[1], content: model.content)
         showHelp = true
     }
 

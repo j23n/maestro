@@ -28,6 +28,13 @@ enum FunctionWords {
         return out
     }()
 
+    /// What a small word means, where its entry's first sense describes a use instead: di "used to indicate
+    /// possession". The pack build has the same for the texts (`PLAIN_GLOSS` in packs_it.py and packs_de.py).
+    static let plainGlosses = [
+        "it:a:prep": "to; at, in", "it:di:prep": "of; from", "it:da:prep": "from; by; at or to someone's place",
+        "it:essere:v": "to be", "it:ecco:adv": "here is, here are", "de:sein:v": "to be", "de:ob:conj": "if, whether",
+    ]
+
     /// The entry a small word nearly always is in running text.
     static func usual(_ word: String, in language: Language) -> Entry? {
         (language == .de ? german : italian)[word]

@@ -78,6 +78,7 @@ import LexiconKit
         // Unless their place in the sentence says otherwise.
         #expect(lookup.readingsInText(of: "di", pos: ["v"]).map(\.lemma.id) == ["it:dovere:v", "it:di:prep"])
         #expect(lookup.readingsInText(of: "agli", pos: ["n"]).map(\.lemma.id) == ["it:aglio:n", "it:a:prep", "it:il:art"])
+        #expect(lookup.readingsInText(of: "di").first.flatMap { Lookup.gloss(inText: $0.lemma) } == "of; from")
         #expect(lookup.readingsInText(of: "agli", pos: ["prep"]).map(\.lemma.id) == ["it:a:prep", "it:il:art", "it:aglio:n"])
     }
 }
@@ -104,6 +105,17 @@ import LexiconKit
               ('ask-price', 0, 'Quanto costa?', 'How much does it cost?');
             """)
         content = ContentDatabase(database: db)
+    }
+
+    @Test func aPagesOwnSentenceComesWithItsAnalysis() throws {
+        let db = try SQLiteDatabase.inMemory()
+        #expect(ContentDatabase(database: db).referenceSentence("Domani parto.") == nil)
+        try db.execute("""
+            CREATE TABLE reference_sentence (text TEXT PRIMARY KEY, sentence TEXT);
+            INSERT INTO reference_sentence VALUES ('Domani parto.', '{"id": ""}');
+            """)
+        #expect(ContentDatabase(database: db).referenceSentence("Domani parto.") == #"{"id": ""}"#)
+        #expect(ContentDatabase(database: db).referenceSentence("Parto.") == nil)
     }
 
     @Test func functionsCarryTheirPhrases() {

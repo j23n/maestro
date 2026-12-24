@@ -9,7 +9,7 @@ import argparse
 import os
 import sys
 
-from . import build_db, curriculum, frequency, functions, grammar, kaikki, morphit, packs, proof, releases
+from . import build_db, curriculum, frequency, functions, grammar, kaikki, morphit, packs, proof, reference, releases
 from .registry import Registry
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -126,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     inventory = functions.load(os.path.join(os.path.dirname(os.path.normpath(args.grammar)), "functions.yaml"), args.language)
     build_db.add_functions(conn, inventory)
     print(f"functions {len(inventory)}")
+    print(f"reference sentences {reference.add_sentences(conn, topics, inventory, args.language)}")
     base_path = os.path.join(args.grammar, "base.yaml")
     base_errors = (grammar.check_base(grammar.load_base(base_path, args.language), topics)
                    if os.path.exists(base_path) else [])

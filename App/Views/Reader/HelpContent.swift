@@ -31,7 +31,8 @@ struct HelpContent {
     /// What else the form can be, when only the dictionary tells.
     var otherReadings: [Reading] = []
 
-    init(text: ReadingText, sentence: Sentence, tokenIndex: Int, content: ContentDatabase?) {
+    /// `textID` is the text the sentence is in, or empty for a reference page's own.
+    init(textID: String, sentence: Sentence, tokenIndex: Int, content: ContentDatabase?) {
         let token = sentence.tokens[tokenIndex]
         let unit = sentence.unit(containing: tokenIndex)
         let indices = unit?.tokens.sorted() ?? [tokenIndex]
@@ -83,7 +84,7 @@ struct HelpContent {
         // Remember rows: Word, Verb form, Grammar.
         var items: [RememberItem] = []
         func snapshot(_ item: RememberItem) -> RememberItem {
-            item.inSentence(textID: text.id, sentenceID: sentence.id, text: sentence.text,
+            item.inSentence(textID: textID, sentenceID: sentence.id, text: sentence.text,
                             translation: sentence.translation, ranges: ranges)
         }
         if let lemmaID {
@@ -109,7 +110,7 @@ struct HelpContent {
         self.items = items
     }
 
-    /// Help for a word no pack has analyzed, in a reference page's own example or a conversation: the
+    /// Help for a word no analysis has, in a reference page's prose or a conversation: the
     /// dictionary's likeliest reading, and the others it has. `pos` is the parts of speech the word can have
     /// where it stands, when that is known (`WordTagger`). `sentence` is what a kept card shows.
     @MainActor init(word: String, pos: Set<String> = [], in sentence: (text: String, translation: String, range: UTF16Range)?, model: AppModel) {
@@ -134,7 +135,7 @@ struct HelpContent {
         var seen: Set<String> = [reading.lemma.id]
         otherReadings = readings.filter { seen.insert($0.lemma.id).inserted }
         let lemma = reading.lemma
-        gloss = lemma.firstGloss.isEmpty ? nil : lemma.firstGloss
+        gloss = Lookup.gloss(inText: lemma)
         headword = lemma.headword
         analysis = reading.formTag?.label(in: reading.language)
             ?? [lemma.posLabel, reading.formLine].compactMap { $0 }.joined(separator: ", ")

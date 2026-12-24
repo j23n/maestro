@@ -185,6 +185,13 @@ public final class ContentDatabase: Sendable {
                                   situation: row.string("situation") ?? "", phrases: byFunction[id] ?? [])
         }
     }
+
+    /// A reference page's own sentence, analyzed like a text's, as a pack sentence's JSON. Nil for a sentence
+    /// the pages don't have, and for a database built before it had them.
+    public func referenceSentence(_ text: String) -> String? {
+        let rows = try? db.query("SELECT sentence FROM reference_sentence WHERE text = ?", [.text(text)])
+        return rows?.first?.string("sentence")
+    }
 }
 
 public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
