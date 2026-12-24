@@ -23,7 +23,7 @@ extension Conjugator {
         (.k2, .wuerde, .werden(.k2, .prat)), (.k2, .pqp, .auxiliary(.k2, .prat)),
     ]
 
-    func germanTable(_ entry: Entry) -> ConjugationTable {
+    func germanTable(_ entry: Entry, auxiliary: Auxiliary? = nil) -> ConjugationTable {
         var byTag: [String: String] = [:]
         for f in content.forms(of: entry.id) where !f.tag.isEmpty && byTag[f.tag] == nil {
             byTag[f.tag] = f.form
@@ -47,14 +47,15 @@ extension Conjugator {
         }
 
         let participle = byTag["part.pass"]
-        let auxName = entry.auxiliary ?? "haben"
         // Verbs that take either mostly move (fahren, fliegen); their tables show sein.
-        let aux: Auxiliary = auxName == "haben" ? .haben : .sein
+        let usual: Auxiliary = (entry.auxiliary ?? "haben") == "haben" ? .haben : .sein
+        let aux = auxiliary ?? usual
+        let takesEither = entry.auxiliary == "both" || aux != usual
         let auxTable = verbForms(aux.infinitive)
         let werden = verbForms("werden")
         for (mood, tense, build) in Self.germanCompound {
             let forms: [ConjugatedForm] = Person.allCases.compactMap { person in
-                let tag = FormTag(mood: mood, tense: tense, person: person, auxiliary: auxName == "both" ? aux : nil)
+                let tag = FormTag(mood: mood, tense: tense, person: person, auxiliary: takesEither ? aux : nil)
                 let text: String?
                 switch build {
                 case .auxiliary(let m, let t):
@@ -73,7 +74,7 @@ extension Conjugator {
             }
             if !forms.isEmpty { blocks.append(TenseBlock(mood: mood, tense: tense, forms: forms, language: .de)) }
         }
-        return ConjugationTable(lemmaID: entry.id, infinitive: infinitive, auxiliary: entry.auxiliary,
+        return ConjugationTable(lemmaID: entry.id, infinitive: infinitive, auxiliary: takesEither ? "both" : entry.auxiliary,
                                 participle: participle, gerund: nil, blocks: blocks)
     }
 

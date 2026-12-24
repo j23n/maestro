@@ -30,7 +30,7 @@ import sqlite3
 import sys
 from dataclasses import dataclass, field
 
-from .normalize import drill_key, fold, utf16_len, utf16_slice
+from .normalize import apostrophes, drill_key, fold, utf16_len, utf16_slice
 
 # mood.tense -> the grammar topic that teaches it (the same table the curriculum checker uses).
 FORM_TOPIC = {
@@ -271,7 +271,7 @@ def _compound(sentence: dict, unit: dict) -> tuple[int, int, str] | None:
 
 def is_reflexive(tokens: list[dict], i: int, person: str | None) -> bool:
     """Whether the verb form at `i` has its own person's reflexive pronoun before it: mi sono, but not ci è."""
-    return i > 0 and person in REFLEXIVE.get(tokens[i - 1]["t"].lower().replace("’", "'"), ())
+    return i > 0 and person in REFLEXIVE.get(apostrophes(tokens[i - 1]["t"]).lower(), ())
 
 
 def _aux_tense(token: dict, aux_lemma: str) -> tuple[str, int] | None:
@@ -309,7 +309,7 @@ def compound_candidates(text: dict, sentence: dict, topics: dict[str, TopicInfo]
 
         # aux: avere or essere
         tense = _aux_tense(aux_tok, aux_lemma)
-        if tense and infinitive and not both:
+        if tense and infinitive and (reflexive or not both):
             key, person = tense
             other = "avere" if aux_lemma == "essere" else "essere"
             right = aux_tok["t"]

@@ -155,7 +155,8 @@ struct ReviewView: View {
                 if let gloss = CardText.answer(card, model: model) { Text(gloss).font(.ui(.title3)) }
             case .verbForm:
                 if let answer = CardText.answer(card, model: model) { Text(target: answer).font(.ui(.title3, .semibold)) }
-                if let tag = FormTag(card.formTag), let row = model.conjugator?.table(for: card.lemmaID)?.row(for: tag) {
+                if let tag = FormTag(card.formTag),
+                   let row = model.conjugator?.table(for: card.lemmaID, auxiliary: tag.auxiliary)?.row(for: tag) {
                     Text(target: row).font(.reading(.body)).foregroundStyle(Theme.secondary)
                 }
             case .grammar:

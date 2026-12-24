@@ -58,6 +58,7 @@ func germanDatabase() throws -> ContentDatabase {
         let fahren = try table("de:fahren:v")
         #expect(fahren.auxiliary == "both")
         #expect(fahren.form(for: FormTag("ind.perf.3s+s")!)?.text == "ist gefahren")
+        #expect(Conjugator(content: try germanDatabase()).text(lemmaID: "de:fahren:v", tag: FormTag("ind.perf.3s+h")!) == "hat gefahren")
     }
 
     @Test func separableVerbsShowTheMainClauseOrder() throws {

@@ -528,7 +528,7 @@ The app resolves every stored ID through `id_redirect` before use and never rewr
 | Compound tense, other moods | `pass` passato (sub, cond, inf, ger), `tpp` trapassato (sub) |
 | Imperativo | `pres` affirmative, `neg` negative (only `imp.neg.2s`, *non andare*, differs in form) |
 | Person | `1s` `2s` `3s` `1p` `2p` `3p` (Lei = `3s`, Loro = `3p`) |
-| Auxiliary suffix | `+e` / `+a` on compound tags, only for verbs that take both (`ind.pp.3s+e` *è corso*, `ind.pp.3s+a` *ha corso*) |
+| Auxiliary suffix | `+e` / `+a` on compound tags, for verbs that take both (`ind.pp.3s+e` *è corso*, `ind.pp.3s+a` *ha corso*), and where the text uses another than the dictionary gives, as every reflexive verb does (`ind.pp.1s+e` *mi sono svegliata*). The verb's table shows the one the tag names |
 
 Examples: `ind.impf.1p` (andavamo), `ind.prem.1s` (compii), `cond.pass.1p` (saremmo andati), `sub.tpp.1s` (fossi andato), `imp.pres.2s` (va'), `imp.neg.2s` (non andare), `part.pres` (cantante), `part.pass` (andato).
 

@@ -21,13 +21,15 @@ struct VerbView: View {
     /// The finite moods, each a section or a picker segment.
     private var moods: [Mood] { language == .de ? [.ind, .k1, .k2, .imp] : [.ind, .sub, .cond, .imp] }
 
+    private var highlighted: FormTag? { highlightTag.flatMap(FormTag.init) }
+
     var body: some View {
-        if let table = model.conjugator?.table(for: lemmaID), let entry = model.content?.entry(lemmaID) {
+        if let table = model.conjugator?.table(for: lemmaID, auxiliary: highlighted?.auxiliary), let entry = model.content?.entry(lemmaID) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header(entry, table: table)
                     RevisitPanels(isHere: isThisVerb)
-                    if let tag = highlightTag.flatMap(FormTag.init), let form = table.form(for: tag) ?? compoundForm(table, tag) {
+                    if let tag = highlighted, let form = table.form(for: tag) {
                         banner(tag: tag, form: form, entry: entry)
                     }
                     if sizeClass == .regular {
@@ -53,7 +55,7 @@ struct VerbView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .onAppear {
-                if let tag = highlightTag.flatMap(FormTag.init), moods.contains(tag.mood) { mood = tag.mood }
+                if let tag = highlighted, moods.contains(tag.mood) { mood = tag.mood }
             }
         } else {
             EmptyState(title: "No table for this verb", message: LemmaID.headword(of: lemmaID), systemImage: "tablecells")
@@ -63,12 +65,6 @@ struct VerbView: View {
     private func isThisVerb(_ page: ReferencePage) -> Bool {
         if case .verb(let lemma, _) = page { return lemma == lemmaID }
         return false
-    }
-
-    private func compoundForm(_ table: ConjugationTable, _ tag: FormTag) -> ConjugatedForm? {
-        var plain = tag
-        plain.auxiliary = nil
-        return table.form(for: plain)
     }
 
     private func header(_ entry: Entry, table: ConjugationTable) -> some View {
@@ -144,7 +140,7 @@ struct VerbView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12, alignment: .top)], alignment: .leading,
                       spacing: 12) {
                 ForEach(table.blocks(for: mood)) { block in
-                    TenseBlockView(block: block, highlight: highlightTag.flatMap(FormTag.init),
+                    TenseBlockView(block: block, highlight: highlighted,
                                    topic: model.topic(teaching: block.mood, block.tense))
                 }
             }

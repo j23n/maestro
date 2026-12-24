@@ -29,6 +29,20 @@ func fixtureDatabase() throws -> ContentDatabase {
         #expect(c.text(lemmaID: "it:mangiare:v", tag: FormTag("ind.pp.1s")!) == "ho mangiato")
     }
 
+    /// Mangiare takes avere, but si è mangiato: the tag says which auxiliary the form was used with.
+    @Test func aTagsAuxiliaryIsTheOneTheTableShows() throws {
+        let c = Conjugator(content: try fixtureDatabase())
+        let tag = FormTag("ind.pp.3s+e")!
+        #expect(c.text(lemmaID: "it:mangiare:v", tag: tag) == "è mangiato/a")
+        #expect(c.text(lemmaID: "it:correre:v", tag: tag) == "è corso/a")
+        #expect(c.text(lemmaID: "it:correre:v", tag: FormTag("ind.pp.3s+a")!) == "ha corso")
+        let table = try #require(c.table(for: "it:mangiare:v", auxiliary: tag.auxiliary))
+        #expect(table.row(for: tag)?.hasPrefix("sono mangiato/a, sei mangiato/a, è mangiato/a") == true)
+        #expect(table.form(for: tag)?.tag == tag)
+        #expect(table.auxiliary == "both")
+        #expect(c.table(for: "it:mangiare:v")?.auxiliary == "avere")
+    }
+
     @Test func rowForCardBack() throws {
         let table = try #require(Conjugator(content: try fixtureDatabase()).table(for: "it:andare:v"))
         #expect(table.row(for: FormTag("cond.pres.1s")!) == "andrei, andresti, andrebbe, andremmo, andreste, andrebbero")

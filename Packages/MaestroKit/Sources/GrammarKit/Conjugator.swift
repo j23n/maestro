@@ -63,9 +63,11 @@ public struct Conjugator: Sendable {
         (.sub, .pass, .sub, .pres), (.sub, .tpp, .sub, .impf), (.cond, .pass, .cond, .pres),
     ]
 
-    public func table(for lemmaID: String) -> ConjugationTable? {
+    /// `auxiliary` is the one a form was used with, when its tag names it (`ind.pp.1s+e`). A reflexive verb takes
+    /// essere and some verbs take either, so it can differ from the dictionary's.
+    public func table(for lemmaID: String, auxiliary: Auxiliary? = nil) -> ConjugationTable? {
         guard let entry = content.entry(lemmaID), entry.pos == "v" else { return nil }
-        if content.language == .de { return germanTable(entry) }
+        if content.language == .de { return germanTable(entry, auxiliary: auxiliary) }
         var byTag: [String: String] = [:]
         for f in content.forms(of: entry.id) where !f.tag.isEmpty {
             // keep the first spelling per tag (kaikki lists the standard one first)
@@ -85,16 +87,16 @@ public struct Conjugator: Sendable {
             if !forms.isEmpty { blocks.append(TenseBlock(mood: mood, tense: tense, forms: forms)) }
         }
         let participle = byTag["part.pass"]
-        let auxName = entry.auxiliary ?? "avere"
+        let usual: Auxiliary = entry.auxiliary == "essere" ? .essere : .avere
+        let aux = auxiliary ?? usual
+        let takesEither = entry.auxiliary == "both" || aux != usual
         if let participle {
-            let aux: Auxiliary = auxName == "essere" ? .essere : .avere
             let auxTable = auxiliaryForms(aux)
             for (mood, tense, auxMood, auxTense) in Self.compound {
                 let forms: [ConjugatedForm] = Person.allCases.compactMap { person in
                     let auxTag = FormTag(mood: auxMood, tense: auxTense, person: person)
                     guard let auxForm = auxTable[auxTag.description] else { return nil }
-                    let tag = FormTag(mood: mood, tense: tense, person: person,
-                                      auxiliary: auxName == "both" ? aux : nil)
+                    let tag = FormTag(mood: mood, tense: tense, person: person, auxiliary: takesEither ? aux : nil)
                     let part = aux == .essere ? Self.agreement(participle, plural: person.isPlural) : participle
                     return ConjugatedForm(tag: tag, text: "\(auxForm) \(part)", isIrregular: false)
                 }
@@ -105,7 +107,8 @@ public struct Conjugator: Sendable {
             let tag = FormTag(mood: .imp, tense: .neg, person: .s2)
             blocks.append(TenseBlock(mood: .imp, tense: .neg, forms: [ConjugatedForm(tag: tag, text: "non \(neg)", isIrregular: false)]))
         }
-        return ConjugationTable(lemmaID: entry.id, infinitive: entry.headword, auxiliary: entry.auxiliary,
+        return ConjugationTable(lemmaID: entry.id, infinitive: entry.headword,
+                                auxiliary: takesEither ? "both" : entry.auxiliary,
                                 participle: participle, gerund: byTag["ger.pres"], blocks: blocks)
     }
 
@@ -132,6 +135,6 @@ public struct Conjugator: Sendable {
 
     /// The text of one form, compound tenses included, e.g. for a Verb form card.
     public func text(lemmaID: String, tag: FormTag) -> String? {
-        table(for: lemmaID)?.form(for: tag)?.text
+        table(for: lemmaID, auxiliary: tag.auxiliary)?.form(for: tag)?.text
     }
 }
