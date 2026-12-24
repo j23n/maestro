@@ -95,8 +95,9 @@ struct MarkdownBlockView: View {
         }
     }
 
-    /// Prose, with each full-sentence example on lines of its own above its English.
-    private func segments(_ markdown: String) -> some View {
+    /// Prose, with each full-sentence example on lines of its own above its English. A table sets its examples
+    /// in `exampleFont`.
+    private func segments(_ markdown: String, exampleFont: Font? = nil) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(GrammarSegment.split(markdown).enumerated()), id: \.offset) { _, segment in
                 switch segment {
@@ -105,12 +106,22 @@ struct MarkdownBlockView: View {
                 case .example(let sentence, let english):
                     VStack(alignment: .leading, spacing: 2) {
                         ReferenceText(markdown: sentence, english: english)
-                            .font(fonts.answer)
+                            .font(exampleFont ?? fonts.answer)
+                            .foregroundStyle(Theme.ink)
                         Text(english).font(fonts.label()).foregroundStyle(Theme.secondary)
                     }
                     .padding(.bottom, 2)
                 }
             }
+        }
+    }
+
+    /// A cell with an example or a form in italics opens help like prose does.
+    @ViewBuilder private func cellContent(_ cell: String) -> some View {
+        if cell.contains("*") {
+            segments(cell, exampleFont: fonts.line)
+        } else {
+            Text(markdown: cell)
         }
     }
 
@@ -126,7 +137,7 @@ struct MarkdownBlockView: View {
                 Divider().gridCellUnsizedAxes(.horizontal)
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { i, cell in
-                        Text(markdown: cell)
+                        cellContent(cell)
                             .font(i == 0 ? fonts.smallLabel : fonts.line)
                             .foregroundStyle(i == 0 ? Theme.secondary : Theme.ink)
                             .fixedSize()

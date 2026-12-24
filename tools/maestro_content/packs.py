@@ -732,15 +732,19 @@ def _apply_manual_units(lex: Lexicon, sentence: SourceSentence, tokens: list[dic
 
 # --- building ----------------------------------------------------------------------------
 
+def linker(language: str):
+    """The function that analyzes a sentence of a language: tokens, units and warnings."""
+    if language == "de":
+        from . import packs_de
+        return packs_de.link_sentence
+    return link_sentence
+
+
 def build_text(lex: Lexicon, src: SourceText,
                saved: list[sentence_ids.Saved] | None = None) -> tuple[dict, list[str]]:
     """A text as its pack holds it, and the linker's warnings. `saved` are the sentence IDs of its last
     release (sentence_ids.py); without them the sentences are numbered in order."""
-    if src.language == "de":
-        from . import packs_de
-        link = packs_de.link_sentence
-    else:
-        link = link_sentence
+    link = linker(src.language)
     warnings: list[str] = []
     blocks = []
     unvoiced: list[str] = []

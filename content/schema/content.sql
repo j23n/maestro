@@ -89,6 +89,12 @@ CREATE TABLE phrase (
     PRIMARY KEY (function_id, ord)
 );
 
+-- The example sentences of the grammar pages and the phrases above, analyzed like a text's sentences.
+CREATE TABLE reference_sentence (
+    text     TEXT PRIMARY KEY,            -- as the page shows it, without Markdown
+    sentence TEXT NOT NULL                -- a pack sentence (HANDOFF.md 6.3) as JSON
+);
+
 CREATE VIRTUAL TABLE lemma_fts USING fts5 (
     lemma_id UNINDEXED,
     headword,

@@ -186,6 +186,11 @@ struct LanguageContent {
         grammarTopics.first { $0.id == id } ?? content?.grammarTopic(id)
     }
 
+    /// A reference page's own sentence with the content build's analysis.
+    func referenceSentence(_ text: String) -> Sentence? {
+        content?.referenceSentence(text).flatMap { try? JSONDecoder().decode(Sentence.self, from: Data($0.utf8)) }
+    }
+
     var grammarTopicIDs: Set<String> { Set(grammarTopics.map(\.id)) }
 
     func grammarTitle(_ id: String) -> String {

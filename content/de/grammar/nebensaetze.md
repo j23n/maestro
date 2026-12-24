@@ -13,11 +13,11 @@ The conjunction starts the clause and the conjugated verb goes to the end. A com
 
 | Conjunction | Example |
 | --- | --- |
-| weil (because) | …, weil ich keine Zeit **habe**. |
-| dass (that) | …, dass du **kommst**. |
-| wenn (if, when, whenever) | …, wenn ich Zeit **habe**. |
-| ob (whether) | …, ob er morgen **kommt**. |
-| wo, wann, warum, wie … | …, wo der Bahnhof **ist**. |
+| weil (because) | *…, weil ich keine Zeit **habe**.* (…, because I have no time.) |
+| dass (that) | *…, dass du **kommst**.* (…, that you're coming.) |
+| wenn (if, when, whenever) | *…, wenn ich Zeit **habe**.* (…, if I have time.) |
+| ob (whether) | *…, ob er morgen **kommt**.* (…, whether he's coming tomorrow.) |
+| wo, wann, warum, wie … | *…, wo der Bahnhof **ist**.* (…, where the train station is.) |
 
 With two verbs, the conjugated one comes last: *…, weil ich arbeiten **muss**.* (…, because I have to work.) *…, dass er angerufen **hat**.* (…, that he called.) Separable verbs join up again: *…, weil ich früh **aufstehe**.* (…, because I get up early.)
 

@@ -480,10 +480,16 @@ def _overlap(gloss: str, translation: dict[str, float]) -> float:
     return sum(seen.values())
 
 
-# Glosses that say what a word does instead of what it means, and fahren's first, which is too narrow for "I'm
-# going to Berlin".
-_USAGE_NOTE = re.compile(r"\bforms? the\b|^to go at speed$|^(used to|translated with|expresses|indicates|introduces|to confirm|"
+# Glosses that say what a word does instead of what it means.
+_USAGE_NOTE = re.compile(r"\bforms? the\b|^(used to|translated with|expresses|indicates|introduces|to confirm|"
                          r"to ask for|to imply)\b", re.IGNORECASE)
+
+
+# Senses the dictionary lists first that a text seldom means, though their gloss shares a word with the
+# translation: fahren in "I'm going to Berlin", Film in "He knows the film".
+_SELDOM_MEANT = re.compile(r"^(to go at speed$|film \(a thin layer)")
+# Words the dictionary has no plain meaning for: ob "introduces an indirect question", Bild is a "mental image/picture".
+PLAIN_GLOSS = {("ob", "conj"): "if, whether", ("Bild", "n"): "picture"}
 
 
 def _best_sense(lex: packs.Lexicon, lemma_id: str, translation: dict[str, float],
@@ -507,6 +513,7 @@ def _best_sense(lex: packs.Lexicon, lemma_id: str, translation: dict[str, float]
 
     pool = keep(senses, lambda x: not _marginal(x[2]))
     pool = keep(pool, lambda x: not _USAGE_NOTE.search(x[1]))
+    pool = keep(pool, lambda x: not _SELDOM_MEANT.search(x[1]))
     pool = keep(pool, lambda x: "proper-noun" not in x[2] or "given name" in x[1])
     if reflexive is True:
         pool = keep(pool, lambda x: "reflexive" in x[2].split())
@@ -894,6 +901,8 @@ def _function_word_senses(lex: packs.Lexicon, tokens: list[dict], infos: list[In
         parts = tok.get("parts")
         if info.headword == "der" and tok.get("pos") == "DET":
             tok.setdefault("gloss", "the")
+        if plain := PLAIN_GLOSS.get((info.headword, info.pos)):
+            tok.setdefault("gloss", plain)
         if info.pos not in ("prep", "conj", "contr"):
             continue
         if tok["t"].lower() == "am" and i + 1 < len(tokens) and _is_superlative(lex, tokens[i + 1]["t"]):

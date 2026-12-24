@@ -72,7 +72,7 @@ struct ExampleText: View {
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.openURL, OpenURLAction { url in
                 if let k = WordLink.index(url), let text = model.text(example.textID), example.sentence.tokens.indices.contains(k) {
-                    openHelp(HelpContent(text: text, sentence: example.sentence, tokenIndex: k, content: model.content),
+                    openHelp(HelpContent(textID: text.id, sentence: example.sentence, tokenIndex: k, content: model.content),
                              selection: selection(k))
                 }
                 return .handled
@@ -98,7 +98,8 @@ struct ExampleText: View {
 }
 
 /// Inline Markdown of a reference page, whose words in the target language open help. The pages write those
-/// in italics; in an example of its own (`english` given) every word is one.
+/// in italics; in an example of its own (`english` given) every word is one, and its help comes from the
+/// analysis the content build made of the sentence.
 struct ReferenceText: View {
     let markdown: String
     var english: String? = nil
@@ -167,7 +168,13 @@ struct ReferenceText: View {
         let start = text.index(text.startIndex, offsetBy: word.start), end = text.index(text.startIndex, offsetBy: word.end)
         let range = UTF16Range(start: text.utf16Offset(of: start),
                                length: text.utf16Offset(of: end) - text.utf16Offset(of: start))
-        openHelp(HelpContent(word: word.text, in: english.map { (text: text, translation: $0, range: range) }, model: model), selection: selection(n))
+        let help = if english != nil, let sentence = model.referenceSentence(text),
+                      let token = sentence.analyzedTokenIndex(at: range.start) {
+            HelpContent(textID: "", sentence: sentence, tokenIndex: token, content: model.content)
+        } else {
+            HelpContent(word: word.text, in: english.map { (text: text, translation: $0, range: range) }, model: model)
+        }
+        openHelp(help, selection: selection(n))
     }
 }
 

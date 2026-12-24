@@ -29,6 +29,6 @@ The rule of thumb: the gender and case must show somewhere. If the article alrea
 
 *ein* doesn't show masculine or neuter in the nominative, so the adjective does: *ein guter Wein, ein gutes Brot*.
 
-## Without an article
+## Without an article (B1)
 
-The adjective takes the endings of *der, die, das* itself: *guter Wein, frische Milch, kaltes Wasser, mit frischem Brot.* (B1)
+The adjective takes the endings of *der, die, das* itself: *guter Wein, frische Milch, kaltes Wasser, mit frischem Brot.* (good wine, fresh milk, cold water, with fresh bread.)

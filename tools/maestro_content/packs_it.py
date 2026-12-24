@@ -187,8 +187,9 @@ def choose(ctx: Context, rows: list[Row], idx: int, meta: list[dict], sentence_s
     elif lower in ("grande", "grandi") and not alone:  # nor the adverb "really"; più grande isn't an adult
         rows = only(lambda r: r[2] == "adj" or r[2] == "n" and prev_word not in INTENSIFIERS)
     elif lower in ("dolce", "dolci") and prev in ("v", "art", "num") and not noun_next and \
-            meta[idx - 1].get("headword") not in LINKING_VERBS:
-        rows = only(lambda r: r[2] == "n")  # porta dolci ai bambini
+            (meta[idx - 1].get("headword") not in LINKING_VERBS or
+             re.search(r"\bthere(?:'s| (?:is|are|was|were))\b", ctx.translation)):
+        rows = only(lambda r: r[2] == "n")  # porta dolci ai bambini, ci sono dolci
     elif lower == "vicino" and packs.CONTRACTIONS.get(next_word, (next_word,))[0] in ("a", "ad"):
         rows = only(lambda r: r[2] == "adv")
 

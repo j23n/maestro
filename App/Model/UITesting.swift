@@ -120,7 +120,7 @@ enum UITestLaunch {
             guard let text = model.text(entry.id) else { continue }
             for sentence in text.sentences {
                 for k in sentence.tokens.indices {
-                    let help = HelpContent(text: text, sentence: sentence, tokenIndex: k, content: model.content)
+                    let help = HelpContent(textID: text.id, sentence: sentence, tokenIndex: k, content: model.content)
                     for item in help.items where (picked[item.kind] ?? 0) < 2 && !keys.contains(item.key) {
                         guard !store.isKept(item.key) else { continue }
                         store.toggle(item)

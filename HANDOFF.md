@@ -101,7 +101,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 - **What needed help.** A page that Remember lists from practice (3.4) opens with the sentence that led there, its translation, its text and "Got it"; a function's shows the line it answers too.
 - **Useful phrases.** One page for each communicative function (`functions.yaml`), listed by situation: ways to say it in the language and English, each with a play button, how the learner's texts say it, and what people say next in the texts' conversations. No Remember button until there are Phrase cards (3.4).
-- **Examples.** Every full-sentence example has its English below it. Its words, and the words and forms a page writes in italics, open tap-for-help (3.1). A sentence from a text uses the pack's analysis; a page's own example uses the dictionary's most frequent reading and lists the others.
+- **Examples.** Every full-sentence example has its English below it. Its words, and the words and forms a page writes in italics, open tap-for-help (3.1). That holds in tables too. A sentence from a text uses the pack's analysis, and a page's own example or phrase the same analysis, which the content build makes from the sentence and its English (`tools/maestro_content/reference.py`, table `reference_sentence`). A word outside an example uses the dictionary's most frequent reading and lists the others.
 - Verb page: lemma, meaning, badges (irregular, auxiliary, conjugation group), participle and gerund, a banner for the form the learner came from, mood tabs, tense blocks with irregular forms in bold orange, the looked-up form highlighted. Each tense links to the grammar topic that says when to use it.
 - Mac shows the full table at once (indicativo presente, imperfetto, passato remoto, futuro; congiuntivo presente, imperfetto; condizionale; imperativo).
 - Compound tenses are generated from auxiliary + past participle, with agreement for *essere* verbs (`andato/a/i/e`). Store the auxiliary per verb (some take both).
@@ -444,7 +444,7 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 ### 6.2 Build pipeline (offline, never on device)
 
 1. Download pinned dumps: kaikki/wiktextract Italian and German data, Morph-it!, Tatoeba ita–eng pairs; never build from "latest". `tools/content-sources.txt` pins each kaikki dump by its SHA-256 and a full build refuses any other. kaikki.org only serves its newest, so the Content sources workflow keeps our copies, each in a release of its own in this repository. `make update-dictionary LANGUAGE=…` moves to the newest dump.
-2. Normalise into SQLite: `lemma`, `sense`, `form`, `conjugation`, `sentence`, `grammar_topic`, `phrase_function`, `phrase`, `id_redirect`, plus FTS5 on headwords and glosses. All text NFC.
+2. Normalise into SQLite: `lemma`, `sense`, `form`, `conjugation`, `sentence`, `grammar_topic`, `phrase_function`, `phrase`, `reference_sentence`, `id_redirect`, plus FTS5 on headwords and glosses. All text NFC.
 3. Match against the ID registry (section 6.5): reuse existing IDs, mint new ones, retire or redirect vanished ones, write the review list.
 4. Map source morphology tags (Morph-it!, kaikki) to our form tags through one tested mapping table (section 6.5).
 5. Validate: every Morph-it! verb form resolves to a lemma; common verbs match Wiktionary; every source tag maps; no ID used by a pack or listed as in use vanishes.

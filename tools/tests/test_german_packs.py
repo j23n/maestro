@@ -585,3 +585,19 @@ def test_fahren_is_to_go(tmp_path):
     lexicon = packs.Lexicon(conn)
     tokens, _, _ = link(lexicon, "Ich fahre nach Berlin.", "I'm going to Berlin.")
     assert meaning(lexicon, tokens["fahre"]) == "to go; to run; to drive; to sail"
+
+
+def test_a_word_shows_what_it_usually_means(tmp_path):
+    def noun(word, *glosses):
+        return {"word": word, "lang_code": "de", "pos": "noun", "senses": [{"glosses": [g]} for g in glosses]}
+
+    entries, forms = kaikki.read([
+        noun("Film", "film (a thin layer of some substance)", "motion picture"), noun("Bild", "digital photograph", "mental image/picture"),
+        {"word": "ob", "lang_code": "de", "pos": "conj", "senses": [{"glosses": ["Introduces an indirect question"]}]},
+    ], "de")
+    conn = build_db.create(str(tmp_path / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, forms, Registry(language="de"))
+    lexicon = packs.Lexicon(conn)
+    tokens, _, _ = link(lexicon, "Ob Film, ob Bild.", "Whether film or picture.")
+    assert meaning(lexicon, tokens["Film"]) == "motion picture"
+    assert (tokens["Bild"]["gloss"], tokens["ob"]["gloss"]) == ("picture", "if, whether")

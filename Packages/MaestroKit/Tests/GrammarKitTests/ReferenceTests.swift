@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import LanguageCore
 import LexiconKit
@@ -34,6 +35,23 @@ import LexiconKit
         #expect(GrammarSegment.split("Age: *Ich bin dreißig (Jahre alt).* (I'm thirty (years old).)")
             == [.text("Age:"), .example("Ich bin dreißig (Jahre alt).", english: "I'm thirty (years old).")])
         #expect(GrammarSegment.split("The *ich **bin*** form") == [.text("The *ich **bin*** form")])
+    }
+
+    /// The content build finds the same examples (tools/tests/test_reference.py): help looks an example up by
+    /// its text without Markdown.
+    @Test func theContentBuildFindsTheSameExamples() throws {
+        struct Case: Decodable {
+            let markdown: String
+            let examples: [[String]]
+        }
+        let url = try #require(Bundle.module.url(forResource: "reference-examples", withExtension: "json", subdirectory: "Fixtures"))
+        for example in try JSONDecoder().decode([Case].self, from: Data(contentsOf: url)) {
+            let found = GrammarSegment.split(example.markdown).compactMap { segment -> [String]? in
+                guard case .example(let sentence, let english) = segment else { return nil }
+                return [sentence.replacingOccurrences(of: "**", with: ""), english]
+            }
+            #expect(found == example.examples)
+        }
     }
 
     @Test func aLoneAsteriskIsText() {
@@ -78,6 +96,7 @@ import LexiconKit
         // Unless their place in the sentence says otherwise.
         #expect(lookup.readingsInText(of: "di", pos: ["v"]).map(\.lemma.id) == ["it:dovere:v", "it:di:prep"])
         #expect(lookup.readingsInText(of: "agli", pos: ["n"]).map(\.lemma.id) == ["it:aglio:n", "it:a:prep", "it:il:art"])
+        #expect(lookup.readingsInText(of: "di").first.flatMap { Lookup.gloss(inText: $0.lemma) } == "of; from")
         #expect(lookup.readingsInText(of: "agli", pos: ["prep"]).map(\.lemma.id) == ["it:a:prep", "it:il:art", "it:aglio:n"])
     }
 }
@@ -104,6 +123,17 @@ import LexiconKit
               ('ask-price', 0, 'Quanto costa?', 'How much does it cost?');
             """)
         content = ContentDatabase(database: db)
+    }
+
+    @Test func aPagesOwnSentenceComesWithItsAnalysis() throws {
+        let db = try SQLiteDatabase.inMemory()
+        #expect(ContentDatabase(database: db).referenceSentence("Domani parto.") == nil)
+        try db.execute("""
+            CREATE TABLE reference_sentence (text TEXT PRIMARY KEY, sentence TEXT);
+            INSERT INTO reference_sentence VALUES ('Domani parto.', '{"id": ""}');
+            """)
+        #expect(ContentDatabase(database: db).referenceSentence("Domani parto.") == #"{"id": ""}"#)
+        #expect(ContentDatabase(database: db).referenceSentence("Parto.") == nil)
     }
 
     @Test func functionsCarryTheirPhrases() {

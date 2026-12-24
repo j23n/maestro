@@ -27,3 +27,16 @@ def test_every_full_sentence_example_has_its_english(language):
                 if m[1].strip()[-1] in ".!?" and not line[m.end():].startswith(" ("):
                     missing.append(f"{topic.id}: {m[1]}")
     assert missing == []
+
+
+@pytest.mark.parametrize("language", ["it", "de"])
+def test_a_sentence_in_a_table_is_an_example_too(language):
+    # In italics with its English, so that the app shows both and its words open help.
+    plain = []
+    for topic in topics(language):
+        for line in topic.body.splitlines():
+            for cell in line.strip("|").split("|") if line.startswith("|") else []:
+                cell = cell.strip()
+                if len(cell.split()) > 2 and cell[-1] in ".?":
+                    plain.append(f"{topic.id}: {cell}")
+    assert plain == []

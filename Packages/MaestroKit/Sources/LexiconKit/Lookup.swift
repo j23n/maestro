@@ -114,6 +114,12 @@ public struct Lookup: Sendable {
         }
     }
 
+    /// What a word met in running text means when only its entry is known: its first sense, or a plain meaning
+    /// for a small word whose first sense describes a use.
+    public static func gloss(inText lemma: LemmaSummary) -> String? {
+        FunctionWords.plainGlosses[lemma.id] ?? (lemma.firstGloss.isEmpty ? nil : lemma.firstGloss)
+    }
+
     /// The readings of a word met in running text, the likeliest first. When the caller knows the word's
     /// place in its sentence, the parts of speech in `pos` come first ("la" in "la vedo" is the pronoun).
     /// Then come a contraction's preposition and article, what a small word usually is ("con" is the

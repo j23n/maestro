@@ -49,6 +49,15 @@ final class LookUpTests: XCTestCase {
         XCTAssertTrue(app.scrollViews["help"].waitForNonExistence(timeout: 10), "Help didn't close")
     }
 
+    @MainActor
+    func testAnExampleInATableHasItsEnglish() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiRoute", "grammar:future-in-the-past"]
+        app.launch()
+        XCTAssertTrue(app.links["capito"].firstMatch.waitForExistence(timeout: 30), "The table's words aren't links")
+        XCTAssertTrue(app.staticTexts["that they would understand."].exists, "The table's example has no English")
+    }
+
     /// The answer comes first, with its card, then the verb's page.
     @MainActor
     func testSearchAnswersFirst() {
