@@ -250,14 +250,22 @@ def test_prompts_name_a_role_in_english(db, tmp_path):
 
 @pytest.mark.parametrize("lang", ["it", "de"])
 def test_every_role_that_speaks_has_an_english_name(lang):
-    """A speaker whose name is a noun in the dictionary is a role, unless it's also a person's name."""
-    people = {"Chiara", "Francesca", "Marco"}
+    """A speaker whose name is a noun in the dictionary is a role, unless it's also a person's name. The Italian
+    registry often has only a role's masculine: cameriere, not cameriera."""
+    people = {"Anna", "Chiara", "Francesca", "Luca", "Marco"}
     with open(os.path.join(ROOT, "content", lang, "ids", "lemmas.tsv"), encoding="utf-8") as f:
         lemmas = {line.split("\t")[0] for line in f}
     speakers = set()
     for path in glob.glob(os.path.join(ROOT, "content", lang, "texts", "*", "*-[0-9]*.md")):
         speakers |= packs.parse_source(path, lang).speakers.keys()
-    roles = {s for s in speakers if f"{lang}:{s if lang == 'de' else s.lower()}:n" in lemmas} - people
+
+    def nouns(speaker):
+        if lang == "de":
+            return [speaker]
+        word = speaker.lower()
+        return [word] + ([word[:-1] + "o", word[:-1] + "e"] if word.endswith("a") else [])
+
+    roles = {s for s in speakers if any(f"{lang}:{n}:n" in lemmas for n in nouns(s))} - people
     assert roles and roles <= strands.ROLES[lang].keys()
 
 
