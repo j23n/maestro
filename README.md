@@ -29,7 +29,7 @@ The MPL doesn't cover what's listed here.
 **All rights reserved.** You may not reuse these without permission:
 
 - The learning content: the texts, talk topics, grammar pages, phrases, level plans and lists of facts in `content/*/texts`, `talk`, `grammar`, `functions.yaml`, `curriculum` and `facts`, and the sentences in `content/*/ids/sentences.tsv` and `site/passages.json`. Public-domain works aren't included; their front matter says so.
-- The artwork: the app icon, logo, faces and collection pictures in `App/Resources/Assets.xcassets`, `site/faces`, `site/collections`, `site/logo.svg` and `site/logo.png`.
+- The artwork: the app icon, logo, faces and collection pictures in `App/Resources/AppIcon.icon`, `App/Resources/Assets.xcassets`, `site/faces`, `site/collections`, `site/logo.svg` and `site/logo.png`.
 - The name Maestro, as the app's name.
 
 **Under their own licenses:**
