@@ -1,12 +1,12 @@
 # The shared Linux and macOS jobs (j23n/apple-ci), which run `make ci-linux` and `make ci-macos`:
-# the Swift packages' tests and the content pipeline's tests on Linux, then on the Mac the app built
-# for the iOS Simulator and the Mac, and its tests.
+# the Swift packages' tests and the content pipeline's tests on Linux, and, only when someone starts
+# it, on the Mac the app built for the iOS Simulator and the Mac, and its tests.
 
 name: CI
 
-# apple-ci's workflows decide when each job runs (its README's "When CI runs"): Linux on every push;
-# macOS on pushes to main, runs by hand (Actions › CI › Run workflow), and a pull request once it's
-# labeled ci:mac, which Claude's review adds when the change needs the Mac's build.
+# Linux runs on every push. The app is built and tested on the owner's Mac (`make ci-macos`), so no
+# macOS job starts by itself: not on main, and not from Claude's review. Start one by hand with
+# Actions › CI › Run workflow, or by labeling a pull request ci:mac.
 on:
   push:
   pull_request:
@@ -44,6 +44,8 @@ jobs:
       cache-hash-files: tools/content-sources.txt
 
   macos:
+    # apple-ci's workflow would also run on every push to main (its README's "When CI runs").
+    if: github.event_name != 'push'
     uses: j23n/apple-ci/.github/workflows/macos.yml@main
     with:
       name: macOS · packages, app and tests (iOS Simulator and Mac)
