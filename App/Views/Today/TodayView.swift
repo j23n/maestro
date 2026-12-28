@@ -27,8 +27,6 @@ struct TodayView: View {
 
     /// Whether the other texts fit beside the lesson.
     private var isWide: Bool { pageWidth >= 760 && !typeSize.isAccessibilitySize }
-    /// The room between the margins on a wide page.
-    private var width: CGFloat { min(pageWidth, 1040) - 40 }
 
     /// Changes when one of the records does.
     private var records: [Double] {
@@ -46,11 +44,10 @@ struct TodayView: View {
                         let card = LessonCard(lesson: lesson, entry: entry, position: plan.position, occasion: plan.occasion, isWide: isWide)
                         let beside = Array(plan.picks.prefix(TodayPlan.beside)), more = Array(plan.picks.dropFirst(TodayPlan.beside))
                         if isWide && !beside.isEmpty {
-                            HStack(alignment: .top, spacing: 28) {
-                                card.frame(maxHeight: .infinity)
-                                others(beside, showsAll: more.isEmpty).frame(width: (width - 28) * 0.42)
+                            SideBySide(leading: 0.58, spacing: 28) {
+                                card
+                                others(beside, showsAll: more.isEmpty)
                             }
-                            .fixedSize(horizontal: false, vertical: true)
                             if !more.isEmpty { cards(more) }
                         } else {
                             card
@@ -194,6 +191,34 @@ private struct ReviewTile<Art: View>: View {
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Two views that share the width they're given and are as high as the higher one. Widths worked out from the
+/// page's measured width would do the same, but on the Mac they widen the page a little, so it's measured and laid out
+/// again without end.
+private struct SideBySide: Layout {
+    /// The first view's share of the width.
+    let leading: CGFloat
+    let spacing: CGFloat
+
+    private func widths(in width: CGFloat) -> [CGFloat] {
+        let room = max(width - spacing, 0)
+        return [room * leading, room * (1 - leading)]
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 720, height: 0)).width
+        let heights = zip(subviews, widths(in: width)).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+        return CGSize(width: width, height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (view, width) in zip(subviews, widths(in: bounds.width)) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
+        }
     }
 }
 
