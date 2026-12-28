@@ -8,6 +8,8 @@ public struct LessonCandidate: Sendable, Hashable {
     public let level: Level
     /// Its feature window holds today.
     public let isInSeason: Bool
+    /// It has a feature window that doesn't hold today, such as an Easter text in December.
+    public let isOutOfSeason: Bool
     /// The share of its running words the learner knows.
     public let known: Double
     public let isRead: Bool
@@ -16,11 +18,12 @@ public struct LessonCandidate: Sendable, Hashable {
     /// When a finished text was last read to its end.
     public let lastRead: Date?
 
-    public init(id: String, level: Level, isInSeason: Bool = false, known: Double = 0, isRead: Bool = false,
+    public init(id: String, level: Level, isInSeason: Bool = false, isOutOfSeason: Bool = false, known: Double = 0, isRead: Bool = false,
                 begunAt: Date? = nil, lastRead: Date? = nil) {
         self.id = id
         self.level = level
         self.isInSeason = isInSeason
+        self.isOutOfSeason = isOutOfSeason
         self.known = known
         self.isRead = isRead
         self.begunAt = begunAt
@@ -48,7 +51,8 @@ public enum LessonPicker {
     /// 2. an unread text at the learner's level that is a good fit, one in season first;
     /// 3. the unread text at that level with the most known words;
     /// 4. the same two a level up, then further up, then down;
-    /// 5. the text whose last reading is the longest ago.
+    /// 5. the same again among the texts out of season, which wait until then;
+    /// 6. the text whose last reading is the longest ago.
     ///
     /// - Parameter candidates: the library in the order Texts shows it, which decides ties.
     public static func pick(_ candidates: [LessonCandidate], level: Level) -> NextLesson? {
@@ -57,11 +61,13 @@ public enum LessonPicker {
             return NextLesson(id: last.id, kind: .resume)
         }
         let unread = candidates.filter { !$0.isRead }
-        for level in levels(from: level) {
-            let texts = unread.filter { $0.level == level }
-            let good = texts.filter { KnownWords.goodFit.contains($0.known) }
-            if let pick = good.first(where: \.isInSeason) ?? good.first ?? first(texts, by: { $0.known > $1.known }) {
-                return NextLesson(id: pick.id, kind: .start)
+        for outOfSeason in [false, true] {
+            for level in levels(from: level) {
+                let texts = unread.filter { $0.level == level && $0.isOutOfSeason == outOfSeason }
+                let good = texts.filter { KnownWords.goodFit.contains($0.known) }
+                if let pick = good.first(where: \.isInSeason) ?? good.first ?? first(texts, by: { $0.known > $1.known }) {
+                    return NextLesson(id: pick.id, kind: .start)
+                }
             }
         }
         return first(candidates, by: { ($0.lastRead ?? .distantPast) < ($1.lastRead ?? .distantPast) })

@@ -10,7 +10,7 @@ struct TextsView: View {
 
     var body: some View {
         let read = progress.finishedTexts
-        let new = model.newCollections(opened: Set(progress.map(\.textID)))
+        let new = model.newTexts(opened: Set(progress.map(\.textID)))
         let level = model.shownLevel(among: model.library.entries)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
@@ -27,7 +27,7 @@ struct TextsView: View {
                 ForEach(model.library.shelves(read: read)) { shelf in
                     let texts = shelf.texts.at(level)
                     if !texts.isEmpty {
-                        ShelfRow(pack: shelf.pack, isNew: new.contains(shelf.id), texts: texts, read: read)
+                        ShelfRow(pack: shelf.pack, texts: texts, read: read, new: new)
                     }
                 }
                 let locked = model.library.needsUpdate.at(level)
@@ -67,6 +67,7 @@ struct CollectionView: View {
 
     var body: some View {
         let read = progress.finishedTexts
+        let new = model.newTexts(opened: Set(progress.map(\.textID)))
         if let shelf = model.library.shelves(read: read).first(where: { $0.id == packID }) {
             let level = showsAll ? nil : model.shownLevel(among: shelf.texts)
             ScrollView {
@@ -80,7 +81,7 @@ struct CollectionView: View {
                         model.showLevel($0)
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 220), spacing: 16, alignment: .top)], alignment: .leading, spacing: 22) {
-                        ForEach(shelf.texts.at(level)) { TextCover(entry: $0, isRead: read.contains($0.id), fillsWidth: true) }
+                        ForEach(shelf.texts.at(level)) { TextCover(entry: $0, isRead: read.contains($0.id), isNew: new.contains($0.id), fillsWidth: true) }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -97,9 +98,9 @@ struct CollectionView: View {
 
 private struct ShelfRow: View {
     let pack: PackManifest
-    let isNew: Bool
     let texts: [PackText]
     let read: Set<String>
+    let new: Set<String>
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -107,14 +108,13 @@ private struct ShelfRow: View {
                 ArtTile(.of(pack.id), size: 36)
                 SectionTitle(target: pack.title)
                 Spacer(minLength: 0)
-                if isNew { Tag(text: "New", colors: Theme.tag) }
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) {
-                    ForEach(texts) { TextCover(entry: $0, isRead: read.contains($0.id)) }
+                    ForEach(texts) { TextCover(entry: $0, isRead: read.contains($0.id), isNew: new.contains($0.id)) }
                 }
                 .padding(.horizontal, 20)
             }
@@ -122,10 +122,12 @@ private struct ShelfRow: View {
     }
 }
 
-/// A text as the people who speak in it, with its title and level below and a check once read.
+/// A text as the people who speak in it, with its title and level below a check once read, and New until opened.
 struct TextCover: View {
     let entry: PackText
     let isRead: Bool
+    /// Released since the learner started, and not opened yet.
+    let isNew: Bool
     /// In a grid, instead of a row's fixed width.
     var fillsWidth = false
     @ScaledMetric(relativeTo: .body) private var width: CGFloat = 168
@@ -144,6 +146,8 @@ struct TextCover: View {
                                 .control(.circle, isFilled: true)
                                 .padding(8)
                                 .accessibilityLabel("Read")
+                        } else if isNew {
+                            Tag(text: "New", colors: Theme.Pair(Theme.background, Theme.ink)).padding(8)
                         }
                     }
                 Text("\(Text(target: entry.text.title).font(.ui(.subheadline, .semibold))), \(entry.level)\(note)")

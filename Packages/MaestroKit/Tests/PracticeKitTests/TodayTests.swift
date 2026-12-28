@@ -7,9 +7,9 @@ import PackKit
 private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) }
 
 @Suite struct LessonPickerTests {
-    func text(_ id: String, _ level: Level = .a2, season: Bool = false, known: Double = 0.5, read: Bool = false,
+    func text(_ id: String, _ level: Level = .a2, season: Bool = false, outOfSeason: Bool = false, known: Double = 0.5, read: Bool = false,
               begun: Double? = nil, lastRead: Double? = nil) -> LessonCandidate {
-        LessonCandidate(id: id, level: level, isInSeason: season, known: known, isRead: read,
+        LessonCandidate(id: id, level: level, isInSeason: season, isOutOfSeason: outOfSeason, known: known, isRead: read,
                         begunAt: begun.map(day), lastRead: lastRead.map(day))
     }
 
@@ -39,6 +39,12 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
         #expect(LessonPicker.levels(from: .b2) == [.b2, .b1, .a2, .a1])
         #expect(pick([text("a1", .a1, known: 0.95), text("b2", .b2, known: 0.95), text("b1", .b1, known: 0.1)])?.id == "b1")
         #expect(pick([text("a1", .a1), text("read", read: true)])?.id == "a1")
+    }
+
+    @Test func aTextOutOfSeasonWaitsForTheOthers() {
+        let easter = text("easter", outOfSeason: true, known: 0.95)
+        #expect(pick([easter, text("harder", .b2, known: 0.1)])?.id == "harder")
+        #expect(pick([easter, text("read", read: true)]) == NextLesson(id: "easter", kind: .start), "unread comes before read again")
     }
 
     @Test func onceAllAreReadTheLongestAgoComesBack() {

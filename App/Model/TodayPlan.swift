@@ -12,6 +12,8 @@ import PracticeKit
     /// What Remember's review holds.
     let remember: ReviewCount
     let newTexts: TodayCard?
+    /// Other texts to choose from, each with its reason.
+    let picks: [TodayPick]
     let hasRead: Bool
 
     var isNothingDue: Bool { remember.total == 0 }
@@ -26,6 +28,7 @@ import PracticeKit
             let own = progress[text.id]
             let hasBegun = own.map { $0.finishedAt == nil && $0.position > TextProgress.begun } ?? false
             return LessonCandidate(id: text.id, level: Level(rawValue: text.level) ?? .b2, isInSeason: inSeason.contains(text.id),
+                                   isOutOfSeason: text.text.window != nil && !inSeason.contains(text.id),
                                    known: known.fractions[text.id] ?? 0, isRead: own?.finishedAt != nil,
                                    begunAt: hasBegun ? own?.updatedAt : nil, lastRead: lastReads[text.id] ?? own?.finishedAt)
         }
@@ -33,6 +36,7 @@ import PracticeKit
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
         newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
+        picks = model.todayPicks(opened: Set(progress.keys), lesson: lesson?.id, on: now)
         remember = store.reviewCount(now: now) { model.text($0) }
     }
 }
