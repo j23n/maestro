@@ -249,7 +249,7 @@ def parse_source(path: str, language: str | None = None) -> SourceText:
             current = None
             continue
         if stripped.startswith("??"):
-            raise PackError(f"{where}: a text has no comprehension questions (HANDOFF.md 3.9); remove the '??' line and its options")
+            raise PackError(f"{where}: a text has no comprehension questions (HANDOFF.md 3.7); remove the '??' line and its options")
         if stripped.startswith("@"):
             if last_sentence is None:
                 raise PackError(f"{where}: annotation before any sentence")
