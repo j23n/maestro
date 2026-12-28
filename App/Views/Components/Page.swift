@@ -1,4 +1,5 @@
 import SwiftUI
+import PracticeKit
 import PackKit
 
 /// A tab's title, drawn by the page itself.
@@ -45,6 +46,20 @@ extension AppModel {
     func opening(of entry: PackText) -> String {
         entry.text.opening ?? text(entry.id)?.sentences.first?.text ?? entry.text.title
     }
+
+    /// About how long it takes to read a text and practise it.
+    func minutes(for entry: PackText) -> Int {
+        if let known = minutesCache[entry.id] { return known }
+        let reading = StepTime.reading(words: entry.text.words)
+        guard let text = text(entry.id) else { return reading }
+        let sections = PracticeBuilder.sections(for: text, introduces: introduces(entry.id))
+        let minutes = sections.isEmpty ? reading : reading + StepTime.practising(sections, questions: text.questions.count)
+        minutesCache[entry.id] = minutes
+        return minutes
+    }
+
+    /// "A2, about 6 minutes".
+    func detail(of entry: PackText) -> String { "\(entry.level), \(StepTime.phrase(minutes(for: entry)))" }
 }
 
 /// A scrolling page with a bar of buttons under it. On the Mac, a scroll bar that always shows takes room from the

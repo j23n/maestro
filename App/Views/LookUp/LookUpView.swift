@@ -52,13 +52,11 @@ struct LookUpView: View {
             #endif
     }
 
-    /// The page has its own search field everywhere: since iOS 27 the system's stays hidden on a search tab,
-    /// unless it brings up the keyboard over the page.
     @ViewBuilder private var page: some View {
         let page = VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 PageTitle("Look up")
-                searchField
+                SearchField(prompt: Self.prompt, query: $query, identifier: "lookUp.search")
             }
             .padding(.horizontal, Self.margin)
             .padding(.vertical, 12)
@@ -66,31 +64,6 @@ struct LookUpView: View {
         }
         .background(Theme.background)
         if inColumn { page } else { page.ownTitle(Text("Look up")) }
-    }
-
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary).accessibilityHidden(true)
-            TextField(Self.prompt, text: $query, prompt: .hint(Self.prompt))
-                .textFieldStyle(.plain)
-                .submitLabel(.search)
-                .accessibilityIdentifier("lookUp.search")
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
-            }
-        }
-        .padding(.leading, 14)
-        .padding(.trailing, query.isEmpty ? 14 : 0)
-        .frame(minHeight: 44)
-        .control()
     }
 
     private var list: some View {

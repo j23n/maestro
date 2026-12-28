@@ -25,6 +25,8 @@ struct RootView: View {
     @Query private var drills: [DrillLog]
     @Query private var dismissals: [RevisitDismissal]
     @State private var dueCount = 0
+    /// Watched so that a collection loses its New once its texts are opened.
+    @Query private var progress: [TextProgress]
 
     /// Changes when something may have come due or been reviewed.
     private var dueInputs: [AnyHashable] {
@@ -47,6 +49,21 @@ struct RootView: View {
     #else
     private var dueBadge: Int { dueCount }
     #endif
+
+    /// Beside a collection with a new text.
+    private func newBadge(_ packID: String) -> Text? {
+        guard newCollections.contains(packID) else { return nil }
+        #if os(macOS)
+        return Text("New").foregroundStyle(model.selectedTab == .collection(packID) ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.ink))
+        #else
+        return Text("New")
+        #endif
+    }
+
+    private var newCollections: Set<String> {
+        let new = model.newTexts(opened: Set(progress.map(\.textID)))
+        return Set(model.library.entries.filter { new.contains($0.id) }.map(\.pack.id))
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -79,6 +96,7 @@ struct RootView: View {
                                 Image("Sidebar/\(CollectionArt.of(shelf.id).image)")
                             }
                         }
+                        .badge(newBadge(shelf.id))
                     }
                 } header: {
                     // A heading is never on the highlight, and the system's gray for one is too pale on the Mac.
@@ -97,8 +115,8 @@ struct RootView: View {
         } action: { isLandscape = $0 }
         #endif
         #if os(macOS)
-        // Keeps the sidebar wide enough for the collections' names, which its own minimum cuts off.
-        .tabViewSidebarBottomBar { Color.clear.frame(minWidth: 200, maxHeight: 0) }
+        // Keeps the sidebar wide enough for the collections' names with New beside them, which its own minimum cuts off.
+        .tabViewSidebarBottomBar { Color.clear.frame(minWidth: 240, maxHeight: 0) }
         // The bar's own background is white, and only as wide as what scrolls under it.
         .toolbarBackground(Theme.background, for: .windowToolbar)
         #endif
@@ -257,6 +275,7 @@ struct RouteView: View {
         case .practice(let id): PractiseView(textID: id)
         case .talk(let id): TalkView(textID: id)
         case .collection(let id, let allLevels): CollectionView(packID: id, allLevels: allLevels)
+        case .feature(let id): FeatureView(id: id)
         case .entry(let id): EntryView(lemmaID: id)
         case .verb(let id, let tag): VerbView(lemmaID: id, highlightTag: tag)
         case .verbIndex: VerbIndexView()

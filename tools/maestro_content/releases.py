@@ -17,8 +17,8 @@ content/<lang>/texts/<collection>/pack.yaml names the pack and lists its release
         line: Venice and the battle of the oranges
         texts: [inverno-06, inverno-07]
 
-`kind: news`, under the title, marks a pack of stories from the news. Features name what Today's card
-advertises (HANDOFF.md 3.10): a moment of the year or one news story, with an English line. Their dates are
+`kind: news`, under the title, marks a pack of stories from the news. Features name what Texts shows
+under On now (HANDOFF.md 3.5): a moment of the year or one news story, with an English line. Their dates are
 the texts' own `window:`s. A text belongs to one feature at most; those in none go by the pack's title.
 
 A text ships when a release adds it and no later one drops it. `make release PACK=inverno` writes the next

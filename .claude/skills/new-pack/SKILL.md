@@ -93,7 +93,7 @@ Fix every finding marked `must`, after you've checked that it is right: a hint o
 
 ## 8. Hand it over for review
 
-1. In `pack.yaml`, add `features:` when the pack belongs on Today's card (HANDOFF.md 6.3). Add no release.
+1. In `pack.yaml`, add `features:` when the pack belongs under On now in Texts (HANDOFF.md 6.3). Add no release.
 2. Run `make test-tools` and `make proof` a last time. Commit the texts, the facts and `pack.yaml`, and open a pull request.
 3. Publish `.build/proof/<lang>-<pack>.html` as a private Artifact, or give the owner the file when you can't. Update the same Artifact after each round of changes, so the link stays the same.
 4. Send one short message: the proof page first, the pull request, how many texts at which levels, and up to three things that need the owner's judgment (a fact that sources dispute, a text over its limit, a joke you aren't sure about). Say that no native speaker has read it.

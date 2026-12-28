@@ -34,11 +34,11 @@ struct CollectionArt: Hashable {
     }
 
     /// Two moments that are part of another collection have a picture of their own.
-    static func of(_ card: TodayCard) -> CollectionArt {
-        switch card.title {
+    static func of(_ feature: TextFeature) -> CollectionArt {
+        switch feature.title {
         case "Carnevale": CollectionArt("carnevale", 0xDFD5FA)
         case "Buoni propositi": CollectionArt("buoni-propositi", 0xC5E4FB)
-        default: of(card.pack.id)
+        default: of(feature.pack.id)
         }
     }
 }

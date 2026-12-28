@@ -3,7 +3,7 @@ import SwiftUI
 import PackKit
 import PracticeKit
 
-/// Where the app opens (HANDOFF.md 3.10): the next lesson, then what is worth reviewing, then one card of new texts.
+/// Where the app opens (HANDOFF.md 3.10): the next lesson, other texts to choose from, then what is worth reviewing.
 struct TodayView: View {
     /// Where no sidebar lists Settings.
     let showsSettings: Bool
@@ -20,8 +20,15 @@ struct TodayView: View {
     @Query private var dismissals: [RevisitDismissal]
     @State private var plan: TodayPlan?
     @State private var reviewing = false
+    @State private var pageWidth: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Two tiles beside each other on the iPhone, one below the other in the largest text sizes.
     @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
+
+    /// Whether the other texts fit beside the lesson.
+    private var isWide: Bool { pageWidth >= 760 && !typeSize.isAccessibilitySize }
+    /// The room between the margins on a wide page.
+    private var width: CGFloat { min(pageWidth, 1040) - 40 }
 
     /// Changes when one of the records does.
     private var records: [Double] {
@@ -36,21 +43,33 @@ struct TodayView: View {
                 header
                 if let plan {
                     if let lesson = plan.lesson, let entry = model.library.entry(for: lesson.id) {
-                        LessonCard(lesson: lesson, entry: entry, position: plan.position)
+                        let card = LessonCard(lesson: lesson, entry: entry, position: plan.position, occasion: plan.occasion, isWide: isWide)
+                        let beside = Array(plan.picks.prefix(TodayPlan.beside)), more = Array(plan.picks.dropFirst(TodayPlan.beside))
+                        if isWide && !beside.isEmpty {
+                            HStack(alignment: .top, spacing: 28) {
+                                card.frame(maxHeight: .infinity)
+                                others(beside, showsAll: more.isEmpty).frame(width: (width - 28) * 0.42)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            if !more.isEmpty { cards(more) }
+                        } else {
+                            card
+                            if !beside.isEmpty { others(beside, showsAll: true) }
+                        }
                     } else {
                         EmptyState(title: "No texts yet",
                                    message: "This build has no text packs.",
                                    systemImage: "books.vertical")
                     }
                     review(plan)
-                    if let card = plan.newTexts { NewTextsCard(card: card) }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
-            .frame(maxWidth: 640, alignment: .leading)
+            .frame(maxWidth: isWide ? 1040 : 640, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .accessibilityIdentifier("today")
         .background(Theme.background)
         .ownTitle(Text("Today"))
@@ -90,6 +109,43 @@ struct TodayView: View {
                 .accessibilityIdentifier("today.settings")
             }
         }
+    }
+
+    // MARK: Other texts
+
+    /// - Parameter showsAll: whether the link to Texts is here and not over the cards below.
+    private func others(_ picks: [TodayPick], showsAll: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                SectionTitle("Or read this")
+                Spacer(minLength: 12)
+                if showsAll { allTexts }
+            }
+            ForEach(picks) { TextRow(entry: $0.entry, reason: $0.line, showsStatus: false) }
+        }
+    }
+
+    /// More of them, on a wide page.
+    private func cards(_ picks: [TodayPick]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SectionTitle(picks.allSatisfy(\.isNew) ? "New in Texts" : "More to read")
+                Spacer(minLength: 12)
+                allTexts
+            }
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(picks) { TextCard(entry: $0.entry, label: $0.label(level: prefs.learnerLevel)) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var allTexts: some View {
+        Button { model.selectedTab = .texts } label: {
+            LinkLabel("All texts")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.allTexts")
     }
 
     // MARK: Review
@@ -141,11 +197,14 @@ private struct ReviewTile<Art: View>: View {
     }
 }
 
-/// The next lesson: who speaks in the text and its first sentence. All of the card opens the text's page.
+/// The next lesson on its collection's color: who speaks in the text, why it's worth reading now and its first
+/// sentence. All of the card opens the text's page.
 private struct LessonCard: View {
     let lesson: NextLesson
     let entry: PackText
     let position: Double
+    let occasion: TodayPick?
+    let isWide: Bool
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -168,29 +227,39 @@ private struct LessonCard: View {
         return "\(entry.level), \(done)"
     }
 
-    /// Reading the text and practising it.
     private var minutes: Int {
-        let reading = StepTime.reading(words: entry.text.words)
-        guard lesson.kind == .start, let text = model.text(entry.id) else { return reading }
-        let sections = PracticeBuilder.sections(for: text, introduces: model.introduces(entry.id))
-        return sections.isEmpty ? reading : reading + StepTime.practising(sections, questions: text.questions.count)
+        lesson.kind == .start ? model.minutes(for: entry) : StepTime.reading(words: entry.text.words)
     }
 
     var body: some View {
         NavigationLink(value: Route.page(entry.id)) {
             VStack(alignment: .leading, spacing: 0) {
-                TextArt(entry: entry, size: 76)
+                let top = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                top {
+                    TextArt(entry: entry, size: isWide ? 100 : 76)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if let occasion {
+                        occasion.line
+                            .font(.ui(.footnote, .semibold))
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 4)
+                            .background(Theme.onArt.background, in: RoundedRectangle(cornerRadius: 13))
+                    }
+                }
+                if isWide { Spacer(minLength: 0) }
                 Text(target: model.opening(of: entry))
                     .font(.reading(.title))
                     .multilineTextAlignment(.leading)
                     .padding(.top, 18)
                     .padding(.bottom, 24)
+                if isWide { Spacer(minLength: 0) }
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                     : AnyLayout(HStackLayout(spacing: 12))
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(target: entry.text.title).font(.ui(.body, .semibold))
-                        Text(detail).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                        Text(detail).font(.ui(.subheadline))
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,13 +268,14 @@ private struct LessonCard: View {
                         .fixedSize()
                         .padding(.horizontal, 24)
                         .frame(minHeight: 50)
-                        .control(isFilled: true)
+                        .background(Theme.button, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Theme.inkOnPeach, lineWidth: 1.5) }
                 }
             }
-            .foregroundStyle(Theme.ink)
+            .foregroundStyle(Theme.inkOnPeach)
             .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 28))
+            .frame(maxWidth: .infinity, maxHeight: isWide ? .infinity : nil, alignment: .leading)
+            .background(CollectionArt.of(entry.pack.id).background, in: RoundedRectangle(cornerRadius: 28))
             .contentShape(RoundedRectangle(cornerRadius: 28))
         }
         .buttonStyle(.plain)
