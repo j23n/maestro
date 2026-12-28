@@ -48,49 +48,6 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
     }
 }
 
-@Suite struct ComprehensionReviewTests {
-    let calendar: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = .gmt
-        return c
-    }()
-
-    func text(_ id: String = "t", finished: Double = 0.8, answered: [String: Double] = [:]) -> ReadText {
-        ReadText(id: id, finishedAt: day(finished), questions: ["q1", "q2"], answered: answered.mapValues(day))
-    }
-
-    func due(_ texts: [ReadText], on now: Double) -> ComprehensionReview.Due? {
-        ComprehensionReview.due(texts, now: day(now), calendar: calendar)
-    }
-
-    @Test func questionsComeBackFiveDaysAfterTheReading() {
-        #expect(due([text()], on: 4.9) == nil)
-        #expect(due([text()], on: 5)?.questions == ["q1", "q2"])
-        #expect(due([text(answered: ["q1": 1, "q2": 1])], on: 6)?.since == day(5), "the first answers don't settle it")
-    }
-
-    @Test func aReturnIsSettledOnceEveryQuestionIsAnswered() {
-        #expect(due([text(answered: ["q1": 5.5])], on: 6)?.questions == ["q2"])
-        #expect(due([text(answered: ["q1": 5.5, "q2": 6])], on: 30) == nil)
-        #expect(due([text(answered: ["q1": 5.5, "q2": 6])], on: 35)?.questions == ["q1", "q2"])
-        #expect(due([text(answered: ["q1": 36, "q2": 36])], on: 900) == nil)
-    }
-
-    @Test func aMissedReturnIsAskedOnce() {
-        let missed = text(answered: ["q1": 7])
-        #expect(due([missed], on: 40)?.since == day(35))
-        #expect(due([missed], on: 40)?.questions == ["q1", "q2"])
-    }
-
-    @Test func theTextDueTheLongestComesFirst() {
-        #expect(due([text("late", finished: 3), text("early", finished: 1)], on: 20)?.textID == "early")
-        // One waits for its second return since day 36, the other for its first since day 15.
-        let second = text("second", finished: 1, answered: ["q1": 7, "q2": 7])
-        #expect(due([second, text("first", finished: 10)], on: 40)?.textID == "first")
-        #expect(due([ReadText(id: "none", finishedAt: day(0), questions: [], answered: [:])], on: 50) == nil)
-    }
-}
-
 @Suite struct NextReviewTests {
     let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian)

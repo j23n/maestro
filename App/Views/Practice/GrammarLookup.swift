@@ -54,20 +54,55 @@ struct GrammarButton: View {
     }
 }
 
-/// The grammar pages in a sheet. It has a bar of its own, since a Mac sheet has none for Back.
+/// The grammar pages in a sheet.
 private struct GrammarSheet: View {
+    let topic: String?
+
+    var body: some View {
+        LookUpSheet(title: "Grammar", backTitle: "All grammar", name: "grammarSheet", path: topic.map { [.grammar($0)] } ?? []) {
+            RouteView(route: .grammarIndex)
+        }
+    }
+}
+
+/// The text over one of its questions or a conversation about it (HANDOFF.md 3.7), so that nothing in it has to be
+/// remembered. Its words open help.
+struct TextSheet: View {
+    let textID: String
+
+    var body: some View {
+        LookUpSheet(title: "The text", backTitle: "The text", name: "textSheet") {
+            ReaderView(textID: textID, isLookup: true)
+        }
+        .appType()
+    }
+}
+
+/// Pages to look something up in, over what the learner is doing. It has a bar of its own, since a Mac sheet has
+/// none for Back.
+private struct LookUpSheet<Root: View>: View {
+    let title: String
+    /// What Back says when it leads to the first page.
+    let backTitle: String
+    /// Names its buttons for UI tests.
+    let name: String
+    let root: Root
     @Environment(\.dismiss) private var dismiss
     @State private var path: [Route]
 
-    init(topic: String?) {
-        _path = State(initialValue: topic.map { [.grammar($0)] } ?? [])
+    init(title: String, backTitle: String, name: String, path: [Route] = [], @ViewBuilder root: () -> Root) {
+        self.title = title
+        self.backTitle = backTitle
+        self.name = name
+        self.root = root()
+        _path = State(initialValue: path)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             bar
             NavigationStack(path: $path) {
-                page(.grammarIndex).navigationDestination(for: Route.self) { page($0) }
+                page(root).navigationDestination(for: Route.self) { page(RouteView(route: $0)) }
             }
         }
         .background(Theme.background)
@@ -82,21 +117,21 @@ private struct GrammarSheet: View {
     private var bar: some View {
         HStack {
             if path.isEmpty {
-                Text("Grammar").font(.display(.title3)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.display(.title3)).accessibilityAddTraits(.isHeader)
             } else {
                 Button { path.removeLast() } label: {
-                    Label(path.count == 1 ? "All grammar" : "Back", systemImage: "chevron.left")
+                    Label(path.count == 1 ? backTitle : "Back", systemImage: "chevron.left")
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityIdentifier("grammarSheet.back")
+                .accessibilityIdentifier("\(name).back")
             }
             Spacer()
             Button { dismiss() } label: {
                 Text("Done").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
             .keyboardShortcut(.cancelAction)
-            .accessibilityIdentifier("grammarSheet.done")
+            .accessibilityIdentifier("\(name).done")
         }
         .buttonStyle(.plain)
         .font(.ui(.body, .semibold))
@@ -105,8 +140,8 @@ private struct GrammarSheet: View {
     }
 
     /// Each page gets Practise's text sizes itself: on the Mac a pushed page doesn't get what is set on its stack.
-    private func page(_ route: Route) -> some View {
-        RouteView(route: route)
+    private func page(_ content: some View) -> some View {
+        content
             .practiceFonts()
             .environment(\.linksToTexts, false)
             .navigationBarBackButtonHidden()

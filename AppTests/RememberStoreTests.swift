@@ -154,28 +154,20 @@ import SRSKit
         #expect(store.steps(of: text, introduces: []).skipped == [.words])
     }
 
-    @Test func questionsAndMissedDrillsComeBack() throws {
+    @Test func missedDrillsComeBack() throws {
         prefs.language = .it
         let json = """
         {"id": "t", "title": "T", "level": "A2", "collection": "c",
          "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
            {"id": "s1", "r": [0, 10], "text": "Era tardi.", "translation": "It was late.", "tokens": []}]}],
-         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}],
+         "questions": [],
          "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "verb-gap", "topic": "imperfetto", "sentence": "s1",
                      "prompt": "", "strand": "grammar"}]}
         """
         let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
         let day: TimeInterval = 24 * 60 * 60
-        func questions() -> [String]? { store.comprehensionDue { _ in text }?.questions }
         func due() -> Int { store.reviewCount { _ in text }.practice }
         func reviewed() -> [Bool] { store.reviewedPractice { _ in text }.map(\.gotIt) }
-
-        store.finishReading(textID: "t")
-        #expect(questions() == nil)
-        store.progress(for: "t")?.finishedAt = .now.addingTimeInterval(-6 * day)
-        #expect(questions() == ["q1"])
-        store.recordAnswer(textID: "t", questionID: "q1", choice: 0)
-        #expect(questions() == nil)
 
         let drill = try #require(text.practice.first)
         store.recordDrill(textID: "t", drill: drill, outcome: .shown, at: .now.addingTimeInterval(-2 * day))

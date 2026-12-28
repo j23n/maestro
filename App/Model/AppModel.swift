@@ -254,8 +254,6 @@ enum Route: Hashable {
     case references(String)
     /// The learner's cards of one kind.
     case cards(ItemKind)
-    /// The questions due on a text read earlier.
-    case reviewQuestions(String)
     case settings
     case whatsNew
 }

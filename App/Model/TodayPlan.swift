@@ -3,7 +3,6 @@ import SwiftData
 import LanguageCore
 import PackKit
 import PracticeKit
-import SyncLogic
 
 /// What Today shows (HANDOFF.md 3.10), worked out from the learner's records.
 @MainActor struct TodayPlan {
@@ -12,11 +11,10 @@ import SyncLogic
     let position: Double
     /// What Remember's review holds.
     let remember: ReviewCount
-    let comprehension: ComprehensionReview.Due?
     let newTexts: TodayCard?
     let hasRead: Bool
 
-    var isNothingDue: Bool { remember.total == 0 && comprehension == nil }
+    var isNothingDue: Bool { remember.total == 0 }
 
     init(model: AppModel, store: RememberStore, now: Date = .now) {
         let progress = store.progressByText()
@@ -36,7 +34,6 @@ import SyncLogic
         hasRead = !read.isEmpty
         newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
         remember = store.reviewCount(now: now) { model.text($0) }
-        comprehension = store.comprehensionDue(now: now) { model.text($0) }
     }
 }
 
@@ -58,8 +55,7 @@ extension RememberStore {
     }
 
     /// The active language's texts the learner opened last, for Look up: the latest of moving in the text and
-    /// finishing one of its steps. Answering its questions from Today isn't opening it. `isAvailable` leaves out
-    /// those that are gone.
+    /// finishing one of its steps. `isAvailable` leaves out those that are gone.
     func recentTexts(limit: Int, isAvailable: (String) -> Bool) -> [RecentText] {
         let code = prefs.language.rawValue, read = TextStep.read.rawValue
         let logs = ((try? context.fetch(FetchDescriptor<StepLog>(predicate: #Predicate { $0.language == code }))) ?? [])
@@ -73,15 +69,5 @@ extension RememberStore {
                            readAt: text.finishedAt.map { max($0, lastReads[text.textID] ?? $0) })
             }
         return RecentTexts.list(opened, limit: limit)
-    }
-
-    /// The text whose questions are due the longest, with the ones to ask.
-    func comprehensionDue(now: Date = .now, text: (String) -> ReadingText?) -> ComprehensionReview.Due? {
-        let read = progressByText().values.compactMap { progress -> ReadText? in
-            guard let finishedAt = progress.finishedAt, let questions = text(progress.textID)?.questions else { return nil }
-            return ReadText(id: progress.textID, finishedAt: finishedAt, questions: questions.map(\.id),
-                            answered: MergeRules.decodeAnswers(progress.answersJSON).mapValues(\.at))
-        }
-        return ComprehensionReview.due(read.sorted { ($0.finishedAt, $0.id) < ($1.finishedAt, $1.id) }, now: now)
     }
 }

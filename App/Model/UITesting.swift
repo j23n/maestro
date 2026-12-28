@@ -12,7 +12,7 @@ import PracticeKit
 /// - `-uiQuery canti`: a search to type into Look up's field.
 /// - `-uiToken auto` or `-uiToken 3/5`: in the reader, the token (sentence/token) to open help for.
 /// - `-uiSeed`: keep a few items from a starter text, so Remember has cards, and need help with a few
-///   drills of texts read a week ago, so Remember has something from practice and Today questions.
+///   drills of texts read a week ago, so Remember has something from practice.
 /// - `-uiSeedPractice`: only the drills of `-uiSeed`, so the review starts with them.
 /// - `-uiReview`: open the Remember review.
 /// - `-uiDark`: the Mac app in dark, whatever the system's appearance. The Simulator has its own switch.
@@ -46,7 +46,7 @@ enum UITestLaunch {
 
     /// "page:<id>", "text:<id>", "listen:<id>", "practice:<id>", "talk:<id>", "entry:<lemmaID>", "verb:<lemmaID>[@<formTag>]",
     /// "verbIndex", "grammar:<id>", "grammarIndex", "phrase:<id>", "phraseIndex", "cards:<kind>",
-    /// "references:<id>", "reviewQuestions:<id>", "settings" or "whatsNew".
+    /// "references:<id>", "settings" or "whatsNew".
     static func route(_ string: String) -> Route? {
         let parts = string.split(separator: ":", maxSplits: 1).map(String.init)
         let arg = parts.count == 2 ? parts[1] : ""
@@ -66,7 +66,6 @@ enum UITestLaunch {
         case "phrase": return .phrase(arg)
         case "phraseIndex": return .phraseIndex
         case "cards": return ItemKind(rawValue: arg).map(Route.cards)
-        case "reviewQuestions": return .reviewQuestions(arg)
         case "references": return .references(arg)
         case "settings": return .settings
         case "whatsNew": return .whatsNew

@@ -3,8 +3,9 @@ import SwiftUI
 import LanguageCore
 import PackKit
 
-/// One comprehension question (HANDOFF.md 3.7), in the text's language with an English toggle. After an
-/// answer it shows the sentence that proves it; a wrong one can be corrected.
+/// One comprehension question (HANDOFF.md 3.7), in the text's language with an English toggle. The text can be
+/// opened at any time, so nothing has to be remembered. After an answer it shows the sentence that proves it; a
+/// wrong one can be corrected.
 struct QuestionScreen: View {
     let text: ReadingText
     let question: Question
@@ -17,6 +18,7 @@ struct QuestionScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.practiceFonts) private var fonts
     @State private var english = false
+    @State private var showsText = false
     /// The choices picked, in order.
     @State private var picks: [Int] = []
 
@@ -41,10 +43,12 @@ struct QuestionScreen: View {
                             choiceButton(index, choice)
                         }
                     }
-                    Button(english ? "Show in \(TargetLanguage.current.name)" : "Show in English") { english.toggle() }
-                        .buttonStyle(.plain)
-                        .font(fonts.label(.semibold))
-                        .frame(minHeight: 44)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 24) { helpButtons }
+                        VStack(alignment: .leading, spacing: 0) { helpButtons }
+                    }
+                    .buttonStyle(.plain)
+                    .font(fonts.label(.semibold))
                     if !picks.isEmpty { answer.id(Self.answerID) }
                 }
                 .padding(20)
@@ -56,6 +60,7 @@ struct QuestionScreen: View {
                 withAnimation { scroll.scrollTo(Self.answerID) }
             }
         }
+        .sheet(isPresented: $showsText) { TextSheet(textID: text.id) }
         .safeAreaInset(edge: .bottom) {
             if isRight {
                 Button("Continue", action: onContinue)
@@ -68,6 +73,18 @@ struct QuestionScreen: View {
                     .frame(maxWidth: .infinity)
                     .background(Theme.background)
             }
+        }
+    }
+
+    @ViewBuilder private var helpButtons: some View {
+        Button { showsText = true } label: {
+            Label("Look at the text", systemImage: "doc.text").frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("question.text")
+        Button { english.toggle() } label: {
+            Text(english ? "Show in \(TargetLanguage.current.name)" : "Show in English")
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
     }
 
@@ -108,10 +125,6 @@ struct QuestionScreen: View {
                     if english { Text(sentence.translation).font(fonts.label()).foregroundStyle(Theme.secondary) }
                 }
             }
-            NavigationLink(value: Route.text(text.id)) {
-                Text("Show in text").font(fonts.label(.semibold)).frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("question.answer")

@@ -24,6 +24,16 @@ final class PracticeTests: XCTestCase {
         practise.tap()
         XCTAssertTrue(app.buttons["question.choice.0"].waitForExistence(timeout: 10), "Practise doesn't start with the questions")
 
+        // The text can be read again before answering.
+        app.buttons["question.text"].tap()
+        let done = app.buttons["textSheet.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "The text didn't open over the question")
+        XCTAssertTrue(app.scrollViews["reader"].waitForExistence(timeout: 5), "The sheet doesn't show the text")
+        XCTAssertFalse(app.buttons["reader.practice"].exists, "The sheet leads to another Practise")
+        keepScreenshot("The text over a question")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "The text didn't close")
+
         // Closed after the questions, Practise goes on from there.
         answerQuestions(app)
         XCTAssertTrue(app.buttons["practice.start"].waitForExistence(timeout: 5), "No part came after the questions")

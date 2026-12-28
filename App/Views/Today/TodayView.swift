@@ -56,7 +56,6 @@ struct TodayView: View {
         .ownTitle(Text("Today"))
         .onAppear { update() }
         .onChange(of: records) { update() }
-        .onChange(of: progress.map(\.answersJSON)) { update() }
         .onChange(of: model.language) { update() }
         .onChange(of: prefs.level) { update() }
         // Cards and texts also come due while the app is away.
@@ -108,15 +107,6 @@ struct TodayView: View {
                             }
                         }
                         .accessibilityIdentifier("today.remember")
-                    }
-                    if let due = plan.comprehension, let entry = model.library.entry(for: due.textID) {
-                        NavigationLink(value: Route.reviewQuestions(due.textID)) {
-                            ReviewTile(name: "Comprehension",
-                                       line: Text("\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions") on \(Text(target: entry.text.title))")) {
-                                TextArt(entry: entry, size: reviewArtSize, limit: 1)
-                            }
-                        }
-                        .accessibilityIdentifier("today.comprehension")
                     }
                 }
                 .buttonStyle(.plain)
