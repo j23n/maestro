@@ -153,7 +153,7 @@ struct TextsView: View {
                     SectionTitle(fresh.isEmpty ? "Not read yet" : "New for you")
                     Spacer(minLength: 12)
                     if found.count > Self.shownTexts {
-                        Button { filter.kinds = [kind] } label: { LinkLabel("All \(found.count)") }
+                        Button { filter.kinds = [kind] } label: { LinkLabel(fresh.isEmpty ? "All" : "All \(found.count)") }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("texts.all")
                     }
@@ -253,7 +253,7 @@ private struct FeatureCard: View {
 
     var body: some View {
         let art = CollectionArt.of(feature)
-        NavigationLink(value: Route.feature(feature.pack.id, title: feature.title)) {
+        NavigationLink(value: Route.feature(feature.id)) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(target: feature.title).font(.display(.title3))
@@ -281,15 +281,14 @@ private struct FeatureCard: View {
 
 /// The texts of something that is on, at every level.
 struct FeatureView: View {
-    let packID: String
-    let title: String
+    let id: String
     @Environment(AppModel.self) private var model
     @Query private var progress: [TextProgress]
 
     var body: some View {
         let read = progress.finishedTexts
         let new = model.newTexts(opened: Set(progress.map(\.textID)))
-        if let feature = model.library.onNow(read: read).first(where: { $0.pack.id == packID && $0.title == title }) {
+        if let feature = model.library.onNow(read: read).first(where: { $0.id == id }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 14) {

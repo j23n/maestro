@@ -48,13 +48,13 @@ struct TodayView: View {
                         if isWide && !beside.isEmpty {
                             HStack(alignment: .top, spacing: 28) {
                                 card.frame(maxHeight: .infinity)
-                                others(beside).frame(width: (width - 28) * 0.42)
+                                others(beside, showsAll: more.isEmpty).frame(width: (width - 28) * 0.42)
                             }
                             .fixedSize(horizontal: false, vertical: true)
                             if !more.isEmpty { cards(more) }
                         } else {
                             card
-                            if !beside.isEmpty { others(beside) }
+                            if !beside.isEmpty { others(beside, showsAll: true) }
                         }
                     } else {
                         EmptyState(title: "No texts yet",
@@ -113,12 +113,13 @@ struct TodayView: View {
 
     // MARK: Other texts
 
-    private func others(_ picks: [TodayPick]) -> some View {
+    /// - Parameter showsAll: whether the link to Texts is here and not over the cards below.
+    private func others(_ picks: [TodayPick], showsAll: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 SectionTitle("Or read this")
                 Spacer(minLength: 12)
-                if !isWide { allTexts }
+                if showsAll { allTexts }
             }
             ForEach(picks) { TextRow(entry: $0.entry, reason: $0.line, showsStatus: false) }
         }

@@ -12,7 +12,10 @@ public struct TextFeature: Sendable, Identifiable {
     /// The start of the last day on which one of them is still on.
     public let ends: Date
 
-    public var id: String { "\(pack.id)/\(title)" }
+    /// Its place in the pack's `features`; nil for texts in none.
+    public let index: Int?
+
+    public var id: String { "\(pack.id)/\(index.map(String.init) ?? "")" }
 }
 
 extension PackLibrary {
@@ -25,7 +28,7 @@ extension PackLibrary {
                     text.text.featureWindow?.end(from: date, calendar: calendar).map { (text: text, ends: $0) }
                 }
                 guard let ends = open.map(\.ends).max() else { return nil }
-                return TextFeature(pack: pack, title: group.title, line: group.line, texts: open.map(\.text), ends: ends)
+                return TextFeature(pack: pack, title: group.title, line: group.line, texts: open.map(\.text), ends: ends, index: group.index)
             }
         }
         func rank(_ feature: TextFeature) -> (Date, Int, Int) {
@@ -38,14 +41,15 @@ extension PackLibrary {
     }
 
     /// A pack's texts by feature, then those in none under the pack's own title.
-    private static func groups(of texts: [PackText], in pack: PackManifest) -> [(title: String, line: String?, texts: [PackText])] {
-        var groups: [(title: String, line: String?, texts: [PackText])] = []
+    private static func groups(of texts: [PackText], in pack: PackManifest) 
+        -> [(index: Int?, title: String, line: String?, texts: [PackText])] {
+        var groups: [(index: Int?, title: String, line: String?, texts: [PackText])] = []
         var rest = texts
-        for feature in pack.features ?? [] {
-            groups.append((feature.title, feature.line, rest.filter { feature.texts.contains($0.id) }))
+        for (index, feature) in (pack.features ?? []).enumerated() {
+            groups.append((index, feature.title, feature.line, rest.filter { feature.texts.contains($0.id) }))
             rest.removeAll { feature.texts.contains($0.id) }
         }
-        groups.append((pack.title, nil, rest))
+        groups.append((nil, pack.title, nil, rest))
         return groups
     }
 }

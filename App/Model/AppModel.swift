@@ -250,8 +250,8 @@ enum Route: Hashable {
     case talk(String)
     /// A collection, by its pack's ID, at the level shown in Texts or with every level.
     case collection(String, allLevels: Bool)
-    /// What is on in a collection: a moment of the year or a story from the news, by its pack's ID and its title.
-    case feature(String, title: String)
+    /// What is on in a collection: a moment of the year or a story from the news, by `TextFeature.id`.
+    case feature(String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
     case verbIndex

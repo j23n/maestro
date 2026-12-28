@@ -23,6 +23,14 @@ import Testing
         #expect(try onNow([winter], 6, 1).isEmpty)
     }
 
+    @Test func aFeatureNamedLikeItsPackIsStillAnother() throws {
+        let window = "12-01..12-24"
+        let pack = try packs.pack("natale", [.init(window: window), .init(window: window)], more: packs.feature("Pack natale", ["natale-1"]))
+        let features = try onNow([pack], 12, 10)
+        #expect(features.map(\.title) == ["Pack natale", "Pack natale"])
+        #expect(Set(features.map(\.id)).count == 2)
+    }
+
     @Test func whatEndsFirstComesFirst() throws {
         let news = try packs.pack("cronache", [.init(window: "2027-01-20..2027-03-31")], more: #", "kind": "news""#)
         let carnival = try packs.pack("inverno", [.init(window: "easter-60..easter-47")])
