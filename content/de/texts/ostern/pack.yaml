@@ -1,5 +1,9 @@
 title: Ostern
 releases:
+  - version: 2
+    date: 2026-12-28
+    note: A longer story about Good Friday, when dancing is banned
+    adds: [ostern-09]
   - version: 1
     date: 2026-12-22
     note: Easter in Germany in eight texts, from dyeing eggs to the Easter fire

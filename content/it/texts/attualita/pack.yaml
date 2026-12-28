@@ -1,6 +1,10 @@
 title: Attualità
 kind: news
 releases:
+  - version: 4
+    date: 2026-12-28
+    note: Two news stories at four levels: the car tax, and Italy's debate on immigration
+    adds: [attualita-09, attualita-10, attualita-11, attualita-12, attualita-13, attualita-14, attualita-15, attualita-16]
   - version: 3
     date: 2026-12-22
     note: The justice referendum: a new story at four levels, from A1 to B2

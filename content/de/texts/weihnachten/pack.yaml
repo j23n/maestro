@@ -1,5 +1,9 @@
 title: Weihnachten und Silvester
 releases:
+  - version: 2
+    date: 2026-12-28
+    note: Three longer stories for the days between Christmas and New Year's Day, from A1 to B2
+    adds: [weihnachten-09, weihnachten-10, weihnachten-11]
   - version: 1
     date: 2026-12-22
     note: Eight stories for Christmas and the New Year in Germany, from the Christmas market to the Three Kings

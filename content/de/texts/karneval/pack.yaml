@@ -1,5 +1,9 @@
 title: Karneval
 releases:
+  - version: 2
+    date: 2026-12-28
+    note: A longer story about Karneval
+    adds: [karneval-09]
   - version: 1
     date: 2026-12-22
     note: Karneval in eight texts, from the costume to Ash Wednesday
