@@ -28,8 +28,7 @@ Am Montag um neun Uhr kommt Herr Schulz. || On Monday at nine o'clock Mr. Schulz
 @fn say-price
 > Frau Sommer: Oh! Ich fahre jeden Tag mit dem Bus. || Oh! I take the bus every day.
 @gloss fahre = to go (by bus)
-> Herr Schulz: Ich fahre mit dem Fahrrad. Der Bus kostet zu viel! || I ride my bike. The bus costs too much!
-@gloss zu = too
+> Herr Schulz: Ich fahre mit dem Fahrrad. Der Bus kostet viel Geld! || I ride my bike. The bus costs a lot of money!
 > Frau Sommer: Und was steht noch in der Zeitung? || And what else is in the newspaper?
 > Herr Schulz: Auch ein Brief kostet mehr: 1,15 Euro. || A letter costs more, too: 1.15 euros.
 > Herr Schulz: Aber der Mindestlohn ist ab Januar auch höher: 14,60 Euro in der Stunde. || But the minimum wage is higher from January, too: 14.60 euros an hour.
