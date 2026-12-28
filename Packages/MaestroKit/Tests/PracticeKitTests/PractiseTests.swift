@@ -254,8 +254,8 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 
     @Test func thePractiseLineCountsOnlyFinishedParts() {
-        let some = steps([record(.words), record(.grammar, skipped: true)])
-        #expect(some.practiseLine(now: now, calendar: calendar) == "1 of 2 parts done")
+        let some = steps([record(.words), record(.grammar, skipped: true)], parts: [.words, .grammar, .verbs])
+        #expect(some.practiseLine(now: now, calendar: calendar) == "1 of 3 parts done")
         let done = steps([record(.words, daysAgo: 6), record(.grammar, skipped: true, daysAgo: 6)])
         #expect(done.practiseLine(now: now, calendar: calendar) == "Finished on Wednesday")
     }
