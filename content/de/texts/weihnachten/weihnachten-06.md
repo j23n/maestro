@@ -31,13 +31,3 @@ speakers: Lena f, Jonas m
 > Lena: Tom hat einen Balkon. || Tom has a balcony.
 > Lena: Von dort könnten wir die ganze Stadt sehen. || From there we could see the whole city.
 > Jonas: Perfekt, dann müssen wir nur noch Tom fragen! || Perfect, now we just have to ask Tom!
-
-?? Wo möchte Jonas feiern? || Where would Jonas like to celebrate? @s2
-* Zu Hause || At home
-- In einem Restaurant || In a restaurant
-- Auf der Straße || In the street
-?? Was bringt Lena mit? || What is Lena bringing? @s6
-- Den Käse || The cheese
-* Kartoffeln || Potatoes
-- Ein Feuerwerk || Fireworks
-?? Weiß Tom schon von der Party? || Does Tom already know about the party? @s14 = no

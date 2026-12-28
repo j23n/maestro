@@ -35,17 +35,3 @@ Mio padre, che di solito parla pochissimo, ha applaudito come un ragazzino. || M
 Non so se quella volta il raccolto sia stato buono. || I don't know whether the harvest was good that time.
 So però che, se fossimo rimasti a casa, mi sarei persa la faccia di mio padre mentre applaudiva. || But I do know that if we had stayed at home, I would have missed my father's face as he clapped.
 @unit mi sarei persa | grammar=condizionale-passato | gloss=I would have missed | note=*Se* + *congiuntivo trapassato* (*fossimo rimasti*) with the *condizionale passato*: something that could have happened but didn't.
-
-?? Come si accende il carro? || How is the cart set off? @s3
-* Con un razzo a forma di colomba || With a rocket in the shape of a dove
-- Con una candela || With a candle
-- Con un fiammifero || With a match
-?? Perché un tempo si guardava con attenzione il volo della colomba? || Why did people use to watch the dove's flight closely? @s4
-- Per sapere che tempo faceva || To know what the weather was like
-* Per sapere se il raccolto sarebbe stato buono || To know whether the harvest would be good
-- Per sapere quando finiva la messa || To know when mass was ending
-?? Il padre aveva già visto lo scoppio del carro? || Had the father ever seen the explosion of the cart before? @s5 = no
-?? Perché il nonno non aveva mai portato suo figlio a vedere il carro? || Why had the grandfather never taken his son to see the cart? @s11
-- Abitava troppo lontano. || He lived too far away.
-- Non gli piaceva la folla. || He didn't like crowds.
-* Doveva badare agli animali. || He had to look after the animals.

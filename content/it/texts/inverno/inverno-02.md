@@ -35,17 +35,3 @@ speakers: Luca m, Anna f
 @accept A che ora {comincia|inizia} (la festa)?
 > Luca: Alle nove. A mezzanotte guardiamo i fuochi d'artificio dal balcone. || At nine. At midnight we watch the fireworks from the balcony.
 @fn say-time
-
-?? Dov'è la festa? || Where is the party? @s3
-* A casa di Luca || At Luca's place
-- A casa di Anna || At Anna's place
-- In piazza || In the square
-?? Che cosa porta Anna? || What is Anna bringing? @s6
-* Un panettone || A panettone
-- Le lenticchie || The lentils
-- Il vino || The wine
-?? Perché Luca prepara le lenticchie? || Why is Luca making lentils? @s9,s10
-* Portano soldi per l'anno nuovo || They bring money for the new year
-- Sono buone || They're tasty
-- Anna non mangia il dolce || Anna doesn't eat dessert
-?? La festa comincia alle dieci? || Does the party start at ten? @s13 = no

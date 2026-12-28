@@ -21,17 +21,3 @@ Dopo il pranzo il cioccolato è ancora sul tavolo della cucina. || After lunch t
 Alle quattro del pomeriggio non c'è più{più:adv}. || At four in the afternoon it's gone.
 «Dov'è il cioccolato?» chiede Matteo. || "Where's the chocolate?" asks Matteo.
 Il nonno non risponde, ma ha un po' di cioccolato sulla camicia. || Grandpa doesn't answer, but he has a bit of chocolate on his shirt.
-
-?? Chi fa il regalo ai bambini? || Who gives the children the present? @s3
-- La nonna || Grandma
-* Il nonno || Grandpa
-- La mamma || Mom
-?? Che cosa c'è nell'uovo? || What is in the egg? @s8
-- Una macchina || A car
-- Un libro || A book
-* Un orologio || A watch
-?? Chi mangia il cioccolato? || Who eats the chocolate? @s13
-* Il nonno || Grandpa
-- Chiara || Chiara
-- La nonna || Grandma
-?? La nonna riceve un regalo? || Does Grandma get a present? @s3 = notStated

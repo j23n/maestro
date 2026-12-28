@@ -23,14 +23,3 @@ Non tutti sono convinti che basti. || Not everyone is convinced it's enough.
 Senza un medico e senza un autobus frequente, dicono gli anziani, il paese non avrà futuro. || Without a doctor and without a frequent bus, the elderly say, the village won't have a future.
 La sindaca lo sa bene: «Vorrei che lo Stato ci aiutasse di più, ma intanto facciamo quello che possiamo.» || The mayor knows it well: "I wish the state helped us more, but in the meantime we do what we can."
 @unit aiutasse | grammar=congiuntivo-imperfetto | gloss=helped | note=After *vorrei che*, Italian uses the *congiuntivo imperfetto*.
-
-?? Quante persone vivono oggi a Castelvecchio? || How many people live in Castelvecchio today? @s1
-- Duemila || Two thousand
-* Trecento || Three hundred
-- Trenta || Thirty
-?? A quale condizione si possono comprare le case a un euro? || On what condition can the one-euro houses be bought? @s6
-- Bisogna viverci tutto l'anno || You have to live there all year
-* Bisogna ristrutturarle entro tre anni || You have to renovate them within three years
-- Bisogna aprire un negozio || You have to open a shop
-?? Gli anziani pensano che le case a un euro bastino? || Do the elderly think the one-euro houses are enough? @s9,s10 = no
-?? Il medico arriverà l'anno prossimo? || Will the doctor arrive next year? @s10 = notStated

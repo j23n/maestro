@@ -13,18 +13,6 @@ topics:
     - Luca dice che guardo la sua cartella. Chi guarda le carte degli altri nella tua famiglia?
     - Che cosa mangiate quando giocate?
     - Vuoi provare la tombola con la tua famiglia?
-- id: story
-  title: Tell the story
-  partner: Marco m
-  character: You are Marco, a friend of Luca. You were not there, and you want to hear what happened. You know the family, but nothing about the game. You are curious and easily amazed. The text is only there so that you understand the learner. Never tell what happens in it yourself.
-  opening: Ciao, sono Marco, un amico di Luca. Ieri non c'ero! Chi ha giocato a tombola?
-  points:
-    - Che cosa hanno messo sui numeri?
-    - Che cosa ha fatto il nonno?
-    - E Giulia? Ha vinto qualcosa?
-    - Luca era un po' arrabbiato. Perché?
-    - Alla fine chi ha vinto?
-    - Secondo te, la nonna ha un segreto?
 - id: luck
   title: Luck
   partner: Nonna f

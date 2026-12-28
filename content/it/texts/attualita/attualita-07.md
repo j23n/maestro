@@ -54,17 +54,3 @@ Il No ha vinto con circa il 53 per cento dei voti, e la riforma della giustizia 
 @gloss lo = it
 @gloss fanno = make, come to
 @fn say-price
-
-?? Perché la signora Conti ha votato No? || Why did Mrs. Conti vote No? @s8
-- Perché i processi sono troppo lunghi || Because trials are too long
-* Perché teme giudici più deboli || Because she fears weaker judges
-- Perché sua figlia è avvocata || Because her daughter is a lawyer
-?? Che cosa vuole il signor Ferri? || What does Mr. Ferri want? @s9,s10
-* Due carriere diverse per chi accusa e chi giudica || Two different careers for those who accuse and those who judge
-- Più giudici nei tribunali || More judges in the courts
-- Un altro referendum || Another referendum
-?? Su che cosa sono d'accordo i due clienti? || What do the two customers agree on? @s13
-- Sulla riforma || On the reform
-* Sui processi troppo lunghi || On trials being too long
-- Sul governo || On the government
-?? Sergio dice come ha votato? || Does Sergio say how he voted? @s15 = no

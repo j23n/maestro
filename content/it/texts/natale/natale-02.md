@@ -33,16 +33,3 @@ speakers: Elisa f, Giorgio m
 @fn agree
 > Elisa: E chi mangia tutto{tutto:pron}? || And who's going to eat it all?
 > Giorgio: Gli amici, i bambini, la nonna e io! || Our friends, the children, Grandma and me!
-
-?? Perché Elisa non vuole il panettone? || Why doesn't Elisa want the panettone? @s6
-* Non le piace l'uvetta. || She doesn't like raisins.
-- Costa molto. || It costs a lot.
-- Non le piace lo zucchero. || She doesn't like sugar.
-?? Di dov'è il pandoro? || Where is pandoro from? @s9
-- Di Milano || From Milan
-* Di Verona || From Verona
-- Di Roma || From Rome
-?? Alla fine che cosa comprano? || What do they buy in the end? @s10
-- Un panettone || A panettone
-- Un pandoro || A pandoro
-* Un panettone e un pandoro || A panettone and a pandoro

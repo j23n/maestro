@@ -17,13 +17,3 @@ Mio padre cucina la pasta, mia madre prepara l'insalata. || My father cooks the 
 Dopo cena guardiamo un film o giochiamo a carte. || After dinner we watch a film or play cards.
 La domenica andiamo dai nonni in campagna. || On Sundays we go to our grandparents' in the country.
 Il nonno ha un grande giardino e un cane, Bobi. || Grandpa has a big garden and a dog, Bobi.
-
-?? Dove abita Luca? || Where does Luca live? @s2
-- A Milano || In Milan
-* A Torino || In Turin
-- A Roma || In Rome
-?? Che lavoro fa la madre? || What does his mother do? @s4
-- Fa il medico || She's a doctor
-* Insegna inglese || She teaches English
-- Lavora in cucina || She works in a kitchen
-?? Il nonno ha un gatto? || Does Grandpa have a cat? @s11 = no

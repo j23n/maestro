@@ -43,17 +43,3 @@ Frau Krüger lacht: „Sehr gut!“ || Ms. Krüger laughs: "Very good!"
 @gloss Krüger = a last name
 Dann sagt sie leise: „Alaaf! Ich komme aus Köln.“ || Then she says quietly: "Alaaf! I'm from Cologne."
 @gloss Alaaf = the carnival cry of Cologne
-
-?? Was ruft man in Düsseldorf? || What do people shout in Düsseldorf? @s8
-- Alaaf || Alaaf
-* Helau || Helau
-- Kamelle || Kamelle
-?? Wo treffen sich die beiden? || Where do the two meet? @s2,s3
-- In einem Café || In a café
-- Auf der Straße || In the street
-* Im Zug || On the train
-?? Woher kommt Frau Krüger? || Where is Ms. Krüger from? @s16
-* Aus Köln || From Cologne
-- Aus Düsseldorf || From Düsseldorf
-- Aus Italien || From Italy
-?? Hat Herr Rossi ein Kostüm? || Does Mr. Rossi have a costume? @s3 = notStated

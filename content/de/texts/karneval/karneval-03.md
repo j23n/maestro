@@ -35,14 +35,3 @@ Tim sagt nichts und isst den Berliner. || Tim says nothing and eats the doughnut
 @fn ask-help
 > Oma: Hier, Tim. || Here, Tim.
 > Oma: Ich kenne den Trick schon sehr lange! || I've known that trick for a very long time!
-
-?? Wie viele Berliner sind mit Senf? || How many doughnuts have mustard in them? @s3
-- Keiner || None
-* Einer || One
-- Fünf || Five
-?? Wer isst den Senf? || Who eats the mustard? @s8,s9
-- Oma || Grandma
-* Tim || Tim
-- Mama || Mom
-?? Kennt Oma den Trick? || Does Grandma know the trick? @s11 = yes
-?? Isst Mama auch einen Berliner? || Does Mom eat a doughnut too? @s4 = notStated

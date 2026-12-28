@@ -35,16 +35,3 @@ speakers: Andrea m, Francesca f
 @fn accept
 > Andrea: Io, è il mio secondo proposito! || Me, it's my second resolution!
 > Francesca: Allora è meglio che io porti una pizza. || Then I'd better bring a pizza.
-
-?? Quante volte è andato in palestra Andrea l'anno scorso? || How many times did Andrea go to the gym last year? @s4
-- Tre volte alla settimana || Three times a week
-* Due volte || Twice
-- Mai || Never
-?? Che cosa vuole Francesca per l'anno nuovo? || What does Francesca want for the new year? @s13
-- Imparare a cucinare || To learn to cook
-- Usare meno il telefono || To use her phone less
-* Vedere Andrea più spesso || To see Andrea more often
-?? Perché Francesca porta una pizza? || Why is Francesca bringing a pizza? @s16,s17
-* Non si fida della cucina di Andrea. || She doesn't trust Andrea's cooking.
-- Andrea non mangia la pasta. || Andrea doesn't eat pasta.
-- Andrea ha ordinato una pizza. || Andrea has ordered a pizza.

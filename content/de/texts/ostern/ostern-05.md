@@ -29,14 +29,3 @@ Sie ruft Felix an. || She calls Felix.
 > Sofia: Hast du denn genug zu Hause? || But do you have enough at home?
 > Felix: Ja, ich habe gestern schon eingekauft. || Yes, I already went shopping yesterday.
 > Felix: Letztes Jahr habe ich vergessen, dass die Geschäfte geschlossen sind! || Last year I forgot that the stores were closed!
-
-?? Warum ist der Supermarkt zu? || Why is the supermarket closed? @s5
-- Weil es schon spät ist || Because it's already late
-* Weil Karfreitag ist || Because it's Good Friday
-- Weil Sonntag ist || Because it's Sunday
-?? Was darf man heute in den Clubs nicht machen? || What aren't you allowed to do in the clubs today? @s7
-- Essen || Eat
-- Trinken || Drink
-* Tanzen || Dance
-?? Wohnt Felix bei seiner Familie? || Does Felix live with his family? @s12 = notStated
-?? Hat Felix letztes Jahr an den Feiertag gedacht? || Did Felix remember the holiday last year? @s15 = no

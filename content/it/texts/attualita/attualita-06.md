@@ -38,13 +38,3 @@ Non lo{=it} sa neanche il comitato. || Not even the committee knows.
 
 Un abbraccio, || Hugs,
 Giulia || Giulia
-
-?? Perché Giulia non ha votato a Palermo? || Why didn't Giulia vote in Palermo? @s6
-- Non aveva un documento. || She didn't have an ID.
-* Il viaggio era lungo e caro. || The trip was long and expensive.
-- Il seggio era chiuso. || The polling station was closed.
-?? Che cosa ha fatto Giulia al seggio? || What did Giulia do at the polling station? @s8,s10
-- Ha solo bevuto il caffè. || She only drank coffee.
-* Ha controllato il voto e ha votato. || She watched the voting, and she voted.
-- Ha aspettato sua madre. || She waited for her mother.
-?? La madre sa come ha votato Giulia? || Does her mother know how Giulia voted? @s14 = no

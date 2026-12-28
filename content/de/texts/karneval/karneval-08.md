@@ -42,14 +42,3 @@ Amira kommt eine Stunde zu spät ins Büro, wo ihr Chef schon wartet. || Amira g
 > Chef: Können Sie mir sagen, warum Sie so spät kommen? || Can you tell me why you're so late?
 > Amira: Natürlich: Der Nubbel ist schuld! || Of course: it's the Nubbel's fault!
 @gloss Nubbel = the straw doll that takes the blame for everything people did during carnival
-
-?? Was ist der Nubbel? || What is the Nubbel? @s2,s3
-- Ein Priester || A priest
-* Eine Puppe aus Stroh || A straw doll
-- Eine Kneipe || A pub
-?? Wer war zu laut? || Who was too loud? @s9,s10
-* Amira und die anderen || Amira and the others
-- Amiras Chef || Amira's boss
-- Die Musik im Büro || The music at the office
-?? Kommt Amira pünktlich zur Arbeit? || Does Amira get to work on time? @s15 = no
-?? War der Chef auch beim Karneval? || Was the boss at carnival too? @s15 = notStated

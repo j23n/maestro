@@ -27,14 +27,3 @@ A casa Giulia mangia un'ala. || At home Giulia eats a wing.
 @gloss Allora = so, well
 > Giulia: È buona, papà, ma non è una colomba{=dove}. || It's good, Dad, but it isn't a dove.
 > Giulia: È un panettone con le ali! || It's a panettone with wings!
-
-?? Che cosa compra il signor Conti? || What does Mr. Conti buy? @s2
-- Un uovo || An egg
-* Una colomba || A colomba
-- Un panettone || A panettone
-?? Che cosa non ha la colomba? || What doesn't the colomba have? @s4
-* Gli occhi || The eyes
-- Le ali || The wings
-- Lo zucchero || The sugar
-?? La colomba è buona? || Is the colomba good? @s10 = yes
-?? La mamma di Giulia mangia la colomba? || Does Giulia's mom eat the colomba? @s8 = notStated

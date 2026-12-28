@@ -35,17 +35,3 @@ Lena legt den Kindern Schokolade in die Tasche. || Lena puts chocolate in the ch
 @gloss legt = puts (lying down)
 Dann gehen die drei Könige ins nächste Haus. || Then the three kings go to the next house.
 Die Buchstaben bleiben das ganze Jahr an der Tür. || The letters stay on the door all year.
-
-?? Was tragen die Kinder auf dem Kopf? || What are the children wearing on their heads? @s3
-* Kronen || Crowns
-- Hüte || Hats
-- Sterne || Stars
-?? Wohin schreibt der Junge die Buchstaben? || Where does the boy write the letters? @s10
-- Auf den Stuhl || On the chair
-- An das Fenster || On the window
-* Über die Tür || Above the door
-?? Was bekommen die Kinder von Lena? || What do the children get from Lena? @s13
-- Zehn Euro || Ten euros
-* Schokolade || Chocolate
-- Einen Stern || A star
-?? Bleiben die Buchstaben lange an der Tür? || Do the letters stay on the door for long? @s15 = yes

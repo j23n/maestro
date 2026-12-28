@@ -40,14 +40,3 @@ Aber auf dem Tisch findet man die Eier zu schnell. || But on the table, people f
 Dieses Jahr liegen drei Eier unter dem Tisch! || This year there'll be three eggs under the table!
 Dein Hanni Hase || Yours, Hanni Hase
 @gloss Hanni = a first name
-
-?? Wo lag das Ei im August? || Where was the egg in August? @s7,s8
-- Auf dem Schrank || On top of the cupboard
-* Hinter dem Sofa || Behind the sofa
-- Unter dem Tisch || Under the table
-?? Was bekommt Hanni Hase von Emil? || What does Hanni Hase get from Emil? @s10
-* Eine Karotte || A carrot
-- Ein Ei || An egg
-- Schokolade || Chocolate
-?? Legt Hanni Hase die Eier auf den Tisch? || Is Hanni Hase going to put the eggs on the table? @s16,s17 = no
-?? Hat Emil einen Bruder? || Does Emil have a brother? @s4 = notStated

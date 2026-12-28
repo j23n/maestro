@@ -24,16 +24,3 @@ Anche così, non c'è visitatore che sia tornato a casa del tutto pulito. || Eve
 Qualcuno critica lo spreco di tante arance, che arrivano soprattutto dal Sud Italia. || Some criticise the waste of so many oranges, which mostly come from southern Italy.
 Gli organizzatori rispondono che si tratta di frutti di scarto, non adatti alla vendita. || The organisers reply that they are rejected fruit, unfit for sale.
 Per chi è cresciuto a Ivrea, comunque, il Carnevale non è uno spettacolo ma una parte della propria storia. || For those who grew up in Ivrea, though, Carnival isn't a show but part of their own history.
-
-?? In quale regione si trova Ivrea? || Which region is Ivrea in? @s1
-* In Piemonte || In Piedmont
-- In Veneto || In Veneto
-- In Sicilia || In Sicily
-?? Che cosa rappresentano i carri? || What do the carts stand for? @s4
-* Le truppe del tiranno || The tyrant's troops
-- Il popolo in rivolta || The people in revolt
-- La famiglia della Mugnaia || The Mugnaia's family
-?? Perché alcuni spettatori indossano un berretto rosso? || Why do some spectators wear a red cap? @s8
-* Per non essere colpiti || So as not to be hit
-- Perché fa freddo || Because it's cold
-- Perché lanciano arance || Because they throw oranges

@@ -22,16 +22,3 @@ Sofia prende un piccolo asino di legno. || Sofia picks up a little wooden donkey
 Alla fine tornano a casa con l'asino nella borsa. || In the end they go home with the donkey in the bag.
 @unit Alla fine | gloss=in the end | note=*A* + *la* becomes *alla*.
 Sofia mette l'asino nel presepe, vicino al bue. || Sofia puts the donkey in the nativity scene, next to the ox.
-
-?? Dov'è il mercatino? || Where is the market? @s2
-- Nella stazione || In the station
-* Nella piazza del paese || In the village square
-- Nel parco || In the park
-?? Quanti anni ha Sofia? || How old is Sofia? @s5
-- Cinque || Five
-* Sei || Six
-- Due || Two
-?? Quanto costa l'asino? || How much is the donkey? @s11
-* Cinque euro || Five euros
-- Sei euro || Six euros
-- Due euro || Two euros

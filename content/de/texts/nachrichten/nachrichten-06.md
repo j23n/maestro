@@ -36,13 +36,3 @@ Aber um drei Uhr nachts ist sie wach, wie{wie:conj=as} immer. || But at three in
 @unit wie immer | gloss=as always
 
 Dieser Text ist vom 22. Dezember 2026. || This text is from December 22, 2026.
-
-?? Warum kann Karin schon in Rente gehen? || Why can Karin already retire? @s2,s3
-- Sie ist krank. || She is ill.
-* Sie hat 45 Jahre gearbeitet. || She has worked for 45 years.
-- Sie ist genau 63 Jahre alt. || She is exactly 63 years old.
-?? Warum will die Regierung die Regeln ändern? || Why does the government want to change the rules? @s7,s8
-* Die Renten kosten mehr Geld als früher. || Pensions cost more money than they used to.
-- Die Menschen wollen mehr arbeiten. || People want to work more.
-- Es gibt zu wenige Bäckereien. || There are too few bakeries.
-?? Schläft Karin am nächsten Tag länger? || Does Karin sleep longer the next day? @s13 = no

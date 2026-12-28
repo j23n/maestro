@@ -25,13 +25,3 @@ Sie sind voll: Nüsse, eine Orange und Schokolade! || They're full: nuts, an ora
 > Mia: Papa, wann fängt Weihnachten an? || Dad, when does Christmas start?
 > Papa: In achtzehn Tagen. || In eighteen days.
 > Mia: Das ist so lange! || That's so long!
-
-?? Wie viele Kerzen hat der Kranz? || How many candles does the wreath have? @s2
-- Zwei || Two
-* Vier || Four
-- Vierundzwanzig || Twenty-four
-?? Was macht Mia jeden Morgen? || What does Mia do every morning? @s6,s7
-* Sie macht eine Tür am Kalender auf. || She opens a door on the calendar.
-- Sie zündet eine Kerze an. || She lights a candle.
-- Sie kauft Schokolade. || She buys chocolate.
-?? Ist heute Weihnachten? || Is it Christmas today? @s9,s14 = no

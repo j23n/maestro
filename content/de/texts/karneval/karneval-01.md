@@ -33,14 +33,3 @@ Bald ist Karneval, aber Jonas kennt das Fest nicht. || Carnival is coming up, bu
 > Jonas: Darf eine Katze Bier trinken? || Is a cat allowed to drink beer?
 @gloss Katze = cat
 > Lena: Im Karneval darf sie alles! || At carnival she's allowed to do anything!
-
-?? Hat Jonas ein Kostüm? || Does Jonas have a costume? @s5 = no
-?? Was will Jonas sein? || What does Jonas want to be? @s9
-- Ein Clown || A clown
-* Eine Katze || A cat
-- Ein Pirat || A pirate
-?? Was muss Jonas kaufen? || What does Jonas have to buy? @s11
-- Einen Hut || A hat
-- Ein Bier || A beer
-* Ohren || Ears
-?? Hat Lena schon ein Kostüm? || Does Lena have a costume already? @s13 = notStated

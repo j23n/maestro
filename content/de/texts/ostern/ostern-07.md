@@ -33,17 +33,3 @@ Meine Urgroßmutter wohnte am Teutoburger Wald. || My great-grandmother lived ne
 @gloss Teutoburger = of Teutoburg (a range of hills in the northwest)
 Wenn wir im Garten ein Ei fanden, suchten wir dort auch den Hasen{acc.ms}. || Whenever we found an egg in the garden, we looked for the bunny there too.
 Sie aber{aber:conj} rief immer in den Wald: „Danke, lieber Fuchs!“ || But she always called into the forest: "Thank you, dear fox!"
-
-?? Wer brachte die Eier in Teilen von Bayern? || Who brought the eggs in parts of Bavaria? @s5
-- Der Fuchs || The fox
-* Der Hahn || The rooster
-- Der Storch || The stork
-?? Seit wann kennt man den Osterhasen überall? || Since when has the Easter bunny been known everywhere? @s10
-- Seit 1682 || Since 1682
-* Seit dem 20. Jahrhundert || Since the 20th century
-- Seit zehn Jahren || For ten years
-?? Wohnte der Arzt in Bayern? || Did the doctor live in Bavaria? @s9 = notStated
-?? Wem dankte die Urgroßmutter? || Who did the great-grandmother thank? @s15
-* Dem Fuchs || The fox
-- Dem Hasen || The bunny
-- Den Kindern || The children

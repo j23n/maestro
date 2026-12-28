@@ -37,17 +37,3 @@ Mio cugino Ciro voleva sapere il segreto. || My cousin Ciro wanted to know the s
 @gloss lo = it, that
 @gloss Chiedilo = ask (chiedi) it (lo)
 @unit te lo dirà | grammar=combined-pronouns | gloss=she'll tell you (it)
-
-?? Che cos'è la pastiera? || What is pastiera? @s1
-- Un primo piatto || A first course
-* Un dolce || A cake
-- Un tipo di pane || A kind of bread
-?? Perché l'anno scorso la nonna non ha fatto la pastiera? || Why didn't Grandma make the pastiera last year? @s5
-* Si era rotta un braccio. || She had broken her arm.
-- Aveva perso la ricetta. || She had lost the recipe.
-- Era a Roma. || She was in Rome.
-?? Irene ha scritto la ricetta nel quaderno? || Did Irene write the recipe in the notebook? @s7,s8 = no
-?? Chi conosce adesso il segreto? || Who knows the secret now? @s15
-- Ciro || Ciro
-- Tutta la famiglia || The whole family
-* Irene || Irene

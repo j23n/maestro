@@ -13,18 +13,6 @@ topics:
     - Mein Nachbar spielt in der Nacht Klavier. Wie sind deine Nachbarn?
     - Wie oft bist du schon umgezogen?
     - Was möchtest du in deiner Wohnung ändern?
-- id: story
-  title: Tell the story
-  partner: Sofia f
-  character: You are Sofia, a friend of Lena. You were ill and couldn't help Tom move, and now you want to hear how it went. You are curious, and you want to know where everything is now. The text is only there so that you understand the learner. Never tell what happens in it yourself.
-  opening: Hallo, ich bin Sofia, eine Freundin von Lena. Ich war krank und konnte Tom nicht helfen. Wer war beim Umzug dabei?
-  points:
-    - Wohin haben sie den Tisch gestellt?
-    - Und wo hängt jetzt das Bild?
-    - Was war noch im Auto?
-    - Wer hat den Fernseher geholt?
-    - Was haben sie am Abend gegessen?
-    - Was hat Tom am Ende gemacht?
 - id: friends
   title: Helping friends
   partner: Jonas m

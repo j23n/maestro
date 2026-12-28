@@ -29,13 +29,3 @@ Oggi nessuno lo sa. || Today nobody knows.
 @gloss lo = it
 
 Questo testo è del 22 dicembre 2026. || This text is from 22 December 2026.
-
-?? Che cosa riceve chi vince il premio? || What does the winner of the bonus get? @s3
-- Soldi || Money
-* Posti in Parlamento || Seats in Parliament
-- Una casa a Roma || A house in Rome
-?? Dove sono andate le diciotto persone? || Where did the eighteen people go? @s7
-* Da un giudice || To a judge
-- Dal governo || To the government
-- In Parlamento || To Parliament
-?? La Corte costituzionale ha già risposto? || Has the Constitutional Court already answered? @s10 = no

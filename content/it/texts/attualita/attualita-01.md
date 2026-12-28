@@ -33,14 +33,3 @@ Secondo chi ha portato il caso in tribunale, la risposta potrebbe arrivare già 
 Per ora la legge non cambia. || For now the law doesn't change.
 
 Questo testo è del 22 dicembre 2026. || This text is from 22 December 2026.
-
-?? Che cosa è cambiato in autunno? || What changed in the autumn? @s4
-- La Costituzione || The Constitution
-* La legge elettorale || The electoral law
-- Il governo || The government
-?? Chi riceve il premio di maggioranza? || Who gets the majority bonus? @s5
-- Tutti i partiti con più del 42 per cento dei cittadini || All the parties with more than 42 percent of the citizens
-* Chi arriva primo con almeno il 42 per cento dei voti || Whoever comes first with at least 42 percent of the votes
-- Chi vince un referendum || Whoever wins a referendum
-?? Il giudice di Torino ha cancellato la legge? || Did the judge in Turin strike down the law? @s11 = no
-?? La Corte ha già deciso? || Has the Court already decided? @s14 = no

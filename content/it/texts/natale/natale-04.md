@@ -40,16 +40,3 @@ Dopo mezz'ora la nonna alza la mano. || After half an hour Grandma raises her ha
 > Luca: Nonna, vinci sempre tu! || Grandma, you always win!
 > Nonna: Allora giochiamo ancora! || Then let's play again!
 @fn suggest
-
-?? A che cosa servono i fagioli? || What are the beans for? @s5
-- Per la cena || For dinner
-* Per coprire i numeri || To cover the numbers
-- Per vincere un cioccolatino || To win a chocolate
-?? Che cosa vince Giulia? || What does Giulia win? @s14
-* Un cioccolatino || A chocolate
-- Una cartella || A card
-- Un fagiolo || A bean
-?? Chi fa tombola? || Who gets tombola? @s16
-- Giulia || Giulia
-- Il nonno || Grandpa
-* La nonna || Grandma

@@ -39,17 +39,3 @@ speakers: Paolo m, Signora Greco f
 > Signora Greco: Impossibile! Chi l'ha prenotato? || Impossible! Who booked it?
 > Paolo: Un signore, tre settimane fa. Ha detto che era una sorpresa per sua moglie. || A man, three weeks ago. He said it was a surprise for his wife.
 > Signora Greco: Oh no! Allora mi farebbe un favore? Io non ho mai chiamato! || Oh no! Then would you do me a favor? I never called!
-
-?? Perché la signora non trova posto dentro? || Why can't the woman get a table inside? @s4
-- Il ristorante è chiuso. || The restaurant is closed.
-* I tavoli sono tutti prenotati. || All the tables are booked.
-- Sono in troppi. || There are too many of them.
-?? Quando manda il menù Paolo? || When will Paolo send the menu? @s12
-* Stasera || Tonight
-- Domani || Tomorrow
-- Tra tre settimane || In three weeks
-?? Chi ha prenotato il primo tavolo? || Who booked the first table? @s16
-- La figlia || The daughter
-- Paolo || Paolo
-* Il marito || The husband
-?? La famiglia Greco ha già mangiato da Paolo? || Has the Greco family eaten at Paolo's before? @s14 = notStated

@@ -27,20 +27,3 @@ speakers: Sofia f, Jonas m, Tom m
 > Tom: Wenn die Geschenke da sind, klingelt es. || When the presents are there, a bell rings.
 > Jonas: Dem Weihnachtsmann können Kinder einen Brief schreiben. || Children can write Father Christmas a letter.
 > Sofia: Dann schreibe ich beiden, weil ich zwei Geschenke will! || Then I'll write to both, because I want two presents!
-
-?? Wer bringt bei Jonas die Geschenke? || Who brings the presents at Jonas's home? @s6
-* Der Weihnachtsmann || Father Christmas
-- Das Christkind || The Christ Child
-- Der Nikolaus || St Nicholas
-?? Wo ist Tom aufgewachsen? || Where did Tom grow up? @s7
-- In Berlin || In Berlin
-* In München || In Munich
-- In Leipzig || In Leipzig
-?? Warum sieht niemand das Christkind? || Why does nobody see the Christ Child? @s11
-- Es kommt nur nach Berlin. || It only comes to Berlin.
-* Es ist sehr schnell. || It's very quick.
-- Es ist sehr klein. || It's very small.
-?? Warum schreibt Sofia zwei Briefe? || Why is Sofia writing two letters? @s14
-* Sie möchte zwei Geschenke. || She wants two presents.
-- Sie hat zwei Brüder. || She has two brothers.
-- Sie wohnt in zwei Städten. || She lives in two cities.

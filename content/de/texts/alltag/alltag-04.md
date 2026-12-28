@@ -19,13 +19,3 @@ speakers: Lena f, Sofia f
 > Sofia: Danke, du bist sehr nett! || Thanks, you're very kind!
 > Lena: Schreib mir, sobald du es weißt. || Write to me as soon as you know.
 > Sofia: Das mache{=to do, perform} ich, wenn ich eine Antwort habe. || I'll do that when I have an answer.
-
-?? Warum lernt Sofia Deutsch? || Why is Sofia learning German? @s2
-* Sie will in Leipzig studieren. || She wants to study in Leipzig.
-- Sie hat einen Freund in Leipzig. || She has a boyfriend in Leipzig.
-- Sie arbeitet in Deutschland. || She works in Germany.
-?? Weiß Sofia schon, ob sie einen Platz bekommt? || Does Sofia already know whether she'll get a place? @s5 = no
-?? Wann zieht Sofia vielleicht um? || When might Sofia move? @s6
-- Im Sommer || In the summer
-* Im Herbst || In the autumn
-- Im Winter || In the winter

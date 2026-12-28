@@ -32,13 +32,3 @@ Lena kauft der Oma{dat} einen Gutschein für einen Kochkurs. || Lena buys grandm
 @gloss Kochkurs = cooking class
 Am Sonntag gibt sie ihr den Gutschein. || On Sunday she gives her the voucher.
 Die Oma dankt ihrer Enkelin herzlich. || Grandma thanks her granddaughter warmly.
-
-?? Warum möchte Lena kein Buch schenken? || Why doesn't Lena want to give a book? @s5
-- Die Oma liest nicht gern. || Grandma doesn't like reading.
-* Die Oma hat schon viele Bücher. || Grandma already has many books.
-- Bücher sind zu teuer. || Books are too expensive.
-?? Was schenkt Lena ihrer Oma? || What does Lena give her grandma? @s11
-- Blumen || Flowers
-- Ein Buch || A book
-* Einen Gutschein für einen Kochkurs || A voucher for a cooking class
-?? Hat die Oma am Sonntag Geburtstag? || Is grandma's birthday on Sunday? @s1,s12 = notStated

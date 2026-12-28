@@ -28,13 +28,3 @@ Opa ist 64. || Grandpa is 64.
 > Opa: Nein, du musst in{=into} die Schule gehen{=to walk}! || No, you have to go to school!
 
 Dieser Text ist vom 22. Dezember 2026. || This text is from December 22, 2026.
-
-?? Muss Opa morgen arbeiten? || Does Grandpa have to work tomorrow? @s3,s4 = yes
-?? Was will die Regierung? || What does the government want? @s8
-- Eine neue Schule || A new school
-* Neue Regeln für die Rente || New rules for the pension
-- Mehr Arbeit für Opa || More work for Grandpa
-?? Was muss Emma machen? || What does Emma have to do? @s10
-- Arbeiten || Work
-- In Rente gehen || Retire
-* In die Schule gehen || Go to school

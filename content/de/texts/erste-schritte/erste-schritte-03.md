@@ -30,13 +30,3 @@ speakers: Tom m, Lena f
 @accept Wie heißt {der|dein} Hund?
 > Tom: Er heißt Bruno. || He's called Bruno.
 > Tom: Er ist alt und sehr müde. || He's old and very tired.
-
-?? Woher kommt Tom? || Where is Tom from? @s5
-* Aus Bremen || From Bremen
-- Aus Leipzig || From Leipzig
-- Aus Berlin || From Berlin
-?? Hat Lena einen Bruder? || Does Lena have a brother? @s7 = yes
-?? Wie heißt Toms Hund? || What is Tom's dog called? @s11
-* Bruno || Bruno
-- Tom || Tom
-- Max || Max

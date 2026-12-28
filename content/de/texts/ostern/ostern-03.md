@@ -32,13 +32,3 @@ Am Montag hat Lea Hunger und isst ein Ohr. || On Monday Lea is hungry and eats a
 
 > Herr Yilmaz: Ist das Lamm lecker? || Is the lamb tasty?
 > Lea: Leise, Papa! Es hat noch ein Ohr! || Quiet, Dad! It still has one ear!
-
-?? Wann kauft Herr Yilmaz das Lamm? || When does Mr. Yilmaz buy the lamb? @s5
-* Am Samstag || On Saturday
-- Am Sonntag || On Sunday
-- Am Montag || On Monday
-?? Warum isst Lea am Sonntag kein Lamm? || Why doesn't Lea eat any lamb on Sunday? @s9
-- Sie hat kein Messer. || She doesn't have a knife.
-* Das Lamm sieht sie. || The lamb can see her.
-- Sie mag keinen Kuchen. || She doesn't like cake.
-?? Kauft Herr Yilmaz auch Eier? || Does Mr. Yilmaz buy eggs too? @s5 = notStated
