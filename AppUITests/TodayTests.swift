@@ -85,17 +85,4 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 10), "The review didn't lead back to Today")
         XCTAssertTrue(remember.waitForNonExistence(timeout: 5), "Remember is still listed after the review")
     }
-
-    @MainActor
-    func testQuestionsComeBack() {
-        let app = XCUIApplication()
-        app.launchArguments = base + ["-uiSeed"]
-        app.launch()
-        let comprehension = app.buttons["today.comprehension"]
-        XCTAssertTrue(comprehension.waitForExistence(timeout: 30), "No questions are due on a text read a week ago")
-        comprehension.tap()
-        XCTAssertTrue(app.buttons["question.choice.0"].waitForExistence(timeout: 10), "The questions didn't open")
-        app.buttons["review.close"].tap()
-        XCTAssertTrue(comprehension.waitForExistence(timeout: 10), "Closing the questions didn't lead back to Today")
-    }
 }

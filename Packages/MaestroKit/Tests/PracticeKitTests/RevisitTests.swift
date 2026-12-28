@@ -11,7 +11,7 @@ import PackKit
 
     init() throws {
         let json = """
-        {"id": "ID", "title": "Al bar", "level": "A2", "collection": "c", "questions": [], "blocks": [
+        {"id": "ID", "title": "Al bar", "level": "A2", "collection": "c", "blocks": [
           {"type": "dialogue", "speaker": "Barista", "text": "Desidera?", "sentences": [
             {"id": "s1", "r": [0, 9], "text": "Desidera?", "translation": "What would you like?", "tokens": []}]},
           {"type": "dialogue", "speaker": "Sara", "text": "Andavamo via.", "sentences": [

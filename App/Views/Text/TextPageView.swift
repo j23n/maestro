@@ -133,7 +133,7 @@ struct TextPageView: View {
     private func practiseLine(_ text: ReadingText, introduces: [String], steps: TextSteps) -> String {
         if steps.isPractised, let line = steps.practiseLine() { return line }
         let sections = PracticeBuilder.sections(for: text, introduces: introduces)
-        let line = steps.practiseLine() ?? StepTime.phrase(StepTime.practising(sections, questions: text.questions.count))
+        let line = steps.practiseLine() ?? StepTime.phrase(StepTime.practising(sections))
         return introduces.first.map { "\(model.grammarTitle($0)), \(line)" } ?? line.capitalizedFirst
     }
 
@@ -217,7 +217,6 @@ extension PracticePart {
     /// What the text's page calls starting this part.
     var action: String {
         switch self {
-        case .questions: "Answer the questions"
         case .words: "Practise the words"
         case .grammar: "Practise the grammar"
         case .verbs: "Practise the verbs"

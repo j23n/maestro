@@ -110,7 +110,7 @@ import SRSKit
 
     @Test func gotItTakesAPageOffRememberUntilTheNextMiss() throws {
         let json = """
-        {"id": "t", "title": "T", "level": "A2", "collection": "c", "questions": [],
+        {"id": "t", "title": "T", "level": "A2", "collection": "c",
          "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
            {"id": "s1", "r": [0, 10], "text": "Era tardi.", "translation": "It was late.", "tokens": []}]}],
          "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "form", "topic": "imperfetto", "sentence": "s1",
@@ -131,10 +131,9 @@ import SRSKit
         #expect(items().count == 1)
     }
 
-    @Test func stepsFollowReadingAnswersAndPractise() throws {
+    @Test func stepsFollowReadingAndPractise() throws {
         let json = """
         {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
-         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}],
          "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "word-recall", "topic": "words", "sentence": "s1",
                      "prompt": "", "strand": "words"}]}
         """
@@ -145,37 +144,28 @@ import SRSKit
         store.updateProgress(textID: "t", position: 0.4)
         #expect(next() == .continueReading)
         store.finishReading(textID: "t")
-        #expect(next() == .practise(.questions))
-        store.recordAnswer(textID: "t", questionID: "q1", choice: 0)
-        #expect(store.answeredQuestions(textID: "t") == ["q1"])
+        #expect(next() == .practise(.words))
+        // A log from before the comprehension questions were removed.
+        store.context.insert(StepLog(textID: "t", step: "questions", skipped: false, at: .now, deviceID: "d"))
         #expect(next() == .practise(.words))
         store.logStep(textID: "t", .words, skipped: true)
         #expect(next() == .practiseAgain)
         #expect(store.steps(of: text, introduces: []).skipped == [.words])
     }
 
-    @Test func questionsAndMissedDrillsComeBack() throws {
+    @Test func missedDrillsComeBack() throws {
         prefs.language = .it
         let json = """
         {"id": "t", "title": "T", "level": "A2", "collection": "c",
          "blocks": [{"type": "prose", "text": "Era tardi.", "sentences": [
            {"id": "s1", "r": [0, 10], "text": "Era tardi.", "translation": "It was late.", "tokens": []}]}],
-         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}],
          "drills": [{"id": "d1", "key": "k1", "kind": "gap", "recipe": "verb-gap", "topic": "imperfetto", "sentence": "s1",
                      "prompt": "", "strand": "grammar"}]}
         """
         let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
         let day: TimeInterval = 24 * 60 * 60
-        func questions() -> [String]? { store.comprehensionDue { _ in text }?.questions }
         func due() -> Int { store.reviewCount { _ in text }.practice }
         func reviewed() -> [Bool] { store.reviewedPractice { _ in text }.map(\.gotIt) }
-
-        store.finishReading(textID: "t")
-        #expect(questions() == nil)
-        store.progress(for: "t")?.finishedAt = .now.addingTimeInterval(-6 * day)
-        #expect(questions() == ["q1"])
-        store.recordAnswer(textID: "t", questionID: "q1", choice: 0)
-        #expect(questions() == nil)
 
         let drill = try #require(text.practice.first)
         store.recordDrill(textID: "t", drill: drill, outcome: .shown, at: .now.addingTimeInterval(-2 * day))
@@ -197,13 +187,11 @@ import SRSKit
         #expect(recent.map(\.line) == ["reading now", "read today"])
     }
 
-    @Test func answeringAnOlderTextsQuestionsDoesNotOpenIt() {
+    @Test func skippingAPartDoesNotOpenAText() {
         prefs.language = .it
         store.finishReading(textID: "read")
         store.updateProgress(textID: "reading", position: 0.4)
         func recent() -> [String] { store.recentTexts(limit: 3) { _ in true }.map(\.id) }
-        store.recordAnswer(textID: "read", questionID: "q1", choice: 0)
-        #expect(recent() == ["reading", "read"])
         store.logStep(textID: "read", .words, skipped: true)
         #expect(recent() == ["reading", "read"])
         store.logStep(textID: "read", .listen)
@@ -214,7 +202,7 @@ import SRSKit
         let page = Route.page("t"), reader = Route.text("t"), practise = Route.practice("t")
         #expect([page, reader, practise].closingPractice("t") == [page])
         #expect([page, practise].closingPractice("t") == [page])
-        // Out of the reader opened from a question, all the way back to the page.
+        // Out of the reader opened from Practise, all the way back to the page.
         #expect([page, practise, reader, practise].closingPractice("t") == [page])
         #expect([page, reader].closingPractice("t") == [page, reader])
     }
@@ -223,11 +211,5 @@ import SRSKit
         let page = Route.page("t"), reader = Route.text("t"), listen = Route.listen("t")
         #expect([page, reader].switching(to: listen) == [page, listen])
         #expect([reader].switching(to: listen) == [listen])
-    }
-
-    @Test func answersAreRecorded() throws {
-        store.recordAnswer(textID: "t", questionID: "q1", choice: 2)
-        let progress = try #require(store.progress(for: "t"))
-        #expect(progress.answersJSON.contains("\"q1\""))
     }
 }

@@ -266,7 +266,6 @@ struct RouteView: View {
         case .phraseIndex: PhraseIndexView()
         case .references(let id): TextReferencesView(textID: id)
         case .cards(let kind): CardListView(kind: kind)
-        case .reviewQuestions(let id): QuestionReviewView(textID: id)
         case .settings: SettingsView()
         case .whatsNew: WhatsNewView()
         }

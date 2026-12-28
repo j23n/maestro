@@ -48,14 +48,6 @@ import LanguageCore
         #expect(first.tokenIndex(at: 8) == 1)
     }
 
-    @Test func questions() throws {
-        let text = try library().load("racconti-brevi-03")
-        let q1 = try #require(text.questions.first)
-        #expect(q1.isCorrect(1))
-        #expect(!q1.isCorrect(0))
-        #expect(q1.choices(english: true).count == 3)
-    }
-
     @Test func germanTokensCarryCase() throws {
         let json = #"""
         {"id": "s1", "r": [0, 13], "text": "im neuen Haus", "translation": "in the new house", "tokens": [
@@ -69,13 +61,6 @@ import LanguageCore
         #expect(sentence.tokens[1].caseTag?.description == "wk.dat.ns")
         #expect(sentence.tokens[0].parts?[1].caseTag?.description == "dat.ns")
         #expect(sentence.tokens[2].genderNumber == nil, "German numbers aren't Italian gender-number")
-    }
-
-    @Test func yesNoChoicesFollowTheTextLanguage() throws {
-        let json = #"{"id": "q1", "type": "yesNoNotStated", "prompt": "Ist es kalt?", "promptEN": "Is it cold?", "answer": "yes", "answerSentences": ["s1"]}"#
-        let question = try JSONDecoder().decode(Question.self, from: Data(json.utf8))
-        #expect(question.choices(english: false, language: .de) == ["Ja", "Nein", "Steht nicht im Text"])
-        #expect(question.choices(english: false) == ["Sì", "No", "Non si dice"])
     }
 
     @Test func knownWords() {

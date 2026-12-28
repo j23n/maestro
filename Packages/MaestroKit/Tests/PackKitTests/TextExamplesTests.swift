@@ -8,7 +8,7 @@ import LanguageCore
 
     init() throws {
         let json = """
-        {"id": "bar", "title": "Al bar", "level": "A1", "collection": "c", "questions": [], "blocks": [
+        {"id": "bar", "title": "Al bar", "level": "A1", "collection": "c", "blocks": [
           {"type": "dialogue", "speaker": "Barista", "text": "Desidera?", "sentences": [
             {"id": "s1", "r": [0, 9], "text": "Desidera?", "translation": "What would you like?", "fn": ["offer-service"],
              "tokens": [{"t": "Desidera", "r": [0, 8], "form": "ind.pres.3s"}]}]},
@@ -58,7 +58,7 @@ import LanguageCore
 
     @Test func theVerbsWorthALookComeFirst() throws {
         let json = """
-        {"id": "t", "title": "T", "level": "A2", "collection": "c", "questions": [], "blocks": [{"type": "prose", "text": "", "sentences": [
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [{"type": "prose", "text": "", "sentences": [
           {"id": "s1", "r": [0, 14], "text": "Vado e guardo.", "translation": "",
            "tokens": [{"t": "Vado", "r": [0, 4], "lemmaID": "it:andare:v", "form": "ind.pres.1s"},
                       {"t": "guardo", "r": [7, 6], "lemmaID": "it:guardare:v", "form": "ind.pres.1s"}]},

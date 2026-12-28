@@ -83,54 +83,6 @@ public enum LessonPicker {
     }
 }
 
-// MARK: Comprehension
-
-/// A text the learner read, with when each of its questions was last answered.
-public struct ReadText: Sendable, Hashable {
-    public let id: String
-    public let finishedAt: Date
-    public let questions: [String]
-    public let answered: [String: Date]
-
-    public init(id: String, finishedAt: Date, questions: [String], answered: [String: Date]) {
-        self.id = id
-        self.finishedAt = finishedAt
-        self.questions = questions
-        self.answered = answered
-    }
-}
-
-/// A text's questions come back twice after it was first read (HANDOFF.md 3.10).
-public enum ComprehensionReview {
-    /// Days after the first reading.
-    public static let days = [5, 35]
-
-    public struct Due: Sendable, Hashable {
-        public let textID: String
-        /// The start of the day of the text's latest return. An answer from then on settles it, and with it
-        /// the returns before it.
-        public let since: Date
-        /// The questions without such an answer, in the text's order.
-        public let questions: [String]
-    }
-
-    /// The text whose questions are due the longest.
-    public static func due(_ texts: [ReadText], now: Date = .now, calendar: Calendar = .current) -> Due? {
-        var longest: (due: Due, day: Date)?
-        for text in texts {
-            let start = calendar.startOfDay(for: text.finishedAt)
-            let returns = days.compactMap { calendar.date(byAdding: .day, value: $0, to: start) }.filter { $0 <= now }
-            func unanswered(since day: Date) -> [String] {
-                text.questions.filter { id in text.answered[id].map { $0 < day } ?? true }
-            }
-            guard let first = returns.first(where: { !unanswered(since: $0).isEmpty }), let last = returns.last else { continue }
-            if let longest, longest.day <= first { continue }
-            longest = (Due(textID: text.id, since: last, questions: unanswered(since: last)), first)
-        }
-        return longest?.due
-    }
-}
-
 // MARK: Remember
 
 /// What Remember's review holds: the cards due, then the items from practice (HANDOFF.md 3.4).

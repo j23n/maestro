@@ -100,7 +100,6 @@ public struct ReadingText: Codable, Sendable, Hashable, Identifiable {
     public let level: String
     public let collection: String
     public let blocks: [Block]
-    public let questions: [Question]
     /// The session's drills after the text, every strand (HANDOFF.md 3.9); absent in packs built before drills.
     public let drills: [Drill]?
     /// The Words strand's intro: the text's new words, in order.
@@ -272,66 +271,6 @@ public struct Unit: Codable, Sendable, Hashable {
     public let note: String?
 
     public var formTag: FormTag? { form.flatMap(FormTag.init) }
-}
-
-public enum QuestionType: String, Codable, Sendable, Hashable {
-    case choice, yesNoNotStated
-}
-
-public enum QuestionAnswer: Codable, Sendable, Hashable {
-    case option(Int)
-    case value(String)   // yes | no | notStated
-
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        if let i = try? container.decode(Int.self) {
-            self = .option(i)
-        } else {
-            self = .value(try container.decode(String.self))
-        }
-    }
-
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.singleValueContainer()
-        switch self {
-        case .option(let i): try container.encode(i)
-        case .value(let s): try container.encode(s)
-        }
-    }
-}
-
-public struct Question: Codable, Sendable, Hashable, Identifiable {
-    public let id: String
-    public let type: QuestionType
-    public let prompt: String
-    public let promptEN: String
-    public let options: [String]?
-    public let optionsEN: [String]?
-    public let answer: QuestionAnswer
-    public let answerSentences: [String]
-
-    /// The choices to show, in the text's language or English.
-    public func choices(english: Bool, language: Language = .it) -> [String] {
-        switch type {
-        case .choice: (english ? optionsEN : options) ?? []
-        case .yesNoNotStated:
-            if english { ["Yes", "No", "Not stated"] } else {
-                switch language {
-                case .it: ["Sì", "No", "Non si dice"]
-                case .de: ["Ja", "Nein", "Steht nicht im Text"]
-                }
-            }
-        }
-    }
-
-    /// Whether the choice at this index is the right one.
-    public func isCorrect(_ index: Int) -> Bool {
-        switch (type, answer) {
-        case (.choice, .option(let i)): index == i
-        case (.yesNoNotStated, .value(let v)): ["yes", "no", "notStated"].firstIndex(of: v) == index
-        default: false
-        }
-    }
 }
 
 /// A drill's format. Packs may add formats later; the app skips ones it doesn't know.

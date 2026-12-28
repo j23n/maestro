@@ -69,6 +69,8 @@ import LanguageCore
     var position: Double = 0
     var maxFractionRead: Double = 0
     var finishedAt: Date? = nil
+    /// Answers to the comprehension questions texts once had. Nothing reads or writes them now, but a synced
+    /// property is never deleted, and the merge pass keeps them.
     var answersJSON: String = ""
     var updatedAt: Date = Date.now      // when the position was last set
     var createdAt: Date = Date.now      // the merge pass keeps the oldest record

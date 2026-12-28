@@ -5,7 +5,7 @@ import LanguageCore
 import PackKit
 import PracticeKit
 
-/// Practise (HANDOFF.md 3.9): a text's questions and drills, part by part, from the first part neither
+/// Practise (HANDOFF.md 3.9): a text's drills, part by part, from the first part neither
 /// finished nor skipped. The first time through uses each part's core drills; once every part is done,
 /// opening it again runs them all. Every drill's outcome is kept on this device (`DrillLog`), and so is
 /// every part finished or skipped (`StepLog`). No scores.
@@ -19,16 +19,12 @@ struct PractiseView: View {
     @Environment(\.closePractice) private var closePractice
     @State private var run: PracticeRun?
     @State private var screen: Screen = .done
-    /// The questions the part asks: those without an answer the first time, all of them after that.
-    @State private var questions: [Question] = []
     /// By drill ID.
     @State private var outcomes: [String: Outcome] = [:]
-    @State private var isAgain = false
     /// Goes up with "Practise again", so its shuffles differ.
     @State private var round = 0
 
     enum Screen: Hashable {
-        case question(Int)
         case intro
         case drill(Int)
         case done
@@ -98,7 +94,7 @@ struct PractiseView: View {
             run?.introducesPoint(section.part) == true ? model.introduces(textID).first
                 : section.rules(introduces: model.introduces(textID)).first
         case .drill(let n) where section.drills.indices.contains(n): section.drills[n].lookupTopic(in: model.grammarTopicIDs)
-        case .question, .drill, .done: nil
+        case .drill, .done: nil
         }
     }
 
@@ -109,7 +105,6 @@ struct PractiseView: View {
 
     private func fraction(of section: PracticeSection) -> Double {
         switch screen {
-        case .question(let n): Double(n) / Double(max(questions.count, 1))
         case .drill(let n): Double(n) / Double(max(section.drills.count, 1))
         case .intro, .done: 0
         }
@@ -120,13 +115,6 @@ struct PractiseView: View {
     @ViewBuilder private func content(_ text: ReadingText, run: PracticeRun) -> some View {
         let current = run.current
         switch screen {
-        case .question(let n):
-            if questions.indices.contains(n) {
-                QuestionScreen(text: text, question: questions[n], label: Text("Question \(n + 1) of \(questions.count)")) {
-                    if n + 1 < questions.count { screen = .question(n + 1) } else { finish(.questions) }
-                }
-                .id("\(round).\(questions[n].id)")
-            }
         case .intro:
             if let current {
                 PartIntroView(text: text, section: current, introduces: model.introduces(text.id),
@@ -174,7 +162,6 @@ struct PractiseView: View {
     /// From the start, with every drill.
     private func again(_ text: ReadingText) {
         let introduces = model.introduces(text.id)
-        isAgain = true
         round += 1
         outcomes = [:]
         run = PracticeRun(sections: PracticeBuilder.sections(for: text, introduces: introduces, everyDrill: true),
@@ -183,17 +170,7 @@ struct PractiseView: View {
     }
 
     private func openCurrentPart() {
-        guard let part = run?.current?.part else {
-            screen = .done
-            return
-        }
-        guard part == .questions, let text = model.text(textID) else {
-            screen = .intro
-            return
-        }
-        let answered = isAgain ? [] : store.answeredQuestions(textID: textID)
-        questions = text.questions.filter { !answered.contains($0.id) }
-        screen = .question(0)
+        screen = run?.current == nil ? .done : .intro
     }
 
     private func finish(_ part: PracticePart, skipped: Bool = false) {
@@ -202,8 +179,7 @@ struct PractiseView: View {
             store.logStep(textID: textID, TextStep(part), skipped: true)
         } else {
             run?.finish(part)
-            // The answers themselves say that the questions are finished.
-            if part != .questions { store.logStep(textID: textID, TextStep(part)) }
+            store.logStep(textID: textID, TextStep(part))
         }
         openCurrentPart()
     }
@@ -289,7 +265,6 @@ struct PartIntroView: View {
 
     private var about: String {
         switch section.part {
-        case .questions: "Check you followed the text."
         case .words: "New words from the text: what they mean, how they're spelled and how they sound."
         case .grammar: section.drills.isEmpty ? "A rule this text uses." : "A rule this text uses, then drills in its own sentences."
         case .verbs: "The text's verbs: spot them, conjugate them, recall them."
@@ -446,7 +421,7 @@ struct PartIntroView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-        case .questions, .grammar:
+        case .grammar:
             EmptyView()
         }
     }

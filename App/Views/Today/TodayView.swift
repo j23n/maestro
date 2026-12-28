@@ -56,7 +56,6 @@ struct TodayView: View {
         .ownTitle(Text("Today"))
         .onAppear { update() }
         .onChange(of: records) { update() }
-        .onChange(of: progress.map(\.answersJSON)) { update() }
         .onChange(of: model.language) { update() }
         .onChange(of: prefs.level) { update() }
         // Cards and texts also come due while the app is away.
@@ -108,15 +107,6 @@ struct TodayView: View {
                             }
                         }
                         .accessibilityIdentifier("today.remember")
-                    }
-                    if let due = plan.comprehension, let entry = model.library.entry(for: due.textID) {
-                        NavigationLink(value: Route.reviewQuestions(due.textID)) {
-                            ReviewTile(name: "Comprehension",
-                                       line: Text("\(due.questions.count) \(due.questions.count == 1 ? "question" : "questions") on \(Text(target: entry.text.title))")) {
-                                TextArt(entry: entry, size: reviewArtSize, limit: 1)
-                            }
-                        }
-                        .accessibilityIdentifier("today.comprehension")
                     }
                 }
                 .buttonStyle(.plain)
@@ -183,7 +173,7 @@ private struct LessonCard: View {
         let reading = StepTime.reading(words: entry.text.words)
         guard lesson.kind == .start, let text = model.text(entry.id) else { return reading }
         let sections = PracticeBuilder.sections(for: text, introduces: model.introduces(entry.id))
-        return sections.isEmpty ? reading : reading + StepTime.practising(sections, questions: text.questions.count)
+        return sections.isEmpty ? reading : reading + StepTime.practising(sections)
     }
 
     var body: some View {

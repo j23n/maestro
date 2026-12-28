@@ -46,15 +46,15 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
         drill("d8", .say, topic: "functions", core: true, kind: "roleplay"),
     ]
 
-    func build(_ drills: [Drill], hasQuestions: Bool = false, introduces: [String] = ["futuro-semplice"],
+    func build(_ drills: [Drill], introduces: [String] = ["futuro-semplice"],
                everyDrill: Bool = true) -> [PracticeSection] {
-        PracticeBuilder.sections(drills: drills, hasQuestions: hasQuestions, introduces: introduces, everyDrill: everyDrill)
+        PracticeBuilder.sections(drills: drills, introduces: introduces, everyDrill: everyDrill)
     }
 
-    @Test func partsRunInOrderAfterTheQuestions() {
-        let sections = build(drills, hasQuestions: true)
-        #expect(sections.map(\.part) == [.questions, .words, .grammar, .verbs, .say])
-        #expect(sections[2].drills.map(\.id) == ["d1", "d2", "d3"])
+    @Test func partsRunInOrder() {
+        let sections = build(drills)
+        #expect(sections.map(\.part) == [.words, .grammar, .verbs, .say])
+        #expect(sections[1].drills.map(\.id) == ["d1", "d2", "d3"])
     }
 
     @Test func theFirstTimeUsesTheCoreDrills() {
@@ -137,22 +137,22 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     func run(finished: Set<PracticePart> = [], skipped: Set<PracticePart> = []) -> PracticeRun {
         let drills = [drill("w1", .words, topic: "words"), drill("v1", .verbs, topic: "futuro-semplice"),
                       drill("s1", .say, topic: "futuro-semplice"), drill("g1", .grammar, topic: "futuro-semplice")]
-        let sections = PracticeBuilder.sections(drills: drills, hasQuestions: true, introduces: ["futuro-semplice"])
+        let sections = PracticeBuilder.sections(drills: drills, introduces: ["futuro-semplice"])
         return PracticeRun(sections: sections, introduces: ["futuro-semplice"], finished: finished, skipped: skipped)
     }
 
     @Test func startsAtTheFirstPartNeitherFinishedNorSkipped() {
-        #expect(run().current?.part == .questions)
-        #expect(run(finished: [.questions], skipped: [.words]).current?.part == .grammar)
+        #expect(run().current?.part == .words)
+        #expect(run(skipped: [.words]).current?.part == .grammar)
     }
 
     @Test func isDoneOnceEveryPartWasFinishedOrSkipped() {
-        var run = run(finished: [.questions, .words, .grammar])
+        var run = run(finished: [.words, .grammar])
         run.finish(.verbs)
         #expect(run.current?.part == .say)
         run.skip(.say)
         #expect(run.current == nil)
-        #expect(run.finished == [.questions, .words, .grammar, .verbs] && run.skipped == [.say])
+        #expect(run.finished == [.words, .grammar, .verbs] && run.skipped == [.say])
     }
 
     @Test func theGrammarPartIntroducesThePointItself() {
@@ -160,7 +160,7 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 
     @Test func whenGrammarIsSkippedTheNextPartOnThePointIntroducesIt() {
-        var run = run(finished: [.questions, .words])
+        var run = run(finished: [.words])
         run.skip(.grammar)
         #expect(run.introducesPoint(.verbs) && !run.introducesPoint(.say))
         // Verbs skipped too: the intro moves on to Say it. Finished, it was already given.
@@ -173,7 +173,7 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
 }
 
 @Suite struct TextStepsTests {
-    let parts: [PracticePart] = [.questions, .words, .grammar]
+    let parts: [PracticePart] = [.words, .grammar]
     /// Tuesday 2026-12-22, noon UTC.
     let now = Date(timeIntervalSince1970: 1_797_940_800)
     let calendar: Calendar = {
@@ -189,9 +189,9 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 
     func steps(_ records: [StepRecord] = [], parts: [PracticePart]? = nil, finishedAt: Date? = nil, hasBegun: Bool = false,
-               answeredAt: Date? = nil, canTalk: Bool = false) -> TextSteps {
+               canTalk: Bool = false) -> TextSteps {
         TextSteps(textID: "t", records: records, parts: parts ?? self.parts, finishedAt: finishedAt, hasBegun: hasBegun,
-                  answeredAt: answeredAt, canTalk: canTalk)
+                  canTalk: canTalk)
     }
 
     @Test func readingComesFirst() {
@@ -202,28 +202,27 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     }
 
     @Test func thenEachPartOfPractise() {
-        #expect(steps([record(.read)]).next == .practise(.questions))
-        #expect(steps([record(.read)], answeredAt: now).next == .practise(.words))
-        #expect(steps([record(.read), record(.words, skipped: true)], answeredAt: now).next == .practise(.grammar))
-        let done = steps([record(.read), record(.words, skipped: true), record(.grammar)], answeredAt: now)
+        #expect(steps([record(.read)]).next == .practise(.words))
+        #expect(steps([record(.read), record(.words, skipped: true)]).next == .practise(.grammar))
+        let done = steps([record(.read), record(.words, skipped: true), record(.grammar)])
         #expect(done.next == .practiseAgain && done.isPractised)
-        #expect(done.finished == [.questions, .grammar] && done.skipped == [.words])
+        #expect(done.finished == [.grammar] && done.skipped == [.words])
     }
 
     @Test func thenTalkWhereItRuns() {
         let practised = [record(.read), record(.words), record(.grammar)]
-        #expect(steps([record(.read)], canTalk: true).next == .practise(.questions))
-        #expect(steps(practised, answeredAt: now, canTalk: true).next == .talk)
+        #expect(steps([record(.read)], canTalk: true).next == .practise(.words))
+        #expect(steps(practised, canTalk: true).next == .talk)
         let talked = practised + [record(.talk, daysAgo: 1)]
-        #expect(steps(talked, answeredAt: now, canTalk: true).next == .talkAgain)
-        #expect(steps(talked, answeredAt: now).next == .practiseAgain)
+        #expect(steps(talked, canTalk: true).next == .talkAgain)
+        #expect(steps(talked).next == .practiseAgain)
         #expect(steps(talked).talkLine(now: now, calendar: calendar) == "Yesterday" && steps().talkLine() == nil)
     }
 
     @Test func skippingEveryPartIsNotPractising() {
-        let skipped = steps([record(.read)] + [.questions, .words, .grammar].map { record($0, skipped: true) })
+        let skipped = steps([record(.read)] + [.words, .grammar].map { record($0, skipped: true) })
         #expect(!skipped.isPractised && skipped.skipped.isEmpty && skipped.practiseLine() == nil)
-        #expect(skipped.next == .practise(.questions))
+        #expect(skipped.next == .practise(.words))
     }
 
     @Test func aTextWithNothingToPractiseIsReadAgain() {
@@ -234,12 +233,6 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
     @Test func aTextReadOnAnotherDeviceIsRead() {
         let steps = steps(finishedAt: day(1))
         #expect(steps.isRead && steps.readLine(now: now, calendar: calendar) == "Yesterday")
-    }
-
-    @Test func onlyTheAnswersFinishTheQuestions() {
-        #expect(steps([record(.questions)]).nextPart == .questions)
-        #expect(steps([record(.questions, skipped: true)]).nextPart == .words)
-        #expect(steps([record(.questions, skipped: true)], answeredAt: now).finished == [.questions])
     }
 
     @Test func aPartFinishedLaterIsNoLongerSkipped() {
@@ -262,15 +255,15 @@ private func drill(_ id: String, _ strand: Strand, topic: String = "x", core: Bo
 
     @Test func thePractiseLineCountsOnlyFinishedParts() {
         let some = steps([record(.words), record(.grammar, skipped: true)])
-        #expect(some.practiseLine(now: now, calendar: calendar) == "1 of 3 parts done")
-        let done = steps([record(.words, daysAgo: 6), record(.grammar, skipped: true, daysAgo: 6)], answeredAt: day(1))
+        #expect(some.practiseLine(now: now, calendar: calendar) == "1 of 2 parts done")
+        let done = steps([record(.words, daysAgo: 6), record(.grammar, skipped: true, daysAgo: 6)])
         #expect(done.practiseLine(now: now, calendar: calendar) == "Finished on Wednesday")
     }
 
     @Test func timesAreAtLeastAMinute() {
         #expect(StepTime.reading(words: 20) == 1 && StepTime.listening(words: 400) == 3)
         let sections = [PracticeSection(part: .words, drills: (1...10).map { drill("w\($0)", .words) })]
-        #expect(StepTime.practising(sections, questions: 4) == 6)
+        #expect(StepTime.practising(sections) == 4)
         #expect(StepTime.reviewing(cards: 1) == 1 && StepTime.reviewing(cards: 6) == 2)
         #expect(StepTime.phrase(1) == "about a minute" && StepTime.phrase(6) == "about 6 minutes")
     }

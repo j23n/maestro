@@ -15,18 +15,16 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(next.label, "Start reading")
         next.tap()
 
-        // The end of the text leads to Practise, which starts with the questions.
+        // The end of the text leads to Practise, which starts with a part's intro.
         let reader = app.scrollViews["reader"]
         XCTAssertTrue(reader.waitForExistence(timeout: 10), "The reader didn't open")
         let practise = app.buttons["reader.practice"]
         for _ in 0..<10 where !practise.isHittable { reader.swipeUp() }
         XCTAssertTrue(practise.isHittable, "The text has no way on to Practise")
         practise.tap()
-        XCTAssertTrue(app.buttons["question.choice.0"].waitForExistence(timeout: 10), "Practise doesn't start with the questions")
+        XCTAssertTrue(app.buttons["practice.start"].waitForExistence(timeout: 10), "Practise doesn't start with a part's intro")
 
-        // Closed after the questions, Practise goes on from there.
-        answerQuestions(app)
-        XCTAssertTrue(app.buttons["practice.start"].waitForExistence(timeout: 5), "No part came after the questions")
+        // Closed before a drill, Practise goes on from there.
         app.buttons["practice.close"].tap()
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(next.waitForExistence(timeout: 10), "The text's page didn't come back")
@@ -211,20 +209,5 @@ final class PracticeTests: XCTestCase {
         XCTAssertFalse(sentence.exists, "The sentence shows before the learner asks for it")
         show.tap()
         XCTAssertTrue(sentence.waitForExistence(timeout: 5), "The sentence didn't show")
-    }
-
-    /// Picks choices until each question is right.
-    @MainActor
-    private func answerQuestions(_ app: XCUIApplication) {
-        let goOn = app.buttons["question.continue"]
-        for _ in 0..<12 where app.buttons["question.choice.0"].waitForExistence(timeout: 2) {
-            for n in 0..<4 where !goOn.exists {
-                let choice = app.buttons["question.choice.\(n)"]
-                if choice.exists && choice.isEnabled { choice.tap() }
-                _ = goOn.waitForExistence(timeout: 1)
-            }
-            XCTAssertTrue(goOn.exists, "No choice was right")
-            goOn.tap()
-        }
     }
 }
