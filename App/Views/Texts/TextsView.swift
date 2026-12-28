@@ -13,7 +13,6 @@ struct TextsView: View {
     @State private var showsAllFeatures = false
     @ScaledMetric(relativeTo: .body) private var topicWidth: CGFloat = 150
     @ScaledMetric(relativeTo: .body) private var collectionWidth: CGFloat = 160
-    @ScaledMetric(relativeTo: .body) private var featureWidth: CGFloat = 330
 
     private var isWide: Bool { width >= 700 }
 
@@ -132,7 +131,7 @@ struct TextsView: View {
                 }
                 .padding(.horizontal, 20)
                 if isWide || features.count == 1 {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: min(featureWidth, max(width - 40, 1))), spacing: 14, alignment: .top)], spacing: 14) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: isWide ? 2 : 1), spacing: 14) {
                         ForEach(isWide && !showsAllFeatures ? Array(features.prefix(Self.shownFeatures)) : features) { FeatureCard(feature: $0) }
                     }
                     .padding(.horizontal, 20)
@@ -274,6 +273,7 @@ private struct FeatureCard: View {
                     Text(detail).font(.ui(.footnote, .semibold))
                 }
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // The largest text sizes need the room.
                 if !typeSize.isAccessibilitySize { ArtTile(art, size: 92) }
