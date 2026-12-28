@@ -40,13 +40,17 @@ NEW_WORDS = 6
 LANGUAGE_NAME = {"it": "Italian", "de": "German"}
 # Speakers named by what they are, as an English prompt names them. A person's name stays as it is.
 ROLES = {
-    "it": {"Barista": "the barista", "Commessa": "the salesperson", "Fruttivendolo": "the greengrocer",
-           "Io": "the narrator", "Nonna": "Grandma", "Nonno": "Grandpa", "Papà": "Dad",
-           "Pasticciera": "the pastry chef"},
-    "de": {"Alle": "everyone", "Chef": "the boss", "Kellnerin": "the waitress", "Mama": "Mom",
-           "Mutter": "the mother", "Mädchen": "the girl", "Oma": "Grandma", "Opa": "Grandpa", "Papa": "Dad",
-           "Redner": "the speaker", "Reporterin": "the reporter", "Verkäufer": "the salesperson",
-           "Verkäuferin": "the salesperson"},
+    "it": {"Barista": "the barista", "Commessa": "the salesperson", "Don Piero": "Father Piero",
+           "Dottoressa Bassi": "Dr. Bassi", "Farmacista": "the pharmacist", "Fruttivendolo": "the greengrocer",
+           "Ingegner Colli": "Mr. Colli", "Io": "the narrator", "Nonna": "Grandma", "Nonno": "Grandpa",
+           "Papà": "Dad", "Pasticciera": "the pastry chef", "Professoressa": "the teacher",
+           "Signora": "the lady", "Zio Aldo": "Uncle Aldo"},
+    "de": {"Alle": "everyone", "Chef": "the boss", "Jans Mutter": "Jan's mother", "Junge": "the boy", "Kellnerin": "the waitress",
+           "König": "the king", "Mama": "Mom", "Moderator": "the host", "Mutter": "the mother",
+           "Mädchen": "the girl", "Oma": "Grandma", "Opa": "Grandpa", "Papa": "Dad", "Redner": "the speaker",
+           "Reporterin": "the reporter", "Schaffnerin": "the conductor", "Tante": "the aunt",
+           "Tante Hedwig": "Aunt Hedwig", "Verkäufer": "the salesperson", "Verkäuferin": "the salesperson",
+           "Wirtin": "the innkeeper", "Ärztin": "the doctor"},
 }
 INFINITIVE_HINT = {"it": "Italian infinitives end in -are, -ere or -ire.",
                    "de": "German infinitives end in -en or -n."}
@@ -116,6 +120,7 @@ SAME_ENOUGH = [
     {"walk", "proceed", "progress"}, {"village", "backwater", "burg"}, {"parliament", "assembly"},
     {"luck", "happiness", "chance"}, {"elementary", "basic"}, {"weather", "storm"}, {"table", "desk"},
     {"cabinet", "closet"}, {"covered", "overcast", "veiled"}, {"yet", "still"},
+    {"loudspeaker", "loudhailer", "address"},
 ]
 
 
@@ -385,9 +390,10 @@ def verbs_strand(text: dict, recipes, forms: Forms, introduces: list[str],
         if recalled == 2 or fold(tok["t"]) == fold(word) or word in AUXILIARIES:
             continue
         recalled += 1
+        shown = _whole(tok, forms)
         out.append(Candidate("lemma-recall", _topic(recipes, tok), s["id"], {
-            "kind": "gap", "prompt": "Type the infinitive.", "focus": tok["r"], "cue": tok["t"], "answers": [word],
-            "lemma": tok["lemmaID"], "hint": INFINITIVE_HINT[lang], "rule": f"{tok['t']} → {word}."}))
+            "kind": "gap", "prompt": "Type the infinitive.", "focus": tok["r"], "cue": shown, "answers": [word],
+            "lemma": tok["lemmaID"], "hint": INFINITIVE_HINT[lang], "rule": f"{shown} → {word}."}))
     return out, intro[:6]
 
 
@@ -444,10 +450,30 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
         "lemma": tok["lemmaID"], "rule": f"{tok['t']}: {headword(tok['lemmaID'])}, {right}."})
 
 
+def _written_as(tok: dict, forms: Forms, found: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """A German separable verb's forms the way its sentence writes them: in two words in a main clause (fiel
+    auf), in one after a subordinator (auffiel). Every other verb's forms stay as they are."""
+    own = fold(tok["t"])
+    if not tok["lemmaID"].startswith("de:") or not any(" " in f for f, _ in found):
+        return found
+    whole = any(fold(f) == own for f, _ in forms.of(tok["lemmaID"]) if " " not in f) and \
+        not any(fold(f).split(" ")[0] == own for f, _ in found if " " in f)
+    return [(f, t) for f, t in found if (" " in f) != whole]
+
+
+def _whole(tok: dict, forms: Forms) -> str:
+    """A verb form with its separated prefix: fiel auf for the fiel of auffallen."""
+    own = fold(tok["t"])
+    if not tok["lemmaID"].startswith("de:"):
+        return tok["t"]
+    match = next((f for f, _ in forms.of(tok["lemmaID"]) if " " in f and fold(f).split(" ")[0] == own), None)
+    return f"{tok['t']} {match.split(' ', 1)[1]}" if match else tok["t"]
+
+
 def _paradigm(tok: dict, key: str, recipes, forms: Forms) -> dict[str, list[str]] | None:
     """Person -> the forms of a tense, when the database has every person."""
     cells: dict[str, list[str]] = {}
-    for f, t in forms.standard(tok["lemmaID"]):
+    for f, t in _written_as(tok, forms, forms.standard(tok["lemmaID"])):
         tag = t.split("+")[0]
         if form_key(tag) == key and form_person(tag) in recipes.PERSONS:
             cells.setdefault(form_person(tag), []).append(f)
@@ -455,7 +481,8 @@ def _paradigm(tok: dict, key: str, recipes, forms: Forms) -> dict[str, list[str]
         return None
     # The text's own form first in its cell, lowercase (a capital only starts its sentence).
     person = form_person(tok["form"])
-    own = tok["t"][:1].lower() + tok["t"][1:]
+    own = _whole(tok, forms)
+    own = own[:1].lower() + own[1:]
     cells[person] = [own] + [f for f in cells[person] if fold(f) != fold(own)]
     current = set(forms.current(tok["lemmaID"]))
     for p in cells:
@@ -490,7 +517,8 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     if key.startswith("imp.") and target == "1s":
         return None
     current = set(forms.current(tok["lemmaID"]))
-    answers = sorted({f for f, t in forms.standard(tok["lemmaID"]) if t.split("+")[0] == f"{key}.{target}"},
+    answers = sorted({f for f, t in _written_as(tok, forms, forms.standard(tok["lemmaID"]))
+                      if t.split("+")[0] == f"{key}.{target}"},
                      key=lambda f: ((f, f"{key}.{target}") not in current, len(f), f))
     if not answers:
         return None

@@ -560,6 +560,13 @@ def test_a_verb_after_a_quotation_or_in_a_question_is_no_command(everyday):
     assert tokens["Sagt"]["form"] == "imp.pres.2p"
 
 
+@pytest.mark.parametrize("text", [
+    "Wer nicht geht, sagt das.", "„Wer nicht geht, sagt das!“", "Oma (82) sagt das."])
+def test_a_verb_after_a_clause_with_wer_or_a_bracket_is_no_command(everyday, text):
+    tokens, _, _ = link(everyday, text)
+    assert tokens["sagt"]["form"] == "ind.pres.3s"
+
+
 def test_a_noun_declined_like_an_adjective_takes_its_articles_case(everyday):
     tokens, _, _ = link(everyday, "Er geht vor dem Bösen.", "He walks in front of the evil.")
     assert (tokens["Bösen"]["case"], tokens["Bösen"]["gn"]) == ("dat", "ns")
@@ -601,3 +608,60 @@ def test_a_word_shows_what_it_usually_means(tmp_path):
     tokens, _, _ = link(lexicon, "Ob Film, ob Bild.", "Whether film or picture.")
     assert meaning(lexicon, tokens["Film"]) == "motion picture"
     assert (tokens["Bild"]["gloss"], tokens["ob"]["gloss"]) == ("picture", "if, whether")
+
+
+@pytest.fixture(scope="module")
+def clusters(tmp_path_factory):
+    """Verbs that stand side by side at the end of a clause, with the present that looks like the infinitive."""
+    def plural(form):
+        return [(form, PRES + "first-person plural"), (form, PRES + "third-person plural"), (form, "infinitive")]
+
+    third = "third-person singular"
+    werden = verb("werden", "to become", *plural("werden"), ("wird", PRES + third), ("wurde", PRET + third),
+                  ("würde", "subjunctive-ii preterite first-person singular"), ("würde", f"subjunctive-ii preterite {third}"))
+    werden["senses"] = [{"glosses": [g]} for g in (
+        "will, forms the future tense", "would; forms the subjunctive tense of most verbs",
+        "to be done; forms the passive voice", "to become")]
+    entries, form_of = kaikki.read([
+        werden,
+        verb("stehen", "to stand", *plural("stehen")), verb("fragen", "to ask", *plural("fragen"), ("gefragt", "participle past")),
+        verb("bleiben", "to stay", *plural("bleiben"), ("blieb", PRET + third)),
+        verb("dürfen", "to be allowed", *plural("dürfen")),
+        verb("lösen", "to solve", ("lösen", "infinitive"), ("löse", PRES + "first-person singular"),
+             ("löse", "subjunctive-i present " + third)),
+        verb("sagen", "to say", ("sagt", PRES + third)),
+        *({"word": w, "lang_code": "de", "pos": p, "senses": [{"glosses": [g]}]} for w, p, g in (
+            ("ich", "pron", "I"), ("er", "pron", "he"), ("sie", "pron", "they"), ("das", "pron", "that"), ("nicht", "adv", "not"),
+            ("dort", "adv", "there"), ("Oma", "noun", "grandma"))),
+    ], "de")
+    conn = build_db.create(str(tmp_path_factory.mktemp("clusters") / "c.sqlite"),
+                           os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, form_of, Registry(language="de"))
+    return packs.Lexicon(conn)
+
+
+@pytest.mark.parametrize("text, first, second, forms", [
+    ("Oma, die das sagt, dort stehen blieb.", "stehen", "blieb", ("inf.pres", "ind.prat.3s")),
+    ("Fragen dürfen sie nicht.", "Fragen", "dürfen", ("inf.pres", "ind.pres.3p")),
+    ("Dürfen sie fragen?", "Dürfen", "fragen", ("ind.pres.3p", "inf.pres")),
+])
+def test_an_infinitive_before_its_finite_verb(clusters, text, first, second, forms):
+    tokens, _, _ = link(clusters, text)
+    assert (tokens[first]["form"], tokens[second]["form"]) == forms
+
+
+@pytest.mark.parametrize("text, word, gloss", [
+    ("Er wird gefragt.", "wird", "to be done; forms the passive voice"),
+    ("Er wird fragen.", "wird", "will, forms the future tense"),
+    ("Ich würde fragen.", "würde", "would; forms the subjunctive tense of most verbs"),
+])
+def test_werden_as_an_auxiliary_shows_what_it_does(clusters, text, word, gloss):
+    tokens, _, _ = link(clusters, text)
+    assert meaning(clusters, tokens[word]) == gloss
+
+
+def test_reported_speech_is_the_third_person(clusters):
+    tokens, _, _ = link(clusters, "Oma sagt, das löse er nicht.", "Grandma says he isn't solving that.")
+    assert tokens["löse"]["form"] == "k1.pres.3s"
+    tokens, _, _ = link(clusters, "Das löse ich.", "I'll solve that.")
+    assert tokens["löse"]["form"] == "ind.pres.1s"

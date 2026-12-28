@@ -549,6 +549,8 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 tok["lemmaID"] = lemma_id
                 if pos not in ("art", "prep"):
                     sid = packs_it.sense(ctx, lemma_id)
+                    if (headword, pos) == ("molto", "adv"):  # function_word finds it only before an adjective or adverb
+                        sid = sense_matching(lex, lemma_id, "with adjectives or adverbs") or sid
                     if sid:
                         tok["senseID"] = sid
                 about_it = lower == "ci" and "it" in ctx.forms and "us" not in ctx.forms  # ci credo: I believe it

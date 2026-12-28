@@ -18,3 +18,9 @@ features:
   - title: Warten auf die Rentenreform
     line: Why Germany's pension law is late, and who wants it
     texts: [nachrichten-05, nachrichten-06, nachrichten-07, nachrichten-08]
+  - title: Feuerwerk an Silvester
+    line: Why Germany argues about fireworks every year, and who wants a ban
+    texts: [nachrichten-09, nachrichten-10, nachrichten-11, nachrichten-12]
+  - title: Das ändert sich 2027
+    line: Train tickets, wages and coffee in your own cup
+    texts: [nachrichten-13, nachrichten-14, nachrichten-15, nachrichten-16]
