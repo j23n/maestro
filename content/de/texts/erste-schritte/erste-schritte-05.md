@@ -21,3 +21,16 @@ Sie hat einen Korb und eine Liste. || She has a basket and a list.
 > Lena: Dann{=then, in that case} nehme ich sechs Äpfel. || Then I'll take six apples.
 > Verkäufer: Das macht{=to come to, to total} sieben Euro, bitte. || That's seven euros, please.
 > Lena: Hier, bitte. || Here you are.
+
+?? Was braucht Lena? || What does Lena need? @s2
+- Brot und Käse || Bread and cheese
+* Obst und Gemüse || Fruit and vegetables
+- Milch und Eier || Milk and eggs
+?? Wie viele Äpfel nimmt Lena? || How many apples does Lena take? @s10
+- Vier || Four
+* Sechs || Six
+- Zehn || Ten
+?? Was kostet alles zusammen? || How much does everything cost? @s11
+* Sieben Euro || Seven euros
+- Sechs Euro || Six euros
+- Zehn Euro || Ten euros

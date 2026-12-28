@@ -49,3 +49,14 @@ Plötzlich{plötzlich:adv} war die Kartoffel wirklich eine kleine Sonne. || Sudd
 > Frau Noack: Sehr schön, aber nach{=according to, in accordance} altem Brauch bekommt ein Patenkind drei Eier. || Very nice, but by old custom a godchild gets three eggs.
 
 Daniel hatte seine Jacke schon in der Hand, aber er setzte sich wieder hin. || Daniel already had his jacket in his hand, but he sat down again.
+
+?? Was braucht man für diese Technik? || What do you need for this technique? @s3
+* Wachs und eine Feder || Wax and a feather
+- Einen Pinsel und Papier || A brush and paper
+- Ein Messer || A knife
+?? Was bedeuten die Wolfszähne? || What do the wolf's teeth mean? @s8
+- Glück in der Liebe || Luck in love
+* Schutz vor dem Bösen || Protection from evil
+- Viel Geld || A lot of money
+?? Geht Daniel jetzt nach Hause? || Does Daniel go home now? @s17,s18 = no
+?? Hat Frau Noack selbst Kinder? || Does Ms. Noack have children of her own? @s17 = notStated

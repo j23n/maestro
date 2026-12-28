@@ -29,3 +29,13 @@ speakers: Elena f, Marco m
 > Elena: Allora partiamo venerdì sera, così domenica mattina saremo già in piazza. || Then let's leave on Friday evening, so on Sunday morning we'll already be in the square.
 > Marco: Affare fatto! Porto io le frittelle per il viaggio. || Deal! I'll bring the frittelle for the journey.
 @fn agree
+
+?? Dove dormiranno Elena e Marco? || Where will Elena and Marco sleep? @s4
+* Dalla cugina di Elena, a Mestre || At Elena's cousin's, in Mestre
+- In un albergo a Venezia || In a hotel in Venice
+- In treno || On the train
+?? Che maschera vorrebbe Marco? || Which mask would Marco like? @s7
+* Una maschera da medico della peste || A plague doctor mask
+- Una maschera bianca e oro || A white and gold mask
+- Nessuna maschera || No mask
+?? Partono sabato mattina? || Are they leaving on Saturday morning? @s11 = no

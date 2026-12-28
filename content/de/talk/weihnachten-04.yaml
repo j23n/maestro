@@ -13,6 +13,18 @@ topics:
     - Wir singen nach dem Essen, und ich singe sehr schlecht. Singt ihr auch?
     - Wann bekommt ihr die Geschenke?
     - Was war dein schönstes Geschenk?
+- id: story
+  title: Tell the story
+  partner: Paul m
+  character: You are Paul, a friend of Max. You were not there, and you want to hear what happened. You know the family, but nothing about that evening. You are curious and always hungry. The text is only there so that you understand the learner. Never tell what happens in it yourself.
+  opening: Hallo, ich bin Paul, ein Freund von Max. Ich war an Heiligabend nicht da. Was hat die Familie gemacht?
+  points:
+    - Wer hat in der Küche geholfen?
+    - Was hat die Familie gegessen?
+    - Was hat Max von Lena bekommen?
+    - Und die Oma? Hat sie auch ein Geschenk bekommen?
+    - Wo war Mimi, die Katze?
+    - Was hat dir in der Geschichte am besten gefallen?
 - id: food
   title: Food and presents
   partner: Oma f

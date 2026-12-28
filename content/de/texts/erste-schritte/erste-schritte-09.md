@@ -23,3 +23,16 @@ Meine Eltern wohnen in einem Dorf. || My parents live in a village.
 Ich besuche sie oft am Wochenende. || I often visit them at the weekend.
 Und deine Familie? || And your family?
 Wie heißen deine Eltern? || What are your parents called?
+
+?? Was ist der Vater von Beruf? || What does the father do? @s3
+- Arzt || Doctor
+* Lehrer || Teacher
+- Koch || Cook
+?? Wie alt ist Max? || How old is Max? @s6
+- Zehn || Ten
+* Zwölf || Twelve
+- Vierzehn || Fourteen
+?? Wer liegt gern auf dem Sofa? || Who likes lying on the sofa? @s8,s9
+* Mimi || Mimi
+- Max || Max
+- Anna || Anna

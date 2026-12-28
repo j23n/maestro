@@ -31,3 +31,11 @@ Das Bett ist alt, aber gut. || The bed is old but good.
 > Jonas: Die Wohnung ist wirklich schön. || The flat is really nice.
 @fn praise
 @accept Die Wohnung ist {wirklich|sehr} schön.
+
+?? Wo wohnt Lena? || Where does Lena live? @s1
+- In Berlin || In Berlin
+* In Leipzig || In Leipzig
+- In Hamburg || In Hamburg
+?? Ist die Wohnung groß? || Is the flat big? @s2 = no
+?? Ist das Bett neu? || Is the bed new? @s6 = no
+?? Hat die Wohnung einen Balkon? || Does the flat have a balcony? @s2,s3 = notStated

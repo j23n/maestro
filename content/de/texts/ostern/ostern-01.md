@@ -35,3 +35,17 @@ Dann zählt Papa die Eier. || Then Dad counts the eggs.
 > Papa: Mia, wo ist das zehnte Ei? || Mia, where is the tenth egg?
 @fn ask-where
 > Mia: Frag meinen Bauch! || Ask my tummy!
+
+?? Wie viele Eier holt Mia? || How many eggs does Mia get? @s3
+- Fünf || Five
+- Neun || Nine
+* Zehn || Ten
+?? Was malt Mia? || What does Mia paint? @s11
+- Einen Hund || A dog
+* Einen Hasen || A bunny
+- Eine Katze || A cat
+?? Wo ist das zehnte Ei? || Where is the tenth egg? @s15
+* In Mias Bauch || In Mia's tummy
+- In der Farbe || In the dye
+- Auf dem Tisch || On the table
+?? Ist Mama auch zu Hause? || Is Mom at home too? @s2 = notStated

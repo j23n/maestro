@@ -45,3 +45,17 @@ Ohne Bart sah Thomas zehn Jahre jünger aus. || Without the beard Thomas looked 
 
 Nach dem Karneval sollte{=intended} der Bart eigentlich wieder wachsen. || After carnival the beard was supposed to grow back.
 Am Aschermittwoch schenkte ihm meine Tante einen Rasierapparat. || On Ash Wednesday my aunt gave him a razor.
+
+?? Welche Rolle bekommt Thomas? || Which part does Thomas get? @s6
+- Den Prinzen || The prince
+- Den Bauern || The farmer
+* Die Jungfrau || The maiden
+?? Wer durfte ein Stück Bart abschneiden? || Who could cut off a piece of the beard? @s10
+- Nur der Friseur || Only the barber
+* Jeder, der Geld spendete || Anyone who donated money
+- Nur die Familie || Only the family
+?? Hat der Prinz auch einen Bart? || Does the prince have a beard too? @s5 = notStated
+?? Warum schenkt Moni ihrem Mann einen Rasierapparat? || Why does Moni give her husband a razor? @s15,s17
+* Er gefällt ihr ohne Bart. || She likes him without a beard.
+- Er hat Geburtstag. || It's his birthday.
+- Er ist im nächsten Jahr der Prinz. || He'll be the prince next year.

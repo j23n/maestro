@@ -15,7 +15,7 @@ public struct TalkTopic: Codable, Sendable, Hashable, Identifiable {
     public let id: String
     /// What the learner picks from, in English: "Games at home".
     public let title: String
-    /// Who the learner talks to: somebody from the text, or somebody who knows the place.
+    /// Who the learner talks to: somebody from the text, or a friend who missed it.
     public let partner: String
     /// The partner's gender, which picks their voice.
     public let gender: SpeakerGender

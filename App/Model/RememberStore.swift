@@ -255,6 +255,24 @@ struct RememberItem: Hashable, Identifiable {
         try? context.save()
     }
 
+    /// Leaves `updatedAt` alone: each answer has its own date, and a question can be answered without opening the text.
+    func recordAnswer(textID: String, questionID: String, choice: Int) {
+        let p = progress(for: textID) ?? {
+            let p = TextProgress(textID: textID)
+            context.insert(p)
+            return p
+        }()
+        var answers = MergeRules.decodeAnswers(p.answersJSON)
+        answers[questionID] = MergeRules.Answer(choice: choice, at: .now)
+        p.answersJSON = MergeRules.encodeAnswers(answers)
+        try? context.save()
+    }
+
+    /// The IDs of the text's questions that have an answer.
+    func answeredQuestions(textID: String) -> Set<String> {
+        Set(MergeRules.decodeAnswers(progress(for: textID)?.answersJSON ?? "").keys)
+    }
+
     // MARK: Steps
 
     /// Stores a finished step of a text, or a skipped part of Practise (HANDOFF.md 3.11).
@@ -400,9 +418,12 @@ extension TextSteps {
         let records = logs.compactMap { log in
             TextStep(rawValue: log.step).map { StepRecord(textID: log.textID, step: $0, skipped: log.skipped, at: log.at) }
         }
+        let answers = MergeRules.decodeAnswers(progress?.answersJSON ?? "")
+        let dates = text.questions.compactMap { answers[$0.id]?.at }
         self.init(textID: text.id, records: records,
                   parts: PracticeBuilder.sections(for: text, introduces: introduces).map(\.part),
                   finishedAt: progress?.finishedAt, hasBegun: (progress?.position ?? 0) > TextProgress.begun,
+                  answeredAt: dates.count == text.questions.count ? dates.max() : nil,
                   canTalk: canTalk && text.talk != nil)
     }
 }

@@ -30,3 +30,17 @@ Il giudice non ha detto che la legge è sbagliata: vuole che la Corte controlli 
 Per ora la legge non cambia. || For now the law doesn't change.
 
 Questo testo è del 22 dicembre 2026. || This text is from 22 December 2026.
+
+?? Che cosa succede se nessuno arriva al 42 per cento? || What happens if nobody reaches 42 percent? @s4
+- Gli italiani votano di nuovo. || Italians vote again.
+* Nessuno riceve il premio. || Nobody gets the bonus.
+- Decide un giudice. || A judge decides.
+?? Perché il governo vuole il premio? || Why does the government want the bonus? @s6
+* Per avere governi più stabili || To have more stable governments
+- Per votare più spesso || To vote more often
+- Per scegliere i giudici || To choose the judges
+?? Che cosa deve fare la Corte? || What does the Court have to do? @s11
+- Scrivere una nuova legge || Write a new law
+- Scegliere il Presidente || Choose the President
+* Controllare quattro punti || Check four points
+?? La Corte risponderà sicuramente a febbraio? || Will the Court definitely answer in February? @s12 = no

@@ -173,7 +173,7 @@ private struct LessonCard: View {
         let reading = StepTime.reading(words: entry.text.words)
         guard lesson.kind == .start, let text = model.text(entry.id) else { return reading }
         let sections = PracticeBuilder.sections(for: text, introduces: model.introduces(entry.id))
-        return sections.isEmpty ? reading : reading + StepTime.practising(sections)
+        return sections.isEmpty ? reading : reading + StepTime.practising(sections, questions: text.questions.count)
     }
 
     var body: some View {

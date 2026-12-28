@@ -22,3 +22,13 @@ Lena und Jonas planen das Wochenende. || Lena and Jonas plan the weekend.
 > Jonas: Danach können wir zusammen wandern. || After that we can go hiking together.
 > Lena: Gute Idee! || Good idea!
 > Lena: Dann{=then, in that case} bis Sonntag! || See you on Sunday, then!
+
+?? Was möchte Lena machen? || What would Lena like to do? @s3
+* Schwimmen gehen || Go swimming
+- Wandern || Go hiking
+- Schlafen || Sleep
+?? Kann Jonas schwimmen? || Can Jonas swim? @s4 = no
+?? Wann muss Jonas arbeiten? || When does Jonas have to work? @s8
+* Am Samstag || On Saturday
+- Am Sonntag || On Sunday
+- Am Freitag || On Friday

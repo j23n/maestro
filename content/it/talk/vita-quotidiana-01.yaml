@@ -13,6 +13,18 @@ topics:
     - Io compro sempre troppa frutta. Che cosa compri tu?
     - Dopo la spesa prendo un caffè in piazza. Vai spesso al bar?
     - Che cosa hai fatto sabato scorso?
+- id: story
+  title: Tell the story
+  partner: Elena f
+  character: You are Elena, a friend of Rosa, the woman who tells the text. On Saturday you slept until noon and missed the market, and now you want to hear about it. You are curious and always hungry. The text is only there so that you understand the learner. Never tell what happens in it yourself.
+  opening: Ciao, sono Elena, un'amica di Rosa! Sabato ho dormito fino a mezzogiorno. Che cosa ha fatto Rosa al mercato?
+  points:
+    - C'era molta gente?
+    - Che frutta ha comprato?
+    - Che cosa le ha dato il fruttivendolo?
+    - Ha comprato anche il formaggio?
+    - Dove ha preso il caffè?
+    - A che ora è tornata a casa?
 - id: food
   title: Food and cooking
   partner: Piero m

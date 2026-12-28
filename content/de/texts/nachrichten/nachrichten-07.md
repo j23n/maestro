@@ -50,3 +50,17 @@ Jetzt soll{=intended} der Entwurf für{=intended} das Gesetz{=legal norm} erst i
 @gloss Gesetz = law
 
 Dieser Text ist vom 22. Dezember 2026. || This text is from December 22, 2026.
+
+?? Warum ist Herr Albrecht gegen die Reform? || Why is Mr. Albrecht against the reform? @s6
+- Weil er noch sehr jung ist || Because he is still very young
+* Weil seine Arbeit schwer für den Körper ist || Because his work is hard on the body
+- Weil er kein Geld an der Börse hat || Because he has no money in the stock market
+?? Was denkt Lea? || What does Lea think? @s9,s10
+* Eine Reform ist nötig. || A reform is needed.
+- Alles soll so bleiben, wie es ist. || Everything should stay as it is.
+- Die Rente ist ihr egal. || She doesn't care about the pension.
+?? Warum hat Frau Vogel keine Zeit? || Why does Mrs. Vogel have no time? @s16
+- Sie muss zur Arbeit. || She has to go to work.
+- Sie muss zum Arzt. || She has to go to the doctor.
+* Sie sagt: In der Rente hat man nie Zeit. || She says: when you're retired, you never have time.
+?? Hat die Regierung vor Weihnachten entschieden? || Did the government decide before Christmas? @s17,s18 = no

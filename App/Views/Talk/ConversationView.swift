@@ -18,6 +18,7 @@ struct ConversationView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
+    @State private var showsText = false
     /// What the tips taught, worked out once the conversation is over.
     @State private var keep: [RememberItem] = []
     @FocusState private var isTyping: Bool
@@ -65,6 +66,12 @@ struct ConversationView: View {
         .toolbar {
             if !isOver {
                 ToolbarItem(placement: .primaryAction) {
+                    Button { showsText = true } label: { Image(systemName: "doc.text") }
+                        .help("Look at the text")
+                        .accessibilityLabel("Look at the text")
+                        .accessibilityIdentifier("talk.text")
+                }
+                ToolbarItem(placement: .primaryAction) {
                     Button("Finish") {
                         if session.talk.hasAnswers { session.end() } else { another() }
                     }
@@ -72,6 +79,7 @@ struct ConversationView: View {
                 }
             }
         }
+        .sheet(isPresented: $showsText) { TextSheet(textID: textID) }
         .onChange(of: isOver) { _, over in
             guard over else { return }
             isTyping = false

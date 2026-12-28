@@ -103,7 +103,7 @@ func answer(_ point: String = "", help: Bool = false, _ reply: String = "Io perd
     /// The pipeline writes `talk` into the text's file.
     @Test func aPackSaysWhatToTalkAbout() throws {
         let json = """
-            {"id": "natale-04", "title": "Una partita a tombola", "level": "A2", "collection": "natale",
+            {"id": "natale-04", "title": "Una partita a tombola", "level": "A2", "collection": "natale", "questions": [],
              "blocks": [{"type": "prose", "text": "È Natale.", "sentences": []},
                         {"type": "dialogue", "speaker": "Nonno", "gender": "m", "text": "Novanta!", "sentences": []}],
              "talk": {"coreRank": 1500, "topics": [{"id": "natale-04.games", "title": "Games at home", "partner": "Giulia",

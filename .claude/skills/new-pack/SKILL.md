@@ -63,7 +63,7 @@ Write the texts yourself, in `content/<lang>/texts/<collection>/<collection>-<nn
 - Stay inside the level plan in `content/<lang>/curriculum/`: length, sentence length, new words. Use each new word at least twice.
 - Use the grammar point three times or more, and explain one use with `@unit … | note=`.
 - In dialogues, give every speaker a gender in `speakers:` and tag sentences with `@fn`, so the Say it practice has something to work with. A speaker named by what they are, such as Barista or Kellnerin, also needs an English name in `ROLES` (`tools/maestro_content/strands.py`), because the drills' prompts are in English.
-- Write no comprehension questions (HANDOFF.md 3.7). The build makes all the practice from the sentences, so the new words, the grammar point and the `@fn` lines are what give a text its drills.
+- Write 3 or 4 questions, each answered by one place in the text. The wrong options must be plausible and clearly wrong. Mix choice with yes, no and not stated. The learner answers with the text at hand (HANDOFF.md 3.7), so ask what takes understanding a sentence, not remembering a detail.
 - Put the pack's own words early: the Words practice takes the first new words in the text.
 
 ## 6. Check and fix
@@ -71,7 +71,7 @@ Write the texts yourself, in `content/<lang>/texts/<collection>/<collection>-<nn
 Run these and fix what they find, for up to three rounds:
 
 1. `make check-texts LANGUAGE=… TEXTS=a-01,a-02`. Errors are the level plan's limits. Change the text, or its level when the topic needs harder words. Edit the file in place: a copy elsewhere counts the original's words as known. What is left after three rounds goes to the owner as it is, with your reason.
-2. `make proof PACK=… LANGUAGE=…`, with `TEXTS=a-01,a-02` when you only added some to an older collection. It builds the pack and writes, into `.build/proof/`, the proof page, a reader's view without English, and lists of every word and every drill.
+2. `make proof PACK=… LANGUAGE=…`, with `TEXTS=a-01,a-02` when you only added some to an older collection. It builds the pack and writes, into `.build/proof/`, the proof page, a reader's view without answers, and lists of every word and every drill.
 3. Read the whole word list against the sentences. A build without warnings still links wrong senses (*comune* as "majority" in a story about a town hall) and wrong forms (*sono cambiate* as *voi*). Fix one with a hint (`comune{comune:n=municipality}`), `@gloss` or simpler wording. A word marked MISSING has no help at all. Italian *della* and *del* show "of; from", also where they mean "some" (*della frutta*): gloss those.
 4. Read the whole drill list. Look for a wrong option that is also right, a gap that several words fit, and a cue that gives the answer away. Two near-synonyms among the options of "What does it mean here?" go into `SAME_ENOUGH` in `tools/maestro_content/strands.py`. Reword the sentence; drills are generated and can't be edited.
 
@@ -81,7 +81,7 @@ When the same wrong link or drill comes back in several texts, the tool is wrong
 
 You can't proofread your own text: you know what it means to say. Start these agents at the same time, each with the paths of the files it needs and nothing about your reasoning:
 
-- **Reader**, for every pack: "Follow `.claude/skills/new-pack/reader.md`", with the path of `<lang>-<pack>-reader.md` only. Don't name the source files, or it reads the English first. Compare its retelling with the text yourself; where they differ, the text is unclear.
+- **Reader**, for every pack: "Follow `.claude/skills/new-pack/reader.md`", with the path of `<lang>-<pack>-reader.md` only. Don't name the source files, or it reads the answers first. Compare its answers with the marked ones yourself; where they differ, the question or the text is unclear.
 - **Proofreader**, for every pack: "Follow `.claude/skills/new-pack/proofreader.md`", with the pack, its language, the source files and the files in `.build/proof/`.
 - **Fact checker**, when the pack has lists of facts: "Follow `.claude/skills/new-pack/fact-checker.md`", with the source files and the lists. The agents share one budget of web searches and pages, so give each about eight texts, and run no more than two at once.
 

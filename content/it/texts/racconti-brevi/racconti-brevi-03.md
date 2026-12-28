@@ -34,3 +34,17 @@ Mio fratello, per una volta, chiuse il libro. || My brother, for once, closed hi
 Quando scendemmo, mia madre aveva già ordinato tre gelati e un caffè. || When we came down, my mother had already ordered three ice creams and a coffee.
 «Avevi ragione», disse a mio padre. || "You were right," she said to my father.
 «È davvero una bella città.» || "It really is a beautiful city."
+
+?? Dove andavano ogni estate da ragazzi? || Where did they go every summer as kids? @s1
+- Al mare || To the seaside
+* Dai nonni || To their grandparents'
+- A Bologna || To Bologna
+?? Secondo il padre, com'è Bologna? || According to the father, what is Bologna like? @s3
+* La città più bella d'Italia || The most beautiful city in Italy
+- Una città troppo lontana || A city that is too far away
+- Una città noiosa || A boring city
+?? Perché la madre non salì sulla torre? || Why didn't the mother climb the tower? @s15,s16
+- Perché aveva paura dell'altezza || Because she was afraid of heights
+* Guardò le sue scarpe e preferì aspettare al bar || She looked at her shoes and preferred to wait at the café
+- Perché era stanca del viaggio || Because she was tired from the journey
+?? Alla fine la madre era contenta della gita? || In the end, was the mother happy with the trip? @s20,s21 = yes

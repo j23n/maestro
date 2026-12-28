@@ -37,3 +37,17 @@ Die Kinder essen Würstchen, und die Eltern trinken Bier. || The children eat sa
 @gloss Osterfeuer = Easter fire
 > Max: Warum? || Why?
 > Lena: Es ist ruhiger, und der Winter ist endlich vorbei. || It's quieter, and winter is over at last.
+
+?? Wie hoch ist der Berg aus Holz für Lena? || How high is the pile of wood, according to Lena? @s4
+- Höher als das Haus || Higher than the house
+* So hoch wie ein Bus || As high as a bus
+- So klein wie ein Igel || As small as a hedgehog
+?? Was findet Max im Holz? || What does Max find in the wood? @s9
+* Einen Igel || A hedgehog
+- Ein Ei || An egg
+- Eine Katze || A cat
+?? Was gefällt Lena besser? || What does Lena like better? @s14
+- Silvester || New Year's Eve
+* Das Osterfeuer || The Easter fire
+- Der Winter || Winter
+?? Kommen auch Leute aus dem Nachbardorf? || Do people from the next village come too? @s5 = notStated

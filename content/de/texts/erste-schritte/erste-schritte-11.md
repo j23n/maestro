@@ -19,3 +19,17 @@ speakers: Jonas m, Lena f
 > Jonas: Die Band{=modern music} hat sehr gut gespielt. || The band played very well.
 > Lena: Und am Sonntag? || And on Sunday?
 > Jonas: Da{=then; so} habe ich lange geschlafen. || I slept in that day.
+
+?? Wen hat Lena besucht? || Who did Lena visit? @s2
+* Ihre Mutter || Her mother
+- Ihren Bruder || Her brother
+- Tom || Tom
+?? Wohin sind Lena und ihre Mutter am Sonntag gegangen? || Where did Lena and her mother go on Sunday? @s4
+* In den Zoo || To the zoo
+- Ins Kino || To the cinema
+- In den Park || To the park
+?? Hat Jonas am Samstag gearbeitet? || Did Jonas work on Saturday? @s6 = yes
+?? Mit wem ist Jonas ins Konzert gegangen? || Who did Jonas go to the concert with? @s7
+- Mit Lena || With Lena
+* Mit Tom || With Tom
+- Allein || Alone

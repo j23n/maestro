@@ -40,3 +40,14 @@ Das Mädchen öffnet einen roten Schirm und dreht ihn um. || The girl opens a re
 Sofort fallen zehn Bonbons hinein. || Ten pieces of candy fall into it at once.
 @gloss Bonbons = pieces of candy
 Am Abend hat Jonas kalte Füße, volle Taschen und einen neuen Schirm. || In the evening Jonas has cold feet, full pockets and a new umbrella.
+
+?? Was bedeutet „Kamelle“? || What does "Kamelle" mean? @s7
+- Blumen || Flowers
+* Süßigkeiten || Candy
+- Kostüme || Costumes
+?? Was macht das Mädchen mit dem Schirm? || What does the girl do with the umbrella? @s16,s17
+* Es fängt Bonbons. || She catches candy.
+- Es schützt sich vor dem Regen. || She protects herself from the rain.
+- Es schenkt ihn Lena. || She gives it to Lena.
+?? Regnet es am Rosenmontag? || Is it raining on Carnival Monday? @s13 = no
+?? Hat Lena auch Bonbons gefangen? || Did Lena catch candy too? @s18 = notStated

@@ -38,3 +38,13 @@ I nonni di Marta vanno a scuola: oggi votano lì. || Marta's grandparents are go
 Alla fine, vince il no. || In the end, the "no" side wins.
 @unit Alla fine | gloss=in the end
 @gloss no = no, a vote against
+
+?? Perché i nonni vanno a scuola? || Why do the grandparents go to a school? @s3
+- Per studiare || To study
+* Per votare || To vote
+- Per prendere Marta || To pick up Marta
+?? Chi vota sì? || Who votes yes? @s7
+- La nonna || Grandma
+* Il nonno || Grandpa
+- Marta || Marta
+?? I nonni votano nello stesso modo? || Do the grandparents vote the same way? @s5,s7 = no

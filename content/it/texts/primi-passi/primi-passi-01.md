@@ -38,3 +38,13 @@ speakers: Barista m, Marta f
 @accept {Ecco a lei|Ecco|Ecco qua}.
 > Barista: Grazie, buona giornata! || Thank you, have a good day!
 @fn say-goodbye
+
+?? Cosa prende Marta da bere? || What does Marta have to drink? @s3,s5
+- Un tè || A tea
+* Un caffè macchiato || A coffee with a drop of milk
+- Un cappuccino || A cappuccino
+?? Che brioche sceglie? || Which croissant does she choose? @s8
+- Alla crema || With custard
+* Alla marmellata || With jam
+- Al cioccolato || With chocolate
+?? Marta paga con la carta? || Does Marta pay by card? @s11 = notStated

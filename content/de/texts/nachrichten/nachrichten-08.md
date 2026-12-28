@@ -61,3 +61,17 @@ Für den Gewerkschaftsbund DGB ist der Kompromiss dagegen eine{ein:art} „Rente
 Bis{bis:conj=until} der Bundestag entschieden hat, gelten die alten Regeln. || Until the Bundestag has decided, the old rules apply.
 
 Dieser Text ist vom 22. Dezember 2026. || This text is from December 22, 2026.
+
+?? Was hat Merz am 22. Dezember gesagt? || What did Merz say on December 22? @s2
+- Die Reform ist fertig. || The reform is finished.
+* Die Regierung war im Sommer zu langsam. || The government was too slow in the summer.
+- Die Kommission hat Fehler gemacht. || The commission has made mistakes.
+?? Was würde sich durch die Kapitalrente ändern? || What would the capital pension change? @s7,s8,s9
+* Ein Teil des Lohns würde für die Rente angelegt. || Part of wages would be invested for the pension.
+- Die Löhne würden um zwei Prozent steigen. || Wages would rise by two percent.
+- Nur die Arbeitgeber würden einzahlen. || Only the employers would pay in.
+?? Warum passt der Name „Rente mit 63“ nicht mehr? || Why does the name "retirement at 63" no longer fit? @s12
+- Weil niemand mehr so früh aufhören will || Because nobody wants to stop that early anymore
+* Weil man heute älter als 63 sein muss || Because today you have to be older than 63
+- Weil die Regel schon abgeschafft ist || Because the rule has already been abolished
+?? Gelten die neuen Regeln schon? || Do the new rules already apply? @s19 = no

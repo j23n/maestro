@@ -3,13 +3,14 @@ import PackKit
 
 /// A part of Practise, in the order the parts run (HANDOFF.md 3.9).
 public enum PracticePart: String, Sendable, Hashable, CaseIterable, Identifiable {
-    case words, grammar, verbs, say
+    case questions, words, grammar, verbs, say
 
     public var id: String { rawValue }
 
-    /// The strand of the text's drills the part runs.
-    public var strand: Strand {
+    /// The strand of the text's drills the part runs; nil for the comprehension questions.
+    public var strand: Strand? {
         switch self {
+        case .questions: nil
         case .words: .words
         case .grammar: .grammar
         case .verbs: .verbs
@@ -19,6 +20,7 @@ public enum PracticePart: String, Sendable, Hashable, CaseIterable, Identifiable
 
     public var title: String {
         switch self {
+        case .questions: "Questions"
         case .words: "Words"
         case .grammar: "Grammar"
         case .verbs: "Verbs"
@@ -49,8 +51,8 @@ extension Drill {
     }
 }
 
-/// What a text has for one part: its drills. The Grammar part of a text that introduces a rule without drills
-/// for it has none: that part only explains the rule.
+/// What a text has for one part: its drills. Questions has none, and neither does the Grammar part of a text
+/// that introduces a rule without drills for it: that part only explains the rule.
 public struct PracticeSection: Sendable, Hashable, Identifiable {
     public let part: PracticePart
     public let drills: [Drill]
@@ -101,13 +103,15 @@ extension Drill {
 public enum PracticeBuilder {
     /// The parts a text has something for. The first time through uses each part's `core` drills, or its
     /// first two when none is; `everyDrill` uses them all.
-    public static func sections(drills: [Drill], introduces: [String], everyDrill: Bool = false) -> [PracticeSection] {
+    public static func sections(drills: [Drill], hasQuestions: Bool, introduces: [String],
+                                everyDrill: Bool = false) -> [PracticeSection] {
         var byStrand: [Strand: [Drill]] = [:]
         for drill in drills where drill.format != nil { byStrand[drill.strandKind, default: []].append(drill) }
 
         var plan: [(part: PracticePart, drills: [Drill])] = []
         for part in PracticePart.allCases {
-            let own = byStrand[part.strand] ?? []
+            guard let strand = part.strand else { continue }
+            let own = byStrand[strand] ?? []
             let chosen = everyDrill ? own : firstTime(own)
             if !chosen.isEmpty || part == .grammar && !introduces.isEmpty { plan.append((part, chosen)) }
         }
@@ -124,11 +128,12 @@ public enum PracticeBuilder {
                 }
             }
         }
-        return plan.filter { !$0.drills.isEmpty || $0.part == .grammar }.map { PracticeSection(part: $0.part, drills: $0.drills) }
+        let sections = plan.filter { !$0.drills.isEmpty || $0.part == .grammar }.map { PracticeSection(part: $0.part, drills: $0.drills) }
+        return (hasQuestions ? [PracticeSection(part: .questions, drills: [])] : []) + sections
     }
 
     public static func sections(for text: ReadingText, introduces: [String], everyDrill: Bool = false) -> [PracticeSection] {
-        sections(drills: text.practice, introduces: introduces, everyDrill: everyDrill)
+        sections(drills: text.practice, hasQuestions: !text.questions.isEmpty, introduces: introduces, everyDrill: everyDrill)
     }
 
     static func firstTime(_ drills: [Drill]) -> [Drill] {

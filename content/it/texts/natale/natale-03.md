@@ -26,3 +26,17 @@ La nonna ha detto che di notte fa freddo{freddo:adj}, quindi metti i guanti. || 
 Ti lascio un bicchiere di latte e due biscotti sul tavolo. || I'm leaving you a glass of milk and two cookies on the table.
 L'anno scorso hai mangiato solo un biscotto: eri a dieta? || Last year you only ate one cookie: were you on a diet?
 Un abbraccio, Anna. || A hug, Anna.
+
+?? Quante volte Anna ha messo in ordine la camera? || How many times did Anna tidy her room? @s3
+- Due || Two
+* Tre || Three
+- Sette || Seven
+?? Che cosa vuole Pietro? || What does Pietro want? @s8
+- Una bicicletta || A bicycle
+- Un libro || A book
+* Un treno || A train
+?? Che cosa ha mangiato Babbo Natale l'anno scorso? || What did Father Christmas eat last year? @s11
+* Un biscotto || One cookie
+- Due biscotti || Two cookies
+- Niente || Nothing
+?? Anna e Pietro sono ancora arrabbiati? || Are Anna and Pietro still angry? @s5 = no

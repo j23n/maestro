@@ -31,3 +31,14 @@ Dietro di loro lo zio parlava già di politica con un vicino. || Behind them her
 @unit ce l'ha dato | grammar=combined-pronouns | gloss=gave it to us | note=*Ci* becomes *ce* before *lo*, and *lo* becomes *l'* before *ha*.
 «E il proverbio lo{=it, this} conosciamo anche noi: Pasqua con chi vuoi. || "And we know the proverb too: Easter with whoever you want.
 Bene, noi vogliamo te{te:pron}.» || Well, we want you."
+
+?? Che cosa cerca Marta al mare? || What is Marta looking for at the seaside? @s6
+- Un nuovo lavoro || A new job
+* Un po' di pace || Some peace
+- Una casa da comprare || A house to buy
+?? Marta ha chiesto il permesso ai genitori prima di partire? || Did Marta ask her parents for permission before leaving? @s1 = no
+?? Chi ha dato l'indirizzo alla madre? || Who gave her mother the address? @s13
+- Il vicino || The neighbor
+- Lo zio || Her uncle
+* Un'amica di Marta || A friend of Marta's
+?? La famiglia resta a dormire al mare? || Does the family stay overnight at the seaside? @s15 = notStated

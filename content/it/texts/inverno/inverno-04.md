@@ -35,3 +35,13 @@ speakers: Commessa f, Paolo m
 @accept {Perfetto|Grazie}. {Buone feste|Buon Natale}!
 > Commessa: Grazie, anche a Lei! || Thank you, and to you!
 @fn thank
+
+?? Per chi è il regalo? || Who is the present for? @s2
+* Per il padre di Paolo || For Paolo's father
+- Per la madre di Paolo || For Paolo's mother
+- Per un amico || For a friend
+?? Di che colore è la sciarpa che compra Paolo? || What colour is the scarf Paolo buys? @s8
+* Blu || Blue
+- Verde || Green
+- Rossa || Red
+?? Si può cambiare la sciarpa? || Can the scarf be exchanged? @s11 = yes

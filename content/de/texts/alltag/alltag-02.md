@@ -28,3 +28,16 @@ Am Abend sitzen alle müde auf dem Sofa. || In the evening everyone sits on the 
 Die Pizza liegt schon auf dem Tisch. || The pizza is already on the table.
 Tom bedankt sich bei seinen Freunden. || Tom thanks his friends.
 @gloss bei = to (whom one thanks)
+
+?? Wohin kommt der Tisch? || Where does the table go? @s3
+* In die Küche || In the kitchen
+- Ins Bad || In the bathroom
+- Ins Schlafzimmer || In the bedroom
+?? Wo ist der Fernseher? || Where is the TV? @s9
+* Im Auto || In the car
+- In der Küche || In the kitchen
+- Auf dem Sofa || On the sofa
+?? Wo sitzen alle am Abend? || Where does everyone sit in the evening? @s11
+* Auf dem Sofa || On the sofa
+- Am Tisch || At the table
+- Im Garten || In the garden

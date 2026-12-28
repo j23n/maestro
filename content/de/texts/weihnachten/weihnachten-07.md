@@ -23,3 +23,16 @@ Um zwölf Uhr war der Himmel voller Licht. || At twelve the sky was full of ligh
 „Frohes neues Jahr!“, riefen alle. || "Happy New Year!" everyone shouted.
 Am ersten Januar schliefen sie bis zum Mittag. || On the first of January they slept until midday.
 @gloss zum = to the (bis zum: until)
+
+?? Was holte Lena um zehn Uhr? || What did Lena fetch at ten? @s3
+* Eine Kerze und Wasser || A candle and water
+- Eine Kartoffel || A potato
+- Einen Ball || A ball
+?? Was bedeutet das Schiff? || What does the ship mean? @s7,s8
+- Jonas kauft ein Schiff. || Jonas will buy a ship.
+* Jonas macht bald eine Reise. || Jonas will go on a journey soon.
+- Jonas bekommt viel Geld. || Jonas will get a lot of money.
+?? Wo waren alle um Mitternacht? || Where was everyone at midnight? @s11,s12
+- In der Küche || In the kitchen
+- Auf der Straße || In the street
+* Auf dem Balkon || On the balcony

@@ -33,3 +33,16 @@ Es ist kalt, aber die Lichter sind schön. || It's cold, but the lights are love
 
 Lena kauft auch einen Stern für ihre Mutter. || Lena also buys a star for her mother.
 Jonas isst eine Bratwurst und hört die Musik. || Jonas eats a bratwurst and listens to the music.
+
+?? Was trinkt Lena? || What does Lena drink? @s7
+- Einen Glühwein || A mulled wine
+* Einen Kinderpunsch || A children's punch
+- Einen Kaffee || A coffee
+?? Was macht Lena mit der Tasse? || What does Lena do with the mug? @s12
+* Sie nimmt sie mit. || She takes it with her.
+- Sie bringt sie zurück. || She takes it back.
+- Sie schenkt sie Jonas. || She gives it to Jonas.
+?? Für wen ist der Stern? || Who is the star for? @s14
+- Für Jonas || For Jonas
+* Für Lenas Mutter || For Lena's mother
+- Für Lenas Oma || For Lena's grandma

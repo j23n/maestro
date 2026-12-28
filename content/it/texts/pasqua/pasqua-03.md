@@ -37,3 +37,14 @@ Lunedì mattina{mattina:n} il cielo è grigio e a mezzogiorno piove forte{forte:
 @gloss forte = hard, heavily (of rain)
 Ma gli amici non rinunciano al picnic. || But the friends don't give up on the picnic.
 Mettono la coperta sul pavimento, nel soggiorno di Davide, e mangiano lì. || They put the blanket on the floor, in Davide's living room, and eat there.
+
+?? Chi porta il pane? || Who is bringing the bread? @s4
+* Sara || Sara
+- Davide || Davide
+- La madre di Sara || Sara's mother
+?? Gli amici di Torino portano qualcosa? || Do the friends from Turin bring anything? @s9 = notStated
+?? C'è il sole a Pasquetta? || Is it sunny on Easter Monday? @s12 = no
+?? Dove fanno il picnic? || Where do they have the picnic? @s14
+- Al lago || At the lake
+- A Torino || In Turin
+* A casa di Davide || At Davide's home

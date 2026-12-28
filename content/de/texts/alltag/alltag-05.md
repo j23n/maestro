@@ -24,3 +24,15 @@ Jonas ist in Berlin aufgewachsen. || Jonas grew up in Berlin.
 @gloss Kuchen = cake
 > Jonas: Dann{=then, in that case} müssen wir bald einmal{=sometime} dein Dorf besuchen! || Then we'll have to visit your village soon!
 > Lena: Gern, meine Oma freut sich sicher{=surely}. || Gladly, my grandma will be pleased.
+
+?? Welche Stadt ist größer? || Which city is bigger? @s3
+- Leipzig || Leipzig
+* Berlin || Berlin
+?? Wo ist es ruhiger? || Where is it quieter? @s5
+* Im Dorf || In the village
+- In Leipzig || In Leipzig
+- In Berlin || In Berlin
+?? Wo ist das Essen am besten? || Where is the food best? @s10
+* Bei Lenas Oma || At Lena's grandma's
+- In Berlin || In Berlin
+- In der Mensa || In the canteen

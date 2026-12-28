@@ -35,3 +35,17 @@ Da freut sich das Kind und lacht. || Then the child is happy and laughs.
 
 > Paul: Opa, geht es dir noch gut? || Grandpa, are you still all right?
 > Opa: Ja, ich ruhe mich erst am Mittwoch aus! || Yes, I won't rest until Wednesday!
+
+?? Kommt Pauls Vater auch mit? || Does Paul's father come along too? @s6 = notStated
+?? Wer hat die Maske früher getragen? || Who wore the mask before? @s11
+- Pauls Vater || Paul's father
+* Opas Großvater || Grandpa's grandfather
+- Ein Kind || A child
+?? Warum versteckt sich das Kind? || Why does the child hide? @s13
+- Es ist müde. || They're tired.
+- Es spielt mit Paul. || They're playing with Paul.
+* Es hat Angst. || They're scared.
+?? Wann ruht sich Opa aus? || When does Grandpa rest? @s17
+- Heute || Today
+* Am Mittwoch || On Wednesday
+- Um acht Uhr || At eight o'clock

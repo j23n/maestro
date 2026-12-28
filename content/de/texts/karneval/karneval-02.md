@@ -37,3 +37,14 @@ Dann schneidet sie ihm die Krawatte ab. || Then she cuts off his tie.
 Alle lachen, und Herr Weber{Weber:propn} lacht auch. || Everyone laughs, and Mr. Weber laughs too.
 Jetzt hängt seine halbe Krawatte an der Wand. || Now half his tie is hanging on the wall.
 Dort hängen schon zehn Krawatten. || Ten ties are already hanging there.
+
+?? Wer hat heute eine Schere? || Who has scissors today? @s2
+* Viele Frauen || Many women
+- Alle Männer || All the men
+- Herr Weber || Mr. Weber
+?? Was macht Frau Kaya mit der Krawatte? || What does Ms. Kaya do with the tie? @s10
+- Sie kauft sie. || She buys it.
+* Sie schneidet sie ab. || She cuts it off.
+- Sie trägt sie. || She wears it.
+?? Ist Herr Weber böse? || Is Mr. Weber angry? @s14 = no
+?? Kommt Frau Kaya auch aus Hamburg? || Is Ms. Kaya from Hamburg too? @s3 = notStated

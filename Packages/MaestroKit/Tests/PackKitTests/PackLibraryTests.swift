@@ -11,7 +11,7 @@ struct MemoryPackSource: PackSource {
     func manifests() -> [PackManifest] { [manifest] }
 
     func contents(of file: String, inPack packID: String) throws -> Data {
-        Data(#"{"id": "x", "title": "v\#(manifest.version)", "level": "A1", "collection": "a", "blocks": []}"#.utf8)
+        Data(#"{"id": "x", "title": "v\#(manifest.version)", "level": "A1", "collection": "a", "blocks": [], "questions": []}"#.utf8)
     }
 }
 

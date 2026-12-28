@@ -28,3 +28,13 @@ Anna parla con il papà. || Anna is talking with her dad.
 > Papà: Adesso decidono i giudici. || Now the judges decide.
 
 Questo testo è del 22 dicembre 2026. || This text is from 22 December 2026.
+
+?? Quando votano gli italiani? || When do Italians vote? @s4
+- Oggi || Today
+* Nel 2027 || In 2027
+- A dicembre || In December
+?? Anna può votare? || Can Anna vote? @s5,s6 = no
+?? Che cos'è il premio? || What is the bonus? @s10
+- Soldi || Money
+* Posti in Parlamento || Seats in Parliament
+- Un giornale || A newspaper

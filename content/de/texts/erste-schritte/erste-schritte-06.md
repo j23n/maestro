@@ -21,3 +21,13 @@ Der Computer ist auch kaputt. || The computer is broken too.
 > Jonas: Heute klappt nichts. || Nothing works today.
 > Lena: Ich habe eine Idee: Pizza und ein Film{=motion picture}? || I have an idea: pizza and a film?
 > Jonas: Das ist keine schlechte Idee! || That's not a bad idea!
+
+?? Klingelt der Wecker? || Does the alarm clock ring? @s2 = no
+?? Was ist kaputt? || What is broken? @s6
+- Der Bus || The bus
+* Der Computer || The computer
+- Das Telefon || The phone
+?? Was schlägt Lena vor? || What does Lena suggest? @s11
+* Pizza und einen Film || Pizza and a film
+- Kaffee und Kuchen || Coffee and cake
+- Sport || Sport

@@ -17,3 +17,13 @@ Abends kocht sie Nudeln{=pasta}. || In the evening she cooks pasta.
 Danach liest sie ein Buch. || After that she reads a book.
 Um elf Uhr schläft sie. || At eleven o'clock she's asleep.
 Der Montag ist lang, aber schön. || Monday is long, but nice.
+
+?? Wie fährt Lena zur Uni? || How does Lena get to university? @s3
+- Mit dem Bus || By bus
+* Mit dem Fahrrad || By bike
+- Mit dem Auto || By car
+?? Was kocht Lena am Abend? || What does Lena cook in the evening? @s7
+- Reis || Rice
+- Suppe || Soup
+* Nudeln || Pasta
+?? Isst Lena mittags allein? || Does Lena eat alone at midday? @s5 = no

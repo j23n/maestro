@@ -30,3 +30,13 @@ speakers: Oma f, Lena f
 > Lena: Jonas hat schon zehn gegessen! || Jonas has already eaten ten!
 > Oma: Und ich? || And what about me?
 > Lena: Ich habe eine Dose für dich versteckt. || I've hidden a tin for you.
+
+?? Was haben Lena und Jonas gemacht? || What did Lena and Jonas do? @s3
+* Sie haben Plätzchen gebacken. || They baked cookies.
+- Sie haben Oma besucht. || They visited grandma.
+- Sie haben Eier gegessen. || They ate eggs.
+?? Warum sind die ersten Plätzchen schwarz? || Why are the first cookies black? @s10,s11
+- Das Rezept ist schlecht. || The recipe is bad.
+* Lena und Jonas haben sie vergessen. || Lena and Jonas forgot them.
+- Sie sind aus Schokolade. || They're made of chocolate.
+?? Bekommt Oma auch Plätzchen? || Will grandma get cookies too? @s16 = yes

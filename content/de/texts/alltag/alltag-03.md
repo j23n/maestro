@@ -20,3 +20,16 @@ Am Abend trifft er sich mit Lena. || In the evening he meets Lena.
 Sie unterhalten sich lange. || They talk for a long time.
 Dann gehen sie zusammen ins Kino. || Then they go to the cinema together.
 Danach bringt{=to bring, to lead} Jonas Lena nach Hause. || Afterwards Jonas takes Lena home.
+
+?? Warum freut sich Jonas? || Why is Jonas happy? @s2
+* Heute ist Freitag. || Today is Friday.
+- Er hat Geburtstag. || It's his birthday.
+- Er hat frei. || He has the day off.
+?? Wann beeilt sich Jonas? || When does Jonas hurry? @s6
+- Um sieben Uhr || At seven
+* Um acht Uhr || At eight
+- Um neun Uhr || At nine
+?? Mit wem trifft sich Jonas am Abend? || Who does Jonas meet in the evening? @s9
+- Mit Tom || With Tom
+* Mit Lena || With Lena
+- Mit seiner Mutter || With his mother

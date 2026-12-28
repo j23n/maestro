@@ -31,3 +31,16 @@ speakers: Sara f, Davide m
 > Davide: E a Pasqua dove andremo? || And where will we go at Easter?
 @fn ask-plans
 > Sara: A Pasqua resteremo a casa e mangeremo un'insalata! || At Easter we'll stay at home and eat a salad!
+
+?? Dove saranno Sara e Davide a Natale? || Where will Sara and Davide be at Christmas? @s4
+* A Bologna || In Bologna
+- A Palermo || In Palermo
+- A casa || At home
+?? Come andranno a Palermo? || How will they get to Palermo? @s5
+- In treno || By train
+* In aereo || By plane
+- In macchina || By car
+?? Che cosa mangeranno a Pasqua? || What will they eat at Easter? @s13
+- I tortellini || Tortellini
+- Tre dolci || Three desserts
+* Un'insalata || A salad

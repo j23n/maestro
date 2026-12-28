@@ -30,3 +30,20 @@ Proprio in quel momento tornò la luce. || At that very moment the power came ba
 @gloss luce = light; power, electricity
 Teresa guardò gli amici, poi la candela, e spense la lampada. || Teresa looked at her friends, then at the candle, and turned off the lamp.
 «Così è più bello» disse. || "It's nicer like this," she said.
+
+?? Perché Teresa aveva invitato i vicini? || Why had Teresa invited the neighbors? @s2
+* Non voleva festeggiare da sola. || She didn't want to celebrate alone.
+- Aveva cucinato troppo. || She had cooked too much.
+- Era il suo compleanno. || It was her birthday.
+?? Che cosa successe verso le undici? || What happened at around eleven? @s8
+- Arrivò un altro vicino. || Another neighbor arrived.
+* Andò via la luce. || The power went out.
+- Finirono le lenticchie. || The lentils ran out.
+?? Chi portò la chitarra? || Who brought the guitar? @s4
+- Teresa || Teresa
+- Il signor Bruno || Mr. Bruno
+* Uno studente || A student
+?? Perché alla fine Teresa spense la lampada? || Why did Teresa turn off the lamp in the end? @s14,s15
+* Le piaceva di più la luce della candela. || She liked the candlelight better.
+- Voleva andare a dormire. || She wanted to go to sleep.
+- La lampada era rotta. || The lamp was broken.

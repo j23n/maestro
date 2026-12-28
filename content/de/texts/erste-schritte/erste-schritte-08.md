@@ -20,3 +20,13 @@ Am Abend sieht sie fern. || In the evening she watches TV.
 > Jonas: Wir gehen ins Kino. || We're going to the cinema.
 > Lena: Nein, ich bleibe zu Hause. || No, I'm staying at home.
 > Lena: Ich bin sehr müde. || I'm very tired.
+
+?? Wann steht Lena auf? || When does Lena get up? @s1
+- Um sechs Uhr || At six
+* Um sieben Uhr || At seven
+- Um acht Uhr || At eight
+?? Wen ruft Lena an? || Who does Lena call? @s3
+* Ihre Mutter || Her mother
+- Jonas || Jonas
+- Ihren Bruder || Her brother
+?? Geht Lena heute Abend ins Kino? || Is Lena going to the cinema this evening? @s10 = no

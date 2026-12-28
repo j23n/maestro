@@ -23,3 +23,16 @@ speakers: Jonas m, Lena f
 > Lena: Wie wäre es mit einer Katze? || How about a cat?
 > Jonas: Eine Katze wäre vielleicht wirklich besser. || A cat might really be better.
 > Jonas: Sie braucht keinen Park. || It doesn't need a park.
+
+?? Wohin würde Lena am liebsten fliegen? || Where would Lena most like to fly? @s3
+- Nach Asien || To Asia
+* Nach Südamerika || To South America
+- Nach Australien || To Australia
+?? Was hätte Jonas gern? || What would Jonas like to have? @s6
+- Eine Katze || A cat
+* Einen Hund || A dog
+- Ein Auto || A car
+?? Warum hat Jonas keinen Hund? || Why doesn't Jonas have a dog? @s9
+* Seine Wohnung ist zu klein. || His flat is too small.
+- Er hat keine Zeit. || He doesn't have time.
+- Er mag keine Hunde. || He doesn't like dogs.

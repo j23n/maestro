@@ -36,3 +36,20 @@ Die Kinder haben der Oma eine warme Decke gekauft. || The children have bought t
 
 Mimi liegt schon auf der Decke und schläft. || Mimi is already lying on the blanket, asleep.
 @gloss Mimi = a cat's name
+
+?? Wann bekommen die Kinder in Deutschland ihre Geschenke? || When do children in Germany get their presents? @s2
+* Am Heiligabend || On Christmas Eve
+- Am ersten Januar || On the first of January
+- Am sechsten Dezember || On the sixth of December
+?? Was isst die Familie am Heiligabend? || What does the family eat on Christmas Eve? @s5
+- Eine Gans || A goose
+* Kartoffelsalat mit Würstchen || Potato salad with sausages
+- Plätzchen || Cookies
+?? Was bekommt Max? || What does Max get? @s12
+- Ein Buch || A book
+- Eine Decke || A blanket
+* Einen Fußball || A football
+?? Wer liegt auf der Decke? || Who is lying on the blanket? @s17
+- Die Oma || Grandma
+- Max || Max
+* Die Katze || The cat

@@ -29,3 +29,17 @@ Una volta le chiesi se ci credesse davvero. || Once I asked her whether she real
 Forse è proprio questo il senso di certe{certo:adj=some} tradizioni: non sono una fede, ma un modo allegro di affrontare l'anno che viene. || Perhaps that is the very point of certain traditions: they aren't a faith, but a cheerful way of facing the year to come.
 Da allora, ogni 31 dicembre, conto dodici acini e li mangio tutti, per sicurezza. || Since then, every 31 December, I count out twelve grapes and eat them all, to be on the safe side.
 @gloss acini = single grapes
+
+?? Perché si mangiano le lenticchie a Capodanno? || Why are lentils eaten at New Year? @s3
+- Perché costano poco || Because they are cheap
+* Perché ricordano le monete || Because they recall coins
+- Perché sono rosse || Because they are red
+?? Perché oggi quasi nessuno getta piatti dalla finestra? || Why does almost nobody throw plates out of the window today? @s6
+- I piatti sono troppo cari. || Plates are too expensive.
+* Era pericoloso per chi passava in strada. || It was dangerous for anyone passing in the street.
+- Porta sfortuna. || It brings bad luck.
+?? La nonna ammetteva di credere a queste tradizioni? || Did the grandmother admit to believing in these traditions? @s7,s10 = no
+?? Che cosa fa il narratore ogni 31 dicembre? || What does the narrator do every 31 December? @s12
+* Mangia dodici acini d'uva. || They eat twelve grapes.
+- Rompe uno specchio. || They break a mirror.
+- Getta un piatto dalla finestra. || They throw a plate out of the window.

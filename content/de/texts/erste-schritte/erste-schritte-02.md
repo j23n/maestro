@@ -33,3 +33,13 @@ Jonas arbeitet hier in Leipzig. || Jonas works here in Leipzig.
 
 Der Kaffee kommt schnell. || The coffee comes quickly.
 Lena spielt heute Abend Klavier. || Lena is playing the piano this evening.
+
+?? Was studiert Lena? || What does Lena study? @s3
+* Musik || Music
+- Medizin || Medicine
+- Deutsch || German
+?? Was trinkt Jonas? || What does Jonas drink? @s8
+- Kaffee || Coffee
+* Tee || Tea
+- Wasser || Water
+?? Isst Lena Kuchen? || Does Lena eat cake? @s11 = no

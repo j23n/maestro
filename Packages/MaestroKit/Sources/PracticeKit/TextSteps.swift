@@ -1,12 +1,12 @@
 import Foundation
 
-/// Something the learner finished with a text, as `StepLog` stores it (HANDOFF.md 5.1). Logs can also hold
-/// `questions`, from before the comprehension questions were removed; those are ignored.
+/// Something the learner finished with a text, as `StepLog` stores it (HANDOFF.md 5.1).
 public enum TextStep: String, Sendable, Hashable, CaseIterable {
-    case read, listen, words, grammar, verbs, say, talk
+    case read, listen, questions, words, grammar, verbs, say, talk
 
     public init(_ part: PracticePart) {
         self = switch part {
+        case .questions: .questions
         case .words: .words
         case .grammar: .grammar
         case .verbs: .verbs
@@ -63,12 +63,15 @@ public struct TextSteps: Sendable, Hashable {
     ///   - records: the text's steps; those of other texts are ignored.
     ///   - finishedAt: when the text was first read, on any device.
     ///   - hasBegun: whether some of the text was read.
+    ///   - answeredAt: when the last of the text's questions was answered; nil while one has no answer. The
+    ///     synced answers decide whether Questions is finished, whatever the records say.
     ///   - canTalk: whether Talk can be next.
     public init(textID: String, records: [StepRecord], parts: [PracticePart], finishedAt: Date?, hasBegun: Bool,
-                canTalk: Bool = false) {
+                answeredAt: Date?, canTalk: Bool = false) {
         let own = records.filter { $0.textID == textID }
         let practice = own.filter { $0.step.part != nil }
-        let finished = Set(practice.filter { !$0.skipped }.compactMap(\.step.part))
+        var finished = Set(practice.filter { !$0.skipped && $0.step != .questions }.compactMap(\.step.part))
+        if answeredAt != nil { finished.insert(.questions) }
         self.parts = parts
         self.finished = finished.intersection(parts)
         let skipped = Set(practice.filter(\.skipped).compactMap(\.step.part)).intersection(parts).subtracting(finished)
@@ -76,7 +79,7 @@ public struct TextSteps: Sendable, Hashable {
         let logged = own.filter { $0.step == .read }.map(\.at).sorted()
         reads = logged.isEmpty ? finishedAt.map { [$0] } ?? [] : logged
         lastHeard = own.filter { $0.step == .listen }.map(\.at).max()
-        lastPractised = practice.map(\.at).max()
+        lastPractised = practice.map(\.at).max() ?? answeredAt
         self.canTalk = canTalk
         lastTalked = own.filter { $0.step == .talk }.map(\.at).max()
         self.hasBegun = hasBegun
@@ -147,8 +150,8 @@ public enum StepTime {
     public static func reading(words: Int) -> Int { minutes(Double(words) / Double(wordsRead)) }
     public static func listening(words: Int) -> Int { minutes(Double(words) / Double(wordsHeard)) }
 
-    public static func practising(_ sections: [PracticeSection]) -> Int {
-        minutes(Double(sections.reduce(0) { $0 + $1.drills.count } * secondsPerDrill) / 60)
+    public static func practising(_ sections: [PracticeSection], questions: Int) -> Int {
+        minutes(Double((sections.reduce(0) { $0 + $1.drills.count } + questions) * secondsPerDrill) / 60)
     }
 
     public static func reviewing(cards: Int, drills: Int = 0) -> Int {

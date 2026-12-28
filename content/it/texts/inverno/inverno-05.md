@@ -23,3 +23,13 @@ Oggi abito a Milano e la Vigilia si passa in modo più semplice. || Now I live i
 @unit si passa | grammar=si-impersonale | gloss=is spent
 Però ogni anno, il 24 sera, preparo il baccalà fritto. || But every year, on the evening of the 24th, I make fried salt cod.
 Poi chiamo mia madre per chiederle la ricetta, anche se ormai la so a memoria. || Then I call my mother to ask her for the recipe, even though by now I know it by heart.
+
+?? Che cosa non si mangia la sera della Vigilia, per tradizione? || By tradition, what isn't eaten on Christmas Eve? @s2
+* La carne || Meat
+- Il pesce || Fish
+- Il dolce || Dessert
+?? Dove abitavano i nonni del narratore? || Where did the narrator's grandparents live? @s4
+* In un paese vicino a Napoli || In a village near Naples
+- A Milano || In Milan
+- A Roma || In Rome
+?? Il narratore va ancora alla messa di mezzanotte? || Does the narrator still go to midnight mass? @s9,s10 = notStated

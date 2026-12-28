@@ -9,6 +9,8 @@ struct PracticeFonts {
 
     // The language the learner reads.
 
+    /// A comprehension question.
+    var question: Font { reading(1.45, .title) }
     /// The sentence a drill is about.
     var sentence: Font { reading(1.15, .title2) }
     /// Answers: options, tiles and what the learner types.

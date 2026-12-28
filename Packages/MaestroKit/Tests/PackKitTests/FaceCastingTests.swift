@@ -42,7 +42,7 @@ import Testing
             #"{"type":"\#(type)","text":"x","sentences":[]"# + (speaker.map { #","speaker":"\#($0)","gender":"f""# } ?? "") + "}"
         }
         let blocks = [block("prose", nil), block("dialogue", "Sara"), block("dialogue", "Anna"), block("dialogue", "Sara")]
-        let json = #"{"id":"t","title":"T","level":"A1","collection":"c","blocks":[\#(blocks.joined(separator: ","))]}"#
+        let json = #"{"id":"t","title":"T","level":"A1","collection":"c","questions":[],"blocks":[\#(blocks.joined(separator: ","))]}"#
         let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
         #expect(text.speakers == [Speaker(name: "Sara", gender: "f"), Speaker(name: "Anna", gender: "f")])
     }

@@ -14,3 +14,13 @@ Mio padre lavorava fino a tardi e lo vedevamo solo a cena. || My father worked u
 La domenica, però, ci portava sempre a mangiare il gelato. || On Sundays, though, he always took us out for ice cream.
 Io prendevo sempre fragola e limone. || I always had strawberry and lemon.
 Adesso vivo in città, ma quando sento l'odore del mare penso a quegli anni. || Now I live in the city, but when I smell the sea I think of those years.
+
+?? Chi la accompagnava a scuola? || Who walked her to school? @s3
+- Suo padre || Her father
+* Sua nonna || Her grandmother
+- Sua madre || Her mother
+?? Quando vedeva suo padre durante la settimana? || When did she see her father during the week? @s6
+- La mattina || In the morning
+- Il pomeriggio || In the afternoon
+* A cena || At dinner
+?? Vive ancora vicino al mare? || Does she still live near the sea? @s9 = no

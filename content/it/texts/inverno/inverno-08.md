@@ -21,3 +21,13 @@ Eppure, quando sarà finita l'ultima serata e avranno annunciato il vincitore, a
 Forse è questo il segreto di Sanremo: anche chi dice di odiarlo finisce per parlarne. || Perhaps that's Sanremo's secret: even people who say they hate it end up talking about it.
 Mia zia, intanto, avrà già comprato il quaderno per l'anno prossimo. || My aunt, meanwhile, has probably already bought the notebook for next year.
 @unit avrà già comprato | grammar=futuro-anteriore | gloss=has probably bought | note=The *futuro anteriore* can also express a guess about the past: "she has probably already bought".
+
+?? Da quando esiste il Festival di Sanremo? || Since when has the Sanremo Festival existed? @s2
+* Dal 1951 || Since 1951
+- Dal 1977 || Since 1977
+- Dal 2001 || Since 2001
+?? Che cosa fa la zia durante il festival? || What does the aunt do during the festival? @s4
+* Dà un voto a ogni canzone || She gives each song a mark
+- Canta alla radio || She sings on the radio
+- Va a Sanremo || She goes to Sanremo
+?? Il narratore pensa che il festival sia soprattutto musica? || Does the narrator think the festival is mainly about music? @s6 = no

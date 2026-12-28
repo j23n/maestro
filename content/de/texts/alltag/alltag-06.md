@@ -21,3 +21,16 @@ Sie geht mit Jonas in ein großes Kaufhaus. || She goes to a big department stor
 > Lena: Er ist auch schön warm. || It's nice and warm too.
 
 Lena kauft den grauen Mantel und einen roten Schal. || Lena buys the grey coat and a red scarf.
+
+?? Was braucht Lena? || What does Lena need? @s2
+* Einen warmen Mantel || A warm coat
+- Neue Schuhe || New shoes
+- Einen roten Pullover || A red sweater
+?? Warum kauft Lena den blauen Mantel nicht? || Why doesn't Lena buy the blue coat? @s7
+* Er ist zu kurz. || It's too short.
+- Er ist zu teuer. || It's too expensive.
+- Die Farbe gefällt ihr nicht. || She doesn't like the colour.
+?? Welchen Mantel kauft Lena? || Which coat does Lena buy? @s11
+- Den blauen || The blue one
+* Den grauen || The grey one
+- Den schwarzen || The black one

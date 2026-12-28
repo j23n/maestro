@@ -8,6 +8,9 @@ import PackKit
 /// Tapping a word opens help. Reaching the end marks the text read, and its last button opens Practise.
 struct ReaderView: View {
     let textID: String
+    /// Whether the text only lies over a question or a conversation (`TextSheet`). Then it leads nowhere else, and
+    /// looking at it isn't counted as reading.
+    var isLookup = false
 
     @Environment(AppModel.self) private var model
     @Environment(Preferences.self) private var prefs
@@ -54,8 +57,10 @@ struct ReaderView: View {
                     BlockView(block: block, startIndex: starts[i], selection: selection, highlighted: highlighted,
                               spokenSentence: spoken, size: size, faces: faces, isWide: sizeClass != .compact)
                 }
-                footer(text)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 + spacing + margin }
+                if !isLookup {
+                    footer(text)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footerHeight = $0 + spacing + margin }
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, margin)
@@ -105,10 +110,10 @@ struct ReaderView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .toolbar { toolbar(text) }
+        .toolbar { if !isLookup { toolbar(text) } }
         .hidesTabBarOnPhone()
         .onAppear {
-            guard scrolled == nil, let progress = RememberStore(context: context, prefs: prefs).progress(for: textID),
+            guard !isLookup, scrolled == nil, let progress = RememberStore(context: context, prefs: prefs).progress(for: textID),
                   progress.finishedAt == nil, progress.position > TextProgress.begun else { return }
             resumeAt = progress.position
         }
@@ -131,7 +136,7 @@ struct ReaderView: View {
                     .font(.ui(.footnote))
                     .foregroundStyle(Theme.secondary)
             }
-            StepSwitch(text: text, current: .read).padding(.top, 8)
+            if !isLookup { StepSwitch(text: text, current: .read).padding(.top, 8) }
         }
         .padding(.bottom, 4)
     }
@@ -192,7 +197,7 @@ struct ReaderView: View {
 
     private func saveProgress() {
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
-        guard pageHeight > 0, screenHeight > 0, footerHeight > 0 else { return }
+        guard !isLookup, pageHeight > 0, screenHeight > 0, footerHeight > 0 else { return }
         let scrolled = scrolled ?? ScrollReading(offset: 0, height: max(0, pageHeight - screenHeight))
         if scrolledToEnd || isAtEnd(scrolled) {
             guard !isLogged else { return }

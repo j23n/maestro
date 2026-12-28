@@ -89,6 +89,11 @@ Mio padre decise che saremmo andati a Bologna. || My father decided that we woul
 @unit saremmo andati | grammar=future-in-the-past | gloss=we would go | note=Future in the past.
 
 > Nonno: «Ho mangiato.» || "I have eaten."
+
+?? Dove andavano? || Where did they go? @s1
+- Al mare || To the seaside
+* Dai nonni || To their grandparents'
+?? Il nonno ha mangiato? || Has grandpa eaten? @s4 = yes
 """
 
 
@@ -117,7 +122,7 @@ def test_pack_build_links_and_validates(db, tmp_path):
     assert dialogue["type"] == "dialogue" and dialogue["speaker"] == "Nonno" and dialogue["gender"] == "m"
     assert "gender" not in b0
     assert not any("Nonno" in w for w in warnings)
-    assert "questions" not in text
+    assert text["questions"][0]["answer"] == 1 and text["questions"][1]["answer"] == "yes"
     manifest = json.loads((tmp_path / "packs" / "test-pack" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["texts"][0]["words"] > 20 and "it:andare:v" in manifest["texts"][0]["lemmas"]
     assert manifest["language"] == "it"
@@ -139,13 +144,6 @@ def test_speakers_without_a_gender_warn(db, tmp_path):
     assert "gender" not in text["blocks"][1]
 
 
-def test_a_text_with_a_comprehension_question_does_not_build(tmp_path):
-    path = tmp_path / "test-01.md"
-    path.write_text(SOURCE + "\n?? Dove andavano? || Where did they go? @s1\n- Al mare || To the seaside\n", encoding="utf-8")
-    with pytest.raises(packs.PackError, match="no comprehension questions"):
-        packs.parse_source(str(path))
-
-
 def test_speakers_parse_names_with_spaces_and_reject_bad_genders():
     assert packs.parse_speakers("Marta f, Signor Rossi m, ", "x") == {"Marta": "f", "Signor Rossi": "m"}
     with pytest.raises(packs.PackError):
@@ -158,7 +156,7 @@ def test_speakers_parse_names_with_spaces_and_reject_bad_genders():
 
 def test_validation_catches_bad_ranges():
     text = {"id": "x", "blocks": [{"type": "prose", "text": "Ciao mondo.", "sentences": [
-        {"id": "s1", "r": [0, 11], "text": "Ciao mondo.", "tokens": [{"t": "Ciao", "r": [1, 4]}]}]}]}
+        {"id": "s1", "r": [0, 11], "text": "Ciao mondo.", "tokens": [{"t": "Ciao", "r": [1, 4]}]}]}], "questions": []}
     assert any("range" in e for e in packs.validate_text(text))
 
 

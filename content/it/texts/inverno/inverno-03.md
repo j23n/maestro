@@ -22,3 +22,13 @@ Quest'anno ho preparato una calza per mia nipote, Giulia. || This year I made a 
 Ieri sera Giulia si è addormentata tardi. || Last night Giulia fell asleep late.
 @unit si è addormentata | grammar=reflexive-verbs | gloss=fell asleep | note=Reflexive verbs take *essere* in the passato prossimo, so the participle agrees with the subject: *Giulia si è addormentata*.
 Stamattina si è alzata e ha gridato: «È arrivata la Befana!» || This morning she got up and shouted: "The Befana has come!"
+
+?? Dove metteva la calza la nonna? || Where did grandma hang the stocking? @s2
+* Vicino al camino || By the fireplace
+- Sotto il letto || Under the bed
+- In cucina || In the kitchen
+?? Il carbone nella calza era vero? || Was the coal in the stocking real? @s9 = no
+?? Che cosa ha gridato Giulia? || What did Giulia shout? @s12
+* «È arrivata la Befana!» || "The Befana has come!"
+- «Buon anno!» || "Happy New Year!"
+- «Ho paura!» || "I'm scared!"

@@ -31,3 +31,13 @@ speakers: Chiara f, Sara f
 > Sara: Allora a venerdì! || See you on Friday, then!
 @fn confirm
 @accept {Allora a venerdì|A venerdì|Ci vediamo venerdì}!
+
+?? Dove si terrà il concerto? || Where will the concert be? @s3
+- In un teatro || In a theatre
+* Al parco || In the park
+- In pizzeria || At the pizzeria
+?? Per quante persone prenota Chiara? || How many people does Chiara book for? @s7
+- Per due || For two
+* Per tre || For three
+- Per quattro || For four
+?? Se piove, il concerto è annullato? || If it rains, is the concert cancelled? @s9 = no

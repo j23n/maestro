@@ -47,3 +47,17 @@ Ci vorrà tempo: forse se{si:pron} ne occuperà{occuparsi:v=see to} il nuovo Par
 @gloss occuperà = will deal with (occuparsi di)
 
 Questo testo è del 22 dicembre 2026. || This text is from December 22, 2026.
+
+?? Che cosa è successo alla Costituzione dopo il voto? || What happened to the Constitution after the vote? @s2
+- È cambiata in alcuni punti. || It changed in some points.
+* È rimasta uguale. || It stayed the same.
+- L'ha riscritta il governo. || The government rewrote it.
+?? Il risultato era valido solo con molti voti? || Was the result valid only with many votes? @s4 = no
+?? Come sarebbero stati scelti i membri dei due Consigli? || How would the members of the two councils have been chosen? @s8
+- Dal governo || By the government
+- Con un voto dei cittadini || With a vote by the citizens
+* A sorte || By lot
+?? Che cosa vuole fare Forza Italia? || What does Forza Italia want to do? @s14
+* Provare ancora a separare le carriere || Try again to separate the careers
+- Ripetere il referendum di marzo || Repeat the March referendum
+- Lasciare tutto com'è || Leave everything as it is

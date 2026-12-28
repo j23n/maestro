@@ -30,3 +30,17 @@ Mi sono avvicinato piano{piano:adv}, ho preso il suo uovo e l'ho guardato bene{b
 Non era un uovo vero: era di legno! || It wasn't a real egg: it was made of wood!
 In quel momento la nonna ha aperto un occhio. || At that moment Grandma opened one eye.
 «Bravo, hai trovato il segreto» ha detto. «L'anno prossimo vinci tu.» || "Well done, you've found the secret," she said. "Next year you'll win."
+
+?? Chi perde il gioco? || Who loses the game? @s3
+* La persona con l'uovo rotto || The person with the broken egg
+- La persona più giovane || The youngest person
+- La persona senza occhiali || The person without glasses
+?? Che cosa fa la nonna dopo il caffè? || What does Grandma do after coffee? @s10
+- Gioca con il vicino || She plays with the neighbor
+- Cucina le uova || She cooks the eggs
+* Dorme sul divano || She sleeps on the sofa
+?? Di che cosa è fatto l'uovo della nonna? || What is Grandma's egg made of? @s12
+- Di cioccolato || Chocolate
+* Di legno || Wood
+- Di zucchero || Sugar
+?? Marco racconta il segreto alla sorella? || Does Marco tell his sister the secret? @s14 = notStated

@@ -26,3 +26,13 @@ Heute kochen Lena und Jonas zusammen. || Today Lena and Jonas are cooking togeth
 > Lena: Hol bitte schon die Gläser. || Please get the glasses in the meantime.
 @gloss schon = already, in the meantime
 > Jonas: Mach{=to do, perform} ich! || Will do!
+
+?? Was soll Jonas waschen? || What should Jonas wash? @s2
+* Die Tomaten || The tomatoes
+- Die Zwiebel || The onion
+- Den Topf || The pot
+?? Was möchte Jonas haben? || What does Jonas want? @s10
+* Einen Teller || A plate
+- Ein Glas || A glass
+- Einen Löffel || A spoon
+?? Ist die Soße schon kalt? || Is the sauce cold already? @s11 = no

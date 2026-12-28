@@ -37,6 +37,11 @@ speakers: Marta f
 Il treno 😀 va a Bologna, vicino a Castelvecchio. || The train goes to Bologna, near Castelvecchio.
 @gloss treno = train <fast>
 > Marta: Siamo andati a Bologna. || We went to Bologna.
+
+?? Dove va il treno? || Where does the train go? @s1
+- A Roma || To Rome
+* A Bologna || To Bologna
+?? Marta è a casa? || Is Marta at home? @s2 = no
 """
 
 FACTS = """# Facts: Il treno
@@ -99,14 +104,18 @@ def test_a_tap_shows_the_texts_own_gloss(made):
     assert "\ttreno\ttreno\tn\t" in made()["-words.tsv"] and "\ttrain <fast>\n" in made()["-words.tsv"]
 
 
-def test_the_readers_view_has_no_english(made):
+def test_the_readers_view_has_no_answers_and_no_english(made):
     view = made()["-reader.md"]
     assert "Marta: [s2] Siamo andati a Bologna." in view
-    assert "We went" not in view and "The train" not in view
+    assert "q1. Dove va il treno? (a) A Roma (b) A Bologna" in view
+    assert "q2. Marta è a casa? (a) yes (b) no (c) not stated" in view
+    assert "To Bologna" not in view and "The train" not in view and "*" not in view
 
 
-def test_the_page_marks_the_draft(made):
+def test_the_page_marks_the_right_answer_and_the_draft(made):
     page = made()[".html"]
+    assert '<li class=key><span lang="it">A Bologna</span>' in page
+    assert '<li class=key><span lang="it">No</span>' in page
     assert "It is a draft that no native speaker has reviewed." in page
 
 

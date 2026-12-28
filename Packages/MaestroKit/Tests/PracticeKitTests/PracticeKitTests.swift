@@ -170,7 +170,7 @@ private func gap(answers: [String], near: [String: String] = [:], topic: String 
 
     @Test func packDrillsDecode() throws {
         let json = """
-        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [], "questions": [],
          "drills": [
           {"id": "d1", "kind": "choice", "recipe": "aux", "topic": "passato-prossimo", "sentence": "s2",
            "prompt": "Pick the auxiliary.", "before": "Ho preso la borsa e ", "after": " andata al mercato.",
@@ -206,7 +206,7 @@ private func gap(answers: [String], near: [String: String] = [:], topic: String 
     }
 
     @Test func textsWithoutDrillsStillDecode() throws {
-        let json = #"{"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": []}"#
+        let json = #"{"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [], "questions": []}"#
         let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
         #expect(text.drills == nil && text.practice.isEmpty)
     }
