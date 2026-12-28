@@ -203,8 +203,8 @@ functions:
   english: All right. | Perfect! | OK, agreed. | It's a deal!
 - id: ask-help
   level: A1
-  name: Asking for help or a favour
-  goal: Ask for a favour
+  name: Asking for help or a favor
+  goal: Ask for a favor
   label: chiedere un favore
   situation: Help, reasons and opinions
   source: Profilo A1, funzioni pratiche

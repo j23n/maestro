@@ -20,3 +20,9 @@ features:
   - title: Il referendum sulla giustizia
     line: Why Italians voted no in March 2026, and what they turned down
     texts: [attualita-05, attualita-06, attualita-07, attualita-08]
+  - title: Il bollo auto
+    line: Why many Italians won't pay the car tax in 2027, and who pays instead
+    texts: [attualita-09, attualita-10, attualita-11, attualita-12]
+  - title: L'Italia e l'immigrazione
+    line: A shipwreck off Lampedusa, and what the country is debating
+    texts: [attualita-13, attualita-14, attualita-15, attualita-16]

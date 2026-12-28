@@ -290,3 +290,19 @@ def test_the_word_order_prompt_names_the_first_word():
         {"t": w, "pos": p} for w, p in (("Morgen", "ADV"), ("will", "AUX"), ("Karin", "PROPN"), ("wählen", "VERB"), (".", "PUNCT"))]}
     prompt = drills_de.order_candidate(sentence, "de:verbstellung").drill["prompt"]
     assert prompt == "Put the words in order, starting with “morgen”."
+
+
+def test_match_shows_the_participle_that_agrees_with_nothing():
+    def said(n, words, infinitive):
+        tokens, start = [], 0
+        for w, lemma in words:
+            tokens.append({"t": w, "r": [start, len(w)], "pos": "AUX" if lemma == "avere" else "VERB", "lemmaID": f"it:{lemma}:v"})
+            start += len(w) + 1
+        return {"id": f"s{n}", "text": " ".join(w for w, _ in words), "tokens": tokens,
+                "units": [{"tokens": [0, 1], "lemmaID": f"it:{infinitive}:v", "form": "ind.pp.3s"}]}
+
+    text = {"blocks": [{"sentences": [
+        said(1, [("ha", "avere"), ("fatti", "fare")], "fare"), said(2, [("ha", "avere"), ("letta", "leggere")], "leggere"),
+        said(3, [("ha", "avere"), ("mangiato", "mangiare")], "mangiare")]}]}
+    match = drills.participles_match(text, "passato-prossimo")
+    assert match and match.drill["pairs"] == [["fare", "fatto"], ["leggere", "letto"], ["mangiare", "mangiato"]]

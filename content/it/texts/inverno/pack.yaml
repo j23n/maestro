@@ -14,3 +14,9 @@ features:
   - title: Sanremo
     line: A week when all of Italy talks about songs
     texts: [inverno-08]
+  - title: Storie d'inverno
+    line: Two red jackets, a blackbird in the chimney and a village in the snow
+    texts: [inverno-10, inverno-11, inverno-12, inverno-13, inverno-14]
+  - title: San Valentino
+    line: A dinner for two, with help from Grandma
+    texts: [inverno-09]

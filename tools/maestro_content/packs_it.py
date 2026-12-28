@@ -424,7 +424,7 @@ def sense(ctx: Context, lemma_id: str) -> str | None:
 
 
 def function_word(ctx: Context, idx: int, meta: list[dict]) -> tuple[str, str] | None:
-    """(headword, part of speech) of che, perché and ci where the sentence shows they aren't what the
+    """(headword, part of speech) of che, perché, molto and others where the sentence shows they aren't what the
     table of function words says."""
     lower = ctx.raw[idx][0].lower()
     following = ctx.raw[idx + 1][0].lower() if idx + 1 < len(ctx.raw) else ""
@@ -446,6 +446,14 @@ def function_word(ctx: Context, idx: int, meta: list[dict]) -> tuple[str, str] |
     if lower in ("uno", "una") and "one" in ctx.forms and not ctx.possible(idx + 1) & {"n", "propn"} - (
             {"n"} if ctx.raw[idx + 1:] and ctx.raw[idx + 1][0].lower() in ("solo", "sola") else set()):
         return ("uno", "num")  # uno degli studenti, uno per ogni mese
+    if lower in ("molto", "troppo") and ctx.possible(idx + 1) & {"adj", "adv"} and (
+            not ctx.possible(idx + 1) & {"n"} or (  # dolce and grande are nouns too
+                "very" in ctx.forms if lower == "molto" else "too" in ctx.forms and not ctx.forms & {"much", "many"})):
+        return (lower, "adv")  # molto dolce, troppo grande
+    if lower == "fino" and (ctx.possible(idx + 1) & {"contr"} or following in ("a", "ad", "da", "in")):
+        return ("fino", "prep")
+    if lower == "più" and "non" in {t.lower() for t, *_ in ctx.raw[:idx]} and "anymore" in ctx.translation:
+        return ("più", "adv")
     if lower == "loro" and "their" in ctx.forms and ctx.possible(idx + 1) & {"n", "adj"}:
         return ("loro", "det")
     return None

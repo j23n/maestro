@@ -529,7 +529,7 @@ def participles_match(text: dict, topic: str) -> Candidate | None:
             if not found or not infinitive or infinitive in seen:
                 continue
             participle = s["tokens"][found[1]]["t"].lower()
-            if found[2] == "essere" and participle[-1:] in "aie":
+            if participle[-1:] in "aie":  # it agrees: sono andata, ne ho fatti due
                 participle = participle[:-1] + "o"
             if participle in seen:  # è stato (essere) and sono stata (stare) both give stato
                 continue

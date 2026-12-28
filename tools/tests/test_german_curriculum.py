@@ -52,3 +52,24 @@ def test_brief_names_topics_without_the_prefix(lib):
     meta = dict(line.split(": ", 1) for line in content.splitlines()[1:] if ": " in line)
     assert meta["introduces"] and not meta["introduces"].startswith("de:")
     assert meta["register"] in ("du", "Sie")
+
+
+def test_moechte_is_a_modal_verb_at_a1(tmp_path):
+    present = "indicative present first-person singular"
+    entries, form_of = kaikki.read([
+        {"word": "mögen", "lang_code": "de", "pos": "verb", "senses": [{"glosses": ["would like"]}], "forms": [
+            {"form": "mag", "tags": present.split()},
+            {"form": "möchte", "tags": "subjunctive-ii preterite first-person singular".split()}]},
+        {"word": "ich", "lang_code": "de", "pos": "pron", "senses": [{"glosses": ["I"]}]}], "de")
+    conn = build_db.create(str(tmp_path / "content.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
+    build_db.build(conn, entries, form_of, Registry(language="de"))
+    folder = tmp_path / "texts" / "test"
+    folder.mkdir(parents=True)
+    (folder / "test-01.md").write_text(
+        "# Test\nlevel: A1\ncollection: test\norder: 1\nregister: du\n\nIch möchte. || I'd like some.\n", encoding="utf-8")
+    freq = tmp_path / "freq.txt"
+    freq.write_text("ich 100\n", encoding="utf-8")
+    text = curriculum.load_library(conn, str(tmp_path / "texts"), os.path.join(DE, "curriculum"),
+                                   os.path.join(DE, "grammar"), str(freq), language="de").texts[0]
+    assert not text.uses("de:konjunktiv-2"), "möchte comes with the modal verbs, before the Konjunktiv II"
+    assert text.persons["1s"] == 1
