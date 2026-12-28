@@ -294,7 +294,8 @@ def everyday(tmp_path_factory):
         entry("guardala", "verb", "compound of guarda, the second-person singular imperative form of guardare, with la"),
         entry("preoccupare", "verb", "to worry", forms=[("preoccupare", "imperative negative second-person singular", None)]),
         entry("non", "adv", "not"),
-        entry("molto", "det", "a lot of"), entry("molto", "adv", "a lot (with verbs)", "very (with adjectives or adverbs)"),
+        entry("molto", "det", "a lot of"), entry("molto", "adv", "a lot (with verbs)", "very (with adjectives or adverbs)",
+                                                          "much, far (in expressions of comparison)"),
         entry("troppo", "det", "too much"), entry("troppo", "adv", "too much"),
         entry("fino", "adj", "thin"), entry("fino", "prep", "until"),
     ])
@@ -345,6 +346,7 @@ def test_dai_before_a_noun_is_a_contraction(everyday):
 @pytest.mark.parametrize("text, translation, word, meaning", [
     ("Me lo dai?", "Will you give it to me?", "lo", "it, this or that thing"),
     ("È molto dolce.", "It's very sweet.", "molto", "very (with adjectives or adverbs)"),
+    ("È molto più dolce.", "It's much sweeter.", "molto", "much, far (in expressions of comparison)"),
     ("Lo vedo.", "I see him.", "Lo", "him"),
     ("Se lo vedo.", "If I see him.", "lo", "him"),
     ("Ecco il caffè.", "Here's the coffee.", "Ecco", "here is, here are"),

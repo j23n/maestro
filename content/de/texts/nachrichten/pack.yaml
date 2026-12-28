@@ -1,6 +1,10 @@
 title: Nachrichten
 kind: news
 releases:
+  - version: 4
+    date: 2026-12-28
+    note: Two news stories at four levels: the debate about fireworks, and what changes in 2027
+    adds: [nachrichten-09, nachrichten-10, nachrichten-11, nachrichten-12, nachrichten-13, nachrichten-14, nachrichten-15, nachrichten-16]
   - version: 3
     date: 2026-12-22
     note: Germany's pension reform, told anew at four levels, from A1 to B2

@@ -1,4 +1,9 @@
 title: Winter
+releases:
+  - version: 1
+    date: 2026-12-28
+    note: Eight winter stories, from a stuck train to a king of kale
+    adds: [winter-01, winter-02, winter-03, winter-04, winter-05, winter-06, winter-07, winter-08]
 features:
   - title: Winter
     line: Snow, a stuck train and a king of kale

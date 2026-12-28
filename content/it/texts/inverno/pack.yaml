@@ -1,5 +1,9 @@
 title: Inverno
 releases:
+  - version: 2
+    date: 2026-12-28
+    note: Six longer winter stories, from a blackbird in the chimney to Valentine's Day
+    adds: [inverno-09, inverno-10, inverno-11, inverno-12, inverno-13, inverno-14]
   - version: 1
     date: 2026-10-31
     note: Eight stories for the winter, from the Christmas market to Carnival
