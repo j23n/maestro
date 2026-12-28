@@ -16,7 +16,7 @@ public struct PackManifest: Codable, Sendable, Hashable, Identifiable {
     public let texts: [TextEntry]
     /// `news` for a pack of stories from the news; absent for the others.
     public let kind: String?
-    /// What Today's card can advertise from this pack (`TodayCard`); absent when it names nothing.
+    /// What Texts can advertise from this pack while it is on (`TextFeature`); absent when it names nothing.
     public let features: [Feature]?
 
     public var isNews: Bool { kind == "news" }

@@ -38,12 +38,9 @@ extension PackLibrary {
                            level: Level, calendar: Calendar = .current) -> [TodayPick] {
         var waiting: [(pick: TodayPick, distance: Int)] = entries.compactMap { entry in
             guard entry.id != lesson, !opened.contains(entry.id),
-                  let distance = level.reach(to: Level(rawValue: entry.level) ?? .b2) else { return nil }
-            let ends = entry.text.featureWindow?.end(from: date, calendar: calendar)
-            guard entry.text.window == nil || ends != nil else { return nil }
-            let isNew = news.isNew(entry, on: date, calendar: calendar)
-            let reason: TodayPick.Reason = ends != nil ? (entry.pack.isNews ? .news : .inSeason) : isNew ? .new : .unopened
-            return (TodayPick(entry: entry, reason: reason, isNew: isNew, ends: ends), distance)
+                  let distance = level.reach(to: Level(rawValue: entry.level) ?? .b2),
+                  let pick = pick(entry, on: date, news: news, calendar: calendar) else { return nil }
+            return (pick, distance)
         }
         var shown = Set(lesson.flatMap { entry(for: $0)?.pack.id }.map { [$0] } ?? [])
         var picks: [TodayPick] = []
@@ -62,6 +59,15 @@ extension PackLibrary {
             }
         }
         return picks
+    }
+
+    /// A text with its reason, or nil outside its window.
+    public func pick(_ entry: PackText, on date: Date = .now, news: PackNews, calendar: Calendar = .current) -> TodayPick? {
+        let ends = entry.text.featureWindow?.end(from: date, calendar: calendar)
+        guard entry.text.window == nil || ends != nil else { return nil }
+        let isNew = news.isNew(entry, on: date, calendar: calendar)
+        let reason: TodayPick.Reason = ends != nil ? (entry.pack.isNews ? .news : .inSeason) : isNew ? .new : .unopened
+        return TodayPick(entry: entry, reason: reason, isNew: isNew, ends: ends)
     }
 
     /// The texts that are new to this device and unopened. One with a window counts only inside it.

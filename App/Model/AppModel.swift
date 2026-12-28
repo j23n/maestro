@@ -59,7 +59,10 @@ struct LanguageContent {
 
     private let contentRoot: URL?
     @ObservationIgnored private var loaded: [Language: LanguageContent] = [:]
-    private var textCache: [String: ReadingText] = [:]
+    /// Not observed: a list that loads its texts while it's drawn would draw itself again for each one.
+    @ObservationIgnored private var textCache: [String: ReadingText] = [:]
+    /// What `minutes(for:)` has worked out, by text ID.
+    @ObservationIgnored var minutesCache: [String: Int] = [:]
     @ObservationIgnored private var referenceCache: [String: TextReferences] = [:]
 
     /// - Parameter contentRoot: the folder holding one folder per language (`it/content.sqlite`, `it/packs/`).
@@ -139,14 +142,14 @@ struct LanguageContent {
         library.newTexts(on: date, news: news, opened: opened)
     }
 
-    /// What Today puts forward from the library, besides its lesson.
-    func todayCard(opened: Set<String>, lesson: String?, on date: Date = .now) -> TodayCard? {
-        library.todayCard(on: date, news: news, opened: opened, lesson: lesson, level: prefs.learnerLevel)
+    /// Texts to choose from on Today, besides its lesson.
+    func todayPicks(_ limit: Int, opened: Set<String>, lesson: String?, on date: Date = .now) -> [TodayPick] {
+        library.todayPicks(limit, on: date, news: news, opened: opened, lesson: lesson, level: prefs.learnerLevel)
     }
 
-    /// Texts to choose from on Today, besides its lesson.
-    func todayPicks(_ limit: Int = 3, opened: Set<String>, lesson: String?, on date: Date = .now) -> [TodayPick] {
-        library.todayPicks(limit, on: date, news: news, opened: opened, lesson: lesson, level: prefs.learnerLevel)
+    /// Why a text is worth reading now: the news, the season, or that it's new. Nil when it's none of them.
+    func occasion(of textID: String, on date: Date = .now) -> TodayPick? {
+        library.entry(for: textID).flatMap { library.pick($0, on: date, news: news) }.flatMap { $0.reason == .unopened ? nil : $0 }
     }
 
     /// The level Texts or a collection shows of these texts, nil for all of them.
@@ -247,6 +250,8 @@ enum Route: Hashable {
     case talk(String)
     /// A collection, by its pack's ID, at the level shown in Texts or with every level.
     case collection(String, allLevels: Bool)
+    /// What is on in a collection: a moment of the year or a story from the news, by its pack's ID and its title.
+    case feature(String, title: String)
     case entry(String)
     case verb(lemmaID: String, formTag: String?)
     case verbIndex

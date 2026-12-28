@@ -33,6 +33,8 @@ enum Theme {
     static let wrongInk = dynamic(0xA33B2E, 0xFFB4A0)
     static let hint = Pair(card, ink)
     static let tag = Pair(card, ink)
+    /// On a collection's color, the same in the dark.
+    static let onArt = Pair(dynamic(0xFFFBF4, 0xFFFBF4), inkOnPeach)
     static let irregularForm = dynamic(0x9A4300, 0xFFA05C)
     static let irregularBadge = Pair(highlight, inkOnPeach)
 

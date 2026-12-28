@@ -11,10 +11,14 @@ import PracticeKit
     let position: Double
     /// What Remember's review holds.
     let remember: ReviewCount
-    let newTexts: TodayCard?
-    /// Other texts to choose from, each with its reason.
+    /// Why the lesson is worth reading now, when that isn't only its level.
+    let occasion: TodayPick?
+    /// Other texts to choose from, each with its reason: `beside` of them next to the lesson, then more where
+    /// there's room.
     let picks: [TodayPick]
     let hasRead: Bool
+
+    static let beside = 3, more = 3
 
     var isNothingDue: Bool { remember.total == 0 }
 
@@ -35,8 +39,9 @@ import PracticeKit
         lesson = LessonPicker.pick(candidates, level: model.prefs.learnerLevel)
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
-        newTexts = model.todayCard(opened: Set(progress.keys), lesson: lesson?.id, on: now)
-        picks = model.todayPicks(opened: Set(progress.keys), lesson: lesson?.id, on: now)
+        let opened = Set(progress.keys)
+        occasion = lesson.flatMap { $0.kind == .start ? model.occasion(of: $0.id, on: now) : nil }
+        picks = model.todayPicks(Self.beside + Self.more, opened: opened, lesson: lesson?.id, on: now)
         remember = store.reviewCount(now: now) { model.text($0) }
     }
 }

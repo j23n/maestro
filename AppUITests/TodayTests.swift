@@ -11,24 +11,26 @@ final class TodayTests: XCTestCase {
         app.launch()
         let lesson = app.buttons["today.lesson"]
         XCTAssertTrue(lesson.waitForExistence(timeout: 30), "Today has no lesson")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["What you read comes back here to review."].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["today.remember"].exists, "Remember is listed with nothing due")
-        XCTAssertTrue(app.staticTexts["What you read comes back here to review."].exists)
+        app.swipeDown()
         lesson.tap()
         XCTAssertTrue(app.buttons["textPage.next"].waitForExistence(timeout: 10), "The lesson didn't open its text's page")
     }
 
-    /// Whatever the date, there are texts a new learner hasn't opened.
+    /// Whatever the date, there are other texts to choose from.
     @MainActor
-    func testNewTextsArePutForward() {
+    func testOtherTextsArePutForward() {
         let app = XCUIApplication()
         app.launchArguments = base
         app.launch()
-        let card = app.buttons["today.newTexts"]
-        XCTAssertTrue(card.waitForExistence(timeout: 30), "Today puts no texts forward")
-        if !card.isHittable { app.swipeUp() }
-        card.tap()
-        let cover = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cover.'")).firstMatch
-        XCTAssertTrue(cover.waitForExistence(timeout: 10) || app.buttons["textPage.next"].exists, "The card opened no texts")
+        XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 30), "Today has no lesson")
+        let other = app.buttons.matching(Self.anyText).firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 5), "Today puts no other texts forward")
+        if !other.isHittable { app.swipeUp() }
+        other.tap()
+        XCTAssertTrue(app.buttons["textPage.next"].waitForExistence(timeout: 10), "The text's page didn't open")
     }
 
     /// Settings is a button on the iPhone's Today, and in the sidebar or the tab bar on the iPad.
@@ -48,21 +50,44 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Texts on this device"].waitForExistence(timeout: 10), "Settings didn't open")
     }
 
-    /// Texts starts at the learner's level, and All brings back the rest.
+    private static var anyText: NSPredicate { NSPredicate(format: "identifier BEGINSWITH 'cover.'") }
+
+    /// Texts starts at the learner's level, and its menu brings back the rest.
     @MainActor
     func testTextsStartAtTheLearnersLevel() {
         let app = XCUIApplication()
         app.launchArguments = base + ["-uiTab", "texts"]
         app.launch()
-        let all = app.buttons["level.All"]
-        XCTAssertTrue(all.waitForExistence(timeout: 30), "Texts has no level filter")
-        XCTAssertFalse(all.isSelected, "Texts starts with every level")
-        let beginner = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cover.' AND label CONTAINS ', A1'"))
-        let selected = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'level.' AND selected == true")).firstMatch
-        XCTAssertTrue(selected.waitForExistence(timeout: 5), "No level is picked")
-        if selected.identifier != "level.A1" { XCTAssertEqual(beginner.count, 0, "Another level's texts are listed") }
+        let level = app.buttons["texts.level"]
+        XCTAssertTrue(level.waitForExistence(timeout: 30), "Texts has no level filter")
+        XCTAssertTrue(level.label.hasPrefix("Level "), "Texts starts with every level")
+        level.tap()
+        let all = app.buttons["All levels"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5), "The menu didn't open")
         all.tap()
-        XCTAssertTrue(all.isSelected, "All can't be picked")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'texts.level' AND label BEGINSWITH 'All levels'")).firstMatch
+            .waitForExistence(timeout: 5), "All levels can't be picked")
+    }
+
+    @MainActor
+    func testTextsAreSearchedAndFiltered() {
+        let app = XCUIApplication()
+        app.launchArguments = base + ["-uiTab", "texts"]
+        app.launch()
+        let news = app.buttons["filter.News"], filter = app.buttons["filter.Not read yet"]
+        XCTAssertTrue(news.waitForExistence(timeout: 30), "Texts has no filters")
+        // The last one is off the iPhone's edge.
+        if UIDevice.current.userInterfaceIdiom == .phone { news.swipeLeft() }
+        filter.tap()
+        let clear = app.buttons["texts.clear"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "The filter shows no results")
+        XCTAssertTrue(app.buttons.matching(Self.anyText).firstMatch.exists, "A new learner has nothing left to read")
+        clear.tap()
+        XCTAssertTrue(clear.waitForNonExistence(timeout: 5), "The filter can't be taken back")
+        let search = app.textFields["texts.search"]
+        search.tap()
+        search.typeText("zzzz")
+        XCTAssertTrue(app.staticTexts["No texts"].waitForExistence(timeout: 5), "Nothing says that no text fits")
     }
 
     @MainActor
@@ -71,7 +96,10 @@ final class TodayTests: XCTestCase {
         app.launchArguments = base + ["-uiSeed"]
         app.launch()
         let remember = app.buttons["today.remember"]
-        XCTAssertTrue(remember.waitForExistence(timeout: 30), "Nothing is due")
+        XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 30), "Today has no lesson")
+        // It's under the other texts.
+        app.swipeUp()
+        XCTAssertTrue(remember.waitForExistence(timeout: 5), "Nothing is due")
         remember.tap()
         let show = app.buttons["review.showAnswer"]
         XCTAssertTrue(show.waitForExistence(timeout: 10), "The review didn't open")
@@ -82,7 +110,7 @@ final class TodayTests: XCTestCase {
         }
         XCTAssertTrue(app.staticTexts["review.practice"].waitForExistence(timeout: 5), "What needed help in practice didn't come after the cards")
         app.finishDrills()
-        XCTAssertTrue(app.buttons["today.lesson"].waitForExistence(timeout: 10), "The review didn't lead back to Today")
+        XCTAssertTrue(app.buttons["today.allTexts"].waitForExistence(timeout: 10), "The review didn't lead back to Today")
         XCTAssertTrue(remember.waitForNonExistence(timeout: 5), "Remember is still listed after the review")
     }
 }
