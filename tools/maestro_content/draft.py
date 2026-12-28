@@ -12,7 +12,6 @@ Needs the SDK: pip install anthropic.
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import sqlite3
@@ -137,8 +136,6 @@ def describe_brief(lib: curriculum.Library, path: str) -> str:
                          "from Easter); write about that time of year, in a way that stays true every year.")
     if meta.get("notes"):
         parts.append(meta["notes"])
-    parts.append("Add 3 or 4 comprehension questions: multiple choice or yes/no/not stated, each pointing "
-                 "at the sentence that answers it.")
     return "\n".join(f"- {p}" for p in parts)
 
 
@@ -160,47 +157,6 @@ def findings_for(conn: sqlite3.Connection, args, path: str) -> list[str]:
     out = [f"Build: {e}" for e in packs.validate_text(text, packs.Lexicon(conn))]
     facts = next(t for t in lib.texts if os.path.abspath(t.path) == os.path.abspath(path))
     out += [f"{f.check}: {f.message}" for f in curriculum.check_text(lib, facts) if f.error]
-    return out
-
-
-def check_questions(api, source: str, language: str = "it") -> list[str]:
-    """A second, independent pass answers each question from the text alone."""
-    src_path = None
-    import tempfile
-    with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
-        fh.write(source)
-        src_path = fh.name
-    try:
-        src = packs.parse_source(src_path, language)
-    finally:
-        os.unlink(src_path)
-    sentences = [s.text for b in src.blocks for s in b.sentences]
-    numbered = "\n".join(f"s{i}: {s}" for i, s in enumerate(sentences, start=1))
-    asked = []
-    for q in src.questions:
-        if q["type"] == "choice":
-            opts = "; ".join(f"{i}: {o}" for i, o in enumerate(q["options"]))
-            asked.append(f"{q['id']}: {q['prompt']} Options: {opts}. Answer with the option number.")
-        else:
-            asked.append(f"{q['id']}: {q['prompt']} Answer yes, no or notStated.")
-    schema = {"type": "object", "additionalProperties": False, "required": ["answers"],
-              "properties": {"answers": {"type": "array", "items": {
-                  "type": "object", "additionalProperties": False, "required": ["id", "answer"],
-                  "properties": {"id": {"type": "string"}, "answer": {"type": "string"}}}}}}
-    message = api.messages.create(
-        model=MODEL, max_tokens=4000, output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
-        messages=[{"role": "user", "content": f"Text:\n{numbered}\n\nAnswer from the text alone:\n" + "\n".join(asked)}])
-    if message.stop_reason == "refusal":
-        return ["The question check was declined; check the questions by hand."]
-    data = json.loads(next(b.text for b in message.content if b.type == "text"))
-    got = {a["id"]: a["answer"].strip() for a in data["answers"]}
-    out = []
-    for q in src.questions:
-        expected = str(q["answer"])
-        if got.get(q["id"]) != expected:
-            out.append(f"Question {q['id']} ({q['prompt']}): the marked answer is {expected}, but a reader "
-                       f"answering from the text alone chose {got.get(q['id'])!r}. Make the text or the question "
-                       "unambiguous.")
     return out
 
 
@@ -262,8 +218,6 @@ def _rounds(api, args, conn: sqlite3.Connection, path: str, brief_source: str, m
                 fh.write(source)
             problems = ["Build: not checked yet"]  # in case the check itself fails
             problems = findings_for(conn, args, path)
-            if not problems:
-                problems = check_questions(api, source, getattr(args, "language", "it"))
             print(f"round {round_}: {len(problems)} problems")
             for p in problems:
                 print(f"  {p}")

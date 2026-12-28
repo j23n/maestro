@@ -5,10 +5,9 @@
 Reads the built pack, so it shows what the app will: every linked word's meaning and every drill. It writes
 these files into .build/proof/, named after the language and the pack:
 
-    it-natale.html        the page for the reviewer: texts beside their English, word help on tap, questions,
+    it-natale.html        the page for the reviewer: texts beside their English, word help on tap,
                           checker findings, facts with their sources, and every word and drill in a list
-    it-natale-reader.md   only what a learner sees, with the questions but not their answers, for a proofreader
-                          who hasn't seen the text
+    it-natale-reader.md   only what a learner sees, for a proofreader who hasn't seen the text
     it-natale-words.tsv   every distinct linked word of each text, its meaning and its form, to check the links
     it-natale-drills.tsv  every drill, as the learner sees it, with its answer
 
@@ -26,7 +25,6 @@ from html import escape
 from . import curriculum, drills, drills_de
 
 TEMPLATE = os.path.join(os.path.dirname(__file__), "proof.html")
-YES_NO = {"yes": "Yes", "no": "No", "notStated": "Not stated"}
 
 
 class ProofError(ValueError):
@@ -149,17 +147,13 @@ def describe_drill(drill: dict, sentences: dict[str, dict]) -> tuple[str, str]:
 # --- the files ------------------------------------------------------------------------------
 
 def reader_view(texts: list[tuple[dict, dict]]) -> str:
-    """The texts and their questions as a learner gets them: no English, no answers."""
+    """The texts as a learner gets them, without the English."""
     out = []
     for entry, text in texts:
         out += [f"# {entry['id']}: {text['title']} ({text['level']})", ""]
         for block in text["blocks"]:
             line = " ".join(f"[{s['id']}] {s['text']}" for s in block["sentences"])
             out.append(f"{block['speaker']}: {line}" if block.get("speaker") else line)
-        out += ["", "Questions:", ""]
-        for q in text["questions"]:
-            options = q["options"] if q["type"] == "choice" else ["yes", "no", "not stated"]
-            out.append(f"{q['id']}. {q['prompt']} " + " ".join(f"({chr(97 + i)}) {o}" for i, o in enumerate(options)))
         out.append("")
     return "\n".join(out)
 
@@ -215,18 +209,6 @@ def _sentence(sentence: dict, meanings: Meanings, language: str) -> str:
     return f'<p lang="{language}">{"".join(out)}</p>'
 
 
-def _question(q: dict, language: str) -> str:
-    if q["type"] == "choice":
-        options = [(o, en, i == q["answer"]) for i, (o, en) in enumerate(zip(q["options"], q["optionsEN"]))]
-    else:
-        options = [(label, "", key == q["answer"]) for key, label in YES_NO.items()]
-    items = "".join(f'<li{" class=key" if right else ""}><span lang="{language}">{escape(o)}</span>'
-                    + (f' <span class="en">{escape(en)}</span>' if en else "") + ("<b>Answer</b>" if right else "") + "</li>"
-                    for o, en, right in options)
-    return (f'<div class="q"><p><span lang="{language}">{escape(q["prompt"])}</span> <span class="en">{escape(q["promptEN"])}'
-            f'</span> <small>{escape(", ".join(q["answerSentences"]))}</small></p><ul>{items}</ul></div>')
-
-
 def _facts(markdown: str) -> str:
     """A facts file (content/<lang>/facts/<text-id>.md) as HTML: paragraphs, bullets, numbered sources and links."""
     out, open_list = [], ""
@@ -279,7 +261,6 @@ def text_section(entry: dict, text: dict, findings: list[curriculum.Finding], fa
         f'<section id="{short}"><header><span class="level {text["level"]}">{text["level"]}</span>'
         f'<h2 lang="{language}">{escape(text["title"])}</h2><p>{escape(" · ".join(m for m in meta if m))} · {short}</p></header>',
         f'<div class="text">{"".join(rows)}</div>',
-        '<h3>Questions</h3><div class="qs">' + "".join(_question(q, language) for q in text["questions"]) + "</div>",
         f'<h3>Words it practices</h3><ul class="new">{new}</ul>' if new else "",
         f"<h3>Checks</h3><ul class=checks>{checks}</ul>" if checks else "<h3>Checks</h3><p>The checker found nothing.</p>",
         f"<details><summary>Facts and sources</summary><div>{_facts(facts)}</div></details>" if facts else "",

@@ -3,7 +3,7 @@
 A text's sentences are numbered s1, s2, ... until its first release. `make release` then saves the numbers in
 content/<lang>/ids/sentences.tsv, and later builds match the source against them: a sentence keeps its ID when
 it moves or is reworded, a new one gets the next free number, and a removed one's number is never used again.
-Cards, drill results and the questions' @s5 all point at these IDs.
+Cards and drill results point at these IDs.
 """
 
 from __future__ import annotations

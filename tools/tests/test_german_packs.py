@@ -174,9 +174,7 @@ def test_build_all_writes_a_german_pack(lex, tmp_path):
     (folder / "alltag-01.md").write_text(
         "# Im Haus\nlevel: A1\ncollection: alltag\norder: 1\nstatus: draft\n\n"
         "Das Kind isst im neuen Haus. || The child eats in the new house.\n"
-        "Ich rufe dich morgen an. || I'll call you tomorrow.\n\n"
-        "?? Wo isst das Kind? || Where does the child eat? @s1\n- Im Haus || In the house\n"
-        "* Im neuen Haus || In the new house\n", encoding="utf-8")
+        "Ich rufe dich morgen an. || I'll call you tomorrow.\n", encoding="utf-8")
     out = tmp_path / "packs"
     warnings, errors = packs.build_all(lex.conn, str(tmp_path / "texts"), str(out), language="de")
     assert errors == []
@@ -305,7 +303,7 @@ def test_a_positive_spelled_like_a_comparative():
 
 
 def test_the_german_texts_build(lex, tmp_path):
-    """Every German text builds with the sample dictionary: ranges, units and questions are sound."""
+    """Every German text builds with the sample dictionary: ranges and units are sound."""
     texts = os.path.join(ROOT, "content", "de", "texts")
     if not os.path.isdir(texts):
         pytest.skip("no German texts on this branch")

@@ -16,11 +16,6 @@ Source format (content/it/texts/<collection>/<nn>-<slug>.md):
 
     > Madre: «Hai portato i panini?» || "Did you bring the sandwiches?"
 
-    ?? Dove andavano ogni estate? || Where did they go every summer? @s1
-    - Al mare || To the seaside
-    * Dai nonni || To their grandparents'
-    ?? La madre era d'accordo? || Did the mother agree? @s4 = no
-
 German sources live in content/de/texts/ and are linked by packs_de.py; their text IDs and grammar
 slugs get the de: prefix (HANDOFF.md 6.5), so a source never writes it.
 
@@ -158,7 +153,6 @@ class SourceText:
     order: int
     topics: list[str]
     blocks: list[SourceBlock]
-    questions: list[dict]
     introduces: list[str] = field(default_factory=list)
     meta: dict[str, str] = field(default_factory=dict)
     speakers: dict[str, str] = field(default_factory=dict)  # dialogue speaker -> gender, "m" or "f"
@@ -238,10 +232,8 @@ def parse_source(path: str, language: str | None = None) -> SourceText:
             raise PackError(f"{path}: missing '{key}:'")
 
     blocks: list[SourceBlock] = []
-    questions: list[dict] = []
     current: SourceBlock | None = None
     last_sentence: SourceSentence | None = None
-    question: dict | None = None
 
     def sentence_from(raw: str, where: str) -> SourceSentence:
         if "||" not in raw:
@@ -257,30 +249,7 @@ def parse_source(path: str, language: str | None = None) -> SourceText:
             current = None
             continue
         if stripped.startswith("??"):
-            current = None
-            body = stripped[2:].strip()
-            m = re.match(r"(.+?)\|\|(.+?)@(\S+)(?:\s*=\s*(\S+))?\s*$", body)
-            if not m:
-                raise PackError(f"{where}: question must be '?? prompt || English @sN [= yes|no|notStated]'")
-            prompt, prompt_en, refs, value = (x.strip() if x else x for x in m.groups())
-            question = {"id": f"q{len(questions) + 1}", "prompt": prompt, "promptEN": prompt_en,
-                        "answerSentences": refs.split(",")}
-            if value:
-                if value not in ("yes", "no", "notStated"):
-                    raise PackError(f"{where}: answer must be yes, no or notStated")
-                question.update({"type": "yesNoNotStated", "answer": value})
-            else:
-                question.update({"type": "choice", "options": [], "optionsEN": [], "answer": None})
-            questions.append(question)
-            continue
-        if stripped[:2] in ("- ", "* ") and question is not None and question["type"] == "choice":
-            it, _, en = stripped[2:].partition("||")
-            if stripped.startswith("* "):
-                question["answer"] = len(question["options"])
-            question["options"].append(it.strip())
-            question["optionsEN"].append(en.strip())
-            continue
-        question = None
+            raise PackError(f"{where}: a text has no comprehension questions (HANDOFF.md 3.9); remove the '??' line and its options")
         if stripped.startswith("@"):
             if last_sentence is None:
                 raise PackError(f"{where}: annotation before any sentence")
@@ -324,13 +293,10 @@ def parse_source(path: str, language: str | None = None) -> SourceText:
         last_sentence = sentence_from(stripped, where)
         current.sentences.append(last_sentence)
 
-    for q in questions:
-        if q["type"] == "choice" and (q["answer"] is None or len(q["options"]) < 2):
-            raise PackError(f"{path}: question {q['id']} needs options and one marked with '*'")
     return SourceText(
         id=text_id, title=title, level=meta["level"], collection=meta["collection"], order=int(meta["order"]),
         topics=[t.strip() for t in meta.get("topics", "").split(",") if t.strip()], blocks=blocks,
-        questions=questions, introduces=[prefix + t.strip() for t in meta.get("introduces", "").split(",") if t.strip()],
+        introduces=[prefix + t.strip() for t in meta.get("introduces", "").split(",") if t.strip()],
         meta=meta, language=language, speakers=parse_speakers(meta.get("speakers", ""), path),
     )
 
@@ -783,7 +749,7 @@ def build_text(lex: Lexicon, src: SourceText,
         if not any(b.speaker == speaker for b in src.blocks):
             warnings.append(f"{src.id}: 'speakers:' names {speaker!r}, who has no dialogue line")
     text = {"id": src.id, "title": src.title, "level": src.level, "collection": src.collection,
-            "blocks": blocks, "questions": src.questions}
+            "blocks": blocks}
     return text, warnings
 
 
@@ -828,7 +794,6 @@ def word_count(text: dict) -> int:
 def validate_text(text: dict, lex: Lexicon | None = None) -> list[str]:
     """Errors that must fail the build (HANDOFF.md 6.3)."""
     errors = []
-    sentence_ids = set()
     for b in text["blocks"]:
         if nfc(b["text"]) != b["text"]:
             errors.append(f"{text['id']}: block text is not NFC")
@@ -837,7 +802,6 @@ def validate_text(text: dict, lex: Lexicon | None = None) -> list[str]:
         if b.get("gender") not in (None, *GENDERS):
             errors.append(f"{text['id']}: block gender {b['gender']!r} must be m or f")
         for s in b["sentences"]:
-            sentence_ids.add(s["id"])
             if utf16_slice(b["text"], *s["r"]) != s["text"]:
                 errors.append(f"{text['id']} {s['id']}: sentence range does not match its text")
             if s["text"] != s["text"].strip():
@@ -854,10 +818,6 @@ def validate_text(text: dict, lex: Lexicon | None = None) -> list[str]:
                 used |= set(u["tokens"])
                 if max(u["tokens"]) >= len(s["tokens"]):
                     errors.append(f"{text['id']} {s['id']}: unit token index out of range")
-    for q in text.get("questions", []):
-        for ref in q["answerSentences"]:
-            if ref not in sentence_ids:
-                errors.append(f"{text['id']} {q['id']}: answer sentence {ref} not in text")
     return errors
 
 

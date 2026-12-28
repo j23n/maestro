@@ -20,10 +20,6 @@ status: {status}
 
 Siamo andati a Bologna. || We went to Bologna.
 Mio padre ha mangiato. || My father ate.
-
-?? Chi ha mangiato? || Who ate? @s2
-- Mia madre || My mother
-* Mio padre || My father
 """
 
 
@@ -118,7 +114,6 @@ def test_an_edited_text_keeps_its_sentence_ids(world):
     text = world.text("viaggi-01")
     assert {s["id"]: s["text"] for b in text["blocks"] for s in b["sentences"]} == {
         "s3": "\u00c8 domenica.", "s1": "Siamo andati a Bologna.", "s2": "Mio padre ha mangiato."}
-    assert text["questions"][0]["answerSentences"] == ["s2"]
 
 
 def test_sentences_keep_their_id_when_moved_or_reworded():
@@ -233,11 +228,12 @@ def test_the_repositorys_releases_match_its_texts(language):
         pack = releases.load(os.path.join(texts, collection), language)
         for text_id in pack.released():
             name = text_id.removeprefix("de:")
-            src = packs.parse_source(os.path.join(texts, collection, f"{name}.md"), language)
+            src_path = os.path.join(texts, collection, f"{name}.md")
+            src = packs.parse_source(src_path, language)
             assert src.collection == collection and text_id in hashes
             known = {s.id for s in saved[text_id]}
-            refs = {ref for q in src.questions for ref in q["answerSentences"]}
-            assert refs <= known | set(sentence_ids.assign(saved[text_id], src.sentence_texts()))
+            if hashes[text_id] == releases.source_hash(src_path):  # unchanged since its release
+                assert set(sentence_ids.assign(saved[text_id], src.sentence_texts())) <= known
         texts_here = {f.removesuffix(".md") for f in os.listdir(os.path.join(texts, collection))}
         assert {t.removeprefix("de:") for f in pack.features for t in f.texts} <= texts_here
 

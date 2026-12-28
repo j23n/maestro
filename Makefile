@@ -122,7 +122,7 @@ draft: content
 	$(CONTENT_TOOL) draft --language $(LANGUAGE) $(TEXT)
 
 # What a reviewer reads before a release (tools/maestro_content/proof.py): the pack's texts with their word help,
-# questions, checks, facts, words and drills. TEXTS limits it to some, separated by commas.
+# checks, facts, words and drills. TEXTS limits it to some, separated by commas.
 proof: content
 	@[ -n "$(PACK)" ] || { echo "usage: make proof PACK=inverno [LANGUAGE=de] [TEXTS=inverno-09,inverno-10]"; exit 2; }
 	$(CONTENT_TOOL) proof --language $(LANGUAGE) --pack $(PACK) $(if $(TEXTS),--texts-only "$(TEXTS)")
