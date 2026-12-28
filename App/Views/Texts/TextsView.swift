@@ -10,6 +10,7 @@ struct TextsView: View {
     @Query private var progress: [TextProgress]
     @State private var filter = TextFilter()
     @State private var width: CGFloat = 0
+    @State private var showsAllFeatures = false
     @ScaledMetric(relativeTo: .body) private var topicWidth: CGFloat = 150
     @ScaledMetric(relativeTo: .body) private var collectionWidth: CGFloat = 160
     @ScaledMetric(relativeTo: .body) private var featureWidth: CGFloat = 330
@@ -119,10 +120,20 @@ struct TextsView: View {
         let features = model.library.onNow(read: read)
         if !features.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle("On now").padding(.horizontal, 20)
+                HStack {
+                    SectionTitle("On now")
+                    Spacer(minLength: 12)
+                    // On the iPhone the rest is to the side.
+                    if isWide && features.count > Self.shownFeatures {
+                        Button { showsAllFeatures.toggle() } label: { LinkLabel(showsAllFeatures ? "Show fewer" : "All \(features.count)") }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("texts.allFeatures")
+                    }
+                }
+                .padding(.horizontal, 20)
                 if isWide || features.count == 1 {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: min(featureWidth, max(width - 40, 1))), spacing: 14, alignment: .top)], spacing: 14) {
-                        ForEach(features) { FeatureCard(feature: $0) }
+                        ForEach(isWide && !showsAllFeatures ? Array(features.prefix(Self.shownFeatures)) : features) { FeatureCard(feature: $0) }
                     }
                     .padding(.horizontal, 20)
                 } else {
@@ -165,6 +176,8 @@ struct TextsView: View {
     }
 
     private static let shownTexts = 4
+    /// More of them would push the new texts off a wide page.
+    private static let shownFeatures = 4
 
     @ViewBuilder private func topics(_ texts: [PackText]) -> some View {
         let topics = texts.topicCounts.filter { $0.count > 1 }.prefix(isWide ? 8 : 6)
