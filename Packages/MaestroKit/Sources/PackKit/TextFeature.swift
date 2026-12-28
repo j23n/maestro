@@ -41,7 +41,7 @@ extension PackLibrary {
     }
 
     /// A pack's texts by feature, then those in none under the pack's own title.
-    private static func groups(of texts: [PackText], in pack: PackManifest) 
+    private static func groups(of texts: [PackText], in pack: PackManifest)
         -> [(index: Int?, title: String, line: String?, texts: [PackText])] {
         var groups: [(index: Int?, title: String, line: String?, texts: [PackText])] = []
         var rest = texts
