@@ -16,8 +16,9 @@ Take these from the prompt, and use the default for what it leaves out. Don't st
 | | Default |
 | --- | --- |
 | Language | The one the topic belongs to (Karneval in Köln is German). If it fits both, Italian, and offer German with the result. |
-| Size | 8 texts for a season, a holiday or a theme. One text per event for news. |
-| Levels | A1 to B2 in Italian and A1 to B1 in German, easiest first, with more texts where `make coverage` shows gaps. |
+| Size | 8 texts for a season, a holiday or a theme. Four texts per story for news, one per level from A1 to B2. |
+| Levels | A1 to B2 in both languages, easiest first, with more texts where `make coverage` shows gaps. When you add to a collection that lacks a level, fill it. |
+| Length | The upper half of the level plan's `words:` range in `content/<lang>/curriculum/`. |
 | Collection | An existing one when the topic fits it, such as `inverno` or `vita-quotidiana`. News goes to `attualita` or `nachrichten`. A holiday or a theme with 5 texts or more gets its own. |
 | Season | A `window:` when the topic has a time of year, a window with years for news, none otherwise. |
 
@@ -35,6 +36,7 @@ Every pack states facts: when a holiday is, what people eat, how a ticket machin
 
 - Use sources from the country, in its language: official sites, public institutions, large newspapers. Read at least two for each fact a text depends on. If they disagree, leave the fact out or say who says what.
 - For news, check first that the story is still open and what happened last.
+- For news, pick national stories that people across the country talk about, not regional ones. Cite respectable news sites and official pages, and link the articles themselves. Look beyond the event: how it came about, what the country is debating, and what each side says.
 - Collect details a learner would enjoy and a textbook wouldn't have: a regional custom, a real phrase, what goes wrong.
 - Save one list per text in `content/<lang>/facts/<text-id>.md`, never under `texts/`, where the build reads every `.md`. Write it like the lists already there: `# Facts: <title>`, the line "Checked <date>. The text is written from this list, not from an article.", one fact per bullet with the numbers of the sources that say it (`[1] [2]`), a numbered `Sources:` list of URLs and, when it can go stale, a last line "Out of date when: …". Texts that tell the same story share one list, named after the first of them, with a line under the heading that names them all: `Texts: attualita-02 (A1), attualita-01 (B2).` An invented story lists only the real facts it uses, and a text that states none needs no list.
 - Cite each claim, not each bullet. When two sources each say half of a sentence, write two bullets. A true fact beside a source that doesn't say it is the fact checkers' most common finding.
@@ -44,12 +46,14 @@ Every pack states facts: when a holiday is, what people eat, how a ticket machin
 
 - Everything is in our own words, written from the list of facts. Never adapt, translate or paraphrase an article, a recipe or a song.
 - People in stories are invented. Name real people only in news, in their public role.
-- No crimes or disasters with real victims. On politics, say what each side argues and take none.
-- A text with a yearly window must stay true every year: no years, prices or weekdays that change. A news text names its dates.
+- The reader wants to learn about the culture and society. Write news and culture for an adult from another Western country: explain what is happening and its background, and what everyone there knows but a foreigner doesn't.
+- Stay unbiased and take no controversial position, in the title, the questions and the choice of quotes too. Say what each side argues and who says it.
+- Don't write about a crime or a disaster for its own sake. When people died and the country debates why, the text may be about the debate: name the event and its number of victims in a sentence or two, describe no suffering, invent no victim, and make no joke in the A1 and A2 versions either.
+- A text with a yearly window must stay true every year: no years, prices or weekdays that change. A news text names its dates and ends with its own (*Dieser Text ist vom 28. Dezember 2026.*).
 
 ## 4. Plan the pack
 
-Write a table with one row per text: number, title, level, form (story, dialogue, message, list, sign), the grammar point it teaches, and what happens in it in one line. Make the pack vary: at most half the texts in one form, both registers (*tu* and *Lei*, *du* and *Sie*), different people and places, and a small turn or joke in each text, so there's a reason to read to the end. Take grammar points from the coverage gaps, but only ones the topic uses naturally.
+Write a table with one row per text: number, title, level, form (story, dialogue, message, list, sign), the grammar point it teaches, and what happens in it in one line. Make the pack vary: at most half the texts in one form, both registers (*tu* and *Lei*, *du* and *Sie*), different people and places, and a small turn or joke in each story, so there's a reason to read to the end. Take grammar points from the coverage gaps, but only ones the topic uses naturally.
 
 Post the table in a short message and carry on without waiting. The owner can still change it.
 
