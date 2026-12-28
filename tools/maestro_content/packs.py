@@ -95,6 +95,7 @@ CCONJ = {"e", "ed", "o", "ma", "né", "oppure", "però"}
 UPOS = {"v": "VERB", "n": "NOUN", "adj": "ADJ", "adv": "ADV", "prep": "ADP", "art": "DET", "det": "DET",
         "pron": "PRON", "num": "NUM", "intj": "INTJ", "propn": "PROPN", "phr": "X", "contr": "ADP"}
 AUXILIARIES = {"essere", "avere"}
+COMPARATIVES = {"più", "meno", "meglio", "peggio", "maggiore", "minore"}  # molto before them is much, not very
 INTERVENING = {"già", "mai", "ancora", "sempre", "appena", "più", "anche", "proprio", "ben", "bene", "davvero",
                "poi", "subito", "spesso", "quasi", "tutto", "tutti"}
 COMPOUND = {"ind.pres": "ind.pp", "ind.impf": "ind.tpp", "ind.prem": "ind.tpr", "ind.fut": "ind.futa",
@@ -550,8 +551,8 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 if pos not in ("art", "prep"):
                     sid = packs_it.sense(ctx, lemma_id)
                     if (headword, pos) == ("molto", "adv"):  # function_word finds it only before an adjective or adverb
-                        compared = {t.lower() for t, *_ in ctx.raw[idx + 1:idx + 2]} & {"più", "meno"}  # molto più grande
-                        sid = sense_matching(lex, lemma_id, "in expressions of comparison" if compared else
+                        following = ctx.raw[idx + 1][0].lower() if ctx.raw[idx + 1:] else ""  # molto più grande
+                        sid = sense_matching(lex, lemma_id, "in expressions of comparison" if following in COMPARATIVES else
                                              "with adjectives or adverbs") or sid
                     if sid:
                         tok["senseID"] = sid

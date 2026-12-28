@@ -314,7 +314,8 @@ class SeparableForms:
     """auffallen, as the dictionary lists it: in two words and in one."""
 
     def standard(self, lemma_id):
-        return [("falle auf", "ind.prat.1s"), ("auffiel", "ind.prat.1s"), ("fiel auf", "ind.prat.3s"), ("auffiel", "ind.prat.3s"),
+        return [("falle auf", "ind.pres.1s"), ("fiel auf", "ind.prat.1s"), ("auffiel", "ind.prat.1s"),
+                ("fällt auf", "ind.pres.3s"), ("fiel auf", "ind.prat.3s"), ("auffiel", "ind.prat.3s"),
                 ("fielen auf", "ind.prat.3p"), ("auffielen", "ind.prat.3p")]
 
     of = current = standard
@@ -324,7 +325,7 @@ def test_a_separable_verb_is_asked_for_the_way_its_sentence_writes_it():
     forms, lemma = SeparableForms(), "de:auffallen:v"
     split, whole = {"t": "fiel", "lemmaID": lemma}, {"t": "auffiel", "lemmaID": lemma}
     assert strands._whole(split, forms) == "fiel auf" and strands._whole(whole, forms) == "auffiel"
-    assert {f for f, _ in strands._written_as(split, forms, forms.standard(lemma))} == {"falle auf", "fiel auf", "fielen auf"}
+    assert {f for f, _ in strands._written_as(split, forms, forms.standard(lemma))} == {"falle auf", "fällt auf", "fiel auf", "fielen auf"}
     assert {f for f, _ in strands._written_as(whole, forms, forms.standard(lemma))} == {"auffiel", "auffielen"}
 
 
@@ -332,4 +333,12 @@ def test_the_sentences_own_person_of_a_separable_verb_is_a_near_miss():
     tok = {"t": "fiel", "lemmaID": "de:auffallen:v", "form": "ind.prat.3s", "r": [3, 4], "pos": "VERB"}
     drill = strands._person_switch({"id": "s1", "tokens": [tok]}, tok, drills_de, SeparableForms())
     assert drill.drill["answers"] == ["fielen auf"]
-    assert set(drill.drill["near"]) == {"fiel", "fiel auf"}
+    assert set(drill.drill["near"]) == {"fiel", "fiel auf", "auffiel"}
+
+
+def test_a_person_that_shares_a_separable_verbs_form_is_no_wrong_option():
+    tok = {"t": "fiel", "lemmaID": "de:auffallen:v", "form": "ind.prat.3s", "r": [3, 4], "pos": "VERB"}
+    for n in range(20):  # the options' order depends on the sentence
+        drill = strands._form_identify({"id": f"s{n}", "tokens": [tok]}, tok, drills_de, SeparableForms()).drill
+        assert drill["cue"] == "fiel auf"
+        assert drills_de.PERSON_LABEL["1s"] not in " ".join(drill["options"])

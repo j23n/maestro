@@ -417,14 +417,15 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     lemma_forms = forms.of(tok["lemmaID"])
     if not lemma_forms:
         return None
-    surface = fold(tok["t"])
+    whole = _whole(tok, forms)
+    surface = fold(whole)
     readings = {_label(recipes, form_key(t), form_person(t)) for f, t in lemma_forms
                 if fold(f) == surface and form_key(t) in recipes.TENSE_LABEL and form_person(t) in recipes.PERSONS}
     right = _label(recipes, key, person)
     readings.add(right)
     near: dict[str, str] = {}
     by_tag = {}
-    for f, t in forms.current(tok["lemmaID"]):
+    for f, t in _written_as(tok, forms, forms.current(tok["lemmaID"])):
         by_tag.setdefault(t.split("+")[0], f)
     # Another person of the same tense, then the same person in another tense.
     distractors: list[str] = []
@@ -445,9 +446,9 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     if len(distractors) < 2:
         return None
     return Candidate("form-identify", _topic(recipes, tok), s["id"], {
-        "kind": "choice", "prompt": "Which form is it?", "focus": tok["r"], "cue": _whole(tok, forms),
+        "kind": "choice", "prompt": "Which form is it?", "focus": tok["r"], "cue": whole,
         "options": _neutral([right] + distractors, s["id"] + tok["t"]), "answers": [right], "near": near,
-        "lemma": tok["lemmaID"], "rule": f"{_whole(tok, forms)}: {headword(tok['lemmaID'])}, {right}."})
+        "lemma": tok["lemmaID"], "rule": f"{whole}: {headword(tok['lemmaID'])}, {right}."})
 
 
 def _written_as(tok: dict, forms: Forms, found: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -517,17 +518,22 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     if key.startswith("imp.") and target == "1s":
         return None
     current = set(forms.current(tok["lemmaID"]))
-    answers = sorted({f for f, t in _written_as(tok, forms, forms.standard(tok["lemmaID"]))
+    standard = forms.standard(tok["lemmaID"])
+    answers = sorted({f for f, t in _written_as(tok, forms, standard)
                       if t.split("+")[0] == f"{key}.{target}"},
                      key=lambda f: ((f, f"{key}.{target}") not in current, len(f), f))
     if not answers:
         return None
     word = headword(tok["lemmaID"])
     label = recipes.PERSON_LABEL[target]
-    still = f"That's still {recipes.PERSON_LABEL[person]}."
-    return Candidate("person-switch", _topic(recipes, tok), s["id"], {
+    topic = _topic(recipes, tok)
+    # The sentence's own person in every spelling: fiel, fiel auf and auffiel.
+    own = [tok["t"], _whole(tok, forms), *(f for f, t in standard if t.split("+")[0] == f"{key}.{person}")]
+    right = {drill_key(f, topic) for f in answers}
+    near = {k: f"That's still {recipes.PERSON_LABEL[person]}." for k in (drill_key(f, topic) for f in own) if k not in right}
+    return Candidate("person-switch", topic, s["id"], {
         "kind": "gap", "prompt": f"Say it for {label}.", "focus": tok["r"], "cue": f"{word}, {label}",
-        "answers": answers, "near": {drill_key(f, _topic(recipes, tok)): still for f in (tok["t"], _whole(tok, forms))},
+        "answers": answers, "near": near,
         "lemma": tok["lemmaID"], "rule": f"{word}, {recipes.TENSE_LABEL[key]}, {label}: {answers[0]}."})
 
 
