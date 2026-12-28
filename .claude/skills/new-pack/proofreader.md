@@ -16,4 +16,4 @@ Read each text once from start to end before you check anything, then check:
 
 ## Report
 
-One line per finding, in text order: `<text-id> <sentence>: [must|could] the problem → your exact fix`. `must` is an error a learner would learn, or a drill or a question that marks a right answer wrong. `could` is taste. Then, for each text, one sentence on whether it is worth reading. Say plainly when a text has no problems; don't invent findings.
+One line per finding, in text order: `<text-id> <sentence>: [must|could] the problem → your exact fix`. `must` is an error a learner would learn, or a drill that marks a right answer wrong. `could` is taste. Then, for each text, one sentence on whether it is worth reading. Say plainly when a text has no problems; don't invent findings.
