@@ -51,6 +51,7 @@ DE_VERB_TOPIC = {
     **{w: "de:modalverben" for w in ("können", "müssen", "wollen", "sollen", "dürfen", "mögen", "möchten")},
     "sein": "de:sein-haben", "haben": "de:sein-haben",
 }
+DE_MOECHTE = {"möchte", "möchtest", "möchten", "möchtet"}
 DE_WORD_TOPIC = {"der": "de:artikel", "ein": "de:artikel"}
 
 
@@ -254,7 +255,11 @@ def analyse(lex: packs.Lexicon, ranks: Ranks, path: str, language: str | None = 
                 for g in tok.get("grammar", []):
                     facts.grammar_tags[g] += 1
                 if tok.get("form") and i not in covered:
-                    _count_form(facts, tok["form"])
+                    # A1 learns möchte as a modal verb, before the Konjunktiv II it comes from.
+                    if tok["t"].lower() in DE_MOECHTE:
+                        facts.persons[form_person(tok["form"])] += 1
+                    else:
+                        _count_form(facts, tok["form"])
                 proper = tok.get("pos") == "PROPN"
                 parts = tok.get("parts") or [tok]
                 for p in parts:

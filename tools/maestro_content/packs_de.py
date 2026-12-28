@@ -121,6 +121,7 @@ ADVERBS = {"nicht": "nicht", "auch": "auch", "sehr": "sehr", "noch": "noch", "sc
 AUXILIARIES = {"haben", "sein", "werden"}
 # Verbs whose dependent verb is an infinitive (werden: Futur I, würde-Form), not a participle.
 TAKES_INFINITIVE = {"werden", "können", "müssen", "wollen", "sollen", "dürfen", "mögen", "möchten", "lassen"}
+STACKS_INFINITIVE = TAKES_INFINITIVE | {"bleiben"}  # stehen blieb
 MODALS = {"können", "müssen", "wollen", "sollen", "dürfen", "mögen", "möchten"}
 # Separable prefixes that stand alone at the end of a main clause.
 PARTICLES = {"ab", "an", "auf", "aus", "bei", "ein", "fest", "fort", "her", "hin", "los", "mit", "nach", "vor",
@@ -990,6 +991,17 @@ def _is_possible(tokens: list[dict], words: list[int], i: int) -> bool:
                                                     "auch", "heute", "hier", "jetzt", "natürlich"}
 
 
+def _use_of_werden(tokens: list[dict], clause_of: dict[int, Clause], i: int) -> str | None:
+    """Words from werden's sense where it's an auxiliary: the Konjunktiv II or the Futur with an infinitive
+    (ich würde gehen, er wird gehen), the passive with a participle (er wird gefragt)."""
+    if i not in clause_of:
+        return None
+    others = {tokens[k].get("form") for k in clause_of[i].words if k != i and tokens[k].get("lemmaID") != "de:werden:v"}
+    if "inf.pres" in others and "part.pass" not in others:
+        return "subjunctive tense" if tokens[i]["t"].lower().startswith("würd") else "future tense"
+    return "passive voice" if "part.pass" in others else None
+
+
 def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], infos: list[Info],
                    clauses: list[Clause], translation: dict[str, float]) -> None:
     """Each word's sense from the sentence it's in (_best_sense), instead of the dictionary's first."""
@@ -1000,6 +1012,9 @@ def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], in
             return packs.sense_matching(lex, lemma_id, "to be") or lex.first_sense(lemma_id)
         if lemma_id == "de:gehen:v" and i in clause_of and _is_possible(tokens, clause_of[i].words, i):
             return packs.sense_matching(lex, lemma_id, "to be possible") or lex.first_sense(lemma_id)
+        if lemma_id == "de:werden:v" and (use := _use_of_werden(tokens, clause_of, i)):
+            if sid := packs.sense_matching(lex, lemma_id, use):
+                return sid
         reflexive = impersonal = None
         dative = auxiliary = False
         if lemma_id.endswith(":v") or ":v:" in lemma_id:
@@ -1024,6 +1039,8 @@ def _choose_senses(lex: packs.Lexicon, tokens: list[dict], units: list[dict], in
                 if tokens[i].get("lemmaID") == lemma_id:
                     tokens[i]["senseID"] = sid
     for i, tok in enumerate(tokens):
+        if i in in_unit and tok.get("lemmaID") == "de:werden:v" and not infos[i].sense_fixed:  # würde fragen
+            tok["senseID"] = pick("de:werden:v", i) or tok.get("senseID")
         if i in in_unit or infos[i].sense_fixed or infos[i].pos == "pron" and infos[i].headword in PERSONAL:
             continue
         if tok.get("lemmaID") and tok.get("senseID") and infos[i].pos not in ("prep", "conj"):
@@ -1137,16 +1154,33 @@ def _subject_persons(tokens: list[dict], infos: list[Info], clause: Clause, at: 
 
 def _may_command(tokens: list[dict], clause: Clause) -> bool:
     """Whether a clause that opens with its verb can be a command: not a question (Schmeckt das Lamm?),
-    and not the words after a quotation (»Komm!«, sagt Oma)."""
+    not the words after a quotation (»Komm!«, sagt Oma) or a bracket (die Ministerin (SPD) sagt), and after
+    a comma only with an exclamation mark, never after a clause with wer: in "Wer das nicht kennt, wundert
+    sich." the first clause stands for the subject."""
     first, last = clause.words[0], clause.words[-1]
     ending = next((t["t"] for t in tokens[last + 1:] if t.get("pos") == "PUNCT"), "")
     before = "".join(t["t"] for t in tokens[max(0, first - 2):first] if t.get("pos") == "PUNCT")
+    opening = first - 1
+    while before.endswith(",") and opening > 0 and tokens[opening - 1].get("pos") != "PUNCT":
+        opening -= 1
+    if before.endswith(")") or tokens[opening]["t"].lower() == "wer":
+        return False
+    if before.endswith(",") and "!" not in "".join(t["t"] for t in tokens[last + 1:] if t.get("pos") == "PUNCT"):
+        return False
     return "?" not in ending and not re.search("[“”«\"],?$", before)
 
 
 def _rank(tag: str) -> tuple:
     parts = tag.split(".")
     return (MOOD_RANK.get(parts[0], 9), 0 if parts[1:2] == ["pres"] else 1, PERSON_RANK.get(person(tag) or "", 9), tag)
+
+
+def _infinitive_first(infos: list[Info], clause: Clause, first: int, second: int) -> bool:
+    """Whether two verbs side by side are an infinitive and the finite verb it goes with, though nothing
+    marks the clause as verb-final: Ablehnen dürfen sie nur; die, wie sie sagt, dort stehen blieb."""
+    return clause.words.index(second) == clause.words.index(first) + 1 \
+        and infos[first].headword not in STACKS_INFINITIVE and infos[second].headword in STACKS_INFINITIVE \
+        and "inf.pres" in infos[first].tags and any(is_finite(t) for t in infos[second].tags)
 
 
 def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], english: set[str]) -> None:
@@ -1157,6 +1191,7 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
     a clause of zu-infinitives has no finite verb. A verb right after und or oder takes the form of the
     verb before it: finite in "ich esse und trinke", an infinitive in "ich möchte essen und trinken".
     Sollte is the Konjunktiv II where the translation says should or ought."""
+    words = {t["t"].lower() for t in tokens}
     for clause in clauses:
         verbs = [i for i in clause.words if infos[i].pos == "v" and infos[i].tags]
         if not verbs:
@@ -1173,6 +1208,9 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
 
         candidates = [i for i in verbs if before(i) != "zu"]
         finite_at = (candidates[-1] if clause.subordinate else candidates[0]) if candidates else None
+        if not clause.subordinate and len(candidates) > 1 and _infinitive_first(infos, clause, *candidates[:2]) \
+                and (candidates[1] == clause.words[-1] or not _subject_persons(tokens, infos, clause, candidates[0])):
+            finite_at = candidates[1]
         lead = infos[finite_at].headword if finite_at is not None else None
         order = ("inf.pres", "inf.zu", "part.pass", "part.pres") if lead in TAKES_INFINITIVE or lead is None else \
             ("part.pass", "inf.pres", "inf.zu", "part.pres")
@@ -1190,6 +1228,8 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
                 like = None
             if nonfinite and (not wants_finite or not finite):
                 chosen = like or min(nonfinite, key=lambda t: order.index(t) if t in order else 9)
+                if infos[i].headword in MODALS and previous == "inf.pres" and "inf.pres" in nonfinite:
+                    chosen = "inf.pres"  # du hättest es sagen können: an infinitive, where a participle would be
             else:
                 persons = _subject_persons(tokens, infos, clause, i)
                 if not persons and joined(i) and previous and is_finite(previous):
@@ -1199,8 +1239,10 @@ def _verb_forms(tokens: list[dict], infos: list[Info], clauses: list[Clause], en
                     imperative = [t for t in finite if t.startswith("imp.")]
                     if imperative and pos_in == 0 and not clause.subordinate and _may_command(tokens, clause):
                         pool = imperative
-                    elif not _may_command(tokens, clause):
+                    elif clause.subordinate or not _may_command(tokens, clause):
                         pool = [t for t in finite if not t.startswith("imp.")]
+                    if "k1.pres.3s" in pool and "ind.pres.3s" not in pool and "ich" not in words and i > 0:
+                        pool = ["k1.pres.3s"]  # er sagt, das verdiene Vertrauen: no ich, so reported speech
                 if infos[i].headword == "sollen" and english & {"should", "shouldn", "ought", "oughtn"}:
                     pool = [t for t in pool if t.startswith("k2.")] or pool
                 chosen = min(pool or finite, key=_rank)

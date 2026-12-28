@@ -294,6 +294,9 @@ def everyday(tmp_path_factory):
         entry("guardala", "verb", "compound of guarda, the second-person singular imperative form of guardare, with la"),
         entry("preoccupare", "verb", "to worry", forms=[("preoccupare", "imperative negative second-person singular", None)]),
         entry("non", "adv", "not"),
+        entry("molto", "det", "a lot of"), entry("molto", "adv", "a lot (with verbs)", "very (with adjectives or adverbs)"),
+        entry("troppo", "det", "too much"), entry("troppo", "adv", "too much"),
+        entry("fino", "adj", "thin"), entry("fino", "prep", "until"),
     ])
     conn = build_db.create(str(tmp_path_factory.mktemp("everyday") / "c.sqlite"), os.path.join(ROOT, "content", "schema", "content.sql"))
     build_db.build(conn, entries, forms, Registry())
@@ -316,6 +319,11 @@ def everyday(tmp_path_factory):
     ("I bambini sembrano dolci.", "The children seem sweet.", "dolci", "it:dolce:adj", None),
     ("È più grande.", "It's bigger.", "grande", "it:grande:adj", None),
     ("È tardi.", "It's late.", "tardi", "it:tardi:adv", None),
+    ("È molto dolce.", "It's very sweet.", "molto", "it:molto:adv", None),
+    ("Porta molto caffè.", "She brings a lot of coffee.", "molto", "it:molto:det", None),
+    ("È troppo grande.", "It's too big.", "troppo", "it:troppo:adv", None),
+    ("Fino a tardi.", "Until late.", "Fino", "it:fino:prep", None),
+    ("Non è più libero.", "It isn't free anymore.", "più", "it:più:adv", None),
     ("Prendi un caffè!", "Have a coffee!", "Prendi", "it:prendere:v", "imp.pres.2s"),
     ("Prendi un caffè.", "You have a coffee.", "Prendi", "it:prendere:v", "ind.pres.2s"),
     ("Guardala!", "Look at her!", "Guardala", "it:guardare:v", "imp.pres.2s"),
@@ -336,6 +344,7 @@ def test_dai_before_a_noun_is_a_contraction(everyday):
 
 @pytest.mark.parametrize("text, translation, word, meaning", [
     ("Me lo dai?", "Will you give it to me?", "lo", "it, this or that thing"),
+    ("È molto dolce.", "It's very sweet.", "molto", "very (with adjectives or adverbs)"),
     ("Lo vedo.", "I see him.", "Lo", "him"),
     ("Se lo vedo.", "If I see him.", "lo", "him"),
     ("Ecco il caffè.", "Here's the coffee.", "Ecco", "here is, here are"),
