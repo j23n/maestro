@@ -445,9 +445,9 @@ def _form_identify(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
     if len(distractors) < 2:
         return None
     return Candidate("form-identify", _topic(recipes, tok), s["id"], {
-        "kind": "choice", "prompt": "Which form is it?", "focus": tok["r"], "cue": tok["t"],
+        "kind": "choice", "prompt": "Which form is it?", "focus": tok["r"], "cue": _whole(tok, forms),
         "options": _neutral([right] + distractors, s["id"] + tok["t"]), "answers": [right], "near": near,
-        "lemma": tok["lemmaID"], "rule": f"{tok['t']}: {headword(tok['lemmaID'])}, {right}."})
+        "lemma": tok["lemmaID"], "rule": f"{_whole(tok, forms)}: {headword(tok['lemmaID'])}, {right}."})
 
 
 def _written_as(tok: dict, forms: Forms, found: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -524,9 +524,10 @@ def _person_switch(s: dict, tok: dict, recipes, forms: Forms) -> Candidate | Non
         return None
     word = headword(tok["lemmaID"])
     label = recipes.PERSON_LABEL[target]
+    still = f"That's still {recipes.PERSON_LABEL[person]}."
     return Candidate("person-switch", _topic(recipes, tok), s["id"], {
         "kind": "gap", "prompt": f"Say it for {label}.", "focus": tok["r"], "cue": f"{word}, {label}",
-        "answers": answers, "near": {drill_key(tok["t"], _topic(recipes, tok)): f"That's still {recipes.PERSON_LABEL[person]}."},
+        "answers": answers, "near": {drill_key(f, _topic(recipes, tok)): still for f in (tok["t"], _whole(tok, forms))},
         "lemma": tok["lemmaID"], "rule": f"{word}, {recipes.TENSE_LABEL[key]}, {label}: {answers[0]}."})
 
 

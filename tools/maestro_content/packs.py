@@ -550,7 +550,9 @@ def link_sentence(lex: Lexicon, sentence: SourceSentence) -> tuple[list[dict], l
                 if pos not in ("art", "prep"):
                     sid = packs_it.sense(ctx, lemma_id)
                     if (headword, pos) == ("molto", "adv"):  # function_word finds it only before an adjective or adverb
-                        sid = sense_matching(lex, lemma_id, "with adjectives or adverbs") or sid
+                        compared = {t.lower() for t, *_ in ctx.raw[idx + 1:idx + 2]} & {"più", "meno"}  # molto più grande
+                        sid = sense_matching(lex, lemma_id, "in expressions of comparison" if compared else
+                                             "with adjectives or adverbs") or sid
                     if sid:
                         tok["senseID"] = sid
                 about_it = lower == "ci" and "it" in ctx.forms and "us" not in ctx.forms  # ci credo: I believe it

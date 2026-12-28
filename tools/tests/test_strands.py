@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from maestro_content import build_db, drills, functions, grammar, kaikki, packs, patterns, strands
+from maestro_content import build_db, drills, drills_de, functions, grammar, kaikki, packs, patterns, strands
 from maestro_content.registry import Registry
 
 HERE = os.path.dirname(__file__)
@@ -326,3 +326,10 @@ def test_a_separable_verb_is_asked_for_the_way_its_sentence_writes_it():
     assert strands._whole(split, forms) == "fiel auf" and strands._whole(whole, forms) == "auffiel"
     assert {f for f, _ in strands._written_as(split, forms, forms.standard(lemma))} == {"falle auf", "fiel auf", "fielen auf"}
     assert {f for f, _ in strands._written_as(whole, forms, forms.standard(lemma))} == {"auffiel", "auffielen"}
+
+
+def test_the_sentences_own_person_of_a_separable_verb_is_a_near_miss():
+    tok = {"t": "fiel", "lemmaID": "de:auffallen:v", "form": "ind.prat.3s", "r": [3, 4], "pos": "VERB"}
+    drill = strands._person_switch({"id": "s1", "tokens": [tok]}, tok, drills_de, SeparableForms())
+    assert drill.drill["answers"] == ["fielen auf"]
+    assert set(drill.drill["near"]) == {"fiel", "fiel auf"}
