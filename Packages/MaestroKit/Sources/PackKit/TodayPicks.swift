@@ -10,6 +10,8 @@ public struct TodayPick: Sendable, Identifiable {
         case inSeason
         /// Released since the learner started.
         case new
+        /// Practices words the learner is forgetting.
+        case refresh
         /// None of these: a text the learner hasn't opened.
         case unopened
     }
@@ -19,6 +21,13 @@ public struct TodayPick: Sendable, Identifiable {
     public let isNew: Bool
     /// The start of its window's last day; nil for a text without dates.
     public let ends: Date?
+
+    public init(entry: PackText, reason: Reason, isNew: Bool, ends: Date?) {
+        self.entry = entry
+        self.reason = reason
+        self.isNew = isNew
+        self.ends = ends
+    }
 
     public var id: String { entry.id }
 }
@@ -76,6 +85,41 @@ extension PackLibrary {
             !opened.contains(entry.id) && news.isNew(entry, on: date, calendar: calendar)
                 && (entry.text.window == nil || entry.text.featureWindow?.contains(date, calendar: calendar) == true)
         }.map(\.id))
+    }
+
+    /// Unopened texts that best reinforce decaying lemmas, most reinforcing first. A text's
+    /// refresh score is the number of running words whose lemma is decaying.
+    /// - Parameters:
+    ///   - decayingLemmas: lemmas whose knowledge strength is dropping
+    ///   - opened: texts the learner has already opened
+    ///   - limit: maximum texts to return
+    public func refreshPicks(decayingLemmas: Set<String>, opened: Set<String>, limit: Int) -> [PackText] {
+        guard !decayingLemmas.isEmpty, limit > 0 else { return [] }
+        return entries
+            .filter { !opened.contains($0.id) }
+            .map { entry in
+                let lemmas = entry.text.lemmas ?? [:]
+                let score = lemmas.reduce(0) { total, pair in
+                    total + (decayingLemmas.contains(pair.key) ? pair.value : 0)
+                }
+                return (entry, score)
+            }
+            .filter { $0.1 > 0 }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.id < $1.0.id }
+            .prefix(limit)
+            .map(\.0)
+    }
+
+    /// Refresh picks as `TodayPick` values with the `.refresh` reason, for texts inside their
+    /// feature window (or without one).
+    public func refreshTodayPicks(decayingLemmas: Set<String>, opened: Set<String>, limit: Int,
+                                  on date: Date = .now, news: PackNews,
+                                  calendar: Calendar = .current) -> [TodayPick] {
+        refreshPicks(decayingLemmas: decayingLemmas, opened: opened, limit: limit)
+            .compactMap { entry in
+                guard let pick = pick(entry, on: date, news: news, calendar: calendar) else { return nil }
+                return TodayPick(entry: entry, reason: .refresh, isNew: pick.isNew, ends: pick.ends)
+            }
     }
 }
 

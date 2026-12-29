@@ -185,9 +185,34 @@ import LanguageCore
     }
 }
 
+/// Grammar topic mastery, derived from drill outcomes and card reviews. Local only
+/// (cloudKitDatabase: .none), like `DrillLog`: syncing it needs its record type in CloudKit's
+/// Production schema first. The mastery level is a cache, rebuilt from the source records.
+@Model final class GrammarProgress {
+    var topicID: String = ""
+    var language: String = "it"
+    /// First text that introduced this topic to the learner.
+    var introducedAt: Date? = nil
+    /// Number of drills attempted on this topic.
+    var practicedCount: Int = 0
+    /// Number of drills right on the first try.
+    var firstTryCount: Int = 0
+    /// When this topic was last practiced.
+    var lastPracticedAt: Date? = nil
+    /// Computed mastery level, 0.0 to 1.0. Rebuilt from drill logs and cards.
+    var masteryLevel: Double = 0
+    /// When mastery was last computed.
+    var computedAt: Date = Date.now
+
+    init(topicID: String, language: String) {
+        self.topicID = topicID
+        self.language = language
+    }
+}
+
 enum LearnerSchema {
     static var synced: [any PersistentModel.Type] { [Card.self, ReviewLog.self, TextProgress.self, LookupEntry.self] }
-    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self, StepLog.self, RevisitDismissal.self] }
+    static var local: [any PersistentModel.Type] { [ScheduleState.self, DrillLog.self, StepLog.self, RevisitDismissal.self, GrammarProgress.self] }
 
     /// Two stores: the synced one in the CloudKit private database (when the app is signed with the
     /// iCloud entitlement; otherwise local), and a local one for the schedule cache, drill and

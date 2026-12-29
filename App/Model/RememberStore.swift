@@ -356,6 +356,23 @@ struct RememberItem: Hashable, Identifiable {
         try? context.save()
     }
 
+    // MARK: Learner-model data access
+
+    /// Every card, for the learner model.
+    func allCards() -> [Card] { (try? context.fetch(FetchDescriptor<Card>())) ?? [] }
+
+    /// Every schedule state, keyed by item key, as SRSKit `Schedule` values.
+    func allSchedules() -> [String: Schedule] {
+        let states = (try? context.fetch(FetchDescriptor<ScheduleState>())) ?? []
+        return Dictionary(uniqueKeysWithValues: states.map { ($0.itemKey, Self.schedule(from: $0)) })
+    }
+
+    /// Every lookup entry, for the learner model.
+    func allLookups() -> [LookupEntry] { (try? context.fetch(FetchDescriptor<LookupEntry>())) ?? [] }
+
+    /// Every drill log, for the learner model.
+    func allDrillLogs() -> [DrillLog] { (try? context.fetch(FetchDescriptor<DrillLog>())) ?? [] }
+
     // MARK: Merge pass
 
     /// Dedupes after sync (HANDOFF.md 5.2). Never touches review logs. `content` is the active

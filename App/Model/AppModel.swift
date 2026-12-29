@@ -135,7 +135,7 @@ struct LanguageContent {
         return references
     }
 
-    private var news: PackNews { PackNews(baseline: prefs.packBaseline(for: language) ?? [:]) }
+    var news: PackNews { PackNews(baseline: prefs.packBaseline(for: language) ?? [:]) }
 
     /// The texts released since the learner started that are still new and unopened.
     func newTexts(opened: Set<String>, on date: Date = .now) -> Set<String> {
