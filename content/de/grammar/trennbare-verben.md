@@ -2,6 +2,7 @@ title: Trennbare Verben
 level: A1
 summary: Verbs like anrufen and aufstehen split in main clauses: the prefix goes to the end.
 order: 80
+prerequisites: praesens
 ---
 ## When it's used
 

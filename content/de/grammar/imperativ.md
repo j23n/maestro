@@ -2,6 +2,7 @@ title: Imperativ
 level: A1
 summary: Requests and instructions for du, ihr and Sie: Komm! Kommt! Kommen Sie!
 order: 100
+prerequisites: praesens
 ---
 ## When it's used
 

@@ -2,6 +2,7 @@ title: Imperative
 level: A2
 summary: Instructions and requests: guarda!, prendete il treno, non andare.
 order: 60
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

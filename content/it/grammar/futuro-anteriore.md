@@ -2,6 +2,7 @@ title: Futuro anteriore
 level: B2
 summary: Will have done, and guesses about the past: sarà già partito.
 order: 180
+prerequisites: futuro-semplice, passato-prossimo
 ---
 ## When it's used
 

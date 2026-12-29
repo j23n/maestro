@@ -2,6 +2,7 @@ title: Reflexive Verben
 level: A2
 summary: sich freuen, sich waschen: the pronoun refers back to the subject, usually in the accusative.
 order: 150
+prerequisites: akkusativ
 ---
 ## When it's used
 

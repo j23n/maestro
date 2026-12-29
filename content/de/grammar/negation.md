@@ -2,6 +2,7 @@ title: Negation
 level: A1
 summary: kein before a noun without a definite article, nicht for everything else.
 order: 60
+prerequisites: artikel
 ---
 ## When it's used
 

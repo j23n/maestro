@@ -2,6 +2,7 @@ title: Wechselpräpositionen
 level: A2
 summary: in, an, auf, über, unter, vor, hinter, neben, zwischen take the dative for where and the accusative for where to.
 order: 140
+prerequisites: akkusativ, dativ
 ---
 ## When it's used
 

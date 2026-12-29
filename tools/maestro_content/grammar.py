@@ -7,7 +7,7 @@ which the files don't carry (HANDOFF.md 6.5)."""
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -18,6 +18,8 @@ class Topic:
     summary: str
     body: str
     order: int
+    # The topics to know before this one, for picking Today's lesson (HANDOFF.md 3.10).
+    prerequisites: list[str] = field(default_factory=list)
 
 
 def id_prefix(language: str) -> str:
@@ -38,8 +40,9 @@ def parse(path: str, language: str = "it") -> Topic:
     missing = [k for k in ("title", "level", "summary", "order") if k not in meta]
     if missing:
         raise ValueError(f"{path}: missing {', '.join(missing)}")
+    prerequisites = [id_prefix(language) + p.strip() for p in meta.get("prerequisites", "").split(",") if p.strip()]
     return Topic(id=topic_id, title=meta["title"], level=meta["level"], summary=meta["summary"],
-                 body=body.strip(), order=int(meta["order"]))
+                 body=body.strip(), order=int(meta["order"]), prerequisites=prerequisites)
 
 
 def load_all(directory: str, language: str = "it") -> list[Topic]:

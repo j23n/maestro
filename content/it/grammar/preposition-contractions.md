@@ -2,6 +2,7 @@ title: Prepositions with articles
 level: A1
 summary: a, da, di, in and su merge with the definite article: dai = da + i, nel = in + il.
 order: 30
+prerequisites: articles
 ---
 ## When it's used
 

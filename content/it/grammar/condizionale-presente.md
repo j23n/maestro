@@ -2,6 +2,7 @@ title: Conditional
 level: B1
 summary: Would: polite requests, wishes, and what would happen.
 order: 100
+prerequisites: futuro-semplice
 ---
 ## When it's used
 

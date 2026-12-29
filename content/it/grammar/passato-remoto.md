@@ -2,6 +2,7 @@ title: Passato remoto
 level: B1
 summary: The narrative past of stories and history: andò, compii, decise.
 order: 150
+prerequisites: passato-prossimo
 ---
 ## When it's used
 

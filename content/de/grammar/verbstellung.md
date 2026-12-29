@@ -2,6 +2,7 @@ title: Verbstellung
 level: A1
 summary: The conjugated verb comes second in a statement, first in a yes/no question, and last in a subordinate clause.
 order: 40
+prerequisites: praesens
 ---
 ## When it's used
 
