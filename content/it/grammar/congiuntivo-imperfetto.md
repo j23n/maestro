@@ -2,6 +2,7 @@ title: Imperfect subjunctive
 level: B2
 summary: Se avessi tempo, volevo che tu venissi: subjunctive after past verbs and in if-clauses.
 order: 200
+prerequisites: congiuntivo-presente, imperfetto
 ---
 ## When it's used
 

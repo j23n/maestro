@@ -40,3 +40,18 @@ def test_a_sentence_in_a_table_is_an_example_too(language):
                 if len(cell.split()) > 2 and cell[-1] in ".?":
                     plain.append(f"{topic.id}: {cell}")
     assert plain == []
+
+
+@pytest.mark.parametrize("language", ["it", "de"])
+def test_prerequisites_are_topics_that_come_earlier(language):
+    # So they never form a circle.
+    order = {t.id: t.order for t in topics(language)}
+    wrong = [f"{t.id}: {p}" for t in topics(language) for p in t.prerequisites if order.get(p, t.order) >= t.order]
+    assert wrong == []
+
+
+def test_german_prerequisites_can_be_practiced():
+    # Only drills and Grammar cards show that a topic is known, so one without drills would hold texts back.
+    undrilled = {f"de:{t}" for t in ("negation", "verbstellung", "reflexive-verben", "komparation", "adjektivdeklination",
+                                     "praepositionen-zeit")}  # HANDOFF.md 3.9, "Not yet"
+    assert not undrilled & {p for t in topics("de") for p in t.prerequisites}

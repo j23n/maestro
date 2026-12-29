@@ -139,7 +139,7 @@ Decided 2026-12-28, from the mocks for finding new texts (https://claude.ai/arti
 - **Topics** with two texts or more at the level, the most common first. A topic is one more filter.
 - **Collections**, with how many texts each has at the level. A collection is in season while the `window` of any of its texts holds today's date. Collections in season come first, the one whose window ends soonest before the others, and their unread texts in season come first in it. In the sidebar, a collection with a new text has New beside it.
 - Tapping a text opens its page (3.11). Look up's search finds text titles too (3.3).
-- "Known %" = share of running words in the text that the learner has met or kept. Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
+- "Known %" = share of running words in the text that the learner knows, where a word they're unsure of counts in part (5.1). Reading research suggests 95 to 98% known words for comfortable reading; Today uses it to pick the next lesson (3.10), a text's page shows it, and it guides authoring.
 - Settings has What's new, with every release.
 
 ### 3.6 Listen
@@ -185,13 +185,14 @@ The app opens here. The page has three parts, and a fourth where there is room.
 - **Next lesson.** One card on its collection's color: the text's first sentence, title, level and about how long it takes, with Start. When it is new, in season or from the news, the card says so. The card opens the text's page (3.11). It picks the first of these that exists, so it is never empty:
   1. A text begun but not finished, the last one opened first; the button says Continue.
   2. An unread text at the learner's level that is a good fit (90 to 97% known words), one in season first.
-  3. The unread text at that level with the most known words. A new learner starts here, because almost no words count as known yet. Ties go by the order of Texts (3.5): the collections' order, then the text's place in its collection.
+  3. The unread text at that level with the most known words. A new learner starts here, because few words count as known yet. Ties go by the order of Texts (3.5): the collections' order, then the text's place in its collection.
   4. The same two picks one level up, then further up, then down.
-     Texts out of season wait until no other unread text is left at any level.
+     Texts out of season wait until no other unread text is left at any level. At each level, a text waits for the others there while the grammar it introduces builds on a topic the learner still has to learn: one at their level or above that they haven't mastered (5.1). A grammar page's `prerequisites:` line names the topics it builds on.
   5. With every text read, the one whose latest `read` in `StepLog` is oldest (or `finishedAt`, without one), with "Read again".
 - **Or read this**, after the lesson and beside it on a wide page: three other texts, each with the reason it's there and its first sentence, and a link to Texts. Decided 2026-12-28 (3.5). PackKit's `todayPicks` takes unopened texts at most one level above the learner's:
-  1. First one for each reason: from the news, in season (with its last day), new, and then any other text, which has its collection's name or "A conversation" instead of a reason. After that it starts over.
-  2. Among texts with the same reason, one from a collection that isn't on the page yet, then the nearest level, then a new one, then the one whose window closes first.
+  1. First up to two texts with at least three words the learner is forgetting (5.1), those with the most of them first: "Practices words you're forgetting".
+  2. Then one for each reason: from the news, in season (with its last day), new, and then any other text, which has its collection's name or "A conversation" instead of a reason. After that it starts over.
+  3. Among texts with the same reason, one from a collection that isn't on the page yet, then the nearest level, then a new one, then the one whose window closes first.
   - A text with a window is put forward only inside it, even when it is new, so a pack can ship long before its time.
 - **New in Texts**, on a wide page only: the next three of the same texts, as cards. It's called More to read when one of them isn't new.
 - **Review.** One row for each kind that has something due, in this order. A kind with nothing due is left out, and so is the whole part when nothing is due. When nothing is due and no text has been read yet, one line stands in its place: "What you read comes back here to review."
@@ -401,7 +402,9 @@ That a text was read, and its answers, still sync through `TextProgress`, so a t
 
 Preferences (level, text size, new items per day, reminder) and the FSRS parameters go in `NSUbiquitousKeyValueStore`. The new structure no longer reads `sessionShort` and `sessionOff`; their keys stay reserved.
 
-**Known words** are derived, not stored. A lemma counts as known if any of these hold: it is in the core vocabulary of a level below the learner's (needs the frequency or core list, section 9); it has an active Word or Verb form card; it appears in at least two texts the learner finished. Known % uses the bundled catalog (section 6.3), so it works for texts not yet downloaded. If placement lands in v1, it adds a small `LemmaMark` model.
+**Known words** are derived, not stored. A lemma counts as known if it is among the most frequent ones a reader at the learner's level knows (the level plans' `knownRank`), if it is an article, preposition, pronoun or conjunction, or if its strength is 0.5 or more. Below that it counts in part, in proportion. Strength (PracticeKit's `WordStrength`, 0 to 1) is the higher of two things: how likely the learner is to recall its Word or Verb form card now, and what reading left behind. A card still being learned, or learned again after a lapse, doesn't count: Remember is already bringing it back. Reading gives 0.3 for each finished text with the lemma, halving every 30 days, and 0.15 more for each text after the first, up to 0.8 in all. Looking the lemma up adds a little for a few days, and its last five drills add or take away up to 0.5 and 0.3. The learner is forgetting a lemma when reading, drills or a card once made it known and its strength is now below 0.5. Known % uses the bundled catalog (section 6.3), so it works for texts not yet downloaded. If placement lands in v1, it adds a small `LemmaMark` model.
+
+**Mastered grammar** is derived the same way (PracticeKit's `GrammarMastery`): how many of a topic's last ten drills were right on the first try, divided by one more than there were, so that one lucky answer doesn't count for much, and halving every 180 days, or its Grammar card's recall times 0.8, whichever is higher. A topic is mastered from 0.6 on, which two drills right on the first try reach.
 
 ### 5.2 Sync rules
 

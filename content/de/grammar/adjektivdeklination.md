@@ -2,6 +2,7 @@ title: Adjektivendungen
 level: A2
 summary: An adjective before a noun takes an ending that depends on the article in front of it.
 order: 180
+prerequisites: akkusativ, dativ
 ---
 ## When it's used
 

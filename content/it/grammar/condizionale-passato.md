@@ -2,6 +2,7 @@ title: Past conditional
 level: B2
 summary: Would have done: sarei andato, avrei voluto.
 order: 160
+prerequisites: condizionale-presente, passato-prossimo
 ---
 ## When it's used
 

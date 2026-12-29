@@ -2,6 +2,7 @@ title: Future tense
 level: A2
 summary: What will happen, and guesses about the present: sarà vero.
 order: 80
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

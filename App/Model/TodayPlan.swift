@@ -25,30 +25,34 @@ import PracticeKit
     init(model: AppModel, store: RememberStore, now: Date = .now) {
         let progress = store.progressByText()
         let lastReads = store.lastReads(language: model.language)
-        let known = KnownWordsModel(model: model, cards: store.allCards(), progress: Array(progress.values))
+        let learner = LearnerModel(model: model, store: store, now: now)
+        let level = model.prefs.learnerLevel
+        let grammar = GrammarGraph(model.grammarTopics.map {
+            .init(id: $0.id, level: Level(rawValue: $0.level) ?? .b2, prerequisites: $0.prerequisites)
+        })
         let read = Set(progress.values.filter { $0.finishedAt != nil }.map(\.textID))
         let inSeason = model.featuredIDs(on: now)
         let candidates = model.library.shelves(on: now, read: read).flatMap(\.texts).map { text in
             let own = progress[text.id]
             let hasBegun = own.map { $0.finishedAt == nil && $0.position > TextProgress.begun } ?? false
+            let unmet = grammar.unmetPrerequisites(of: model.introduces(text.id), mastered: learner.masteredTopics, level: level)
             return LessonCandidate(id: text.id, level: Level(rawValue: text.level) ?? .b2, isInSeason: inSeason.contains(text.id),
                                    isOutOfSeason: text.text.window != nil && !inSeason.contains(text.id),
-                                   known: known.fractions[text.id] ?? 0, isRead: own?.finishedAt != nil,
-                                   begunAt: hasBegun ? own?.updatedAt : nil, lastRead: lastReads[text.id] ?? own?.finishedAt)
+                                   known: learner.known(in: text.id) ?? 0, isRead: own?.finishedAt != nil,
+                                   begunAt: hasBegun ? own?.updatedAt : nil, lastRead: lastReads[text.id] ?? own?.finishedAt,
+                                   isAhead: !unmet.isEmpty)
         }
-        lesson = LessonPicker.pick(candidates, level: model.prefs.learnerLevel)
+        lesson = LessonPicker.pick(candidates, level: level)
         position = lesson.flatMap { progress[$0.id]?.position } ?? 0
         hasRead = !read.isEmpty
         let opened = Set(progress.keys)
         occasion = lesson.flatMap { $0.kind == .start ? model.occasion(of: $0.id, on: now) : nil }
-        picks = model.todayPicks(Self.beside + Self.more, opened: opened, lesson: lesson?.id, on: now)
+        picks = model.todayPicks(Self.beside + Self.more, opened: opened, lesson: lesson?.id, fading: learner.fading, on: now)
         remember = store.reviewCount(now: now) { model.text($0) }
     }
 }
 
 extension RememberStore {
-    func allCards() -> [Card] { (try? context.fetch(FetchDescriptor<Card>())) ?? [] }
-
     /// The latest record of each of the active language's texts.
     func progressByText() -> [String: TextProgress] {
         let code = prefs.language.rawValue

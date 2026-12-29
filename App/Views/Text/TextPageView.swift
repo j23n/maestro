@@ -73,9 +73,8 @@ struct TextPageView: View {
         #endif
         .hidesTabBarOnPhone()
         .onAppear {
-            let cards = (try? context.fetch(FetchDescriptor<Card>())) ?? []
-            let progress = (try? context.fetch(FetchDescriptor<TextProgress>())) ?? []
-            knownPercent = KnownWordsModel(model: model, cards: cards, progress: progress).percent(textID)
+            let store = RememberStore(context: context, prefs: model.prefs, content: model.content)
+            knownPercent = LearnerModel(model: model, store: store).known(in: textID).map { Int(($0 * 100).rounded()) }
         }
     }
 

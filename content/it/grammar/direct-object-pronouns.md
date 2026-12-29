@@ -2,6 +2,7 @@ title: Object pronouns
 level: A2
 summary: lo, la, li, le (it, them) and gli, le (to him, to her) before the verb.
 order: 90
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

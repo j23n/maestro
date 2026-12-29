@@ -2,6 +2,7 @@ title: Past subjunctive
 level: B2
 summary: Penso che sia già partito: subjunctive for something already done.
 order: 190
+prerequisites: congiuntivo-presente, passato-prossimo
 ---
 ## When it's used
 

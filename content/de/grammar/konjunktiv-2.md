@@ -2,6 +2,7 @@ title: Konjunktiv II
 level: A2
 summary: würde, hätte, wäre, könnte: for polite requests, wishes, advice and things that aren't real.
 order: 200
+prerequisites: praeteritum, modalverben
 ---
 ## When it's used
 

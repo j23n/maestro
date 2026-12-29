@@ -8,9 +8,9 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
 
 @Suite struct LessonPickerTests {
     func text(_ id: String, _ level: Level = .a2, season: Bool = false, outOfSeason: Bool = false, known: Double = 0.5, read: Bool = false,
-              begun: Double? = nil, lastRead: Double? = nil) -> LessonCandidate {
+              begun: Double? = nil, lastRead: Double? = nil, isAhead: Bool = false) -> LessonCandidate {
         LessonCandidate(id: id, level: level, isInSeason: season, isOutOfSeason: outOfSeason, known: known, isRead: read,
-                        begunAt: begun.map(day), lastRead: lastRead.map(day))
+                        begunAt: begun.map(day), lastRead: lastRead.map(day), isAhead: isAhead)
     }
 
     func pick(_ candidates: [LessonCandidate]) -> NextLesson? { LessonPicker.pick(candidates, level: .a2) }
@@ -51,6 +51,23 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
         let texts = [text("a", read: true, lastRead: 5), text("b", read: true, lastRead: 2), text("c", read: true, lastRead: 9)]
         #expect(pick(texts) == NextLesson(id: "b", kind: .readAgain))
         #expect(pick([]) == nil)
+    }
+
+    // MARK: Grammar the learner isn't ready for
+
+    @Test func textAheadOfTheLearnersGrammarWaits() {
+        let ahead = text("ahead", known: 0.95, isAhead: true)
+        #expect(pick([ahead, text("ready", known: 0.6)])?.id == "ready", "even when it's a good fit")
+        #expect(pick([ahead, text("ready", known: 0.95, read: true)])?.id == "ahead", "until the others are read")
+    }
+
+    @Test func textAheadStillComesBeforeAnotherLevel() {
+        #expect(pick([text("harder", .b1, known: 0.92), text("ahead", isAhead: true)])?.id == "ahead")
+    }
+
+    @Test func textAlreadyBegunDoesNotWait() {
+        let texts = [text("ready", known: 0.92), text("ahead", begun: 1, isAhead: true)]
+        #expect(pick(texts) == NextLesson(id: "ahead", kind: .resume))
     }
 }
 

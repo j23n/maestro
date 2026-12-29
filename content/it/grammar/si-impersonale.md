@@ -2,6 +2,7 @@ title: Impersonal si
 level: B1
 summary: si dice, si mangia bene: "people", "you", "one" in general statements.
 order: 140
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

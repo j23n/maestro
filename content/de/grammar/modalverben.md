@@ -2,6 +2,7 @@ title: Modalverben
 level: A1
 summary: können, müssen, wollen, dürfen, sollen, mögen and möchten, with the infinitive at the end of the sentence.
 order: 70
+prerequisites: praesens
 ---
 ## When it's used
 

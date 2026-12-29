@@ -2,6 +2,7 @@ title: Imperfetto
 level: A2
 summary: Habits, descriptions and ongoing situations in the past: "used to", "was doing".
 order: 50
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

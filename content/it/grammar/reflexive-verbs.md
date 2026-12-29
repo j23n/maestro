@@ -2,6 +2,7 @@ title: Reflexive verbs
 level: A2
 summary: Verbs like lavarsi and alzarsi, used with mi, ti, si, ci, vi.
 order: 70
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

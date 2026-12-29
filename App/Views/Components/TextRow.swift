@@ -140,6 +140,7 @@ extension TodayPick {
             let day = ends.formatted(.dateTime.day().month(.wide))
             return Text(isNew ? "New, in season until \(day)" : "In season until \(day)")
         case .new: return Text("New")
+        case .refresh: return Text("Practices words you're forgetting")
         case .unopened:
             return (entry.text.speakers ?? []).count > 1 ? Text("A conversation") : Text(target: entry.pack.title)
         }
@@ -151,6 +152,7 @@ extension TodayPick {
         case .news: return "News"
         case .inSeason: return "In season"
         case .new: return "New"
+        case .refresh: return "Refresh"
         case .unopened:
             guard let own = Level(rawValue: entry.level), own != level else { return nil }
             return own > level ? "A bit harder" : "Easier"

@@ -2,6 +2,7 @@ title: Trapassato prossimo
 level: B1
 summary: Had done: a past action before another past action.
 order: 110
+prerequisites: passato-prossimo, imperfetto
 ---
 ## When it's used
 
