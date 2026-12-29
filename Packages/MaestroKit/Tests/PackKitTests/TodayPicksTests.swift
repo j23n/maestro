@@ -84,10 +84,10 @@ import Testing
 
     @Test func atMostTwoTextsAreForFadingWords() throws {
         let words = #""a": 1, "b": 1, "c": 1"#
-        let all = [entry("t1", words), entry("t2", words), entry("t3", words)]
-        #expect(try refreshed(all[0], all[1], all[2]) == ["t1 refresh", "t2 refresh", "t3 unopened"])
-        #expect(try refreshed(all[0], all[1], all[2], limit: 1) == ["t1 refresh"])
-        #expect(try refreshed(all[0], all[1], all[2], opened: ["t1"], lesson: "t2") == ["t3 refresh"])
+        let all = [entry("t9", words), entry("t10", words), entry("t11", words)]
+        #expect(try refreshed(all[0], all[1], all[2]) == ["t9 refresh", "t10 refresh", "t11 unopened"], "in the library's order")
+        #expect(try refreshed(all[0], all[1], all[2], limit: 1) == ["t9 refresh"])
+        #expect(try refreshed(all[0], all[1], all[2], opened: ["t9"], lesson: "t10") == ["t11 refresh"])
     }
 
     @Test func textsForFadingWordsAreInReachAndInSeason() throws {

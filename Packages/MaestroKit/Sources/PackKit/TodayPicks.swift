@@ -92,14 +92,14 @@ extension PackLibrary {
     /// The picks that hold the most running words the learner is forgetting, the most first.
     private func refreshPicks(_ limit: Int, from waiting: [TodayPick], fading: Set<String>) -> [TodayPick] {
         guard !fading.isEmpty else { return [] }
-        var scored: [(pick: TodayPick, words: Int)] = []
-        for pick in waiting {
+        var scored: [(pick: TodayPick, words: Int, place: Int)] = []
+        for (place, pick) in waiting.enumerated() {
             let found = (pick.entry.text.lemmas ?? [:]).filter { fading.contains($0.key) }
             guard found.count >= Self.minFadingWords else { continue }
-            scored.append((pick, found.values.reduce(0, +)))
+            scored.append((pick, found.values.reduce(0, +), place))
         }
-        // `sorted` doesn't keep the order of ties, so they go by ID.
-        scored.sort { a, b in a.words == b.words ? a.pick.id < b.pick.id : a.words > b.words }
+        // The library's order decides ties.
+        scored.sort { a, b in a.words == b.words ? a.place < b.place : a.words > b.words }
         return scored.prefix(min(limit, Self.maxRefreshPicks)).map { scored in
             TodayPick(entry: scored.pick.entry, reason: .refresh, isNew: scored.pick.isNew, ends: scored.pick.ends)
         }

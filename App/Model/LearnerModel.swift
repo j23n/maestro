@@ -23,7 +23,8 @@ import SRSKit
         let scheduler = FSRSScheduler(parameters: model.prefs.fsrs)
         func days(since date: Date) -> Double { max(0, now.timeIntervalSince(date) / 86_400) }
 
-        // The best card of each lemma and topic. A card still being learned says nothing yet.
+        // The best card of each lemma and topic. A card being learned, or learned again after a lapse, doesn't
+        // count: right after a miss its retrievability is high, and Remember is already bringing it back.
         var lemmaCards: [String: Double] = [:], topicCards: [String: Double] = [:]
         for card in store.allCards() where card.isActive && store.isActiveLanguage(card.itemKey) {
             guard let schedule = schedules[card.itemKey], schedule.state == .review,
@@ -70,7 +71,7 @@ import SRSKit
         self.strengths = strengths
         combined = strengths.mapValues(\.combined)
 
-        masteredTopics = Set(model.grammarTopics.map(\.id).filter { topic in
+        masteredTopics = Set(Set(topicDrills.keys).union(topicCards.keys).filter { topic in
             let drills = topicDrills[topic]
             return GrammarMastery.isMastered(GrammarMastery.mastery(
                 drillOutcomes: drills?.outcomes ?? [], daysSinceLastDrill: drills.map { days(since: $0.last) } ?? 0,
