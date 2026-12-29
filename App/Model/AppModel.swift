@@ -64,6 +64,8 @@ struct LanguageContent {
     /// What `minutes(for:)` has worked out, by text ID.
     @ObservationIgnored var minutesCache: [String: Int] = [:]
     @ObservationIgnored private var referenceCache: [String: TextReferences] = [:]
+    /// What `knownBaseline` last worked out.
+    @ObservationIgnored private var baselineCache: (language: Language, rank: Int, lemmas: Set<String>)?
 
     /// - Parameter contentRoot: the folder holding one folder per language (`it/content.sqlite`, `it/packs/`).
     init(contentRoot: URL? = AppModel.bundledContentRoot, prefs: Preferences = Preferences()) {
@@ -135,16 +137,16 @@ struct LanguageContent {
         return references
     }
 
-    var news: PackNews { PackNews(baseline: prefs.packBaseline(for: language) ?? [:]) }
+    private var news: PackNews { PackNews(baseline: prefs.packBaseline(for: language) ?? [:]) }
 
     /// The texts released since the learner started that are still new and unopened.
     func newTexts(opened: Set<String>, on date: Date = .now) -> Set<String> {
         library.newTexts(on: date, news: news, opened: opened)
     }
 
-    /// Texts to choose from on Today, besides its lesson.
-    func todayPicks(_ limit: Int, opened: Set<String>, lesson: String?, on date: Date = .now) -> [TodayPick] {
-        library.todayPicks(limit, on: date, news: news, opened: opened, lesson: lesson, level: prefs.learnerLevel)
+    /// Texts to choose from on Today, besides its lesson. `fading` holds the lemmas the learner is forgetting.
+    func todayPicks(_ limit: Int, opened: Set<String>, lesson: String?, fading: Set<String>, on date: Date = .now) -> [TodayPick] {
+        library.todayPicks(limit, on: date, news: news, opened: opened, lesson: lesson, level: prefs.learnerLevel, fading: fading)
     }
 
     /// Why a text is worth reading now: the news, the season, or that it's new. Nil when it's none of them.
@@ -178,6 +180,19 @@ struct LanguageContent {
     private func saveBaseline() {
         guard prefs.packBaseline(for: language) == nil, !library.packs.isEmpty else { return }
         prefs.setPackBaseline(PackNews.firstBaseline(for: library, usedBefore: prefs.usedBeforeBaselines), for: language)
+    }
+
+    /// The lemmas every reader at the learner's level knows (HANDOFF.md 5.1): the most frequent ones, and the
+    /// texts' articles, prepositions, pronouns and conjunctions, some of which aren't in the frequency list.
+    var knownBaseline: Set<String> {
+        let rank = LevelPlan.knownRank(for: prefs.learnerLevel)
+        if let cached = baselineCache, cached.language == language, cached.rank == rank { return cached.lemmas }
+        var lemmas = content?.lemmaIDs(upToRank: rank) ?? []
+        for counts in textLemmas.values {
+            lemmas.formUnion(counts.keys.filter { ["art", "prep", "pron", "conj", "det"].contains(LemmaID.pos(of: $0)) })
+        }
+        baselineCache = (language, rank, lemmas)
+        return lemmas
     }
 
     /// IDs of the texts for this time of year, such as the winter texts in December.

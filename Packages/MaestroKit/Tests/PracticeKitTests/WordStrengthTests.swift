@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import PackKit
+import PackKit
+@testable import PracticeKit
 
 @Suite struct WordStrengthTests {
     let now = Date(timeIntervalSince1970: 1_000_000)
@@ -86,14 +87,14 @@ import Testing
     }
 
     @Test func drillAdjustmentOnlyLastFiveCount() {
-        let tenFirstTry = Array(repeating: DrillOutcome.firstTry, count: 10)
+        let tenFirstTry = Array(repeating: Outcome.firstTry, count: 10)
         let adjustment = WordStrengthModel.drillAdjustment(outcomes: tenFirstTry)
         // Only the last 5 count.
         #expect(adjustment == WordStrengthModel.firstTryBoost * 5)
     }
 
     @Test func drillAdjustmentFloored() {
-        let tenShown = Array(repeating: DrillOutcome.shown, count: 10)
+        let tenShown = Array(repeating: Outcome.shown, count: 10)
         let adjustment = WordStrengthModel.drillAdjustment(outcomes: tenShown)
         #expect(adjustment >= WordStrengthModel.minDrillAdjustment)
     }
@@ -126,12 +127,33 @@ import Testing
         #expect(!WordStrength().isKnown)
     }
 
-    // MARK: DrillOutcome
+    // MARK: Fading
 
-    @Test func drillOutcomeFromRawValue() {
-        #expect(DrillOutcome(rawValue: "firstTry") == .firstTry)
-        #expect(DrillOutcome(rawValue: "afterHint") == .afterHint)
-        #expect(DrillOutcome(rawValue: "shown") == .shown)
-        #expect(DrillOutcome(rawValue: "unknown") == nil)
+    /// The strength of a lemma met in texts finished this many days ago.
+    func met(daysAgo: [Double], card: Double? = nil, drills: [Outcome] = []) -> WordStrength {
+        let dates = daysAgo.map { now.addingTimeInterval(-$0 * 86_400) }
+        return WordStrength(cardRetrievability: card,
+                            readingStrength: WordStrengthModel.readingStrength(textDates: dates, now: now),
+                            peakReadingStrength: WordStrengthModel.peakReadingStrength(textDates: dates),
+                            drillAdjustment: WordStrengthModel.drillAdjustment(outcomes: drills))
+    }
+
+    @Test func aWordJustReadIsNotFading() {
+        #expect(!met(daysAgo: [0]).isKnown)
+        #expect(!met(daysAgo: [0]).isFading)
+        #expect(!met(daysAgo: [90]).isFading, "one text never made it known")
+    }
+
+    @Test func aWordThatWasKnownFades() {
+        #expect(met(daysAgo: [1, 0]).isKnown)
+        #expect(!met(daysAgo: [1, 0]).isFading)
+        #expect(met(daysAgo: [61, 60]).isFading)
+        #expect(!met(daysAgo: [61, 60, 0]).isFading, "reading it again brings it back")
+        #expect(met(daysAgo: [60], drills: [.firstTry, .firstTry]).isFading, "drills made it known")
+    }
+
+    @Test func aForgottenCardFades() {
+        #expect(met(daysAgo: [], card: 0.4).isFading)
+        #expect(!met(daysAgo: [], card: 0.9).isFading)
     }
 }

@@ -56,4 +56,44 @@ import Testing
         let new = PackLibrary(sources: library).newTexts(on: date, news: PackNews(baseline: ["vita": 1]), opened: ["vita-2"], calendar: packs.calendar)
         #expect(new == ["vita-3"])
     }
+
+    // MARK: Words the learner is forgetting
+
+    /// The IDs and reasons of the picks, for an A2 learner forgetting the words a, b, c and d.
+    func refreshed(_ texts: String..., limit: Int = 6, opened: Set<String> = [], lesson: String? = nil) throws -> [String] {
+        let json = """
+        {"id": "p", "title": "P", "level": "A2", "formatVersion": 2, "version": 1, "language": "it", "translationLanguage": "en",
+         "releases": [{"version": 1, "date": "2026-01-01", "note": "R"}], "texts": [\(texts.enumerated().map { $1.replacing("ORDER", with: "\($0 + 1)") }.joined(separator: ","))]}
+        """
+        let library = PackLibrary(sources: [MemoryPackSource(try #require(PackManifest.decode(Data(json.utf8))))])
+        return library.todayPicks(limit, on: try packs.date(2, 1), news: PackNews(baseline: ["p": 1]), opened: opened, lesson: lesson,
+                                  level: .a2, fading: ["a", "b", "c", "d"], calendar: packs.calendar)
+            .map { "\($0.id) \($0.reason)" }
+    }
+
+    func entry(_ id: String, _ lemmas: String, level: String = "A2", window: String? = nil) -> String {
+        #"{"id": "\#(id)", "order": ORDER, "title": "T", "level": "\#(level)", "file": "f", "words": 100, "lemmas": {\#(lemmas)}"#
+            + (window.map { #", "window": "\#($0)"}"# } ?? "}")
+    }
+
+    @Test func textsWithFadingWordsComeFirstAndOnlyOnce() throws {
+        let picks = try refreshed(entry("other", #""x": 50"#), entry("some", #""a": 1, "b": 1, "c": 1"#),
+                                  entry("most", #""a": 5, "b": 1, "c": 1"#), entry("few", #""a": 9, "b": 9"#))
+        #expect(picks == ["most refresh", "some refresh", "other unopened", "few unopened"], "two words aren't enough")
+    }
+
+    @Test func atMostTwoTextsAreForFadingWords() throws {
+        let words = #""a": 1, "b": 1, "c": 1"#
+        let all = [entry("t1", words), entry("t2", words), entry("t3", words)]
+        #expect(try refreshed(all[0], all[1], all[2]) == ["t1 refresh", "t2 refresh", "t3 unopened"])
+        #expect(try refreshed(all[0], all[1], all[2], limit: 1) == ["t1 refresh"])
+        #expect(try refreshed(all[0], all[1], all[2], opened: ["t1"], lesson: "t2") == ["t3 refresh"])
+    }
+
+    @Test func textsForFadingWordsAreInReachAndInSeason() throws {
+        let words = #""a": 9, "b": 9, "c": 9"#
+        let picks = try refreshed(entry("hard", words, level: "B2"), entry("closed", words, window: "12-01..12-24"),
+                                  entry("next", words, level: "B1"))
+        #expect(picks == ["next refresh"])
+    }
 }

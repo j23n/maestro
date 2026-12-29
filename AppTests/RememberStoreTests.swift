@@ -217,6 +217,15 @@ import SRSKit
         #expect([reader].switching(to: listen) == [listen])
     }
 
+    @Test func schedulesWithTheSameKeyDoNotCrash() {
+        for reps in [1, 3] {
+            let state = ScheduleState(itemKey: "word|it:casa:n")
+            state.reps = reps
+            container.mainContext.insert(state)
+        }
+        #expect(store.allSchedules().mapValues(\.reps) == ["word|it:casa:n": 3])
+    }
+
     @Test func answersAreRecorded() throws {
         store.recordAnswer(textID: "t", questionID: "q1", choice: 2)
         let progress = try #require(store.progress(for: "t"))

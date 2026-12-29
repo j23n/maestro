@@ -10,7 +10,7 @@ public struct TodayPick: Sendable, Identifiable {
         case inSeason
         /// Released since the learner started.
         case new
-        /// Practices words the learner is forgetting.
+        /// Holds words the learner knew and is forgetting.
         case refresh
         /// None of these: a text the learner hasn't opened.
         case unopened
@@ -22,19 +22,12 @@ public struct TodayPick: Sendable, Identifiable {
     /// The start of its window's last day; nil for a text without dates.
     public let ends: Date?
 
-    public init(entry: PackText, reason: Reason, isNew: Bool, ends: Date?) {
-        self.entry = entry
-        self.reason = reason
-        self.isNew = isNew
-        self.ends = ends
-    }
-
     public var id: String { entry.id }
 }
 
 extension PackLibrary {
-    /// Unopened texts to choose from beside the lesson, each for a reason of its own where there are enough:
-    /// first one from the news, one in season, one new and one other, then the next of each.
+    /// Unopened texts to choose from beside the lesson. Up to two that hold words the learner is forgetting come
+    /// first, then each has a reason of its own where there are enough: one from the news, one in season, one new and one other, then the next of each.
     ///
     /// Among texts with the same reason, one from a collection that isn't on the page yet comes first, then the one
     /// nearest to the learner's level, new ones, and the one whose window closes first. A text is only offered
@@ -43,8 +36,9 @@ extension PackLibrary {
     /// - Parameters:
     ///   - opened: the texts the learner has opened.
     ///   - lesson: the text Today shows as the next lesson.
+    ///   - fading: lemmas the learner is forgetting.
     public func todayPicks(_ limit: Int, on date: Date = .now, news: PackNews, opened: Set<String>, lesson: String? = nil,
-                           level: Level, calendar: Calendar = .current) -> [TodayPick] {
+                           level: Level, fading: Set<String> = [], calendar: Calendar = .current) -> [TodayPick] {
         var waiting: [(pick: TodayPick, distance: Int)] = entries.compactMap { entry in
             guard entry.id != lesson, !opened.contains(entry.id),
                   let distance = level.reach(to: Level(rawValue: entry.level) ?? .b2),
@@ -52,7 +46,10 @@ extension PackLibrary {
             return (pick, distance)
         }
         var shown = Set(lesson.flatMap { entry(for: $0)?.pack.id }.map { [$0] } ?? [])
-        var picks: [TodayPick] = []
+        var picks = refreshPicks(limit, from: waiting.map(\.pick), fading: fading)
+        shown.formUnion(picks.map(\.entry.pack.id))
+        let refreshed = Set(picks.map(\.id))
+        waiting.removeAll { refreshed.contains($0.pick.id) }
         while picks.count < limit, !waiting.isEmpty {
             for reason in TodayPick.Reason.allCases where picks.count < limit {
                 // In the library's order, which decides ties: `min` keeps the first.
@@ -87,39 +84,25 @@ extension PackLibrary {
         }.map(\.id))
     }
 
-    /// Unopened texts that best reinforce decaying lemmas, most reinforcing first. A text's
-    /// refresh score is the number of running words whose lemma is decaying.
-    /// - Parameters:
-    ///   - decayingLemmas: lemmas whose knowledge strength is dropping
-    ///   - opened: texts the learner has already opened
-    ///   - limit: maximum texts to return
-    public func refreshPicks(decayingLemmas: Set<String>, opened: Set<String>, limit: Int) -> [PackText] {
-        guard !decayingLemmas.isEmpty, limit > 0 else { return [] }
-        return entries
-            .filter { !opened.contains($0.id) }
-            .map { entry in
-                let lemmas = entry.text.lemmas ?? [:]
-                let score = lemmas.reduce(0) { total, pair in
-                    total + (decayingLemmas.contains(pair.key) ? pair.value : 0)
-                }
-                return (entry, score)
-            }
-            .filter { $0.1 > 0 }
-            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.id < $1.0.id }
-            .prefix(limit)
-            .map(\.0)
-    }
+    /// The fewest different fading words a text needs to be put forward for them.
+    static let minFadingWords = 3
+    /// The most texts put forward for them at a time.
+    static let maxRefreshPicks = 2
 
-    /// Refresh picks as `TodayPick` values with the `.refresh` reason, for texts inside their
-    /// feature window (or without one).
-    public func refreshTodayPicks(decayingLemmas: Set<String>, opened: Set<String>, limit: Int,
-                                  on date: Date = .now, news: PackNews,
-                                  calendar: Calendar = .current) -> [TodayPick] {
-        refreshPicks(decayingLemmas: decayingLemmas, opened: opened, limit: limit)
-            .compactMap { entry in
-                guard let pick = pick(entry, on: date, news: news, calendar: calendar) else { return nil }
-                return TodayPick(entry: entry, reason: .refresh, isNew: pick.isNew, ends: pick.ends)
-            }
+    /// The picks that hold the most running words the learner is forgetting, the most first.
+    private func refreshPicks(_ limit: Int, from waiting: [TodayPick], fading: Set<String>) -> [TodayPick] {
+        guard !fading.isEmpty else { return [] }
+        var scored: [(pick: TodayPick, words: Int)] = []
+        for pick in waiting {
+            let found = (pick.entry.text.lemmas ?? [:]).filter { fading.contains($0.key) }
+            guard found.count >= Self.minFadingWords else { continue }
+            scored.append((pick, found.values.reduce(0, +)))
+        }
+        // `sorted` doesn't keep the order of ties, so they go by ID.
+        scored.sort { a, b in a.words == b.words ? a.pick.id < b.pick.id : a.words > b.words }
+        return scored.prefix(min(limit, Self.maxRefreshPicks)).map { scored in
+            TodayPick(entry: scored.pick.entry, reason: .refresh, isNew: scored.pick.isNew, ends: scored.pick.ends)
+        }
     }
 }
 
