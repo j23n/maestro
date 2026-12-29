@@ -1,14 +1,15 @@
 import Foundation
 
-/// The three kinds of thing a learner can keep in Remember (HANDOFF.md 3.4).
+/// The four kinds of thing a learner can keep in Remember (HANDOFF.md 3.4).
 public enum ItemKind: String, Sendable, Codable, CaseIterable, Hashable {
-    case word, verbForm, grammar
+    case word, verbForm, grammar, phrase
 
     public var label: String {
         switch self {
         case .word: "Word"
         case .verbForm: "Verb form"
         case .grammar: "Grammar"
+        case .phrase: "Phrase"
         }
     }
 
@@ -17,6 +18,7 @@ public enum ItemKind: String, Sendable, Codable, CaseIterable, Hashable {
         case .word: "What does it mean?"
         case .verbForm: "Which verb, tense and person?"
         case .grammar: "What is this construction, and how would you say it in English?"
+        case .phrase: "How would you say this?"
         }
     }
 }
@@ -26,6 +28,7 @@ public enum ItemKey {
     public static func word(lemmaID: String, senseID: String) -> String { "word|\(lemmaID)|\(senseID)" }
     public static func verbForm(lemmaID: String, formTag: String) -> String { "verbForm|\(lemmaID)|\(formTag)" }
     public static func grammar(_ grammarID: String) -> String { "grammar|\(grammarID)" }
+    public static func phrase(functionID: String, sentenceID: String) -> String { "phrase|\(functionID)|\(sentenceID)" }
 
     public static func kind(of key: String) -> ItemKind? {
         guard let head = key.split(separator: "|", maxSplits: 1).first else { return nil }
@@ -46,6 +49,9 @@ public enum ItemKey {
         case .grammar where parts.count == 2:
             guard let id = resolve(parts[1]) else { return nil }
             return grammar(id)
+        case .phrase where parts.count == 3:
+            guard let functionID = resolve(parts[1]) else { return nil }
+            return phrase(functionID: functionID, sentenceID: parts[2])
         default:
             return nil
         }

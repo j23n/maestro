@@ -82,7 +82,15 @@ struct PhraseFunctionView: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle("In your texts")
                 ForEach(examples) { example in
-                    TextExampleRow(example: example, speaker: speaker(of: example))
+                    let item = RememberItem.phrase(functionID: functionID, sentenceID: example.sentence.id,
+                                                   surface: example.sentence.text)
+                        .inSentence(textID: example.textID, sentenceID: example.sentence.id,
+                                    text: example.sentence.text, translation: example.sentence.translation,
+                                    ranges: example.ranges.isEmpty ? [example.sentence.r] : example.ranges)
+                    HStack(alignment: .top, spacing: 8) {
+                        TextExampleRow(example: example, speaker: speaker(of: example))
+                        RememberButton(item: item, title: example.sentence.text)
+                    }
                 }
             }
         }

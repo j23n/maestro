@@ -431,6 +431,7 @@ extension ItemKind {
         case .word: "Words"
         case .verbForm: "Verb forms"
         case .grammar: "Grammar"
+        case .phrase: "Phrases"
         }
     }
 }
@@ -450,14 +451,21 @@ extension [Card] {
         case .word: model.content?.lemma(card.lemmaID)?.headword ?? LemmaID.headword(of: card.lemmaID)
         case .verbForm: card.surface
         case .grammar: model.grammarTitle(card.grammarID)
+        case .phrase: model.phraseFunction(card.phraseFunctionID)?.name ?? card.phraseFunctionID
         }
     }
 
-    /// What the card asks for: a word's meaning, a form's verb, tense and person, or a grammar point's name.
+    /// What the card asks for: a word's meaning (with its gender for a noun), a form's verb, tense and person,
+    /// a grammar point's name, or a phrase's function and English.
     static func answer(_ card: Card, model: AppModel) -> String? {
         switch ItemKind(rawValue: card.kind) ?? .word {
         case .word:
-            return model.content?.sense(card.senseID)?.gloss ?? model.content?.lemma(card.lemmaID)?.firstGloss
+            let gloss = model.content?.sense(card.senseID)?.gloss ?? model.content?.lemma(card.lemmaID)?.firstGloss
+            guard let entry = model.content?.entry(card.lemmaID), entry.pos == "n", let gender = entry.genderLabel else {
+                return gloss
+            }
+            let article = entry.headwordWithArticle
+            return [gloss, "\(article) (\(gender))"].compactMap { $0 }.joined(separator: " — ")
         case .verbForm:
             guard let tag = FormTag(card.formTag) else { return nil }
             let language = Language.of(id: card.lemmaID) ?? .it
@@ -465,6 +473,10 @@ extension [Card] {
                 .compactMap { $0 }.joined(separator: ", ")
         case .grammar:
             return model.grammarTitle(card.grammarID)
+        case .phrase:
+            guard let function = model.phraseFunction(card.phraseFunctionID) else { return nil }
+            let english = function.phrases.first?.english ?? ""
+            return [function.name, english].filter { !$0.isEmpty }.joined(separator: " — ")
         }
     }
 
@@ -473,7 +485,8 @@ extension [Card] {
     static func sentence(_ card: Card, isMarked: Bool = false, model: AppModel) -> AttributedString {
         guard !card.sentenceText.isEmpty else {
             let title = title(card, model: model)
-            return card.kind == ItemKind.grammar.rawValue ? AttributedString(title) : AttributedString(target: title)
+            return card.kind == ItemKind.grammar.rawValue || card.kind == ItemKind.phrase.rawValue
+                ? AttributedString(title) : AttributedString(target: title)
         }
         var a = AttributedString(target: card.sentenceText)
         for r in UTF16Range.list(from: card.highlightRanges) {

@@ -14,6 +14,7 @@ import LanguageCore
     var senseID: String = ""
     var formTag: String = ""
     var grammarID: String = ""
+    var phraseFunctionID: String = ""
     var surface: String = ""
     var sourceTextID: String = ""
     var sourceSentenceID: String = ""

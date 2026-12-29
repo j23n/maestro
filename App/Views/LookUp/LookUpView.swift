@@ -316,7 +316,14 @@ struct LookUpView: View {
     private func row(_ route: Route, lemmaID: String? = nil, hasChevron: Bool = true,
                      @ViewBuilder content: () -> some View) -> some View {
         Button {
-            if let lemmaID { store.recordLookup(query: Normalizer.query(query), lemmaID: lemmaID) }
+            if let lemmaID {
+                store.recordLookup(query: Normalizer.query(query), lemmaID: lemmaID)
+                if let entry = model.content?.entry(lemmaID),
+                   let sense = entry.senses.first(where: { !$0.retired }) {
+                    let item = RememberItem.word(lemmaID: lemmaID, senseID: sense.id, surface: entry.headword)
+                    store.autoKeep(item)
+                }
+            }
             openRoute(route)
         } label: {
             HStack(spacing: 10) {
