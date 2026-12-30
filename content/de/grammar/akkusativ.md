@@ -2,6 +2,7 @@ title: Akkusativ
 level: A1
 summary: The direct object: only the masculine changes, der to den and ein to einen.
 order: 50
+prerequisites: artikel
 ---
 ## When it's used
 

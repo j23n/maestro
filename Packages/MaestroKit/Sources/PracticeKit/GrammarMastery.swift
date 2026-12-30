@@ -1,50 +1,29 @@
 import Foundation
-import PackKit
 
-/// Computes grammar-topic mastery from drill outcomes and card reviews. Pure and deterministic.
+/// How well the learner knows a grammar topic, 0 to 1, from their drills on it and their Grammar card
+/// (HANDOFF.md 5.1). Pure and deterministic.
 public enum GrammarMastery {
-    /// A topic counts as mastered at this level.
-    public static let masteredThreshold = 0.7
-    /// Half-life for grammar mastery decay, in days, when the topic isn't practiced.
-    public static let decayHalfLifeDays = 60.0
+    /// A topic counts as mastered from here on: two drills right on the first try are enough.
+    public static let masteredThreshold = 0.6
+    /// Only the latest drills count.
+    public static let recentDrills = 10
+    /// How long it takes for what the drills showed to halve, in days.
+    public static let decayHalfLifeDays = 180.0
+    /// What a card counts for: recalling a rule says less than using it.
+    public static let cardWeight = 0.8
 
-    /// Mastery for a grammar topic, 0.0 to 1.0.
     /// - Parameters:
-    ///   - drillOutcomes: outcomes of drills on this topic, oldest first
-    ///   - cardRetrievability: FSRS retrievability of the learner's grammar card for this topic,
-    ///     when they keep one and it has reviews
-    ///   - daysSinceLastPractice: days since the topic was last drilled; nil when never
-    ///   - introduced: whether the learner finished a text that introduces this topic
-    public static func mastery(drillOutcomes: [DrillOutcome], cardRetrievability: Double?,
-                               daysSinceLastPractice: Double?, introduced: Bool) -> Double {
-        var score = 0.0
-
-        // Drill outcomes are the strongest signal: the first-try ratio over recent drills.
-        if !drillOutcomes.isEmpty {
-            let recent = drillOutcomes.suffix(10)
-            let firstTryRatio = Double(recent.filter { $0 == .firstTry }.count) / Double(recent.count)
-            score += firstTryRatio * 0.5
-        }
-
-        // A grammar card's retrievability is a second signal.
-        if let retrievability = cardRetrievability {
-            score = max(score, retrievability * 0.4)
-        }
-
-        // Finishing a text that introduces the topic means at least encountering it.
-        if introduced {
-            score = max(score, 0.2)
-        }
-
-        // Decay for time since the topic was last practiced.
-        if let days = daysSinceLastPractice, days > 0 {
-            score *= pow(0.5, days / decayHalfLifeDays)
-        }
-
-        return min(max(score, 0), 1)
+    ///   - drillOutcomes: how the drills on this topic ended, oldest first.
+    ///   - daysSinceLastDrill: days since the latest of them.
+    ///   - cardRetrievability: how likely the learner is to recall the topic's Grammar card now; nil without a
+    ///     card, or while it's still being learned.
+    public static func mastery(drillOutcomes: [Outcome], daysSinceLastDrill: Double = 0, cardRetrievability: Double? = nil) -> Double {
+        let recent = drillOutcomes.suffix(recentDrills)
+        // The extra drill keeps a single lucky answer from counting as mastery.
+        let right = Double(recent.filter { $0 == .firstTry }.count) / Double(recent.count + 1)
+        let drills = right * pow(0.5, max(0, daysSinceLastDrill) / decayHalfLifeDays)
+        return max(drills, (cardRetrievability ?? 0) * cardWeight)
     }
 
-    public static func isMastered(_ mastery: Double) -> Bool {
-        mastery >= masteredThreshold
-    }
+    public static func isMastered(_ mastery: Double) -> Bool { mastery >= masteredThreshold }
 }

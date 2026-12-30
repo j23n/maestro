@@ -2,6 +2,7 @@ title: Passato prossimo
 level: A2
 summary: Completed past events, formed with avere or essere plus the past participle.
 order: 40
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

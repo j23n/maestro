@@ -2,6 +2,7 @@ title: Future in the past
 level: B2
 summary: After a past verb, Italian uses the condizionale passato where English says "would".
 order: 170
+prerequisites: condizionale-passato
 ---
 ## When it's used
 

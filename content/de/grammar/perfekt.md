@@ -2,6 +2,7 @@ title: Perfekt
 level: A1
 summary: The spoken past: haben or sein plus the Partizip II at the end of the sentence.
 order: 110
+prerequisites: sein-haben
 ---
 ## When it's used
 

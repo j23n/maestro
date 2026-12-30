@@ -17,8 +17,10 @@ struct RootView: View {
     private let hasSidebar = true
     #endif
     @State private var showOnboarding = false
-    /// Each tab's navigation stack.
+    /// Each tab's navigation stack, kept across the app being quit in the background so a lesson in progress
+    /// is still there when the app comes back.
     @State private var paths: [AppTab: [Route]] = [:]
+    @SceneStorage("root.paths") private var pathsData = Data()
     /// Watched so the Remember badge follows reviews and new cards.
     @Query private var cards: [Card]
     @Query private var states: [ScheduleState]
@@ -147,11 +149,15 @@ struct RootView: View {
                 .interactiveDismissDisabled()
         }
         .task {
+            restorePaths()
             if !prefs.onboarded { showOnboarding = true }
             maintain()
             #if DEBUG
             await openFromLaunchArguments()
             #endif
+        }
+        .onChange(of: paths) { _, new in
+            pathsData = (try? JSONEncoder().encode(new)) ?? Data()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -227,6 +233,13 @@ struct RootView: View {
         let store = RememberStore(context: context, prefs: prefs, content: model.content)
         store.mergePass()
         store.rebuildAll()
+    }
+
+    /// Brings back where the learner was, from the last time the app ran.
+    private func restorePaths() {
+        guard paths.isEmpty, !pathsData.isEmpty,
+              let restored = try? JSONDecoder().decode([AppTab: [Route]].self, from: pathsData) else { return }
+        paths = restored
     }
 }
 

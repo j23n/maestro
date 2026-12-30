@@ -1,19 +1,5 @@
 import Foundation
-
-/// How a drill ended, for word-strength computation. Mirrors PracticeKit's `Outcome` without
-/// depending on PracticeKit (PackKit must stay free of it).
-public enum DrillOutcome: Sendable, Hashable {
-    case firstTry, afterHint, shown
-
-    public init?(rawValue: String) {
-        switch rawValue {
-        case "firstTry": self = .firstTry
-        case "afterHint": self = .afterHint
-        case "shown": self = .shown
-        default: return nil
-        }
-    }
-}
+import PackKit
 
 /// A lemma's knowledge strength, from the signals the app has about it. All fields are inputs;
 /// `combined` is the single 0.0-to-1.0 probability-of-recall estimate the rest of the app uses.
@@ -23,15 +9,18 @@ public struct WordStrength: Sendable, Hashable {
     public let cardRetrievability: Double?
     /// Strength from reading exposure: finished texts containing the lemma, decaying over time.
     public let readingStrength: Double
+    /// What `readingStrength` was right after the latest of those texts, before it began to decay.
+    public let peakReadingStrength: Double
     /// Boost from dictionary lookups, decaying over time.
     public let lookupBoost: Double
     /// Adjustment from drill outcomes: firstTry boosts, hints and shown answers reduce.
     public let drillAdjustment: Double
 
-    public init(cardRetrievability: Double? = nil, readingStrength: Double = 0,
+    public init(cardRetrievability: Double? = nil, readingStrength: Double = 0, peakReadingStrength: Double? = nil,
                 lookupBoost: Double = 0, drillAdjustment: Double = 0) {
         self.cardRetrievability = cardRetrievability
         self.readingStrength = readingStrength
+        self.peakReadingStrength = peakReadingStrength ?? readingStrength
         self.lookupBoost = lookupBoost
         self.drillAdjustment = drillAdjustment
     }
@@ -44,7 +33,13 @@ public struct WordStrength: Sendable, Hashable {
     }
 
     /// Whether this lemma counts as known for Known % purposes (better than even odds of recall).
-    public var isKnown: Bool { combined >= 0.5 }
+    public var isKnown: Bool { combined >= KnownWords.knownStrength }
+
+    /// Whether the learner knew this lemma and is forgetting it: reading or a review once made it known, and
+    /// it no longer is. A lemma that was never known isn't fading, however weak it is.
+    public var isFading: Bool {
+        !isKnown && (cardRetrievability != nil || peakReadingStrength + drillAdjustment >= KnownWords.knownStrength)
+    }
 }
 
 /// Computes the inputs to a lemma's word strength from learner data. Pure and deterministic, so
@@ -88,6 +83,11 @@ public enum WordStrengthModel {
         return min(total + reinforcement, maxReadingStrength)
     }
 
+    /// Reading strength right after the latest text, from which it decays.
+    public static func peakReadingStrength(textDates: [Date]) -> Double {
+        textDates.max().map { readingStrength(textDates: textDates, now: $0) } ?? 0
+    }
+
     /// Lookup boost for a lemma, from its most recent lookup, decaying over time.
     public static func lookupBoost(lookupDates: [Date], now: Date) -> Double {
         guard let mostRecent = lookupDates.max() else { return 0 }
@@ -98,7 +98,7 @@ public enum WordStrengthModel {
 
     /// Drill adjustment for a lemma, from its recent drill outcomes (oldest first). Only the
     /// last five outcomes count, and the total is floored so it can't erase other signals.
-    public static func drillAdjustment(outcomes: [DrillOutcome]) -> Double {
+    public static func drillAdjustment(outcomes: [Outcome]) -> Double {
         var adjustment = 0.0
         for outcome in outcomes.suffix(5) {
             switch outcome {

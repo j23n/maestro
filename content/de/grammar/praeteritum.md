@@ -2,6 +2,7 @@ title: Präteritum
 level: A2
 summary: The written past of stories and reports, and the usual past of sein, haben and the modal verbs in speech.
 order: 190
+prerequisites: sein-haben
 ---
 ## When it's used
 

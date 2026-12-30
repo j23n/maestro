@@ -2,6 +2,7 @@ title: Dativ
 level: A2
 summary: The indirect object and the case after mit, bei, von, zu, aus, nach, seit: dem, der, dem, den.
 order: 130
+prerequisites: akkusativ
 ---
 ## When it's used
 

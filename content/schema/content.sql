@@ -68,7 +68,8 @@ CREATE TABLE grammar_topic (
     summary TEXT NOT NULL,
     body    TEXT NOT NULL,                -- Markdown
     ord     INTEGER NOT NULL,
-    forms   TEXT NOT NULL DEFAULT ''      -- the verb forms it teaches, as space-separated mood.tense (ind.impf)
+    forms   TEXT NOT NULL DEFAULT '',     -- the verb forms it teaches, as space-separated mood.tense (ind.impf)
+    prerequisites TEXT NOT NULL DEFAULT ''  -- the topics to know before it, as space-separated IDs
 );
 
 -- Communicative functions (content/<lang>/functions.yaml), the Reference tab's useful phrases.

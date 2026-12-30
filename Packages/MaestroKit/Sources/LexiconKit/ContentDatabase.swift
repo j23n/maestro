@@ -71,6 +71,12 @@ public final class ContentDatabase: Sendable {
         (try? db.query("SELECT freq_rank FROM lemma WHERE id = ?", [.text(resolve(id))]))?.first?.int("freq_rank")
     }
 
+    /// The lemmas up to this place in the frequency list.
+    public func lemmaIDs(upToRank rank: Int) -> Set<String> {
+        let rows = (try? db.query("SELECT id FROM lemma WHERE freq_rank <= ?", [.int(Int64(rank))])) ?? []
+        return Set(rows.compactMap { $0.string("id") })
+    }
+
     public func lemmas(headword: String) -> [LemmaSummary] {
         let rows = (try? db.query(
             "SELECT \(Self.summaryColumns) FROM lemma l WHERE l.headword = ? AND l.retired = 0 ORDER BY length(l.id), l.id",
@@ -209,6 +215,8 @@ public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
     public let body: String
     /// The verb forms the topic teaches, as mood.tense (`ind.impf`).
     public let forms: Set<String>
+    /// The topics to know before this one; empty in a database built before it had them.
+    public let prerequisites: [String]
 
     init?(_ row: Row) {
         guard let id = row.string("id"), let title = row.string("title") else { return nil }
@@ -218,6 +226,7 @@ public struct GrammarTopicRow: Sendable, Hashable, Identifiable {
         summary = row.string("summary") ?? ""
         body = row.string("body") ?? ""
         forms = Set((row.string("forms") ?? "").split(separator: " ").map(String.init))
+        prerequisites = (row.string("prerequisites") ?? "").split(separator: " ").map(String.init)
     }
 
     /// Whether the topic teaches this mood and tense.

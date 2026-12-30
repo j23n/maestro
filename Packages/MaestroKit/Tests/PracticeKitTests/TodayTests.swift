@@ -8,9 +8,9 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
 
 @Suite struct LessonPickerTests {
     func text(_ id: String, _ level: Level = .a2, season: Bool = false, outOfSeason: Bool = false, known: Double = 0.5, read: Bool = false,
-              begun: Double? = nil, lastRead: Double? = nil, unmetPrerequisites: [String] = []) -> LessonCandidate {
+              begun: Double? = nil, lastRead: Double? = nil, isAhead: Bool = false) -> LessonCandidate {
         LessonCandidate(id: id, level: level, isInSeason: season, isOutOfSeason: outOfSeason, known: known, isRead: read,
-                        begunAt: begun.map(day), lastRead: lastRead.map(day), unmetPrerequisites: unmetPrerequisites)
+                        begunAt: begun.map(day), lastRead: lastRead.map(day), isAhead: isAhead)
     }
 
     func pick(_ candidates: [LessonCandidate]) -> NextLesson? { LessonPicker.pick(candidates, level: .a2) }
@@ -53,30 +53,21 @@ private func day(_ n: Double) -> Date { Date(timeIntervalSince1970: n * 86_400) 
         #expect(pick([]) == nil)
     }
 
-    // MARK: Prerequisite-aware picking
+    // MARK: Grammar the learner isn't ready for
 
-    @Test func readyTextComesBeforeBlockedText() {
-        let ready = text("ready", known: 0.90)
-        let blocked = text("blocked", known: 0.95, unmetPrerequisites: ["presente-indicativo"])
-        #expect(pick([blocked, ready])?.id == "ready", "a text with met prerequisites wins even at lower Known %")
+    @Test func textAheadOfTheLearnersGrammarWaits() {
+        let ahead = text("ahead", known: 0.95, isAhead: true)
+        #expect(pick([ahead, text("ready", known: 0.6)])?.id == "ready", "even when it's a good fit")
+        #expect(pick([ahead, text("ready", known: 0.95, read: true)])?.id == "ahead", "until the others are read")
     }
 
-    @Test func blockedTextPickedWhenNothingReadierExists() {
-        let blocked = text("blocked", known: 0.95, unmetPrerequisites: ["presente-indicativo"])
-        #expect(pick([blocked])?.id == "blocked", "a blocked text is still picked when it's the only option")
+    @Test func textAheadStillComesBeforeAnotherLevel() {
+        #expect(pick([text("harder", .b1, known: 0.92), text("ahead", isAhead: true)])?.id == "ahead")
     }
 
-    @Test func blockedTextAtSameLevelLosesToReadyTextAtNextLevel() {
-        let blocked = text("blocked", .a2, known: 0.95, unmetPrerequisites: ["presente-indicativo"])
-        let ready = text("ready", .b1, known: 0.92)
-        #expect(pick([blocked, ready])?.id == "ready")
-    }
-
-    @Test func resumeIgnoresPrerequisites() {
-        let blocked = text("blocked", known: 0.95, begun: 1, unmetPrerequisites: ["presente-indicativo"])
-        let ready = text("ready", known: 0.92)
-        #expect(pick([ready, blocked]) == NextLesson(id: "blocked", kind: .resume),
-                "a text already begun resumes regardless of prerequisites")
+    @Test func textAlreadyBegunDoesNotWait() {
+        let texts = [text("ready", known: 0.92), text("ahead", begun: 1, isAhead: true)]
+        #expect(pick(texts) == NextLesson(id: "ahead", kind: .resume))
     }
 }
 

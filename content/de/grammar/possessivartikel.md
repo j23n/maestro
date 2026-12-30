@@ -2,6 +2,7 @@ title: Possessivartikel
 level: A1
 summary: mein, dein, sein, ihr, unser, euer, Ihr take the endings of ein and kein.
 order: 90
+prerequisites: artikel
 ---
 ## When it's used
 

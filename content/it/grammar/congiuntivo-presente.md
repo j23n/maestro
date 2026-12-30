@@ -2,6 +2,7 @@ title: Present subjunctive
 level: B1
 summary: After verbs of opinion, wish, doubt and emotion: penso che sia vero.
 order: 130
+prerequisites: presente-indicativo
 ---
 ## When it's used
 

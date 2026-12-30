@@ -1,115 +1,75 @@
 import Foundation
+import LanguageCore
 import Testing
-import PackKit
 @testable import PracticeKit
 
 @Suite struct GrammarMasteryTests {
-    @Test func noSignalsNoMastery() {
-        let m = GrammarMastery.mastery(
-            drillOutcomes: [], cardRetrievability: nil,
-            daysSinceLastPractice: nil, introduced: false)
-        #expect(m == 0)
+    func isMastered(_ outcomes: [Outcome], days: Double = 0, card: Double? = nil) -> Bool {
+        GrammarMastery.isMastered(GrammarMastery.mastery(drillOutcomes: outcomes, daysSinceLastDrill: days, cardRetrievability: card))
     }
 
-    @Test func introducedAloneIsLowMastery() {
-        let m = GrammarMastery.mastery(
-            drillOutcomes: [], cardRetrievability: nil,
-            daysSinceLastPractice: nil, introduced: true)
-        #expect(m == 0.2)
-        #expect(!GrammarMastery.isMastered(m))
+    @Test func nothingPracticedIsNotMastered() {
+        #expect(GrammarMastery.mastery(drillOutcomes: []) == 0)
     }
 
-    @Test func allFirstTryDrillsMastery() {
-        let outcomes = Array(repeating: DrillOutcome.firstTry, count: 10)
-        let m = GrammarMastery.mastery(
-            drillOutcomes: outcomes, cardRetrievability: nil,
-            daysSinceLastPractice: nil, introduced: true)
-        #expect(m >= 0.5)
+    @Test func twoDrillsRightMasterATopicAndOneDoesNot() {
+        #expect(!isMastered([.firstTry]))
+        #expect(isMastered([.firstTry, .firstTry]))
+        #expect(!isMastered([.firstTry, .afterHint]))
+        #expect(!isMastered([.shown, .shown, .shown]))
     }
 
-    @Test func allShownDrillsLowMastery() {
-        let outcomes = Array(repeating: DrillOutcome.shown, count: 10)
-        let m = GrammarMastery.mastery(
-            drillOutcomes: outcomes, cardRetrievability: nil,
-            daysSinceLastPractice: nil, introduced: true)
-        #expect(m <= 0.2)
+    @Test func onlyTheLatestDrillsCount() {
+        let missed = Array(repeating: Outcome.shown, count: 10), right = Array(repeating: Outcome.firstTry, count: 10)
+        #expect(isMastered(missed + right))
+        #expect(!isMastered(right + missed))
     }
 
-    @Test func cardRetrievabilityContributes() {
-        let m = GrammarMastery.mastery(
-            drillOutcomes: [], cardRetrievability: 0.9,
-            daysSinceLastPractice: nil, introduced: false)
-        #expect(abs(m - 0.36) < 0.001)  // 0.9 * 0.4
+    @Test func masteryFades() {
+        let right = Array(repeating: Outcome.firstTry, count: 10)
+        let fresh = GrammarMastery.mastery(drillOutcomes: right)
+        let later = GrammarMastery.mastery(drillOutcomes: right, daysSinceLastDrill: GrammarMastery.decayHalfLifeDays)
+        #expect(abs(later - fresh / 2) < 0.001)
+        #expect(isMastered(right, days: 60) && !isMastered(right, days: 180))
     }
 
-    @Test func masteryDecaysOverTime() {
-        let outcomes = Array(repeating: DrillOutcome.firstTry, count: 10)
-        let fresh = GrammarMastery.mastery(
-            drillOutcomes: outcomes, cardRetrievability: nil,
-            daysSinceLastPractice: 0, introduced: true)
-        let stale = GrammarMastery.mastery(
-            drillOutcomes: outcomes, cardRetrievability: nil,
-            daysSinceLastPractice: GrammarMastery.decayHalfLifeDays, introduced: true)
-        #expect(fresh > stale)
-        #expect(abs(stale - fresh * 0.5) < 0.001)
-    }
-
-    @Test func masteryClampedToZeroOne() {
-        let outcomes = Array(repeating: DrillOutcome.firstTry, count: 20)
-        let m = GrammarMastery.mastery(
-            drillOutcomes: outcomes, cardRetrievability: 1.0,
-            daysSinceLastPractice: nil, introduced: true)
-        #expect(m <= 1.0)
-        #expect(m >= 0.0)
-    }
-
-    @Test func masteredThreshold() {
-        #expect(GrammarMastery.isMastered(0.7))
-        #expect(GrammarMastery.isMastered(0.9))
-        #expect(!GrammarMastery.isMastered(0.69))
-        #expect(!GrammarMastery.isMastered(0.0))
+    @Test func aCardKeptUpWithMastersATopic() {
+        #expect(isMastered([], card: 0.9))
+        #expect(!isMastered([], card: 0.5))
+        #expect(isMastered([.firstTry, .firstTry], days: 365, card: 0.9), "a card fades on its own schedule")
     }
 }
 
 @Suite struct GrammarGraphTests {
-    let graph = GrammarGraph.italian
+    let graph = GrammarGraph([
+        .init(id: "present", level: .a1),
+        .init(id: "perfect", level: .a2, prerequisites: ["present"]),
+        .init(id: "imperfect", level: .a2, prerequisites: ["present"]),
+        .init(id: "pluperfect", level: .b1, prerequisites: ["perfect", "imperfect"]),
+    ])
 
-    @Test func directPrerequisites() {
-        #expect(graph.prerequisites(of: "passato-prossimo") == ["presente-indicativo"])
-        #expect(graph.prerequisites(of: "presente-indicativo").isEmpty)
-        #expect(graph.prerequisites(of: "unknown-topic").isEmpty)
+    func unmet(_ topics: String..., mastered: Set<String> = [], level: Level = .a1) -> Set<String> {
+        graph.unmetPrerequisites(of: topics, mastered: mastered, level: level)
     }
 
-    @Test func transitivePrerequisites() {
-        let all = graph.allPrerequisites(of: "congiuntivo-imperfetto")
-        #expect(all.contains("congiuntivo-presente"))
-        #expect(all.contains("imperfetto"))
-        #expect(all.contains("presente-indicativo"))  // transitive through both
+    @Test func prerequisitesOfPrerequisitesCount() {
+        #expect(unmet("pluperfect") == ["perfect", "imperfect", "present"])
+        #expect(unmet("present").isEmpty && unmet("unknown").isEmpty && unmet().isEmpty)
     }
 
-    @Test func unmetPrerequisites() {
-        // Nothing mastered: all prerequisites are unmet.
-        let unmet = graph.unmetPrerequisites(of: "passato-prossimo", mastered: [])
-        #expect(unmet == ["presente-indicativo"])
-
-        // Prerequisite mastered: nothing unmet.
-        let met = graph.unmetPrerequisites(of: "passato-prossimo", mastered: ["presente-indicativo"])
-        #expect(met.isEmpty)
+    @Test func masteredTopicsAreMet() {
+        #expect(unmet("perfect", mastered: ["present"]).isEmpty)
+        #expect(unmet("pluperfect", mastered: ["perfect", "present"]) == ["imperfect"])
+        #expect(unmet("pluperfect", mastered: ["perfect", "imperfect"]).isEmpty, "what a known topic builds on is known too")
     }
 
-    @Test func unmetTransitivePrerequisites() {
-        // congiuntivo-imperfetto needs congiuntivo-presente and imperfetto,
-        // which both need presente-indicativo.
-        let unmet = graph.unmetPrerequisites(of: "congiuntivo-imperfetto", mastered: ["presente-indicativo"])
-        #expect(unmet.contains("congiuntivo-presente"))
-        #expect(unmet.contains("imperfetto"))
-        #expect(!unmet.contains("presente-indicativo"))
+    @Test func topicsBelowTheLearnersLevelAreMet() {
+        #expect(unmet("perfect", level: .a2).isEmpty)
+        #expect(unmet("pluperfect", level: .a2) == ["perfect", "imperfect"])
+        #expect(unmet("pluperfect", level: .b1).isEmpty)
     }
 
-    @Test func noCycles() {
-        // Every topic's transitive prerequisites must not include itself.
-        for id in graph.nodes.keys {
-            #expect(!graph.allPrerequisites(of: id).contains(id), "cycle at \(id)")
-        }
+    @Test func aTextDoesNotWaitForWhatItIntroduces() {
+        #expect(unmet("present", "perfect").isEmpty)
     }
 }

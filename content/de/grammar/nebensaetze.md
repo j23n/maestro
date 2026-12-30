@@ -2,6 +2,7 @@ title: Nebensätze
 level: A2
 summary: After weil, dass, wenn, ob and question words, the conjugated verb goes to the end of the clause.
 order: 160
+prerequisites: praesens
 ---
 ## When it's used
 

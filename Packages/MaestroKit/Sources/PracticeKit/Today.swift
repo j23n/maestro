@@ -17,16 +17,11 @@ public struct LessonCandidate: Sendable, Hashable {
     public let begunAt: Date?
     /// When a finished text was last read to its end.
     public let lastRead: Date?
-    /// Grammar topics this text introduces.
-    public let introduces: [String]
-    /// Prerequisites of the introduced topics the learner hasn't mastered yet.
-    public let unmetPrerequisites: [String]
-    /// Comprehension ratio from question answers, when the text was read and answered.
-    public let comprehension: Double?
+    /// Whether the learner still has to learn a grammar topic that what it introduces builds on.
+    public let isAhead: Bool
 
     public init(id: String, level: Level, isInSeason: Bool = false, isOutOfSeason: Bool = false, known: Double = 0, isRead: Bool = false,
-                begunAt: Date? = nil, lastRead: Date? = nil, introduces: [String] = [],
-                unmetPrerequisites: [String] = [], comprehension: Double? = nil) {
+                begunAt: Date? = nil, lastRead: Date? = nil, isAhead: Bool = false) {
         self.id = id
         self.level = level
         self.isInSeason = isInSeason
@@ -35,9 +30,7 @@ public struct LessonCandidate: Sendable, Hashable {
         self.isRead = isRead
         self.begunAt = begunAt
         self.lastRead = lastRead
-        self.introduces = introduces
-        self.unmetPrerequisites = unmetPrerequisites
-        self.comprehension = comprehension
+        self.isAhead = isAhead
     }
 }
 
@@ -64,8 +57,7 @@ public enum LessonPicker {
     /// 5. the same again among the texts out of season, which wait until then;
     /// 6. the text whose last reading is the longest ago.
     ///
-    /// Within each step, a text whose grammar prerequisites are all met comes before one with
-    /// unmet prerequisites; the latter are only picked when nothing readier exists.
+    /// At each level, a text ahead of the learner's grammar waits until the others there are read.
     ///
     /// - Parameter candidates: the library in the order Texts shows it, which decides ties.
     public static func pick(_ candidates: [LessonCandidate], level: Level) -> NextLesson? {
@@ -77,18 +69,12 @@ public enum LessonPicker {
         for outOfSeason in [false, true] {
             for level in levels(from: level) {
                 let texts = unread.filter { $0.level == level && $0.isOutOfSeason == outOfSeason }
-                // Prefer texts whose grammar prerequisites are all met.
-                let ready = texts.filter { $0.unmetPrerequisites.isEmpty }
-                let good = ready.filter { KnownWords.goodFit.contains($0.known) }
-                if let pick = good.first(where: \.isInSeason) ?? good.first ?? first(ready, by: { $0.known > $1.known }) {
-                    return NextLesson(id: pick.id, kind: .start)
-                }
-                // Fall back to texts with unmet prerequisites only when nothing readier exists.
-                let blocked = texts.filter { !$0.unmetPrerequisites.isEmpty }
-                let goodBlocked = blocked.filter { KnownWords.goodFit.contains($0.known) }
-                if let pick = goodBlocked.first(where: \.isInSeason) ?? goodBlocked.first
-                    ?? first(blocked, by: { $0.known > $1.known }) {
-                    return NextLesson(id: pick.id, kind: .start)
+                for isAhead in [false, true] {
+                    let fitting = texts.filter { $0.isAhead == isAhead }
+                    let good = fitting.filter { KnownWords.goodFit.contains($0.known) }
+                    if let pick = good.first(where: \.isInSeason) ?? good.first ?? first(fitting, by: { $0.known > $1.known }) {
+                        return NextLesson(id: pick.id, kind: .start)
+                    }
                 }
             }
         }

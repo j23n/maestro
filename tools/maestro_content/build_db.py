@@ -211,8 +211,9 @@ def add_grammar(conn: sqlite3.Connection, topics: list[grammar.Topic]) -> None:
     for form, topic_id in [*drills.FORM_TOPIC.items(), *drills_de.FORM_TOPIC.items()]:
         forms[topic_id].append(form)
     conn.executemany(
-        "INSERT INTO grammar_topic (id, title, level, summary, body, ord, forms) VALUES (?,?,?,?,?,?,?)",
-        [(t.id, t.title, t.level, t.summary, t.body, t.order, " ".join(forms[t.id])) for t in topics],
+        "INSERT INTO grammar_topic (id, title, level, summary, body, ord, forms, prerequisites) VALUES (?,?,?,?,?,?,?,?)",
+        [(t.id, t.title, t.level, t.summary, t.body, t.order, " ".join(forms[t.id]), " ".join(t.prerequisites))
+         for t in topics],
     )
     conn.commit()
 

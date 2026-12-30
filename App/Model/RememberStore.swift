@@ -416,14 +416,12 @@ struct RememberItem: Hashable, Identifiable {
     /// Every schedule state, keyed by item key, as SRSKit `Schedule` values.
     func allSchedules() -> [String: Schedule] {
         let states = (try? context.fetch(FetchDescriptor<ScheduleState>())) ?? []
-        return Dictionary(uniqueKeysWithValues: states.map { ($0.itemKey, Self.schedule(from: $0)) })
+        // Like cards, two states can share a key until the next rebuild; the one with more reviews counts.
+        return Dictionary(states.map { ($0.itemKey, Self.schedule(from: $0)) }, uniquingKeysWith: { $0.reps >= $1.reps ? $0 : $1 })
     }
 
     /// Every lookup entry, for the learner model.
     func allLookups() -> [LookupEntry] { (try? context.fetch(FetchDescriptor<LookupEntry>())) ?? [] }
-
-    /// Every drill log, for the learner model.
-    func allDrillLogs() -> [DrillLog] { (try? context.fetch(FetchDescriptor<DrillLog>())) ?? [] }
 
     // MARK: Merge pass
 
@@ -493,7 +491,7 @@ extension TextSteps {
         let dates = text.questions.compactMap { answers[$0.id]?.at }
         self.init(textID: text.id, records: records,
                   parts: PracticeBuilder.sections(for: text, introduces: introduces).map(\.part),
-                  finishedAt: progress?.finishedAt, hasBegun: (progress?.position ?? 0) > TextProgress.begun,
+                  finishedAt: progress?.finishedAt, hasBegun: progress.map { $0.finishedAt == nil } ?? false,
                   answeredAt: dates.count == text.questions.count ? dates.max() : nil,
                   canTalk: canTalk && text.talk != nil)
     }

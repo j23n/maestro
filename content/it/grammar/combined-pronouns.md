@@ -2,6 +2,7 @@ title: Combined pronouns
 level: B1
 summary: me lo, te la, glielo: two pronouns together, indirect first.
 order: 120
+prerequisites: direct-object-pronouns
 ---
 ## When it's used
 

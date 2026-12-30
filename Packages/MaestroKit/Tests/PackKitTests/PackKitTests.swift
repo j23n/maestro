@@ -77,11 +77,4 @@ import LanguageCore
         #expect(question.choices(english: false, language: .de) == ["Ja", "Nein", "Steht nicht im Text"])
         #expect(question.choices(english: false) == ["Sì", "No", "Non si dice"])
     }
-
-    @Test func knownWords() {
-        let counts = ["a": 8, "b": 1, "c": 1]
-        #expect(KnownWords.fraction(lemmaCounts: counts, known: ["a", "b"]) == 0.9)
-        let known = KnownWords.knownLemmas(kept: ["k"], finishedTexts: [["a": 1, "b": 2], ["a": 3]])
-        #expect(known == ["k", "a"])
-    }
 }

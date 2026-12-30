@@ -154,6 +154,22 @@ import SRSKit
         #expect(store.steps(of: text, introduces: []).skipped == [.words])
     }
 
+    @Test func aBegunLessonIsNeverLostFromToday() throws {
+        let json = """
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
+         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}]}
+        """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        func next() -> TextSteps.Next { store.steps(of: text, introduces: []).next }
+
+        store.updateProgress(textID: "t", position: 0.01)
+        #expect(next() == .continueReading)
+        let progress = try #require(store.progress(for: "t"))
+        #expect(progress.finishedAt == nil)
+        let begun = try #require(store.progressByText()["t"])
+        #expect(begun.updatedAt == progress.updatedAt)
+    }
+
     @Test func missedDrillsComeBack() throws {
         prefs.language = .it
         let json = """
@@ -215,6 +231,15 @@ import SRSKit
         let page = Route.page("t"), reader = Route.text("t"), listen = Route.listen("t")
         #expect([page, reader].switching(to: listen) == [page, listen])
         #expect([reader].switching(to: listen) == [listen])
+    }
+
+    @Test func schedulesWithTheSameKeyDoNotCrash() {
+        for reps in [1, 3] {
+            let state = ScheduleState(itemKey: "word|it:casa:n")
+            state.reps = reps
+            container.mainContext.insert(state)
+        }
+        #expect(store.allSchedules().mapValues(\.reps) == ["word|it:casa:n": 3])
     }
 
     @Test func answersAreRecorded() throws {
