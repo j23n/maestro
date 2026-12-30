@@ -114,7 +114,7 @@ struct ReaderView: View {
         .hidesTabBarOnPhone()
         .onAppear {
             guard !isLookup, scrolled == nil, let progress = RememberStore(context: context, prefs: prefs).progress(for: textID),
-                  progress.finishedAt == nil, progress.position > TextProgress.begun else { return }
+                  progress.finishedAt == nil, progress.position > 0 else { return }
             resumeAt = progress.position
         }
         .onDisappear { saveProgress() }
@@ -203,7 +203,7 @@ struct ReaderView: View {
             guard !isLogged else { return }
             isLogged = true
             store.finishReading(textID: textID)
-        } else if scrolled.fraction > TextProgress.begun, store.progress(for: textID)?.finishedAt == nil {
+        } else if scrolled.fraction > 0, store.progress(for: textID)?.finishedAt == nil {
             store.updateProgress(textID: textID, position: scrolled.fraction)
         }
     }

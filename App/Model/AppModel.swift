@@ -245,7 +245,7 @@ struct PackRelease: Identifiable {
     var id: String { "\(pack.id)#\(release.version)" }
 }
 
-enum AppTab: Hashable {
+enum AppTab: Hashable, Codable {
     case today, texts, remember, lookUp
     /// Only beside a sidebar: on the iPhone, Today has a button for Settings.
     case settings
@@ -254,7 +254,7 @@ enum AppTab: Hashable {
 }
 
 /// Places a NavigationStack can go.
-enum Route: Hashable {
+enum Route: Hashable, Codable {
     /// A text's page, with its steps.
     case page(String)
     /// The reader.

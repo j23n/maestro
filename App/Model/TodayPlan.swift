@@ -34,7 +34,7 @@ import PracticeKit
         let inSeason = model.featuredIDs(on: now)
         let candidates = model.library.shelves(on: now, read: read).flatMap(\.texts).map { text in
             let own = progress[text.id]
-            let hasBegun = own.map { $0.finishedAt == nil && $0.position > TextProgress.begun } ?? false
+            let hasBegun = own.map { $0.finishedAt == nil } ?? false
             let unmet = grammar.unmetPrerequisites(of: model.introduces(text.id), mastered: learner.masteredTopics, level: level)
             return LessonCandidate(id: text.id, level: Level(rawValue: text.level) ?? .b2, isInSeason: inSeason.contains(text.id),
                                    isOutOfSeason: text.text.window != nil && !inSeason.contains(text.id),
@@ -76,7 +76,7 @@ extension RememberStore {
         let lastSteps = Dictionary(logs.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
         let lastReads = Dictionary(logs.filter { $0.step == read }.map { ($0.textID, $0.at) }, uniquingKeysWith: { max($0, $1) })
         let opened = progressByText().values
-            .filter { ($0.finishedAt != nil || $0.position > TextProgress.begun) && isAvailable($0.textID) }
+            .filter { ($0.finishedAt != nil || $0.position > 0) && isAvailable($0.textID) }
             .map { text in
                 OpenedText(id: text.textID, openedAt: max(text.updatedAt, lastSteps[text.textID] ?? text.updatedAt),
                            readAt: text.finishedAt.map { max($0, lastReads[text.textID] ?? $0) })
