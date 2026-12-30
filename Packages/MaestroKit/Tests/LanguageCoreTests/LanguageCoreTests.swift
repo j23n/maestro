@@ -60,7 +60,10 @@ import Testing
         #expect(ItemKey.word(lemmaID: "it:andare:v", senseID: "it:andare:v#k3fq") == "word|it:andare:v|it:andare:v#k3fq")
         #expect(ItemKey.verbForm(lemmaID: "it:andare:v", formTag: "cond.pass.1p") == "verbForm|it:andare:v|cond.pass.1p")
         #expect(ItemKey.grammar("future-in-the-past") == "grammar|future-in-the-past")
+        #expect(ItemKey.phrase(functionID: "order", sentenceID: "s42") == "phrase|order|s42")
+        #expect(ItemKey.phrase(functionID: "de:greet", sentenceID: "de:text-01#s3") == "phrase|de:greet|de:text-01#s3")
         #expect(ItemKey.kind(of: "verbForm|it:andare:v|cond.pass.1p") == .verbForm)
+        #expect(ItemKey.kind(of: "phrase|order|s42") == .phrase)
     }
 
     @Test func resolvesThroughRedirects() {
@@ -69,6 +72,13 @@ import Testing
         #expect(ItemKey.resolved("word|it:andare:v|it:andare:v#old1", resolve: resolve) == "word|it:andare:v|it:andare:v#k3fq")
         #expect(ItemKey.resolved("word|it:x:n|it:x:n#aaaa", resolve: { _ in nil }) == nil)
         #expect(ItemKey.resolved("nonsense", resolve: resolve) == nil)
+    }
+
+    @Test func resolvesPhraseKeys() {
+        let resolve: (String) -> String? = { $0 == "order" ? "order" : nil }
+        #expect(ItemKey.resolved("phrase|order|s42", resolve: resolve) == "phrase|order|s42")
+        #expect(ItemKey.resolved("phrase|unknown|s42", resolve: resolve) == nil)
+        #expect(ItemKey.resolved("phrase|order", resolve: resolve) == nil, "a phrase key needs a sentence ID")
     }
 
     @Test func lemmaIDParts() {
@@ -98,6 +108,8 @@ import Testing
         #expect(Language.of(itemKey: ItemKey.verbForm(lemmaID: "de:gehen:v", formTag: "ind.prat.1s")) == .de)
         #expect(Language.of(itemKey: ItemKey.grammar("de:dativ")) == .de)
         #expect(Language.of(itemKey: ItemKey.grammar("articles")) == .it)
+        #expect(Language.of(itemKey: ItemKey.phrase(functionID: "order", sentenceID: "s42")) == .it)
+        #expect(Language.of(itemKey: ItemKey.phrase(functionID: "de:greet", sentenceID: "de:text-01#s3")) == .de)
         #expect(Language.of(itemKey: "nonsense") == .it)
         #expect(Language.of(itemKey: ItemKey.word(lemmaID: "fr:maison:n", senseID: "fr:maison:n#aaaa")) == nil)
     }

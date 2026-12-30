@@ -100,7 +100,7 @@ English → Italian search runs over English glosses; weaker, so curate the most
 - **The answer comes first.** A result opens with what the learner typed, its meaning, its analysis and a Remember button, then links to the entry, the verb and the grammar topic, then the sentences of the learner's own texts that use it.
 
 - **What needed help.** A page that Remember lists from practice (3.4) opens with the sentence that led there, its translation, its text and "Got it"; a function's shows the line it answers too.
-- **Useful phrases.** One page for each communicative function (`functions.yaml`), listed by situation: ways to say it in the language and English, each with a play button, how the learner's texts say it, and what people say next in the texts' conversations. No Remember button until there are Phrase cards (3.4).
+- **Useful phrases.** One page for each communicative function (`functions.yaml`), listed by situation: ways to say it in the language and English, each with a play button, how the learner's texts say it (each with a Remember button for a Phrase card, 3.4), and what people say next in the texts' conversations.
 - **Examples.** Every full-sentence example has its English below it. Its words, and the words and forms a page writes in italics, open tap-for-help (3.1). That holds in tables too. A table too wide for the page wraps its text up to three columns; a wider one scrolls sideways, and its edge fades while more lies beyond it. A sentence from a text uses the pack's analysis, and a page's own example or phrase the same analysis, which the content build makes from the sentence and its English (`tools/maestro_content/reference.py`, table `reference_sentence`). A word outside an example uses the dictionary's most frequent reading and lists the others.
 - Verb page: lemma, meaning, badges (irregular, auxiliary, conjugation group), participle and gerund, a banner for the form the learner came from, mood tabs, tense blocks with irregular forms in bold orange, the looked-up form highlighted. Each tense links to the grammar topic that says when to use it.
 - Mac shows the full table at once (indicativo presente, imperfetto, passato remoto, futuro; congiuntivo presente, imperfetto; condizionale; imperativo).
@@ -110,13 +110,16 @@ English → Italian search runs over English glosses; weaker, so curate the most
 
 ### 3.4 Remember and review
 
-- Item kinds: **Word**, **Verb form**, **Grammar**. (A fourth kind, **Phrase** for collocations like *essere d'accordo*, is proposed; see open questions.)
-- Each item has a key that identifies it across devices (section 6.5): Word `word|lemmaID|senseID`, Verb form `verbForm|lemmaID|formTag` (no sense: a form is the same whatever the meaning), Grammar `grammar|grammarID`.
+- Item kinds: **Word**, **Verb form**, **Grammar**, **Phrase** (decided 2026-12-29: a sentence from a text that does a communicative function, kept to practice the grammar it uses).
+- Each item has a key that identifies it across devices (section 6.5): Word `word|lemmaID|senseID`, Verb form `verbForm|lemmaID|formTag` (no sense: a form is the same whatever the meaning), Grammar `grammar|grammarID`, Phrase `phrase|functionID|sentenceID`.
 - Every item keeps its source text and sentence, plus a snapshot of the sentence so the card renders on devices without that pack. Items added from the dictionary or a verb page snapshot an example sentence from the entry, or show the headword alone. The card front is that sentence with the item highlighted (several ranges, so split units like *non l'**ho** mai **visto*** work), plus a prompt:
   - Word: "What does it mean?"
   - Verb form: "Which verb, tense and person?"
   - Grammar: "What is this construction, and how would you say it in English?"
-- Back: the answer, a one-line explanation, and for verb forms the full row (`sarei, saresti, sarebbe, saremmo…`).
+  - Phrase: "How would you say this?"
+- Back: the answer, a one-line explanation, and for verb forms the full row (`sarei, saresti, sarebbe, saremmo…`). A Word card for a noun also shows its gender and article (`treno — il treno (masculine)`). A Phrase card shows the function's name, its English and the ways to say it.
+- **Auto-add.** Decided 2026-12-29. A word the learner taps for help in the reader or looks up in the dictionary is kept as a Word card automatically, when it has no card yet. A word the learner deleted stays deleted: auto-add never restores it. Verb forms, grammar points and phrases are still kept manually.
+- **Phrases from weak grammar.** Decided 2026-12-29. A sentence in a text the learner has read that does a communicative function (`@fn`) and uses a grammar topic the learner hasn't mastered yet (the learner model's `weakTopics`, section 5.1) can be kept as a Phrase card from the function's page in Look up. The card quizzes the whole sentence: the learner sees it and says how to say it, then checks against the function's phrases.
 - Grading: Again / Hard / Good / Easy with the next interval shown. Mac keys: Space shows answer, 1 to 4 grade.
 - Scheduling: FSRS-6 via a Swift package behind a `Scheduler` protocol. Candidates: `open-spaced-repetition/swift-fsrs` (MIT, now FSRS-6), `bitbemol/swift-fsrs` (FSRS v6, unofficial, pre-1.0). The schedule is computed from the synced review logs and kept on each device (section 5.2).
 - Deleting a card hides it (soft delete). Adding the same item again restores it with its review history.
@@ -292,11 +295,12 @@ Only facts sync: what the learner kept and every review they did. The FSRS sched
 @Model final class Card {
     var id: UUID = UUID()
     var itemKey: String = ""            // per kind, section 6.5
-    var kind: String = "word"           // word | verbForm | grammar (phrase: open question)
+    var kind: String = "word"           // word | verbForm | grammar | phrase
     var lemmaID: String = ""            // key into the bundled content DB (section 6.5)
     var senseID: String = ""
     var formTag: String = ""            // section 6.5, e.g. "cond.pass.1p"
     var grammarID: String = ""          // e.g. "future-in-the-past"
+    var phraseFunctionID: String = ""   // for phrase cards: the communicative function (section 3.3)
     var surface: String = ""            // as it appeared: "saremmo andati"
     var sourceTextID: String = ""       // empty when added from the dictionary or a verb page
     var sourceSentenceID: String = ""
@@ -494,7 +498,7 @@ The database built from Wiktionary and Morph-it! must be offered under CC BY-SA;
 5. **Text variety and register.** Dialogues (two voices), messages, emails, signs, menus, articles; *tu* vs *Lei*. Narrative alone over-weights the passato remoto.
 6. **Placement and progress.** Short placement (calibrated passages, mark unknown words); per-level progress (texts read, core words known, grammar points met).
 
-Smaller: Phrase as a fourth Remember kind; cultural notes. The full A0 to B2 grammar list is `content/it/grammar/base.yaml`: 351 points from the *Profilo*, 37 of them mapped to the 20 topic pages so far; the unmapped ones are the pages still to write. German's is `content/de/grammar/base.yaml`: 209 points with *Profile deutsch* as the reference, 96 of them mapped to its first 20 pages. The German texts are in `content/de/texts/`: `erste-schritte` (A1) and `alltag` (A2), one text for each of those pages, `weihnachten`, `winter`, `karneval`, `ostern` and `nachrichten` (A1 to B2), all `draft` until a native speaker reviews them.
+Smaller: cultural notes. The full A0 to B2 grammar list is `content/it/grammar/base.yaml`: 351 points from the *Profilo*, 37 of them mapped to the 20 topic pages so far; the unmapped ones are the pages still to write. German's is `content/de/grammar/base.yaml`: 209 points with *Profile deutsch* as the reference, 96 of them mapped to its first 20 pages. The German texts are in `content/de/texts/`: `erste-schritte` (A1) and `alltag` (A2), one text for each of those pages, `weihnachten`, `winter`, `karneval`, `ostern` and `nachrichten` (A1 to B2), all `draft` until a native speaker reviews them.
 
 ### 6.5 Content IDs and form tags
 
@@ -559,7 +563,7 @@ Source tags differ: Morph-it! writes passato remoto as `ind+past`, which maps to
 
 Examples: `ind.prat.1s` (ging), `k2.prat.1s` (ginge), `k2.wuerde.1s` (würde gehen), `k1.pres.3s` (gehe), `imp.pres.2s` (geh), `part.pass` (gegangen). German tokens keep `gn`, which gains `ns` and `pl` (German plurals have no gender), and add `case` (`nom` `acc` `dat` `gen`); adjectives add `decl` (`str` `wk` `mix`). In the content DB, German nouns, adjectives, articles and pronouns carry a case tag instead of Italian's gender-number: `[comp.|sup.][decl.]case[.gn]`, such as `gen.ns` (*Hauses*), `dat.pl` (*Häusern*), `str.nom.ms` (*guter*), `comp.str.nom.ms` (*besserer*) and `acc` (*mich*); `comp` and `sup` alone are the bare comparative and superlative (*besser*). German verbs record `haben`, `sein` or `both` as their auxiliary, and nouns `m`, `f`, `n` (or two letters, such as `mn`) as their gender. Separable verbs are units (*rufe … an*), contractions are multiword tokens (*zum* = *zu* + *dem*).
 
-**Item keys** (dedupe and log linking): Word `word|lemmaID|senseID`, Verb form `verbForm|lemmaID|formTag`, Grammar `grammar|grammarID`.
+**Item keys** (dedupe and log linking): Word `word|lemmaID|senseID`, Verb form `verbForm|lemmaID|formTag`, Grammar `grammar|grammarID`, Phrase `phrase|functionID|sentenceID`.
 
 ## 7. Design (from the mocks)
 
@@ -591,7 +595,7 @@ Decided 2026-12-22: the look is **Peach and ricotta** (https://claude.ai/artifac
 ## 9. Open questions
 
 - [x] Speaking and writing: in scope? **Yes, as Talk** (decided 2026-12-22; section 3.12)
-- [ ] Phrase as a fourth Remember kind?
+- [x] Phrase as a fourth Remember kind? **Yes** (decided 2026-12-29; section 3.4). Phrase cards quiz sentences from texts that do a communicative function and use grammar the learner hasn't mastered yet.
 - [ ] Sentence translation on the iPad and Mac help card: keep or remove (removed on iPhone)?
 - [x] Minimum OS 26 or 27? **26.0** (decided 2026-10-31, replacing an earlier choice of 27; see section 5).
 - [ ] Business model: paid, subscription, or free with paid packs?

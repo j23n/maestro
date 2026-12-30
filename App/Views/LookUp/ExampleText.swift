@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import LanguageCore
 import PackKit
 
@@ -23,6 +24,9 @@ private struct WordHelp: ViewModifier {
     @State private var help: HelpContent?
     @State private var selection: String?
     @State private var isPresented = false
+    @Environment(AppModel.self) private var model
+    @Environment(Preferences.self) private var prefs
+    @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
         content
@@ -30,6 +34,10 @@ private struct WordHelp: ViewModifier {
                 self.help = help
                 self.selection = selection
                 isPresented = true
+                let store = RememberStore(context: context, prefs: prefs, content: model.content)
+                for item in help.items where item.kind == .word {
+                    store.autoKeep(item)
+                }
             })
             .environment(\.helpSelection, selection)
             .modifier(HelpPresentation(isPresented: $isPresented, help: help))

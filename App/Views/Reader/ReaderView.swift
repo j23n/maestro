@@ -186,8 +186,13 @@ struct ReaderView: View {
         guard sentences.indices.contains(parts[0]), sentences[parts[0]].tokens.indices.contains(parts[1]) else { return }
         let sel = TokenSelection(sentenceIndex: parts[0], tokenIndex: parts[1])
         selection = sel
-        help = HelpContent(textID: text.id, sentence: sentences[parts[0]], tokenIndex: parts[1], content: model.content)
+        let content = HelpContent(textID: text.id, sentence: sentences[parts[0]], tokenIndex: parts[1], content: model.content)
+        help = content
         showHelp = true
+        let store = RememberStore(context: context, prefs: prefs, content: model.content)
+        for item in content.items where item.kind == .word {
+            store.autoKeep(item)
+        }
     }
 
     /// Whether the last line of the text has come onto the screen: only the button after it may still be below.

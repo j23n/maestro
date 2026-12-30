@@ -15,6 +15,7 @@ struct RememberItem: Hashable, Identifiable {
     var senseID = ""
     var formTag = ""
     var grammarID = ""
+    var phraseFunctionID = ""
     var surface = ""
     var sourceTextID = ""
     var sourceSentenceID = ""
@@ -36,6 +37,11 @@ struct RememberItem: Hashable, Identifiable {
 
     static func grammar(_ id: String, surface: String) -> RememberItem {
         RememberItem(key: ItemKey.grammar(id), kind: .grammar, grammarID: id, surface: surface)
+    }
+
+    static func phrase(functionID: String, sentenceID: String, surface: String) -> RememberItem {
+        RememberItem(key: ItemKey.phrase(functionID: functionID, sentenceID: sentenceID), kind: .phrase,
+                     phraseFunctionID: functionID, surface: surface)
     }
 
     /// Attaches the sentence the item came from.
@@ -85,6 +91,7 @@ struct RememberItem: Hashable, Identifiable {
             card.senseID = item.senseID
             card.formTag = item.formTag
             card.grammarID = item.grammarID
+            card.phraseFunctionID = item.phraseFunctionID
             card.surface = item.surface
             card.sourceTextID = item.sourceTextID
             card.sourceSentenceID = item.sourceSentenceID
@@ -98,6 +105,23 @@ struct RememberItem: Hashable, Identifiable {
 
     func delete(_ card: Card) {
         for c in cards(for: card.itemKey) where c.isActive { c.deletedAt = .now }
+        try? context.save()
+    }
+
+    /// Automatically keeps a word the learner just looked up or tapped, when it has no card yet.
+    /// Unlike `toggle`, this never removes or restores: a word the learner deleted stays deleted.
+    func autoKeep(_ item: RememberItem) {
+        guard item.kind == .word, cards(for: item.key).isEmpty else { return }
+        let card = Card(itemKey: item.key, kind: item.kind.rawValue)
+        card.lemmaID = item.lemmaID
+        card.senseID = item.senseID
+        card.surface = item.surface
+        card.sourceTextID = item.sourceTextID
+        card.sourceSentenceID = item.sourceSentenceID
+        card.sentenceText = item.sentenceText.precomposedStringWithCanonicalMapping
+        card.sentenceTranslation = item.sentenceTranslation
+        card.highlightRanges = UTF16Range.string(from: item.highlightRanges)
+        context.insert(card)
         try? context.save()
     }
 
@@ -356,6 +380,34 @@ struct RememberItem: Hashable, Identifiable {
         try? context.save()
     }
 
+    // MARK: Phrase cards from weak grammar
+
+    /// Phrase cards for sentences that use a communicative function and a grammar topic the learner
+    /// hasn't mastered yet (HANDOFF.md 3.4). Each sentence becomes one card, keyed by function and
+    /// sentence ID, so the same sentence in another function's page is a separate card.
+    func phraseCandidates(weakTopics: Set<String>, text: (String) -> ReadingText?, readTextIDs: [String]) -> [RememberItem] {
+        var seen = Set<String>()
+        var items: [RememberItem] = []
+        for textID in readTextIDs {
+            guard let reading = text(textID) else { continue }
+            for sentence in reading.sentences {
+                guard let functions = sentence.fn, !functions.isEmpty else { continue }
+                let sentenceGrammar = Set(sentence.tokens.flatMap { $0.grammar ?? [] })
+                    .union(Set(sentence.units?.flatMap { $0.grammar ?? [] } ?? []))
+                guard !sentenceGrammar.isDisjoint(with: weakTopics) else { continue }
+                for functionID in functions {
+                    let key = ItemKey.phrase(functionID: functionID, sentenceID: sentence.id)
+                    guard seen.insert(key).inserted else { continue }
+                    let item = RememberItem.phrase(functionID: functionID, sentenceID: sentence.id, surface: sentence.text)
+                        .inSentence(textID: textID, sentenceID: sentence.id, text: sentence.text,
+                                    translation: sentence.translation, ranges: [sentence.r])
+                    items.append(item)
+                }
+            }
+        }
+        return items
+    }
+
     // MARK: Learner-model data access
 
     /// Every card, for the learner model.
@@ -387,6 +439,8 @@ struct RememberItem: Hashable, Identifiable {
         let plan = MergeRules.planCards(snapshots) { id in
             guard let content, Language.of(id: id) == language else { return nil }
             if grammarIDs.contains(id) { return id }
+            // A function ID for a phrase card.
+            if let fn = content.knownFunction(id) { return fn }
             // Lemma and sense IDs have a colon; an Italian ID without one is a grammar slug this
             // database doesn't know.
             return id.contains(":") ? content.known(id) : nil

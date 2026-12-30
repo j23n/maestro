@@ -175,6 +175,13 @@ public final class ContentDatabase: Sendable {
         return rows?.first.flatMap(GrammarTopicRow.init)
     }
 
+    /// Whether the content DB knows a communicative function ID (HANDOFF.md 3.3).
+    public func knownFunction(_ id: String) -> String? {
+        let resolved = resolve(id)
+        let rows = try? db.query("SELECT 1 FROM phrase_function WHERE id = ?", [.text(resolved)])
+        return (rows?.isEmpty == false) ? resolved : nil
+    }
+
     /// The communicative functions and ways to say them, by situation (HANDOFF.md 3.3). Empty for a
     /// database built before it had them.
     public func phraseFunctions() -> [PhraseFunction] {

@@ -152,7 +152,7 @@ struct ReviewView: View {
             switch kind {
             case .word:
                 Text(target: CardText.title(card, model: model)).font(.reading(.title2, .semibold))
-                if let gloss = CardText.answer(card, model: model) { Text(gloss).font(.ui(.title3)) }
+                if let answer = CardText.answer(card, model: model) { Text(answer).font(.ui(.title3)) }
             case .verbForm:
                 if let answer = CardText.answer(card, model: model) { Text(target: answer).font(.ui(.title3, .semibold)) }
                 if let tag = FormTag(card.formTag),
@@ -163,6 +163,16 @@ struct ReviewView: View {
                 Text(model.grammarTitle(card.grammarID)).font(.ui(.title3, .semibold))
                 if let summary = model.grammarTopic(card.grammarID)?.summary {
                     Text(markdown: summary).foregroundStyle(Theme.secondary)
+                }
+            case .phrase:
+                if let answer = CardText.answer(card, model: model) { Text(answer).font(.ui(.title3, .semibold)) }
+                if let function = model.phraseFunction(card.phraseFunctionID) {
+                    ForEach(function.phrases, id: \.self) { phrase in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(target: phrase.text).font(.reading(.body))
+                            Text(phrase.english).font(.ui(.subheadline)).foregroundStyle(Theme.secondary)
+                        }
+                    }
                 }
             }
             if !card.sentenceTranslation.isEmpty {

@@ -13,7 +13,7 @@ struct RememberRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.kind.label).font(.ui(.footnote)).foregroundStyle(Theme.secondary)
                 Group {
-                    if item.kind == .grammar { Text(title).font(.ui(.body, .semibold)) } else { Text(target: title).font(.reading(.body, .semibold)) }
+                    if item.kind == .grammar || item.kind == .phrase { Text(title).font(.ui(.body, .semibold)) } else { Text(target: title).font(.reading(.body, .semibold)) }
                 }
                 if let detail {
                     Text(detail).font(.ui(.footnote)).foregroundStyle(Theme.secondary).lineLimit(2)
@@ -85,6 +85,9 @@ extension RememberItem {
             return (surface, detail)
         case .grammar:
             return (model.grammarTitle(grammarID), model.grammarTopic(grammarID)?.summary)
+        case .phrase:
+            let name = model.phraseFunction(phraseFunctionID)?.name ?? phraseFunctionID
+            return (name, surface)
         }
     }
 }
