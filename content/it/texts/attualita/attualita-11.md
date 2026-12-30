@@ -55,7 +55,7 @@ Giorgia Meloni ha detto che il bollo è una delle tasse più odiate dagli italia
 L'opposizione, invece, pensa che sia proprio un modo per prendere voti nel 2027. || The opposition, on the other hand, thinks that it is indeed a way of getting votes in 2027.
 Un'associazione di consumatori avrebbe preferito tasse più basse{=low} sulla benzina, perché chi guida molto spenderebbe meno. || One consumer association would have preferred lower taxes on gas, because people who drive a lot would spend less.
 @unit avrebbe preferito | grammar=condizionale-passato | gloss=would have preferred
-Con la nuova legge di bilancio la regola dovrebbe diventare permanente{permanente:adj}. || With the new budget law the rule should become permanent.
+Con la nuova legge di bilancio la regola diventa permanente{permanente:adj}. || With the new budget law the rule becomes permanent.
 @gloss permanente = permanent
 @unit legge di bilancio | gloss=budget law
 
@@ -68,7 +68,7 @@ Con la nuova legge di bilancio la regola dovrebbe diventare permanente{permanent
 > Dottoressa Bassi: Sì, ed è per questo che oggi il cappuccino lo offro io. || Yes, and that's why the cappuccino is on me today.
 > Nico: Ecco, questa è una riforma che mi piace! || There, that's a reform I like!
 
-Questo testo è del 28 dicembre 2026. || This text is from December 28, 2026.
+Questo testo è del 30 dicembre 2026. || This text is from December 30, 2026.
 
 ?? Perché Renzo è contento? || Why is Renzo happy? @s3
 - Vuole vendere la macchina. || He wants to sell his car.

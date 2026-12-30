@@ -23,9 +23,10 @@ Nel 2027 non pagheranno il bollo le auto a benzina, diesel e ibride fino a 80 ch
 Chi ne ha più di una, però, risparmia solo su quella meno{meno:adv} potente. || Anyone who has more than one, though, saves only on the least powerful one.
 @gloss ne = of them
 @gloss meno = least
-La legge di bilancio, già approvata{=to approve (a bill} dalla Camera e ora all'esame del Senato, renderebbe la misura permanente. || The budget law, already passed by the Chamber of Deputies and now before the Senate, would make the measure permanent.
+La legge di bilancio, approvata{=to approve (a bill} in via definitiva dal Senato il 29 dicembre, rende la misura permanente{permanente:adj}. || The budget law, given its final approval by the Senate on December 29, makes the measure permanent.
 @unit legge di bilancio | gloss=budget law
-@gloss renderebbe = to make
+@unit in via definitiva | gloss=with final effect
+@gloss rende = makes
 
 Quanto vale lo sconto? || How much is the discount worth?
 Per un'utilitaria sono in genere tra i 110 e i 140 euro all'anno: non una fortuna, ma nemmeno poco{poco:adv} per chi arriva a fatica a fine mese. || For a small car it's generally between 110 and 140 euros a year: not a fortune, but no small sum either for people who struggle to make it to the end of the month.
@@ -68,10 +69,10 @@ Un'associazione di consumatori avrebbe tagliato piuttosto{piuttosto:adv} le acci
 Un'altra avrebbe voluto un aiuto anche per il trasporto pubblico locale. || Another would have wanted some help for local public transportation, too.
 
 Dietro la polemica c'è una domanda più grande, che riguarda ogni taglio delle tasse: con quali soldi si{=Used to form} finanzia? || Behind the controversy there's a bigger question, one that concerns every tax cut: what money pays for it?
-Se l'esenzione diventasse permanente{permanente:adj}, lo Stato dovrebbe trovare quei miliardi ogni anno. || If the exemption became permanent, the state would have to find those billions every year.
+Ora che l'esenzione è permanente{permanente:adj}, lo Stato dovrà trovare quei miliardi ogni anno. || Now that the exemption is permanent, the state will have to find those billions every year.
 @gloss Stato = the state
 
-Questo testo è del 28 dicembre 2026. || This text is from December 28, 2026.
+Questo testo è del 30 dicembre 2026. || This text is from December 30, 2026.
 
 ?? A chi si paga il bollo auto? || Who is the car tax paid to? @s2
 - Al Comune || To the town
@@ -81,7 +82,7 @@ Questo testo è del 28 dicembre 2026. || This text is from December 28, 2026.
 ?? Che cosa sostiene il presidente della Toscana? || What does the president of Tuscany maintain? @s15
 * Che lo Stato non restituirà tutto || That the state won't pay everything back
 - Che le auto inquineranno di più || That cars will pollute more
-- Che il Senato cambierà la legge || That the Senate will change the law
+- Che la sua Regione chiuderà gli ospedali || That his region will close the hospitals
 ?? Che cosa avrebbe tagliato un'associazione di consumatori? || What would one consumer association have cut? @s18
 - Il trasporto pubblico || Public transportation
 - I soldi per gli ospedali || The money for hospitals

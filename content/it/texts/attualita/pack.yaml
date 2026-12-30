@@ -1,6 +1,10 @@
 title: Attualità
 kind: news
 releases:
+  - version: 5
+    date: 2026-12-30
+    note: The car tax story, updated after the Senate's vote
+    changes: [attualita-11, attualita-12]
   - version: 4
     date: 2026-12-28
     note: Two news stories at four levels: the car tax, and Italy's debate on immigration

@@ -2,7 +2,7 @@
 
 Texts: attualita-09 (A1), attualita-10 (A2), attualita-11 (B1), attualita-12 (B2).
 
-Checked 2026-12-28. The texts are written from this list, not from an article. The people in the first three texts are invented.
+Checked 2026-12-28, and the budget law on 2026-12-30. The texts are written from this list, not from an article. The people in the first three texts are invented.
 
 - The *bollo* is a yearly tax on owning a vehicle. The regions get the money. [5] [6]
 - September 2026: the government approved a decree that abolishes the *bollo* for smaller cars in 2027. [7] 11 November 2026: the Senate turned it into law. [6]
@@ -19,7 +19,8 @@ Checked 2026-12-28. The texts are written from this list, not from an article. T
 - Massimiliano Fedriga (Lega), president of Friuli-Venezia Giulia and of the Conference of Regions, welcomed the measure. [8]
 - The regions pay for health care, which takes more than 70 percent of their spending. [12]
 - The consumer association UNC would have preferred a cut in the taxes on fuel (*accise*). Assoutenti asked for help for local public transportation too. [7]
-- 22 December 2026: the Chamber of Deputies passed the budget law, 210 votes to 139. The Senate is due to vote on 29 December. [11] [13] The budget law makes the exemption permanent. [2] [11]
+- 22 December 2026: the Chamber of Deputies passed the budget law, 210 votes to 139. [11] 29 December 2026: the Senate gave it its final approval, 107 votes to 60. [13] [15]
+- The budget law makes the exemption permanent. [15] [16] From 2028 it costs about 2.4 billion euros a year. [15]
 - Italy elects a new Parliament in 2027; no date is set. [14]
 
 Sources:
@@ -36,7 +37,9 @@ Sources:
 10. https://www.altroconsumo.it/auto-e-moto/automobili/news/sospensione-bollo-auto-2027
 11. https://tg24.sky.it/politica/2026/12/22/legge-di-bilancio-voto-camera-oggi-diretta
 12. https://osservatoriocpi.unicatt.it/pubblicazioni/2025/l-evoluzione-della-spesa-delle-regioni-dal-2007-al-2023.html
-13. https://www.notizie.it/manovra-rush-finale-al-senato-via-libera-atteso-martedi-29/
+13. https://www.open.online/2026/12/29/manovra-senato-approva-legge-bilancio-2027/
 14. https://www.quotidiano.net/politica/elezioni-2027-quando-si-vota-le-ipotesi-tra-maggio-e-novembre-hf7mgc1d
+15. https://www.milanofinanza.it/news/manovra-2027-dal-senato-via-libera-definitivo-con-107-si-202612291310585001
+16. https://www.panorama.it/attualita/economia/manovra-2027-legge-irpef-bollo-pensioni-flat-tax
 
-Out of date when: the Senate has voted on the budget law (expected on 29 December 2026).
+Out of date when: the exemption changes again, or the date of the 2027 election is set.
