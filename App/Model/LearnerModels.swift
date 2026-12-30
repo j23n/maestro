@@ -75,9 +75,6 @@ import LanguageCore
     /// The text's language, from its ID (HANDOFF.md 5.3).
     var language: String = "it"
 
-    /// How far into a text counts as having begun it.
-    static let begun = 0.02
-
     init(textID: String) {
         self.textID = textID
         self.language = Language.of(id: textID)?.rawValue ?? ""

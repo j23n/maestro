@@ -154,6 +154,22 @@ import SRSKit
         #expect(store.steps(of: text, introduces: []).skipped == [.words])
     }
 
+    @Test func aBegunLessonIsNeverLostFromToday() throws {
+        let json = """
+        {"id": "t", "title": "T", "level": "A2", "collection": "c", "blocks": [],
+         "questions": [{"id": "q1", "type": "yesNoNotStated", "prompt": "", "promptEN": "", "answer": "yes", "answerSentences": []}]}
+        """
+        let text = try JSONDecoder().decode(ReadingText.self, from: Data(json.utf8))
+        func next() -> TextSteps.Next { store.steps(of: text, introduces: []).next }
+
+        store.updateProgress(textID: "t", position: 0.01)
+        #expect(next() == .continueReading)
+        let progress = try #require(store.progress(for: "t"))
+        #expect(progress.finishedAt == nil)
+        let begun = try #require(store.progressByText()["t"])
+        #expect(begun.updatedAt == progress.updatedAt)
+    }
+
     @Test func missedDrillsComeBack() throws {
         prefs.language = .it
         let json = """

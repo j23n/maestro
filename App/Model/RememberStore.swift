@@ -437,7 +437,7 @@ extension TextSteps {
         let dates = text.questions.compactMap { answers[$0.id]?.at }
         self.init(textID: text.id, records: records,
                   parts: PracticeBuilder.sections(for: text, introduces: introduces).map(\.part),
-                  finishedAt: progress?.finishedAt, hasBegun: (progress?.position ?? 0) > TextProgress.begun,
+                  finishedAt: progress?.finishedAt, hasBegun: progress.map { $0.finishedAt == nil } ?? false,
                   answeredAt: dates.count == text.questions.count ? dates.max() : nil,
                   canTalk: canTalk && text.talk != nil)
     }
